@@ -94,10 +94,8 @@
      *     而不是 undefined is not a function。
      * ================================================================ */
     let _indexHelpersLib = null;
-    let _indexHelpersProbed = false;
     function _indexHelpers() {
-        if (!_indexHelpersProbed) {
-            _indexHelpersProbed = true;
+        if (!_indexHelpersLib) {
             _indexHelpersLib = _moduleLib(() => window.LonShaIndexHelpers, 'index-helpers.js');
             /* b4：把宿主能力注入给 helpers。只注入身份稳定的东西（函数声明 / const），绝不注入 let 标量。
              *   幂等：库本身只探一次，重复调用不会出错。 */
@@ -540,12 +538,9 @@
      *  不猜路径、不退到任何 CDN。 */
     async function _extraJsBaseDir() {
         try {
-            const cands = [];
-            if (_LOADED_SRC) cands.push(_LOADED_SRC);
-            for (const s of Array.from(document.querySelectorAll('script[src]'))) {
-                const u = String(s.src || '');
-                if (/index\.js$/.test(u) && cands.indexOf(u) < 0) cands.push(u);
-            }
+            const scripts = Array.from(document.querySelectorAll('script[src]'), s => String(s.src || ''));
+            const entryScripts = scripts.filter(src => /index\.js$/.test(src));
+            const cands = [...new Set([_LOADED_SRC, ...entryScripts].filter(Boolean))];
             /* 含本插件名的候选优先（真宿主下路径形如 .../third-party/lonsha-memory-plugin/index.js） */
             cands.sort((a, b) => (/lonsha-memory-plugin/.test(b) ? 1 : 0) - (/lonsha-memory-plugin/.test(a) ? 1 : 0));
             for (const u of cands) {
@@ -563,9 +558,7 @@
     /** 幂等入口：清单只读一次、注入只做一次，第二次直接回上次读数。 */
     async function ensureExtraJsOnce() {
         if (_extraJsLoad.started) return extraJsLoadReport();
-        _extraJsLoad.started = true;
-        _extraJsLoad.status = 'unavailable';
-        _extraJsLoad.at = Date.now();
+        Object.assign(_extraJsLoad, { started: true, status: 'unavailable', at: Date.now() });
         try {
             const base = await _extraJsBaseDir();
             if (!base) { _extraJsLoad.fail.push({ file: '(base)', why: 'base-unresolved' }); return extraJsLoadReport(); }
@@ -575,6 +568,13 @@
             const unsafe = list.filter((f) => typeof f !== 'string' || !EXTRA_JS_FILE_RE.test(f));
             if (unsafe.length) { _extraJsLoad.fail.push({ file: '(manifest)', why: 'unsafe-entry:' + String(unsafe[0]).slice(0, 60) }); return extraJsLoadReport(); }
             const seen = new Set(Array.from(document.scripts || []).map((s) => s.src));
+            // Bootstrap the helper that implements loadExtraJsScript.
+            if (!_indexHelpers() && list.includes('index-helpers.js')) {
+                const helper = new URL('index-helpers.js', base);
+                if (helper.origin !== location.origin) throw new Error('Unexpected helper origin');
+                await import(helper.href);
+                seen.add(helper.href);
+            }
             const results = [];
             for (const f of list) {
                 const url = base + f;
