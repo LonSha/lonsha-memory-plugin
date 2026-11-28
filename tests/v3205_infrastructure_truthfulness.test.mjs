@@ -204,7 +204,8 @@ test('v3205 9. T7 结构面：进程组收割 + 独立进程组 + 失败现场�
         ['TEST_FAIL_DUMP', '缺失败现场落盘开关'],
         ['const RESOURCE_SIG =', '缺环境资源耗尽指纹'],
         ['async function runWithRetry(file, useTestRunner)', '缺文件级重试'],
-        ['await pool(tests, OPT.jobs, runWithRetry)', '主流程须走重试包装'],
+        ['await pool(regular, OPT.jobs, runWithRetry)', '普通队列须走重试包装'],
+        ['for (const f of nestedAudit) results.push(await runWithRetry(f))', '独占队列也须走重试包装并汇总结果'],
     ]) assert.ok(RUN.includes(needle), why + '：' + needle);
 });
 

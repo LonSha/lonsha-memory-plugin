@@ -110,6 +110,14 @@ test('第十期端到端宿主管线全量真实接线与闭环驱动验证', as
         { id: 'm2', text: '绝密：Bob 的真实代号', clearanceLevel: FenceMod.PRIVY_CLEARANCE_LEVELS.LEVEL_SOLITARY_SECRET, owner: 'Alice' }
     ];
     const injectionText = injectionInstance.buildInjection(recalledMemories);
+    injectionInstance.config.config.recallTierEnabled = true;
+    for (const [factId, actors, expected] of [['m1', ['Bob'], true], ['m2', ['Alice'], false], ['m1', ['Alice'], false]]) {
+        injectionInstance._currentAtmosphereResidual = { factId, actors, text: '窗外雷声沉闷' };
+        const result = injectionInstance.buildInjection(recalledMemories);
+        assert.equal(result.includes('（当时氛围：窗外雷声沉闷）'), expected);
+    }
+    injectionInstance._currentAtmosphereResidual = null;
+    assert.doesNotMatch(injectionInstance.buildInjection(recalledMemories), /当时氛围/);
 
     // 检查 O7 过滤效果与认知增强块是否注入
     assert.ok(!injectionText.includes('Bob 的真实代号'), 'O7 必须阻断私密围栏外的记忆条目');

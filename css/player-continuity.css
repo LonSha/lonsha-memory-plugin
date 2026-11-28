@@ -1,0 +1,6 @@
+.ls-player-dialog { width:min(30rem,calc(100% - 2rem)); max-height:80dvh; overflow:auto; border:1px solid var(--ls-line,#888); border-radius:8px; color:var(--SmartThemeBodyColor,CanvasText); background:var(--SmartThemeBlurTintColor,Canvas); padding:1rem; }
+.ls-player-dialog > :not([hidden]) { display:block; margin-block:.5rem; max-width:100%; overflow-wrap:anywhere; }
+.ls-player-dialog > select,.ls-player-dialog > input { width:100%; }
+[data-ls-resume] { border-bottom:1px solid var(--ls-line,currentColor); padding:.65rem 0; overflow-wrap:anywhere; }
+[data-ls-resume] p { margin:.35rem 0; }
+.ls-player-dialog::backdrop { background:rgb(0 0 0 / .4); }

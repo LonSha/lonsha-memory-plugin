@@ -73,9 +73,10 @@ function extractAsyncMethod(name) {
 /* ══════════ 1. scanMissingFloors 行为 ══════════ */
 {
     const fnSrc = extractMethod('scanMissingFloors');
-    const mk = (chat, summaries, omitted) => {
+    const mk = (chat, summaries, omitted, bookmark=0, full=false) => {
         const eng = {
             summary: { summaries },
+            bookmarks: { get: () => bookmark },
             isOmittedFloor: (m) => (omitted || []).includes(m),
         };
         const wrapped = new Function('window', 'errLog', `
@@ -83,11 +84,14 @@ function extractAsyncMethod(name) {
             return { scanMissingFloors };
         `);
         const inst = wrapped({ SillyTavern: { getContext: () => ({ chat }) } }, () => {});
-        return inst.scanMissingFloors.call(eng);
+        return inst.scanMissingFloors.call(eng, full);
     };
 
     // 场景1: 基本缺口识别（4楼，1、3 已覆盖，2 缺）
     {
+        const old = [{mes:'未覆盖'}];
+        assert.deepEqual(mk(old,[],[],4),[]);
+        assert.deepEqual(mk(old,[],[],4,true),[0]);
         const chat = [
             { mes: '用户说话', is_user: true },
             { mes: 'AI楼1', is_user: false },
@@ -179,7 +183,9 @@ function extractAsyncMethod(name) {
                 addNode: (nd) => { calls.addNode.push(nd); return 'nid_' + calls.addNode.length; },
                 addEdge: (e) => { calls.addEdge.push(e); return 'eid'; },
             },
-            storage: { save: async () => {} },
+            storage: { save: async () => true },
+            recordSaveSource() {}, recordSaveFailed() {},
+            bookmarks: { get: () => 0, save: (key,floor) => calls.bookmark=floor },
             collectExport: () => ({}),
             getCurrentChatId: () => 'c1',
             _mutationEpoch: 0,
@@ -196,6 +202,43 @@ function extractAsyncMethod(name) {
         const inst = wrapped({ SillyTavern: { getContext: () => ({ chat }) } }, () => {}, 'LonSha记忆引擎');
         return { eng, calls, run: (floors, cb) => inst.backfillFloors.call(eng, floors, cb) };
     };
+    for (const mode of ['refused','throw','busy','partial','stale','success','old']) {
+        const {eng,calls,run} = makeEnv([{mes:'A'},{mes:'B'}],{summary:'摘要'},[]);
+        let saves=0, released=0;
+        eng.mutex.release=()=>released++;
+        eng.storage.save=async()=>{
+            saves++;
+            if(mode==='stale') eng._mutationEpoch++;
+            if(mode==='throw') throw Error('fixture');
+            return mode!=='refused';
+        };
+        if(mode==='busy') eng.mutex.acquire=async()=>null;
+        if(mode==='old') eng.bookmarks.get=()=>10;
+        if(mode==='partial') eng.extractMemoryWithLLM=async m=>m.index===0?{summary:'A'}:{};
+        const result=await run([0,1]);
+        assert.equal(saves,mode==='busy'?0:1,mode);
+        assert.equal(released,mode==='busy'?0:1,mode);
+        assert.equal(result.ok,mode==='busy'?0:mode==='partial'?1:2,mode);
+        assert.equal(result.fail,mode==='partial'?1:0,mode);
+        assert.equal(!!result.busy,mode==='busy',mode);
+        assert.equal(!!result.stale,mode==='stale',mode);
+        assert.equal(result.persisted,mode==='busy'?null:['success','partial','old'].includes(mode),mode);
+        assert.equal(calls.bookmark,mode==='old'?10:mode==='success'?2:undefined,mode);
+    }
+
+    for (const mixed of [false, true]) {
+        const {eng,calls,run} = makeEnv([{mes:'A'},{mes:'B'}],{summary:'摘要'},[]);
+        const extracted = []; let saves = 0;
+        eng.summary.summaries = [];
+        eng.mutex.acquire = async () => { eng.summary.summaries.push({floor:0}); return true; };
+        eng.extractMemoryWithLLM = async m => { extracted.push(m.index); return {summary:m.mes}; };
+        eng.storage.save = async () => { saves++; return true; };
+        const result = await run(mixed ? [0,1,1] : [0]);
+        assert.deepEqual(extracted, mixed ? [1] : []);
+        assert.equal(result.skipped, mixed ? 2 : 1);
+        assert.equal(saves, mixed ? 1 : 0);
+        assert.equal(calls.bookmark, mixed ? 2 : undefined);
+    }
 
     // 场景1: 正常补提一楼——摘要+角色(新建)+事件+关系
     {

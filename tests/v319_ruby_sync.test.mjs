@@ -179,7 +179,7 @@ const IBLogic = {
 // ST1: 书签裁剪接入 scanMissingFloors
 { if (!src.includes("this.bookmarks.get('scan')")) fail('ST1'); ok('ST1: scanMissingFloors 书签裁剪'); }
 // ST2: 补提取推进书签
-{ if (!src.includes("this.bookmarks.save('scan', Math.max(...floors)")) fail('ST2'); ok('ST2: 补提取推进书签'); }
+{ if (!src.includes("this.bookmarks.save('scan', Math.max(this.bookmarks.get('scan')")) fail('ST2'); ok('ST2: 补提取书签不后退（行为见 v350_backfill）'); }
 // ST3: 删楼重同步挂 rollbackFloor
 { if (!src.includes('this.bookmarks.resyncAfterDeletion([Number(floor)')) fail('ST3'); ok('ST3: rollbackFloor 书签重同步'); }
 // ST4: 版本号已前进（>= v3.19）

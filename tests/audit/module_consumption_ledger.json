@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-11-27T05:40:49.823Z",
-  "extra_js_count": 465,
+  "generated_at": "2026-11-28T04:31:33.720Z",
+  "extra_js_count": 467,
   "host_injected_count": 262,
-  "total_modules": 466,
+  "total_modules": 468,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 466,
+  "active_count": 468,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -4582,15 +4582,15 @@
       "surface": [
         "LonShaIndexHelpers"
       ],
-      "prod_call_sites": 2,
-      "business_call_sites": 2,
+      "prod_call_sites": 4,
+      "business_call_sites": 4,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
         {
           "file": "index.js",
-          "count": 2,
+          "count": 4,
           "type": "file_binding+exclusive_global"
         }
       ],
@@ -4603,8 +4603,8 @@
         "LonShaMemory",
         "lonsha_memory_bridge_v1"
       ],
-      "prod_call_sites": 85,
-      "business_call_sites": 85,
+      "prod_call_sites": 92,
+      "business_call_sites": 92,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -4666,7 +4666,7 @@
         },
         {
           "file": "memory-organs.js",
-          "count": 6,
+          "count": 7,
           "type": "exclusive_global"
         }
       ],
@@ -7807,6 +7807,79 @@
           "file": "index.js",
           "count": 1,
           "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "player-continuity-ui.js": {
+      "module": "player-continuity-ui.js",
+      "surface": [
+        "LonShaPlayerContinuityUI"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "dashboard-shell.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "settings-ui.js",
+          "count": 1,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "player-continuity.js": {
+      "module": "player-continuity.js",
+      "surface": [
+        "LonShaPlayerContinuity"
+      ],
+      "prod_call_sites": 20,
+      "business_call_sites": 20,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "dashboard-shell.js",
+          "count": 3,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "engine-execution-pipeline.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "engine-injection-pipeline.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "engine-recall.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "index.js",
+          "count": 9,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "player-continuity-ui.js",
+          "count": 3,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "settings-ui.js",
+          "count": 2,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []

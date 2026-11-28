@@ -13,6 +13,8 @@ scene-state-tracker.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 presence-routing-guard.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 evidence-source-locator.js	yes	yes	engine-diagnostic-lines-part-b.js	host-seam
 config-effect-registry.js	yes	yes	none	host-seam
+player-continuity.js	yes	yes	dashboard-shell.js;player-continuity-ui.js	host-seam
+player-continuity-ui.js	yes	yes	dashboard-shell.js	host-seam
 settings-ui.js	yes	yes	none	host-seam
 lonsha-icons.js	yes	yes	dashboard-shell.js;dashboard-v2.js	host-seam
 dashboard-shell.js	yes	yes	dashboard-v2.js	host-seam

@@ -11,7 +11,7 @@
   "human_index_version": "3.488.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 465,
+    "extra_js": 467,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -27,6 +27,8 @@
       "presence-routing-guard.js",
       "evidence-source-locator.js",
       "config-effect-registry.js",
+      "player-continuity.js",
+      "player-continuity-ui.js",
       "settings-ui.js",
       "lonsha-icons.js",
       "dashboard-shell.js",
@@ -479,11 +481,11 @@
       "frozen-archive-blocks.js",
       "vector-backend-ladder.js"
     ],
-    "root_js": 478,
+    "root_js": 480,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 640,
+    "test_files": 641,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
@@ -560,6 +562,7 @@
       "l26_x9_recall_explainer.test.mjs",
       "narrative-pulse.test.mjs",
       "panel-v5-wiring.test.mjs",
+      "player_continuity.test.mjs",
       "projection-absence.test.mjs",
       "story-clock-parse.test.mjs",
       "stress_bench.test.mjs",
@@ -1185,12 +1188,12 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "55bfa1c6de84",
+      "manifest.json": "b0eabadff43e",
       "package.json": "5484b3d30e6c",
-      "index.js": "128c0d9bdb69",
+      "index.js": "64cc02f486f0",
       "update-log.json": null,
       "README.md": "895092a7518b",
-      "PLAN.md": "7e130d93f135",
+      "PLAN.md": "7364d0844031",
       "CHANGELOG.md": "cf15963768a4",
       "TODO.md": "b096e6f6b8e3",
       "tests/audit/doc_readings.json": "989d417d0132"

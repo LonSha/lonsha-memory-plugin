@@ -486,16 +486,13 @@
     const INJECT_ROLE_SYSTEM = 0;
     // [v3.128] 槽位清单化（baibai LEGACY 清空模式）：所有曾被写过的 prompt_id 都留在清单里，
     // 未来槽位改名/废弃时把旧 key 追加进来即可——clearInjectSlots 对旧 key 注空串，防跨版本残留注入。
-    const INJECT_SLOTS = [
-        { key: 'lonsha_memory', clearDepth: 0 },
-        { key: 'lonsha_memory_history', clearDepth: 9999 },
-    ];
+    const INJECT_SLOTS = [{ key: 'lonsha_memory', clearDepth: 0 }, { key: 'lonsha_memory_history', clearDepth: 9999 }];
     function writeInjectSlot(key, content, depth) {
         try {
             const c = window.SillyTavern?.getContext?.();
             if (typeof c?.setExtensionPrompt !== 'function') return false;
-            c.setExtensionPrompt(String(key), String(content || ''), INJECT_POSITION_IN_CHAT, Math.max(0, Math.round(Number(depth) || 0)), false, INJECT_ROLE_SYSTEM, null);
-            return true;
+            const value = window.LonShaPlayerContinuity?.project(c, String(content || '')) ?? String(content || '');
+            c.setExtensionPrompt(String(key), value, INJECT_POSITION_IN_CHAT, Math.max(0, Math.round(Number(depth) || 0)), false, INJECT_ROLE_SYSTEM, null); window.LonShaPlayerContinuity?.slotWritten(c,key,value,plugin.engine?._genSeq); return true;
         } catch (e) { errLog(e, 'DF5.writeInjectSlot'); return false; }
     }
     function clearInjectSlots() {
@@ -569,7 +566,7 @@
             if (unsafe.length) { _extraJsLoad.fail.push({ file: '(manifest)', why: 'unsafe-entry:' + String(unsafe[0]).slice(0, 60) }); return extraJsLoadReport(); }
             const seen = new Set(Array.from(document.scripts || []).map((s) => s.src));
             // Bootstrap the helper that implements loadExtraJsScript.
-            if (!_indexHelpers() && list.includes('index-helpers.js')) {
+            if (list.includes('index-helpers.js') && !_indexHelpers()) {
                 const helper = new URL('index-helpers.js', base);
                 if (helper.origin !== location.origin) throw new Error('Unexpected helper origin');
                 await import(helper.href);
@@ -3278,6 +3275,7 @@ function relativeTimeLabel(eventTime, nowTime) {
             // [v2.1] P3: 提取互斥（抄 hcdiary cdBusy——防并发提取写坏数据）
             let _lkCred = null;                                  // [v3.145] CP-L6: 锁所有权凭证（仅签发者可释放）
             const _omrLease = { chatId, epoch: this._mutationEpoch };   // [v3.145] CP-L6: 会话 + 变更栅栏双身份
+            const playerDisclosure = globalThis.LonShaPlayerContinuity?.captureDisclosure?.(globalThis.SillyTavern?.getContext?.(),message.index);
             if (this.config.config.extractionLockEnabled) {
                 const acquired = await this.mutex.acquire(`omr:floor${message.index || 0}`);
                 if (!acquired) {
@@ -3476,6 +3474,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                 // [v3.371.0] 提取后执行、图谱与各子系统状态写入管线外移至 engine-execution-pipeline.js (-1099行)
                 const _payloadResult = await this.applyExtractedPayload(extracted, message, {
                     rawForSynopsis: _rawForSynopsis,
+                    playerDisclosure,
                     chatId
                 });
                 // [v3.443.0 · L13-X8] 写入完成后记一次 after（同一个 seq —— 一对一号由内核保证）。
@@ -4386,7 +4385,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                             };
                             const hit2 = aa.findReusableArtifact(this._recallArtifacts, want);
                             // 仅在内存缓存缺失（新会话/重新打开）时才取用持久产物；内存缓存命中优先走既有路径
-                            if (hit2.artifact && !this._recallCache) {
+                            if (hit2.artifact && !this._recallCache && !globalThis.LonShaPlayerContinuity?.containsCue?.(hit2.artifact.injectionText)) {
                                 if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] [v3.109] 召回产物复用（跨会话命中，历史指纹一致）`);
                                 return hit2.artifact.injectionText;
                             } else if (this.config.config.debugMode && !hit2.artifact && hit2.reason === 'history-changed') {
@@ -4413,7 +4412,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                         const _identOk = !(_idv && _idv.stale);
                         if (this.config.config.debugMode && _idv && _idv.stale) console.log(`[${PLUGIN_NAME}] [v3.254.0] 召回缓存失效（身份：${_idv.reason}${_idv.unjudgeable ? '，判据不全保守重算' : ''}），重算召回`);
                         if (_identOk && this._recallCache.floor === curFloor && this._recallCache.queryKey === qKey && this._recallCache.injection
-                            && this._recallCache.fp === curFp) {
+                            && this._recallCache.fp === curFp && !globalThis.LonShaPlayerContinuity?.containsCue?.(this._recallCache.injection)) {
                             if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] 召回缓存命中 (floor ${curFloor})`);
                             return this._recallCache.injection;
                         }
@@ -5253,7 +5252,7 @@ function relativeTimeLabel(eventTime, nowTime) {
 
         // [v3.5] 补提取：扫出「AI 楼且无摘要」的缺口（插件禁用期/提取失败/中途安装的场景）
         // 判定：非 user、非系统、非番外楼、正文非空、且 summaries 无该楼层记录
-        scanMissingFloors() {
+        scanMissingFloors(full = false) {
             const missing = [];
             try {
                 const chat = window.SillyTavern?.getContext?.()?.chat;
@@ -5262,7 +5261,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                 // [v3.19] 增量书签裁剪（ruby）: 从书签处开始扫描（省全量扫描）
                 const fromFloor = (this.bookmarks && this.bookmarks.get('scan')) || 0;
                 // 番外楼（lonsha_omit）与空楼跳过；user 楼不提取（提取管线只处理 AI 楼）
-                for (let i = Math.max(fromFloor, 0); i < chat.length; i++) {
+                for (let i = full ? 0 : Math.max(fromFloor, 0); i < chat.length; i++) {
                     const m = chat[i];
                     if (!m || m.is_user) continue;
                     if (m.is_system === true) continue;
@@ -5275,6 +5274,7 @@ function relativeTimeLabel(eventTime, nowTime) {
             } catch (e) { errLog(e, 'BF.scanMissingFloors'); }
             return missing;
         }
+        scanBackfillPlan() { return window.LonShaPlayerContinuity?.scanBackfillPlan(this) ?? null; }
         // [v3.145] CP-L6: 租约有效性统一判据（stbme Restore Lock + session lease 合流）。
         // v3.141 只校验 chatId，挡不住「同一聊天内的结构性变更」：回滚/恢复/清空期间
         // chatId 未变，在飞提取会基于已删除的楼层写回数据并随自存落盘。现以变更栅栏号
@@ -5303,26 +5303,28 @@ function relativeTimeLabel(eventTime, nowTime) {
         }
         // [v3.5] 补提取指定楼层（复跑提取管线——复用 onMessageReceived 的提取段，但跳过摘要回滚等）
         // 上限保护：单次最多 30 楼（防一次扫全车）；带互斥锁防与实时提取并发
-        async backfillFloors(floors, onProgress) {
-            const done = { ok: 0, fail: 0, skipped: 0 };
+        async backfillFloors(floors, onProgress, scanValid = () => true) {
+            const done = { ok: 0, fail: 0, skipped: 0, persisted: null };
             // [v3.141] CP-L4: 租约身份声明在函数体顶层——保存点在 try 块之外，声明进内层会成未定义变量
             let _bfCred = null;   // [v3.145] CP-L6: 锁所有权凭证（函数体顶层：finally 在 try 外）
             const _bfLease = { chatId: this.getCurrentChatId(), epoch: this._mutationEpoch };   // [v3.145] CP-L6: 并入变更栅栏
             const _bfLease0 = _bfLease.chatId;   // [v3.141] 会话租约身份（保存目标沿用捕获值，事后求值会串档）
             let _bfStale0 = false;
             try {
+                if (!scanValid()) return { ...done, stale: true };
                 const acquired = await this.mutex.acquire('backfill');   // [v3.145] CP-L6: 申请所有权
                 if (acquired) _bfCred = acquired;            // [v3.145] 记录凭证供 finally 释放
-                if (!acquired) { console.warn(`[${PLUGIN_NAME}] 补提取排队超时（实时提取进行中）`); return done; }
-                // [v3.141] CP-L4: 补提取是逐楼 await 的长任务，会话租约在开始处捕获（每楼 await 后校验）。
+                if (!acquired) { done.busy = true; console.warn(`[${PLUGIN_NAME}] 补提取排队超时（实时提取进行中）`); return done; }
                 try {
                     const chat = window.SillyTavern?.getContext?.()?.chat || [];
+                    const covered = new Set((this.summary?.summaries || []).map(row => row.floor));
                     const list = (Array.isArray(floors) ? floors : []).slice(0, 30);
                     for (const idx of list) {
+                        if (!scanValid() || !this._leaseValid(_bfLease)) { _bfStale0 = true; break; }
+                        if (covered.has(idx)) { done.skipped++; continue; }
                         const m = chat[idx];
-                        if (!m || !String(m.mes || '').trim()) { done.skipped++; continue; }
-                        // [v3.80] A: 番外楼防护（防御纵深——scanMissingFloors 已排除，这里防直接调用路径）
-                        if (this.isOmittedFloor(m)) { done.skipped++; continue; }
+                        if (!m || m.is_system || m.is_user || !String(m.mes || '').trim()) { done.skipped++; continue; }
+                        if (this.isOmittedFloor(m)) { done.skipped++; continue; } // [v3.80] A: 番外楼防护，同样适用于直接调用。
                         try {
                             // 复用主管线消息对象构造（与 onMessageReceived 相同语义）
                             const msg = { ...m, index: idx };
@@ -5332,14 +5334,18 @@ function relativeTimeLabel(eventTime, nowTime) {
                             const _tcBF = extractThinkingChain(msg.mes || '');
                             msg.mes = this.cleanMessageText(_tcBF.content || '');
                             if (!msg.mes) { done.skipped++; continue; }
+                            const continuity = globalThis.LonShaPlayerContinuity;
+                            const disclosure = continuity?.captureDisclosure?.(window.SillyTavern?.getContext?.(), idx);
                             const extracted = await this.extractMemoryWithLLM(msg);
                             // [v3.141] CP-L4: 租约失效（用户已切换聊天）则中止整轮，且不得落盘——
                             // 此刻内存运行时属于新聊天，collectExport 会把新聊天的内容写进旧存档。
+                            if (!scanValid()) { _bfStale0 = true; break; }
                             if (!this._leaseValid(_bfLease)) {
                                 _bfStale0 = true;
                                 this._leaseDrop(_bfLease, 'backfill', idx);   // [v3.145] CP-L6: 统一 drop 诊断（合并冗余计数/日志）
                                 break;
                             }
+                            if (!extracted?.summary) { done.fail++; continue; }
                             // 只补「图谱节点/关系 + 摘要」核心两类（保召回可用）；细粒度子系统（状态/悬念/物品）交后续实时楼带动
                             // 去重纪律：addNode 不去重（每次新 id）——补提取对角色节点先查后建，防历史重灌放大重复
                             if (extracted?.characters) {
@@ -5371,7 +5377,12 @@ function relativeTimeLabel(eventTime, nowTime) {
                                     } catch (e) { errLog(e, 'graph.关系边写入'); }
                                 }
                             }
-                            if (extracted?.summary) await this.summary.createSummary(msg, extracted.summary);
+                            const row = await this.summary.createSummary(msg, extracted.summary);
+                            if (!scanValid() || !this._leaseValid(_bfLease)) { _bfStale0 = true; break; }
+                            if (row && typeof row === 'object') {
+                                if (continuity?.validDisclosure?.(window.SillyTavern?.getContext?.(), disclosure, idx)) row.playerDisclosure = disclosure;
+                                else delete row.playerDisclosure;
+                            }
                             // [v3.80] B: 主角档案/生活小档案（与 v3.78 主提取管线对齐——补提取同样产出）
                             try {
                                 if (this.config.config.protagonistTracking !== false && extracted) {
@@ -5387,24 +5398,29 @@ function relativeTimeLabel(eventTime, nowTime) {
                                     }
                                 }
                             } catch (e) { errLog(e, 'BF.backfill.主角档案'); }
-                            done.ok++;
+                            covered.add(idx); done.ok++;
                             if (typeof onProgress === 'function') { try { onProgress(idx, done); } catch (e) { errLog(e, 'nonfatal') } }
                         } catch (e) { errLog(e, `BF.backfill.floor${idx}`); done.fail++; }
                     }
                 } finally {
-                    if (this.config.config.extractionLockEnabled) this.mutex.release(_bfCred);   // [v3.145] CP-L6: 带凭证释放，晚到的 finally 不得放开新持有者的锁
+                    if (_bfCred) this.mutex.release(_bfCred);
                 }
-            } catch (e) { errLog(e, 'BF.backfillFloors'); }
-                    // [v3.19] 补提取完成后推进书签
-                    try { if (this.bookmarks && floors?.length) this.bookmarks.save('scan', Math.max(...floors) + 1); } catch (e) { errLog(e, 'nonfatal') }
+            } catch (e) { done.fail++; errLog(e, 'BF.backfillFloors'); }
+            if (!scanValid() || !this._leaseValid(_bfLease)) _bfStale0 = true;
+            if (_bfStale0) done.stale = true;
             if (_bfStale0) { done.skipped += 1; }   // [v3.141] 中止计数可见
-            if ((done.ok || done.fail) && !_bfStale0) {
+            if (done.ok && !_bfStale0) {
                 // [v3.141] CP: 保存目标用租约捕获的 chatId（原事后求值 getCurrentChatId 会把旧任务结果写进当前聊天）
                 try {
+                    done.persisted = false;
                     this.recordSaveSource('backfill');
                     // [v3.166] 结果驱动（原先无论 save 成败都记一次「backfill 保存过」）
                     const _ok = await this.storage.save(_bfLease0 || this.getCurrentChatId(), this.collectExport());
+                    if (!scanValid() || !this._leaseValid(_bfLease)) return { ...done, stale: true };
+                    done.persisted = _ok === true;
                     this.recordSaveFailed('backfill', _ok === true, this.storage?._lastWrite?.error || '未落盘');
+                    if (done.persisted && !done.fail && done.ok && this.bookmarks && floors?.length)
+                        this.bookmarks.save('scan', Math.max(this.bookmarks.get('scan'), Math.max(...floors.slice(0, 30)) + 1));
                 } catch (e) { errLog(e, 'BF.backfill.save'); }
             }
             if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] 补提取完成: ${done.ok}成/${done.fail}败/${done.skipped}跳`);
@@ -6352,7 +6368,10 @@ function relativeTimeLabel(eventTime, nowTime) {
             try {
                 const chat = window.SillyTavern?.getContext?.()?.chat || [];
                 const aiFloors = chat.filter(m => !m.is_user).length;
-                if (aiFloors <= 5) return false;   // 几乎全部在上下文窗口内
+                if (aiFloors <= 5) {
+                    const pc = globalThis.LonShaPlayerContinuity;
+                    return !!pc?.findDisclosure?.(pc.ctx(), this.summary?.getActiveSummaries?.());
+                }
                 return true;
             } catch (e) { return true; }
         }
@@ -11413,6 +11432,8 @@ function _collectNewFace() {
     
 
     class LonShaMemoryPlugin {
+        get _genSeq() { return this.engine?._genSeq || 0; }
+        set _genSeq(n) { this.engine._genSeq = n; }
     /* [v3.484.0] 三个新方法落在**插件类**里，不放模块级：
      *   它们要读 `this._lastCacheSafeSegments` / `this._lastMemoryMirror`，
      *   而诊断行按 `engine._xxx` 取读数 —— 状态必须活在引擎实例上。 */
@@ -11516,9 +11537,9 @@ function _collectNewFace() {
         try {
             const o = Object.assign({}, opts || {});
             /* prevBlocks 只由本方法自己接上一轮的（不许调用方伪造，否则 rewrites 可以被抹平）。 */
-            if (!o.prevBlocks && Array.isArray(this._lastFrozenArchiveBlocks)) {
-                o.prevBlocks = this._lastFrozenArchiveBlocks;
-            }
+            o.prevBlocks = Array.isArray(this._lastFrozenArchiveBlocks)
+                ? this._lastFrozenArchiveBlocks
+                : [];
             const planned = lib.plan(items, o);
             this._lastFrozenArchiveBlocks = planned.blocks;
             this._lastFrozenArchive = {
@@ -12681,7 +12702,21 @@ function _collectNewFace() {
                         } catch (e) { errLog(e, 'events.CHAT_CHANGED自愈清理'); }
                         try {
                             const chatId = this.engine.getCurrentChatId();
-                            if (chatId) await this.engine.storage.load(chatId);
+                            if (chatId) {
+                                const c = window.SillyTavern?.getContext?.(), e = this.engine;
+                                const identity = JSON.stringify([c?.groupId ?? null,c?.characters?.[c.characterId]?.avatar ?? null,chatId]);
+                                const changed = e._runtimeChatIdentity ? e._runtimeChatIdentity !== identity :
+                                    !!e._loadedChatId && e._loadedChatId !== chatId;
+                                if (changed && c?.chatId === chatId && c.chatMetadata && !c.chatMetadata.extensions?.[e.storage.STORAGE_KEY]) {
+                                    e._bumpEpoch('empty-chat-switch');
+                                    const clear = e.clearRuntimeMemory();
+                                    if (!clear?.ok) console.warn(`[${PLUGIN_NAME}] 新聊天运行内存未完全清理`,clear?.failed);
+                                    e._loadedChatId = null; e._playerLoadedMeta = null; e._playerSummary = null;
+                                    e.storage._confirmed = null;
+                                }
+                                e._runtimeChatIdentity = identity;
+                                await e.storage.load(chatId);
+                            }
                         } catch (err) {
                             console.error(`[${PLUGIN_NAME}] 对话切换加载失败:`, err);
                         }
@@ -13174,13 +13209,14 @@ function _collectNewFace() {
             const myGen = (plugin.engine._genSeq = (plugin.engine._genSeq || 0) + 1);
             const injection = await plugin.engine.onBeforeGeneration();
             try { plugin.engine._injectionClose(myGen); } catch (e) { errLog(e, 'DF5.interceptor注入收尾'); }
+            if (myGen !== plugin.engine._genSeq) return chat;
             // [v3.2] DF6: 空召回=显式清除；卷摘要独立刷新
             const okInj = writeInjectSlot('lonsha_memory', injection || '', Math.min(2, Math.max(0, numOr(plugin.engine.config.config.injectionDepth, 0))));   // [v3.156] D0=0 合法
             if (okInj) {
                 try { writeInjectSlot('lonsha_memory_history', plugin.engine.buildVolumeInjection() || '', 9999); } catch (e) { errLog(e, 'DF6.interceptor卷摘要'); }
             } else if (injection && Array.isArray(chat) && chat.length > 0 && chat[0]) {
                 // 降级：注入到 system 消息尾部（仅通道不可用且有内容时）
-                chat[0].mes = (chat[0].mes || '') + injection;
+                chat[0].mes = (chat[0].mes || '') + (window.LonShaPlayerContinuity?.project(window.SillyTavern?.getContext?.(), injection) ?? injection);
             }
         } catch (err) {
             console.error(`[${PLUGIN_NAME}] 记忆注入失败:`, err);

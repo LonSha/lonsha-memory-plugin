@@ -235,7 +235,10 @@ test('14. observe 吃四种容器形态', () => {
 test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记', () => {
   const man = JSON.parse(read('manifest.json'));
   assert.equal(man.extra_js.includes('vector-backend-ladder.js'), true, '未登记进 manifest.extra_js');
-  assert.equal(man.extra_js.length, 465, 'extra_js 应为 465（本版 +1）');
+  assert.equal(man.extra_js.length, 467, '465 个原模块及两个玩家模块');
+  const core = man.extra_js.indexOf('player-continuity.js');
+  assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
+  assert.equal(new Set(man.extra_js).size, man.extra_js.length);
   const reg = read('optional-engine-registry.js');
   assert.equal(reg.includes("['VectorBackendLadder', 'vector-backend-ladder.js']"), true, '可选引擎台账里没有它 = 宿主装不上');
   const idx = read('index.js');

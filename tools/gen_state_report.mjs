@@ -194,12 +194,13 @@ if (isMain) {
     try { onDisk = JSON.parse(fs.readFileSync(dest, 'utf8')); } catch (_e) { onDisk = null; }
     if (!onDisk) { console.error('[state-report] 落盘报告不在场 → 先跑 --write'); process.exit(2); }
     const drift = [];
-    const cmp = (p, a, b) => { if (a !== null && a !== undefined && b !== a) drift.push(`${p}: 报告=${b} 磁盘=${a}`); };
-    cmp(out.version, null, onDisk.version);
-    cmp(out.gates.test_files, null, onDisk.gates.test_files);
-    cmp(out.gates.audit_gated, null, onDisk.gates.audit_gated);
-    cmp(out.loading.extra_js, null, onDisk.loading.extra_js);
-    cmp(out.digest.per_file.index_js, null, onDisk.digest.per_file.index_js);
+    const cmp = (p, a, b) => { if (b !== a) drift.push(`${p}: 报告=${b} 磁盘=${a}`); };
+    cmp("version", out.version, onDisk.version);
+    cmp("test_files", out.gates.test_files, onDisk.gates?.test_files);
+    cmp("audit_gated", out.gates.audit_gated, onDisk.gates?.audit_gated);
+    cmp("extra_js", out.loading.extra_js, onDisk.loading?.extra_js);
+    for (const key of new Set([...Object.keys(out.digest.per_file), ...Object.keys(onDisk.digest?.per_file || {})]))
+      cmp(key, out.digest.per_file[key], onDisk.digest?.per_file?.[key]);
     if (drift.length) {
       console.error('[state-report] 状态报告与磁盘漂移（重跑 --write）：\n  ' + drift.join('\n  '));
       process.exit(1);
