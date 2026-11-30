@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-11-27T05:40:49.823Z",
-  "extra_js_count": 465,
-  "host_injected_count": 262,
-  "total_modules": 466,
+  "generated_at": "2026-11-30T17:46:00.733Z",
+  "extra_js_count": 467,
+  "host_injected_count": 264,
+  "total_modules": 468,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 466,
+  "active_count": 468,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -3347,6 +3347,25 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "evidence-coread-recommend.js": {
+      "module": "evidence-coread-recommend.js",
+      "surface": [
+        "evidence-coread-recommend"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "evidence-query.js": {
       "module": "evidence-query.js",
@@ -7016,6 +7035,30 @@
           "file": "index.js",
           "count": 4,
           "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "money-ledger-write-gate.js": {
+      "module": "money-ledger-write-gate.js",
+      "surface": [
+        "money-ledger-write-gate"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "engine-execution-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []

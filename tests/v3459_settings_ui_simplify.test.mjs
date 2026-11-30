@@ -75,7 +75,11 @@ test('学术参数默认折叠、开箱即用文案在场、控件契约零丢�
      *   这三个键不是装饰 —— 每一个都被 engine-recall.js 真读（v3161 的[1]「每个声明键都必须可设置」
      *   要求它们有控件或白名单位，否则翻红）。故钉数随真功能面重绑，非放宽：
      *   断言仍钉死总数，未来任何无对应判据的增删仍会当场翻红。 */
-    assert.equal((body.match(/\bck\('/g) || []).length, 134, '复选框控件数不得变化');
+    /* [v3.489.0 重绑 134→135] 新增 `coreadRecommendEnabled`（证据共读推荐）的开关。
+     *   它不是装饰：`index.js` 的 `noteEvidenceView` / `evidenceCoreadRecommend` 真读这个键
+     *   （关掉即不学也不提示），v3160/v3161 要求每个声明键都有控件或白名单位。故钉数随真功能面重绑，
+     *   非放宽：断言仍钉死总数，未来任何无对应判据的增删仍会当场翻红。 */
+    assert.equal((body.match(/\bck\('/g) || []).length, 135, '复选框控件数不得变化');
     /* [v3.467.0 重绑 82→83] 新增 gameplayPreset 的 data-cfg-text 控件（可达性补全，
  *   v3160/v3161/v34355 三红同源修复的 UI 落点）。钉数随真功能面重绑，非放宽：
  *   断言仍钉死总数，未来任何无对应判据的增删仍会当场翻红。 */
@@ -86,7 +90,10 @@ test('学术参数默认折叠、开箱即用文案在场、控件契约零丢�
  *   `memory-config.js` 声明 `lonshaRules: ''` + 本处 textarea，并同步登记
  *   `config-effect-policy.json`（effect_at=next-turn，规则在下一轮生成前编译）。
  *   钉数仍钉死总数：未来任何没有对应判据的增删依旧当场翻红。 */
-assert.equal((body.match(/data-cfg(?:-num|-text)?="/g) || []).length, 84, '文本/滑块控件数不得变化');
+/* [v3.489.0 重绑 84→85] 新增 `moneyWriteGateMode` 的 data-cfg-text 下拉（钱财写入门禁三档）。
+ *   该键被 engine-execution-pipeline.js 的 money_changes 分支真读（缺省 shadow），
+ *   故控件是可达性补全而不是装饰；钉数随真功能面重绑，未来增删仍会当场翻红。 */
+assert.equal((body.match(/data-cfg(?:-num|-text)?="/g) || []).length, 85, '文本/滑块控件数不得变化');
     /* [v3.472.0 重绑·扫描面] 修前只扫 body 模板，而 v3.472.0 把「保存并继续」从 body 末尾
      *   移到了 makeSheet 的 footerHTML（底栏常驻，用户不用滚过几屏才找到它 —— 这正是本档
      *   T1 自述要治的那条）。控件没少，只是搬到了同属面板骨架的另一段模板。

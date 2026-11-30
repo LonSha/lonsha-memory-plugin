@@ -7,7 +7,7 @@
     "css": "css/style.css",
     "author": "LonSha",
     "license": "MIT",
-    "version": "3.488.0",
+    "version": "3.489.0",
     "homePage": "https://github.com/LonSha/lonsha-memory-plugin",
     "auto_update": false,
     "minimum_client_version": "1.12.0",
@@ -476,7 +476,9 @@
         "failure-class-cooldown.js",
         "recall-final-score.js",
         "frozen-archive-blocks.js",
-        "vector-backend-ladder.js"
+        "vector-backend-ladder.js",
+        "money-ledger-write-gate.js",
+        "evidence-coread-recommend.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

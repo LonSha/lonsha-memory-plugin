@@ -82,7 +82,7 @@ let clearApiCooldowns = function clearApiCooldowns() {
 
     /* ── 二、逐字副本：宿主常量（注了也是同一串字符，故不进注入面） ── */
 const PLUGIN_NAME = 'LonSha记忆引擎';
-let VERSION = '3.488.0';   // [留痕] 必须 let：bindDeps 可换（const 会 TypeError，宿主 catch 吞掉并中断整轮注入）
+let VERSION = '3.489.0';   // [留痕] 必须 let：bindDeps 可换（const 会 TypeError，宿主 catch 吞掉并中断整轮注入）
 const _FACTS_PROMPT_ANCHOR_OLD = '"visibility": "observable"}]}';
 const _FACTS_PROMPT_ANCHOR_NEW = '"visibility": "observable"}], "facts": [{"subject": "主语", "predicate": "谓词", "value": "取值", "type": "九类型名之一"}]}';
 const _FACTS_PROMPT_IDEMPOTENT = '"facts": [{"subject"';
@@ -348,6 +348,14 @@ tempo 语义：buildup=铺垫蓄力，mixed=松紧交替，surge=高压密集，
             timeChangeMaxCandidates: 5,
             maxMoneyDelta: 0,               // [v3.128] 钱财账本覆盖式改值的单笔最大幅度（anima zod delta clamp；0=关闭校验，建议如 10000）
             moneyLedgerEnabled: true,        // [v3.47] 钱财账本（hcdiary）；[v3.128] 补默认值使 UI 开关状态与实际行为一致
+            /* [v3.489.0] 钱财账本「写入门禁」档位（money-ledger-write-gate.js）。
+             *   shadow=默认：只记「本会拦下」的回执，照旧落笔（先看误报率）；
+             *   enforce=拦下凭据不足的写入（计划句 / 无凭据 / 同楼重复）；
+             *   off=完全不介入（逐字节回退 v3.488 行为）。 */
+            moneyWriteGateMode: 'shadow',
+            /* [v3.489.0] 证据「共读推荐」开关（evidence-coread-recommend.js）。
+             *   只影响记忆控制中心的「接着常查」提示，不参与事实判断、不改召回权重。 */
+            coreadRecommendEnabled: true,
             // [v3.154] 台账写入侧校验（anima zod 式）：LLM 提取项 / 携带包条目入账前逐项校验+归一
             ledgerWriteValidationEnabled: true,
             ledgerWriteValidationDebug: false,   // 拦截/归一明细进 console（排障用）
@@ -730,6 +738,9 @@ tempo 语义：buildup=铺垫蓄力，mixed=松紧交替，surge=高压密集，
                 'termLexiconEnabled', 'termLexiconMax', 'bm25LexiconNormalizeEnabled', 'statusAwareQuotaEnabled',
                 'swipeAwareRecallEnabled', 'ledgerAwareQuotaEnabled',
                 'ledgerWriteValidationEnabled', 'ledgerWriteValidationDebug', 'ledgerViolationLogMax',
+                // [v3.489.0] 钱财写入门禁档位与共读推荐开关进卡白名单：两者都由卡题材决定
+                //   （硬核经济题材才需要 enforce；侦探/核对题材才需要共读提示），且无密钥、非全局资产。
+                'moneyWriteGateMode', 'coreadRecommendEnabled',
                 'volumeRetention', 'historicalRetention',
                 'floorLedgerRetention', 'floorLedgerEvictionDebug',
                 // [v3.160] 归档节奏三键：此前只被引擎内部回退值兜着，卡作者无法按卡调节奏

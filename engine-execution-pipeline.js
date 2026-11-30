@@ -79,6 +79,14 @@
         if (typeof _deps._crosslinkLib === 'function') return _deps._crosslinkLib();
         return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaCrosslink : null), 'crosslink.js');
     }
+    /* [v3.489.0] 钱财账本写入门禁取库口（`money-ledger-write-gate.js`）。
+     *   为什么要在**这里**取而不是在宿主取：门禁的判定对象是「本轮提取出的
+     *   money_changes 与承托它的楼层文本」，这两样只在本函数内同时在场。
+     *   模块缺席 ⇒ 返回 null，调用方按「门禁不介入」走（= 旧行为），
+     *   并在 op-log 里标明 gate-absent，不把「没装上」读成「都通过了」。 */
+    function _moneyGateLib() {
+        return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaMoneyLedgerWriteGate : null), 'money-ledger-write-gate.js');
+    }
 
     function errLog(err, tag) {
         if (typeof _deps.errLog === 'function') return _deps.errLog(err, tag);
@@ -748,9 +756,44 @@
                 if (this.config.config.moneyLedgerEnabled !== false && Array.isArray(extracted?.money_changes) && extracted.money_changes.length) {
                     try {
                         const sd = this.getLatestStoryDate();
+                        /* [v3.489.0] 写入门禁：先判「这笔有没有凭据」，再决定落不落笔。
+                         *   default=moneyWriteGateMode 为 'shadow' ⇒ 只记 would-block、**照旧落笔**；
+                         *   看够误报率后可在设置里切 'enforce' ⇒ hold 的写入被拦下。
+                         *   ★ 这里**不生成第二份账**：回执只是「这次为什么没写」的可追溯读数，
+                         *     余额与流水仍只有 moneyLedger 一处真源。 */
+                        const _gate = _moneyGateLib();
+                        const _gateMode = String(this.config.config.moneyWriteGateMode || 'shadow');
+                        let _gateState = null;
+                        if (_gate && typeof _gate.hydrate === 'function') {
+                            _gateState = _gate.hydrate(this._moneyWriteGateState);
+                            this._moneyWriteGateState = _gateState;
+                        }
+                        const _gateText = String(_rawForSynopsis || message.mes || '');
+                        const _gateBlocked = [];
                         for (const mc of extracted.money_changes) {
                             const nm = String(mc?.character || '').trim();
                             if (!nm) continue;
+                            /* 门禁只对**本笔**裁决；`apply=false` 即不落笔，其余一律原样走旧路径。 */
+                            let _dec = null;
+                            if (_gate && _gateState) {
+                                try {
+                                    _dec = _gate.adjudicate(mc, {
+                                        floor: floor, text: _gateText, mode: _gateMode,
+                                        state: _gateState, epoch: (Number(this._mutationEpoch) || 0)
+                                    });
+                                    _gate.noteDecision(_gateState, {
+                                        floor: floor, character: nm, kind: _dec.kind,
+                                        decision: _dec.decision, why: _dec.why, key: _dec.key,
+                                        mode: _dec.mode, epoch: (Number(this._mutationEpoch) || 0),
+                                        delta: (mc.delta == null ? null : (Number(mc.delta) || 0)),
+                                        value: (mc.value == null ? null : (Number(mc.value) || 0))
+                                    }, 200);
+                                } catch (e) { errLog(e, 'ledger.gate'); _dec = null; }
+                            }
+                            if (_dec && _dec.apply === false) {
+                                _gateBlocked.push({ character: nm, kind: _dec.kind, why: _dec.why, decision: _dec.decision });
+                                continue;   // 被拦：不落笔（enforce）/ 或已被去重
+                            }
                             if (mc.value !== null && mc.value !== undefined && mc.value !== '') {
                                 // [v3.128] anima zod 式台账校验：覆盖式改值幅度超上限则 clamp 到 旧值±上限（防 LLM 幻觉一键暴富/清零家产）
                                 let next = Number(mc.value) || 0;
@@ -766,6 +809,13 @@
                             } else if (mc.delta) {
                                 this.moneyLedger.addDelta(nm, Number(mc.delta) || 0, mc.reason || '', floor, sd);
                             }
+                        }
+                        if (_gateBlocked.length) {
+                            /* 被拦的写入必须**具名可见**：只加一个「拦了 N 笔」的计数，
+                             *   用户永远不知道被拦的是谁的哪一笔、凭据缺在哪。 */
+                            this.opLog?.log('money', 'gate-hold', `${_gateBlocked.length} blocked`, floor,
+                                _gateBlocked.map(x => `${x.character}:${x.kind}`).join(',').slice(0, 80));
+                            if (this.config.config.debugMode) console.warn(`[${PLUGIN_NAME}] 💰 钱财写入被门禁拦下 ${_gateBlocked.length} 笔（模式 ${_gateMode}）`);
                         }
                         if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] 钱财账本更新 ${extracted.money_changes.length} 项`);
                         // [v3.58] P20: op-log 钱财埋点

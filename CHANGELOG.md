@@ -1,3 +1,39 @@
+## v3.489.0
+**缝合 Horon 的三条写入侧/提示侧机制（P0/P1/P2）。只搬机制、独立重写，未复制实现代码。**
+Horon 为 Apache-2.0 + `NOTICE`，本仓 MIT；本轮取的是「做法」不是「代码」，故不触发署名义务。
+### 三条机制
+| # | 机制 | 本仓此前的真缺口 | 本版处置 |
+|---|---|---|---|
+| P0 | 钱财账本写入门禁 | `engine-execution-pipeline.js` 的 `money_changes` 分支**无条件** `setMoney`/`addDelta`，`maxMoneyDelta` 只做幅度 clamp —— 「我打算给阿明 100 元」与「我已经付了 100 元」在账上没法区分 | 新写 `money-ledger-write-gate.js`（228 行） |
+| P1 | 失效事件抑制 | 楼层回滚 / 切聊后，旧回执仍留在内存里，重提取可能被误判重复而不入账 | 两处挂点：`rollbackFloor` 的 `_bumpEpoch` **之后**、`CHAT_CHANGED` 处理器 |
+| P2 | 证据共读推荐 | 「看详情」是唯一显式兴趣信号，但看完就丢，下一条没有任何「接着常查」的提示 | 新写 `evidence-coread-recommend.js`（188 行） |
+### P0：三态分类 + 双字段裁决（默认影子，不改旧行为）
+- `classifyClaim` 分三态：`confirmed_fact` / `conditional_proposal` / `model_draft`；完成体与计划标记同现时记 `mixed` 并**按完成体判**（保守方向：宁可放过一句「其实已经付了」）。
+- `adjudicate` 同时返回 `apply`（是否真落笔）与 `decision`（`write`/`would-block`/`block`/`duplicate`）——**必须分开读**：影子模式下 `apply=true` 而 `decision='would-block'`，合成一个布尔就再也查不出误报率。
+- `claimKey` = 楼层 + 归一化角色名 + 金额 + 理由前 24 字。把 reason 纳入是刻意的：否则「定金 100 + 尾款 100」会被当成同一笔吞掉。
+- 接线位置在 `setMoney`/`addDelta` **之前**，`apply===false` 时 `continue` 并计入 `_gateBlocked`，循环后 `opLog.log('money','gate-hold',...)` 具名到「角色:类别」。幅度 clamp 逻辑一字未动 —— 两条闸门判据不同、不互相顶替。
+- 门禁模块缺席 ⇒ 走旧路径，不静默拦、不炸（装错版本不至于静默丢记忆）。
+### P1：作废要连去重键一起删
+- `purgeFromFloor(state, floor)` 清该楼层及以上的回执**并 `delete` 对应 `keys[claimKey]`**；漏这一步，重提取会被判 duplicate 而不入账。
+- 顺序被测试显式断言：`purge > bump`（先抬代际再清，否则新代际的读数会把旧回执算回来）。
+### P2：只学显式点击，只进提示条
+- `recordView` 硬性要求 `source === 'explicit'`；`batch`/`render`/`auto` 一律 `{learned:false, skipped:'non-explicit:xxx'}` 且不写 `pairs`。同一 ref 连点记 `same-ref`，不记先后。
+- 推荐先出精确后继（A→B）再出同类互推，每条带中文 `why`；**不产出百分比/置信度**（判据用正则 `percent|confidence|probab` 反向守卫）。
+- 半衰期 7 天、最多 400 对；唯一记录点是 `settings-ui.js` 的 `row.detail`（用户显式点击），另有反向守卫断言 `engine-evidence-center.js` 全文不得出现 `noteEvidenceView` —— 防后来者把它挪进渲染面。
+### 取舍：不新增存档顶层键
+`ARCHIVE_TOP_LEVEL_KEYS` 是冻结契约（v3139 强制 `collectExport` 键集与清单相等）。门禁与共读状态**只存宿主内存**（`_moneyWriteGateState` / `_coreadState`），代价是跨会话不持久；`index.js` 注释写明「跨会话持久化留给将来的显式迁移」。这是本版最需要记账的一处：宁可少一个功能面，也不动存档契约。
+### 配置与台账
+- 新增两键：`moneyWriteGateMode`（`off`/`shadow`/`enforce`，默认 `shadow`）、`coreadRecommendEnabled`（默认 `true`）。同步 `memory-config.js` 默认块、`config-effect-policy.json` 的 `effect_at`、`settings-ui.js` 的控件、`CARD_CFG_KEYS` 白名单，再跑 `tools/gen_config_effect_registry.mjs` 重生成登记面（`uiCollectors: 224`）。
+- 曾短暂加过 `moneyWriteGateReceiptMax`，为缩小配置键面主动删除，管线里改传常量 `200`。
+- `manifest.extra_js` 465→467；重跑 `gen_module_consumption_ledger.mjs`（467/468、`zero_consumption_count: 0`、`load_surface_only_count: 0`）与 `gen_extra_js_seam_ledger.mjs`（`orphan: 0`）—— 证明两个新模块真被业务消费，不是只登记。
+### 判据
+`tests/v3489_ledger_gate_and_coread.test.mjs`（24 条，内核 + 接线顺序 + 反向守卫）与 `tests/v3489_ledger_gate_pipeline_e2e.test.mjs`（10 条，真管线 + 假引擎读**结果**）共 34 条。端到端一档存在的理由是：顺序对**不等于**行为对 —— 把 `adjudicate` 写进 `if` 里却忘 `continue`、或把 mode 读成恒定值，静态判据都看不出来。
+### 全量收口与顺手修掉的两处「把路径当常量」
+全量 `TEST_SUMMARY_JSON=<path> node tests/run.mjs --audit --jobs 1 --audit-jobs 2` ⇒ **642/642 文件 · 6571 断言 · 0 失败 · 审计 76/76**；读数由 `tools/_rebind_doc_readings.py` / `tools/_rebind_test_cost.py` 消费结构化摘要零手抄重绑（`doc_readings` 642 / 6571 / 76/76，`test_cost_readings` scope.full=true wall=1994.5s）。
+同版修掉两处**同族缺陷**（都是把「当年那份工作副本的路径」写成常量）：`tools/rebind_host_beast_v3488.mjs` 的 `ROOT` 写死 `/home/user/lmp-fresh`；`tools/_rebind_test_cost.py` 的 `ROOT` 写死 `/home/user/lonsha-memory-plugin`（本仓副本都叫 `*-fresh` ⇒ 「读本仓摘要、往不存在的目录写」，报错形态还是 `FileNotFoundError`，看着像环境缺文件，实际是路径被当常量了）。两处都改成**按脚本自身位置推导**。
+### 未做
+真机 ST 上切 `enforce` 观察误报率未执行；跨会话持久化未做（见上）。按边界如实保留。
+
 ## v3.488.0
 **缝合「光域·镜忆」的五条增量（先逐条实测本仓现状，只做真缺口）。**
 

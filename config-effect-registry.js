@@ -131,6 +131,8 @@
         "timeChangeMaxCandidates": "immediate",
         "maxMoneyDelta": "immediate",
         "moneyLedgerEnabled": "immediate",
+        "moneyWriteGateMode": "immediate",
+        "coreadRecommendEnabled": "immediate",
         "ledgerWriteValidationEnabled": "immediate",
         "ledgerWriteValidationDebug": "immediate",
         "ledgerViolationLogMax": "immediate",

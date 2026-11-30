@@ -1,17 +1,17 @@
 {
   "schema": "state-report@1",
   "generated_by": "tools/gen_state_report.mjs",
-  "version": "3.488.0",
+  "version": "3.489.0",
   "version_sources": {
-    "manifest": "3.488.0",
-    "package": "3.488.0",
-    "index_const": "3.488.0"
+    "manifest": "3.489.0",
+    "package": "3.489.0",
+    "index_const": "3.489.0"
   },
   "version_same": true,
-  "human_index_version": "3.488.0",
+  "human_index_version": "3.489.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 465,
+    "extra_js": 467,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -477,13 +477,15 @@
       "failure-class-cooldown.js",
       "recall-final-score.js",
       "frozen-archive-blocks.js",
-      "vector-backend-ladder.js"
+      "vector-backend-ladder.js",
+      "money-ledger-write-gate.js",
+      "evidence-coread-recommend.js"
     ],
-    "root_js": 478,
+    "root_js": 480,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 640,
+    "test_files": 642,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
@@ -1018,6 +1020,8 @@
       "v3487_archive_identity_and_unique_hit.test.mjs",
       "v3488_failure_ladder_final_score_frozen.test.mjs",
       "v3488_vector_backend_ladder.test.mjs",
+      "v3489_ledger_gate_and_coread.test.mjs",
+      "v3489_ledger_gate_pipeline_e2e.test.mjs",
       "v3490_condition_patch.test.mjs",
       "v3500_m5_batch.test.mjs",
       "v350_backfill.test.mjs",
@@ -1162,9 +1166,9 @@
   },
   "full_run": {
     "status": "registered",
-    "registered_at": "3.488.0",
-    "tests_total": 640,
-    "assertions": 6536,
+    "registered_at": "3.489.0",
+    "tests_total": 642,
+    "assertions": 6571,
     "audit": "76/76",
     "reason": "登记版本与当前版本同源（登记的是**最近一次全量实跑**的读数，不是本次现跑）"
   },
@@ -1185,15 +1189,15 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "55bfa1c6de84",
-      "package.json": "5484b3d30e6c",
-      "index.js": "128c0d9bdb69",
+      "manifest.json": "94db91721c42",
+      "package.json": "623ae399281b",
+      "index.js": "9e0c704aa872",
       "update-log.json": null,
-      "README.md": "895092a7518b",
-      "PLAN.md": "7e130d93f135",
-      "CHANGELOG.md": "cf15963768a4",
-      "TODO.md": "b096e6f6b8e3",
-      "tests/audit/doc_readings.json": "989d417d0132"
+      "README.md": "0dfd49f41c2b",
+      "PLAN.md": "a0a0c9a0f564",
+      "CHANGELOG.md": "0f705eec219d",
+      "TODO.md": "943fcdb1ab11",
+      "tests/audit/doc_readings.json": "88d14cd809a6"
     }
   },
   "unknown": [],

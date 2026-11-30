@@ -97,6 +97,8 @@
     "timeChangeDrivenInjection": "immediate",
     "timeChangeMaxCandidates": "immediate",
     "maxMoneyDelta": "immediate",
+    "moneyWriteGateMode": "immediate",
+    "coreadRecommendEnabled": "immediate",
     "moneyLedgerEnabled": "immediate",
     "ledgerWriteValidationEnabled": "immediate",
     "ledgerWriteValidationDebug": "immediate",

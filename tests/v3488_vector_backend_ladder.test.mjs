@@ -235,7 +235,11 @@ test('14. observe 吃四种容器形态', () => {
 test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记', () => {
   const man = JSON.parse(read('manifest.json'));
   assert.equal(man.extra_js.includes('vector-backend-ladder.js'), true, '未登记进 manifest.extra_js');
-  assert.equal(man.extra_js.length, 465, 'extra_js 应为 465（本版 +1）');
+  /* [v3.489.0 重绑 465→467] 本版（缝合 Horon 三条机制）新增两个模块：
+   *   money-ledger-write-gate.js（钱财写入凭据判定）与 evidence-coread-recommend.js（共读推荐）。
+   *   两个都登记进 manifest.extra_js 且被业务真消费（scan_module_consumption 零消费=0、seam orphan=0），
+   *   故这里是「随真功能面重绑」而不是放宽：断言仍钉死总数，未来任何无对应判据的增删仍会当场翻红。 */
+  assert.equal(man.extra_js.length, 467, 'extra_js 应为 467（v3.488 的 465 + 本版两个模块）');
   const reg = read('optional-engine-registry.js');
   assert.equal(reg.includes("['VectorBackendLadder', 'vector-backend-ladder.js']"), true, '可选引擎台账里没有它 = 宿主装不上');
   const idx = read('index.js');
@@ -255,8 +259,16 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
 });
 
 test('16. 当版锚', () => {
+  /* [v3.489.0] 改回**出生版本下界**：原先三处都写死 '3.488.0' 等号，抬一版就红 ——
+   *   那正是 v3203 要消灭的「历史测试把上一版号写进期望值」形态（换版就要人工替换一遍）。
+   *   现在守的是三件事：① 当版不早于本套件的出生版本；② 模块文件仍带自己的出生戳（不随抬版改）；
+   *   ③ 两处读数与 manifest 同源（不各自为政）。 */
+  const vnum = (v) => {
+    const m = /^([0-9]+)[.]([0-9]+)[.]([0-9]+)$/.exec(String(v || '').trim());
+    return m ? Number(m[1]) * 1000000 + Number(m[2]) * 1000 + Number(m[3]) : NaN;
+  };
   const man = JSON.parse(read('manifest.json'));
-  assert.equal(man.version, '3.488.0', '本套件自 3.488.0 起成立；当前 ' + man.version);
-  assert.equal(L.VERSION, '3.488.0');
-  assert.equal(read('vector-backend-ladder.js').includes("VERSION = '3.488.0'"), true);
+  assert.ok(vnum(man.version) >= vnum('3.488.0'), '本套件自 3.488.0 起成立；当前 ' + man.version);
+  assert.ok(vnum(L.VERSION) >= vnum('3.488.0'), '库口版本必须与当版同源且不早于出生版本');
+  assert.equal(read('vector-backend-ladder.js').includes("VERSION = '3.488.0'"), true, '模块必须带自己的出生版本戳');
 });

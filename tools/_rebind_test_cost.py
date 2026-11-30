@@ -25,7 +25,12 @@ from pathlib import Path
 
 # 根可改（同姊妹工具 _rebind_doc_readings.py 口径）：判据套件靠它在不碰真仓的前提下
 # 验本工具的 fail-closed —— 否则「拒绝落盘」这件事本身就无从安全测试。
-ROOT = Path(os.environ.get('LONSHA_AUDIT_ROOT') or '/home/user/lonsha-memory-plugin')
+# [v3.489.0] 默认根改成**按本文件位置推导**（脚本住在 <repo>/tools/ 下）。
+#   修前写死 '/home/user/lonsha-memory-plugin'：那只是当年那份工作副本的名字，
+#   换目录跑（本仓所有副本都叫 *-fresh）就成「读本仓摘要、往另一个目录写读数」，
+#   报错形态还是 FileNotFoundError —— 看着像环境缺文件，实际是把路径当常量了。
+#   同族病本版已修过一次（tools/rebind_host_beast_v3488.mjs 的 ROOT 写死 /home/user/lmp-fresh）。
+ROOT = Path(os.environ.get('LONSHA_AUDIT_ROOT') or Path(__file__).resolve().parent.parent)
 OUT = ROOT / 'tests' / 'audit' / 'test_cost_readings.json'
 
 

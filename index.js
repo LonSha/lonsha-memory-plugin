@@ -1,7 +1,7 @@
 (function() {
     'use strict';
     const PLUGIN_NAME = 'LonSha记忆引擎';
-    const VERSION = '3.488.0';
+    const VERSION = '3.489.0';
     // [v3.165] 事件接线的注册点总数（单一真源）。
     //   此前这个数字在两处独立硬编码（失败哨兵 expected=7 与 selfCheck 文案），
     //   加一个注册点必须记得同时改两处；漏一处就出现「哨兵以为该有 7 个、实际注册了 8 个」
@@ -7324,6 +7324,11 @@ function relativeTimeLabel(eventTime, nowTime) {
                     return 0;
                 }
                 this._bumpEpoch('rollback-floor-' + floor);   // [v3.145] CP-L6: 回滚即变更，作废在飞提取
+                /* [v3.489.0] P1 失效事件抑制：该楼层及以上的「写入回执/候选」随本楼回滚一起作废。
+                 *   为什么必须在这里而不是只在面板里隐藏：面板隐藏只改显示，回执本身仍留在内存里，
+                 *   下一次「重提取 + 采纳」就能把它复活成一条迟到结果 —— 那是旧依据盖新事实。
+                 *   放在 _bumpEpoch **之后**：epoch 先推进，随后被作废的回执已不可能再被当成当代候选。 */
+                try { this.moneyWriteGatePurgeFromFloor(floor); } catch (e) { errLog(e, 'rollbackFloor.moneyGatePurge'); }
                 // 回滚节点（该楼新增的图谱节点）
                 // [v3.6] 升级: ① character 节点长寿命——删前检查后续摘要是否仍提及该角色，提及则保留；
                 //          ② 删完统一 rebuildNameIndex（原实现只 clear 不重建，名称查询全失效）
@@ -8538,6 +8543,23 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
         memoryCenterSheet(face) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterSheet(this, face) : this._evidenceCenterAbsent("memoryCenterSheet"); }
         memoryCenterDescribe() { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterDescribe(this) : this._evidenceCenterAbsent("memoryCenterDescribe"); }
         memoryCenterLine() { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterLine(this) : this._evidenceCenterAbsent("memoryCenterLine"); }
+        /* [v3.489.0] 钱财账本写入门禁 / 证据共读推荐 的宿主出口。两个内核都是纯函数，**状态由宿主拿着**
+         *   （`_moneyWriteGateState` / `_coreadState`）；刻意不新增存档顶层键：`ARCHIVE_TOP_LEVEL_KEYS` 是
+         *   冻结契约（v3139 强制键集相等），而这两件产物的价值都在**本次会话的可追溯性**上，落盘收益远小于
+         *   契约风险。跨会话持久化留给将来的显式迁移。 */
+        _moneyGateLib() { return _moduleLib(() => window.LonShaMoneyLedgerWriteGate, 'money-ledger-write-gate.js'); }
+        _coreadLib() { return _moduleLib(() => window.LonShaEvidenceCoreadRecommend, 'evidence-coread-recommend.js'); }
+        moneyWriteGateState() { const G = this._moneyGateLib(); this._moneyWriteGateState = G && typeof G.hydrate === 'function' ? G.hydrate(this._moneyWriteGateState) : null; return this._moneyWriteGateState; }
+        moneyWriteGateDescribe() { const G = this._moneyGateLib(); if (!G) return { available: false, reason: 'module-absent' }; return Object.assign({ available: true, mode: String(this.config?.config?.moneyWriteGateMode || 'shadow') }, G.describe(this._moneyWriteGateState, (Number(this._mutationEpoch) || 0))); }
+        /** 楼层失效（回滚/编辑/重抽/删楼）⇒ 该楼层及以上的旧回执作废，不可再被采纳。 */
+        moneyWriteGatePurgeFromFloor(floor) { const G = this._moneyGateLib(); if (!G || !this._moneyWriteGateState) return { purged: 0, why: 'no-gate-state' }; try { return G.purgeFromFloor(this._moneyWriteGateState, floor); } catch (e) { errLog(e, 'moneyGate.purgeFromFloor'); return { purged: 0, why: 'thrown' }; } }
+        /** 切聊 ⇒ 整本作废（跨会话候选不可采纳）。 */
+        moneyWriteGatePurgeAll() { const G = this._moneyGateLib(); if (!G || !this._moneyWriteGateState) return { purged: 0, why: 'no-gate-state' }; try { return G.purgeAll(this._moneyWriteGateState); } catch (e) { errLog(e, 'moneyGate.purgeAll'); return { purged: 0, why: 'thrown' }; } }
+        /** 记忆控制中心「点开详情」这一**显式动作**的唯一记录口（批次/渲染/自动召回不得走这里）。 */
+        noteEvidenceView(ref, source) { const C = this._coreadLib(); if (!C) return { learned: false, skipped: 'module-absent' }; if (this.config?.config?.coreadRecommendEnabled === false) return { learned: false, skipped: 'disabled' }; this._coreadState = C.hydrate(this._coreadState); try { return C.recordView(this._coreadState, { ref: ref, source: String(source || 'explicit') }); } catch (e) { errLog(e, 'coread.recordView'); return { learned: false, skipped: 'thrown' }; } }
+        /** 「接着查什么」。只给界面提示：不改事实可信度、不改召回权重、不自动注入。 */
+        evidenceCoreadRecommend(ref, opts) { const C = this._coreadLib(); if (!C) return { from: String(ref || ''), picks: [], available: false }; if (this.config?.config?.coreadRecommendEnabled === false) return { from: String(ref || ''), picks: [], available: false, reason: 'disabled' }; this._coreadState = C.hydrate(this._coreadState); try { const r = C.recommend(this._coreadState, ref, Object.assign({ limit: 3 }, opts || {})); return { from: r.from, picks: r.picks, available: true }; } catch (e) { errLog(e, 'coread.recommend'); return { from: String(ref || ''), picks: [], available: false }; } }
+        evidenceCoreadDescribe() { const C = this._coreadLib(); if (!C) return { available: false, reason: 'module-absent' }; return Object.assign({ available: true, enabled: this.config?.config?.coreadRecommendEnabled !== false }, C.describe(this._coreadState)); }
         _factLifecycleDeps(now) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M._factLifecycleDeps(this, now) : this._evidenceCenterAbsent("_factLifecycleDeps"); }
         _factLifecycleAbsent(reason) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M._factLifecycleAbsent(this, reason) : this._evidenceCenterAbsent("_factLifecycleAbsent"); }
         factLifecyclePlan(opts) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.factLifecyclePlan(this, opts) : this._evidenceCenterAbsent("factLifecyclePlan"); }
@@ -11502,38 +11524,6 @@ function _collectNewFace() {
         }
     }
 
-    /* [v3.488.0 · 缝合镜忆 frozenArchive] 冻结档计划：把旧楼层切成按块对齐的不变文本。
-     *   为什么要有**跨轮记忆**：`rewrites` 是这一面唯一硬读数，它只能与上一轮的块比出来，
-     *   故上一轮的 blocks 存在插件实例上（`_lastFrozenArchiveBlocks`），不落盘 ——
-     *   它是**观测状态**，跨重启丢失只影响一轮读数，不影响任何内容。
-     *   位置：调用方（注入串组装）取 blocks 与 rest；rest 原样交回召回侧照常处理。 */
-    _planFrozenArchive(items, opts) {
-        const lib = _frozenArchiveBlocksLib();
-        if (!lib || typeof lib.plan !== 'function') {
-            this._lastFrozenArchive = { active: false, reason: 'module-missing' };
-            return null;
-        }
-        try {
-            const o = Object.assign({}, opts || {});
-            /* prevBlocks 只由本方法自己接上一轮的（不许调用方伪造，否则 rewrites 可以被抹平）。 */
-            if (!o.prevBlocks && Array.isArray(this._lastFrozenArchiveBlocks)) {
-                o.prevBlocks = this._lastFrozenArchiveBlocks;
-            }
-            const planned = lib.plan(items, o);
-            this._lastFrozenArchiveBlocks = planned.blocks;
-            this._lastFrozenArchive = {
-                active: true,
-                state: planned.state,
-                counts: planned.counts,
-                readings: lib.summary(planned),
-                text: lib.join(planned.blocks)
-            };
-            return planned;
-        } catch (e) {
-            this._lastFrozenArchive = { active: false, reason: 'threw:' + String((e && e.message) || e) };
-            return null;
-        }
-    }
     /* [v3.488.0] 失败分档冷却的只读读数（面板取）。表由 memory-organs 持有，这里只读不写。 */
     _embedFailureReadings() {
         const lib = _failureClassCooldownLib();
@@ -12652,6 +12642,10 @@ function _collectNewFace() {
                         try { this.engine._recallCache = null; } catch (e) { errLog(e, 'events.CHAT_CHANGED缓存清理'); }  // [v2.9] RU-D: 换对话，缓存失效
                         // [v3.129] 切换角色卡时重放卡级配置覆盖（anima 三级合并：新卡的配置立即生效）
                         try { this.engine.config?._applyCardOverrides?.(); } catch (e) { errLog(e, 'events.CHAT_CHANGED卡配置重放'); }
+                        /* [v3.489.0] P1：换会话 ⇒ 上一会话的「写入回执/候选」整本作废。
+                         *   跨会话沿用等于拿 A 会话的候选去判 B 会话的写入资格（串档）。
+                         *   与上面几处「按会话复位」同一条纪律：复位而不是保留。 */
+                        try { this.engine.moneyWriteGatePurgeAll(); } catch (e) { errLog(e, 'events.CHAT_CHANGED钱财门禁作废'); }
                         // [v3.236.0] R4-B：定期快照的节流锚点**按会话身份复位**（缺口 2 的修法）。
                         //   复位而不是保留：保留就等于让上一个会话的楼层数继续当闸门。
                         //   这里只动**锚点**，不动快照库 —— 快照本身按 chatId 分 id 存，

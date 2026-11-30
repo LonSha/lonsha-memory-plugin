@@ -3486,6 +3486,15 @@
                     ${ck('carryoverContractStrict', '携带契约严格模式', '导入携带包时校验结构是否规范完整，保障跨版本或旧存档向后兼容')}
                     ${ck('ledgerWriteValidationDebug', '台账校验调试日志', '开启后每次写入校验有违规时在控制台 warn 输出逐项原因（默认关）')}
                     ${ck('moneyLedgerEnabled', '钱财账本', '跟踪角色金额与变动流水，注入防凭空暴富；配合下方单笔幅度上限可 clamp 异常改值')}
+                    <div class="ls-row">
+                        <div><div>钱财写入门禁</div><div class="ls-hint">落笔前判「这笔有没有凭据」：计划/条件句（如「我打算给阿明 100 元」）与同楼重复不入账。<b>影子模式只记不拦</b>（照旧落笔，先看误报率）；确认无误报后可切「强制拦截」。关闭 = 完全退回旧行为。</div></div>
+                        <select class="ls-input" data-cfg-text="moneyWriteGateMode" aria-label="钱财写入门禁档位" style="max-width:150px;">
+                            <option value="shadow" ${(c.moneyWriteGateMode || 'shadow') === 'shadow' ? 'selected' : ''}>影子（只记不拦）</option>
+                            <option value="enforce" ${c.moneyWriteGateMode === 'enforce' ? 'selected' : ''}>强制拦截</option>
+                            <option value="off" ${c.moneyWriteGateMode === 'off' ? 'selected' : ''}>关闭</option>
+                        </select>
+                    </div>
+                    ${ck('coreadRecommendEnabled', '证据共读推荐', '在记忆控制中心点开某条详情后，按你过去的查看次序提示「接着常查哪几条」。只学你自己点开的动作（渲染/自动召回不算），推荐只出现在提示条里，不改事实可信度也不改召回权重')}
                     <div class="ls-slider-label"><span><i class="ls-ico" data-i="wallet" aria-hidden="true"></i>钱财改值幅度上限（0=关）</span><span class="ls-slider-val" id="ls-v-mmd">${c.maxMoneyDelta || 0}</span></div>
                     <input type="range" class="ls-slider" min="0" max="100000" step="1000" value="${c.maxMoneyDelta || 0}" data-cfg-num="maxMoneyDelta" oninput="document.getElementById('ls-v-mmd').textContent=this.value">
                     <div class="ls-hint" style="padding:0 8px;">覆盖式改值与旧金额差超过该上限时按 旧值±上限 clamp（防数值异常突变）；delta 式增减不受限。</div>
@@ -4101,6 +4110,22 @@
                         lines.push('kernels: ' + (ks.length - bad.length) + '/' + ks.length + ' ok'
                             + (bad.length ? ' · 缺席/坏: ' + bad.map((x) => x.name + (x.absent ? '(absent)' : x.threw ? '(threw)' : '(selfCheck false)')).join(', ') : ''));
                     } catch (e) { lines.push('kernels: 自检不可用 ' + String(e && e.message || e)); }
+                    /* [v3.489.0] 两个「只在 index.js 定义了、从没人调」的只读读数接上产品面。
+                     *   为什么接在这里：A7.1 的纪律是「注册了但没人调 ⇒ 永不执行」，处置只有两条 ——
+                     *   删掉或接上。这两条是纯观测读数（不改任何状态），放开发者折叠区与 kernels 自检同层，
+                     *   与玩家卡分开：它们回答的是「装配/观测面通不通」，不是「我的记忆有没有问题」。 */
+                    try {
+                        const fe = this.engine._embedFailureReadings();
+                        lines.push('embedFailures: ' + (fe && fe.active
+                            ? ('n=' + String(fe.n) + ' cooling=' + String(fe.cooling))
+                            : ('absent ' + String((fe && fe.reason) || ''))));
+                    } catch (e) { lines.push('embedFailures: 不可用 ' + String((e && e.message) || e)); }
+                    try {
+                        const fsc = this.engine._recallFinalScoreReadings();
+                        lines.push('recallFinalScore: ' + (fsc && fsc.active === false
+                            ? ('absent ' + String(fsc.reason || ''))
+                            : 'present'));
+                    } catch (e) { lines.push('recallFinalScore: 不可用 ' + String((e && e.message) || e)); }
                     devEl.textContent = lines.join('\n');
                 }
             };
@@ -5508,7 +5533,18 @@
                 ? this.engine.memoryCenterView(this._memoryCenterState || null, { detail: ref }) : null;
             const d = (face && face.detailFace) ? face.detailFace : null;
             if (!d) { toast('该条取不到详情'); return; }
-            toast('详情：' + (d.textChannel || 'projection') + '（' + String(d.text || '').slice(0, 24) + '…）');
+            /* [v3.489.0] P2 共读推荐：只有**这一处**是「用户真的点开了某一条」。
+             *   为什么记在这里而不是 memoryCenterView 里：那个函数被渲染、刷新、批量预览共用，
+             *   记在里面会把「系统在读」当成「人在读」，学出来的先后次序是假的。
+             *   推荐只拼在提示条里：它不改事实可信度、不改召回权重、不自动注入。 */
+            let tail = '';
+            try {
+                this.engine.noteEvidenceView(ref, 'explicit');
+                const rec = this.engine.evidenceCoreadRecommend(ref, { limit: 2 });
+                const picks = (rec && Array.isArray(rec.picks)) ? rec.picks.filter((p) => p && p.ref) : [];
+                if (picks.length) tail = ' ｜ 接着常查：' + picks.map((p) => String(p.ref).slice(0, 24)).join('、');
+            } catch (e) { /* 推荐失败不得让「看详情」这个主动作失败 */ }
+            toast('详情：' + (d.textChannel || 'projection') + '（' + String(d.text || '').slice(0, 24) + '…）' + tail);
         };
         plugin._memoryCenterHandlers['row.edit'] = async function (ctx) {
             const ref = String((ctx && ctx.ref) || '');

@@ -1,164 +1,164 @@
 {
   "schema": "test-budget@1",
-  "version": "3.488.0",
+  "version": "3.489.0",
   "policy": {
     "slack_ratio": 1.1,
     "enforcement": "fail-open-warn-only",
     "note": "超预算只输出警告不改变退出码；测试面与审计面分开计；预算缺项只报耗时并说明原因"
   },
-  "tests_total": 640,
-  "tests_wall_s": 1675.4,
+  "tests_total": 642,
+  "tests_wall_s": 1994.5,
   "top_20_slowest": [
     {
       "file": "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs",
-      "ms": 153508,
-      "limit_ms": 168859
+      "ms": 224292,
+      "limit_ms": 246721
     },
     {
       "file": "tests/v3230_dead_method_disposal.test.mjs",
-      "ms": 119029,
-      "limit_ms": 130932
+      "ms": 154906,
+      "limit_ms": 170397
     },
     {
       "file": "tests/v3279_o7_scanner_decl_surface.test.mjs",
-      "ms": 112234,
-      "limit_ms": 123457
-    },
-    {
-      "file": "tests/v3228_dead_methods_ledger.test.mjs",
-      "ms": 67577,
-      "limit_ms": 74335
+      "ms": 132472,
+      "limit_ms": 145719
     },
     {
       "file": "tests/v34271_plan_baseline.test.mjs",
-      "ms": 67383,
-      "limit_ms": 74121
+      "ms": 104402,
+      "limit_ms": 114842
     },
     {
-      "file": "tests/v3204_no_cross_repo_binding.test.mjs",
-      "ms": 59737,
-      "limit_ms": 65711
-    },
-    {
-      "file": "tests/v3206_process_reaping.test.mjs",
-      "ms": 50598,
-      "limit_ms": 55658
+      "file": "tests/v3228_dead_methods_ledger.test.mjs",
+      "ms": 83286,
+      "limit_ms": 91615
     },
     {
       "file": "tests/v3161_config_reachability.test.mjs",
-      "ms": 49086,
-      "limit_ms": 53995
+      "ms": 66146,
+      "limit_ms": 72761
     },
     {
-      "file": "tests/l22_o1_index_split.test.mjs",
-      "ms": 46405,
-      "limit_ms": 51046
+      "file": "tests/v3204_no_cross_repo_binding.test.mjs",
+      "ms": 62475,
+      "limit_ms": 68723
+    },
+    {
+      "file": "tests/v3427_l11_audit_face_repair.test.mjs",
+      "ms": 44430,
+      "limit_ms": 48873
+    },
+    {
+      "file": "tests/v3206_process_reaping.test.mjs",
+      "ms": 42979,
+      "limit_ms": 47277
     },
     {
       "file": "tests/v3207_ledger_entity_contract.test.mjs",
-      "ms": 39721,
-      "limit_ms": 43693
+      "ms": 42788,
+      "limit_ms": 47067
     },
     {
       "file": "tests/v3116_dead_code.test.mjs",
-      "ms": 35346,
-      "limit_ms": 38881
+      "ms": 41931,
+      "limit_ms": 46124
     },
     {
-      "file": "tests/v3236_snapshot_restore_and_clear.test.mjs",
-      "ms": 33779,
-      "limit_ms": 37157
+      "file": "tests/v3131_ground_truth.test.mjs",
+      "ms": 38637,
+      "limit_ms": 42501
     },
     {
-      "file": "tests/v3235_rollback_preview.test.mjs",
-      "ms": 33630,
-      "limit_ms": 36993
-    },
-    {
-      "file": "tests/v3225_replay_floor_gate.test.mjs",
-      "ms": 31676,
-      "limit_ms": 34844
+      "file": "tests/v391_audit_fixes.test.mjs",
+      "ms": 36998,
+      "limit_ms": 40698
     },
     {
       "file": "tests/v3319_ci_faithful_probe_and_attribution.test.mjs",
-      "ms": 30017,
-      "limit_ms": 33019
+      "ms": 34642,
+      "limit_ms": 38106
+    },
+    {
+      "file": "tests/v3236_snapshot_restore_and_clear.test.mjs",
+      "ms": 31987,
+      "limit_ms": 35186
     }
   ],
   "suites": {
     "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs": {
-      "ms": 153508,
-      "limit_ms": 168859,
+      "ms": 224292,
+      "limit_ms": 246721,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3230_dead_method_disposal.test.mjs": {
-      "ms": 119029,
-      "limit_ms": 130932,
+      "ms": 154906,
+      "limit_ms": 170397,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3279_o7_scanner_decl_surface.test.mjs": {
-      "ms": 112234,
-      "limit_ms": 123457,
-      "why": "历史全量回归实测热点采样 (余量 10%)"
-    },
-    "tests/v3228_dead_methods_ledger.test.mjs": {
-      "ms": 67577,
-      "limit_ms": 74335,
+      "ms": 132472,
+      "limit_ms": 145719,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v34271_plan_baseline.test.mjs": {
-      "ms": 67383,
-      "limit_ms": 74121,
+      "ms": 104402,
+      "limit_ms": 114842,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
-    "tests/v3204_no_cross_repo_binding.test.mjs": {
-      "ms": 59737,
-      "limit_ms": 65711,
-      "why": "历史全量回归实测热点采样 (余量 10%)"
-    },
-    "tests/v3206_process_reaping.test.mjs": {
-      "ms": 50598,
-      "limit_ms": 55658,
+    "tests/v3228_dead_methods_ledger.test.mjs": {
+      "ms": 83286,
+      "limit_ms": 91615,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3161_config_reachability.test.mjs": {
-      "ms": 49086,
-      "limit_ms": 53995,
+      "ms": 66146,
+      "limit_ms": 72761,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
-    "tests/l22_o1_index_split.test.mjs": {
-      "ms": 46405,
-      "limit_ms": 51046,
+    "tests/v3204_no_cross_repo_binding.test.mjs": {
+      "ms": 62475,
+      "limit_ms": 68723,
+      "why": "历史全量回归实测热点采样 (余量 10%)"
+    },
+    "tests/v3427_l11_audit_face_repair.test.mjs": {
+      "ms": 44430,
+      "limit_ms": 48873,
+      "why": "历史全量回归实测热点采样 (余量 10%)"
+    },
+    "tests/v3206_process_reaping.test.mjs": {
+      "ms": 42979,
+      "limit_ms": 47277,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3207_ledger_entity_contract.test.mjs": {
-      "ms": 39721,
-      "limit_ms": 43693,
+      "ms": 42788,
+      "limit_ms": 47067,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3116_dead_code.test.mjs": {
-      "ms": 35346,
-      "limit_ms": 38881,
+      "ms": 41931,
+      "limit_ms": 46124,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
-    "tests/v3236_snapshot_restore_and_clear.test.mjs": {
-      "ms": 33779,
-      "limit_ms": 37157,
+    "tests/v3131_ground_truth.test.mjs": {
+      "ms": 38637,
+      "limit_ms": 42501,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
-    "tests/v3235_rollback_preview.test.mjs": {
-      "ms": 33630,
-      "limit_ms": 36993,
-      "why": "历史全量回归实测热点采样 (余量 10%)"
-    },
-    "tests/v3225_replay_floor_gate.test.mjs": {
-      "ms": 31676,
-      "limit_ms": 34844,
+    "tests/v391_audit_fixes.test.mjs": {
+      "ms": 36998,
+      "limit_ms": 40698,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     },
     "tests/v3319_ci_faithful_probe_and_attribution.test.mjs": {
-      "ms": 30017,
-      "limit_ms": 33019,
+      "ms": 34642,
+      "limit_ms": 38106,
+      "why": "历史全量回归实测热点采样 (余量 10%)"
+    },
+    "tests/v3236_snapshot_restore_and_clear.test.mjs": {
+      "ms": 31987,
+      "limit_ms": 35186,
       "why": "历史全量回归实测热点采样 (余量 10%)"
     }
   }

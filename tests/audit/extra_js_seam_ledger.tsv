@@ -464,3 +464,5 @@ failure-class-cooldown.js	yes	yes	memory-organs.js	host-seam
 recall-final-score.js	yes	yes	none	host-seam
 frozen-archive-blocks.js	yes	yes	none	host-seam
 vector-backend-ladder.js	yes	yes	optional-engine-registry.js	host-seam
+money-ledger-write-gate.js	yes	yes	none	host-seam
+evidence-coread-recommend.js	yes	yes	none	host-seam
