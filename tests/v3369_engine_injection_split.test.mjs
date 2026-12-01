@@ -137,6 +137,23 @@ test('v3369 B3. 注入装配与快照在端到端沙箱宿主下真执行', asyn
     assert.ok(plugin, '插件必须在 window 成功挂载');
     assert.ok(plugin.engine, '引擎实例必须成功构造');
     await plugin.init();
+    const items = Array.from({length: 12}, (_, floor) => ({floor, text: String(floor)}));
+    const opts = {untilFloor: 12, blockSize: 12};
+    const initial = plugin._planFrozenArchive(items, opts);
+    assert.equal(initial.counts.blocks, 1);
+    assert.equal(plugin._planFrozenArchive(items, opts).counts.rewrites, 0);
+    const updated = items.map(x => ({...x, text: x.text + "!"}));
+    assert.equal(plugin._planFrozenArchive(updated, {...opts, prevBlocks: []}).counts.rewrites, 1);
+    const score = plugin._recallFinalScoreReadings();
+    assert.equal(score.reason, "never-ran");
+    const observed = {active: true, state: "composed", progressFloor: 0};
+    plugin.engine._lastRecallFinalScore = observed;
+    assert.equal(plugin._recallFinalScoreReadings(), observed);
+    delete plugin.engine._lastRecallFinalScore;
+    const cooldown = plugin._embedFailureReadings();
+    assert.equal(cooldown.active, true);
+    assert.equal(cooldown.n, 0);
+    assert.equal(cooldown.cooling, 0);
     
     // 验证 buildInjection
     const inj = await plugin.engine.buildInjection([]);

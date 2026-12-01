@@ -137,6 +137,7 @@
         const running = cfg.enabled !== false && cfg.extractionEnabled !== false;
         const hasApi = cfg.apiProviderCustom === true ? !!(cfg.apiUrl && cfg.apiKey && cfg.apiModel) : true;
         return {
+            progress: window.LonShaPlayerContinuity?.progress(window.SillyTavern?.getContext?.(), s),
             cfg,
             running,
             hasApi,
@@ -154,9 +155,9 @@
     const num = (v) => (v == null ? '—' : String(v));
     function heroHTML(st) {
         const state = !st.running ? 'off' : (st.hasApi ? 'ok' : 'warn');
-        const title = state === 'ok' ? '自动记忆运行中' : (state === 'warn' ? '还差一步：填写专用接口' : '自动记忆已暂停');
+        const title = state === 'ok' ? '自动整理已开启' : (state === 'warn' ? '还差一步：填写专用接口' : '自动记忆已暂停');
         const sub = state === 'ok'
-            ? '继续聊天就好，新的剧情会自动整理进记忆。'
+            ? '新剧情将按当前设置整理。'
             : (state === 'warn' ? '去「设置」填好接口地址、密钥和模型。' : '在「设置」里打开「启用记忆」和「自动记住新剧情」。');
         return `<div class="ls-hero" data-state="${state}" role="status">
                 <span class="ls-hero-dot" aria-hidden="true"></span>
@@ -176,6 +177,7 @@
             <div class="ls-overview-grid">
                 <div class="ls-card ls-card-wide">
                     ${heroHTML(st)}
+                    ${Object.entries({organized:'最近整理的摘要',saved:'确认保存的摘要',injected:'上轮写入提示'}).map(([k,label]) => `<div class="ls-hint">${label}：${esc(st.progress?.[k] || '尚未确认')}</div>`).join('')}
                     <div class="ls-kpis">
                         <div class="ls-kpi"><div class="ls-kpi-v">${num(st.memoryCount)}</div><div class="ls-kpi-k">段剧情已记住</div></div>
                         <div class="ls-kpi"><div class="ls-kpi-v">${num(st.chars ? st.chars.length : null)}</div><div class="ls-kpi-k">位登场人物</div></div>
@@ -202,7 +204,7 @@
                 </div>
                 ${susN ? `<div class="ls-card ls-card-wide">
                     <div class="ls-card-head"><h3 class="ls-card-title">未完的约定与悬念</h3><button type="button" class="ls-card-link" data-dash-act="suspense">全部 ${susN} 条${I('chevron-right')}</button></div>
-                    <ul class="ls-list">${sus.slice(0, 3).map(it => `<li class="ls-list-item"><span class="ls-badge" data-tone="warn">约定</span><div class="ls-list-main"><div class="ls-list-text">${esc(it.title || it.text || '')}</div><div class="ls-list-meta">${it.floor ? '第 ' + esc(it.floor) + ' 楼起' : '进行中'}</div></div></li>`).join('')}</ul>
+                    <ul class="ls-list">${sus.slice(0, 3).map(it => `<li class="ls-list-item"><span class="ls-badge" data-tone="warn">约定</span><div class="ls-list-main"><div class="ls-list-text">${esc(it.content || it.title || it.text || '')}</div><div class="ls-list-meta">${it.floor != null ? '第 ' + esc(it.floor) + ' 楼起' : '进行中'}</div></div></li>`).join('')}</ul>
                 </div>` : ''}
             </div>
         </section>`;
@@ -831,6 +833,7 @@
            曾经这里写成 lite/balanced/deep —— 与引擎不符，读出来永远是「均衡」。 */
         const profileMap = { quality: '细致记录', balanced: '平衡', 'low-cost': '轻量省流' };
         return {
+            progress: safe(() => window.LonShaPlayerContinuity?.progress(window.SillyTavern?.getContext?.(), s), null),
             enabled: c.enabled !== false,
             auto: c.extractionEnabled !== false,
             profile: c.extractionProfile || 'balanced',
@@ -848,7 +851,7 @@
     /* ---------- 视图 ---------- */
     function statusHTML(st) {
         const tone = !st.enabled ? 'off' : (st.auto ? 'ok' : 'warn');
-        const title = !st.enabled ? '记忆已关' : (st.auto ? '自动记忆运行中' : '只记你手动要记的');
+        const title = !st.enabled ? '记忆已关' : (st.auto ? '自动整理已开启' : '只记你手动要记的');
         const sub = !st.enabled
             ? '打开下面的开关，它才会开始整理你聊过的东西。'
             : (st.auto ? '继续聊天就行，新的剧情它会自己整理。' : '打开「自动记住新剧情」，就不用每次手动点。');
@@ -877,9 +880,10 @@
         const sus = !st.openItems || st.openItems.length === 0
             ? ''
             : `<section class="lmp-sec"><h3>未完的约定</h3><ul class="lmp-list">${st.openItems.map((it) =>
-                `<li class="lmp-row"><span class="lmp-row-main">${esc(it.title || it.text || '')}</span><span class="lmp-row-meta">${it.floor ? '第 ' + esc(it.floor) + ' 楼起' : '进行中'}</span></li>`).join('')}</ul></section>`;
+                `<li class="lmp-row"><span class="lmp-row-main">${esc(it.content || it.title || it.text || '')}</span><span class="lmp-row-meta">${it.floor != null ? '第 ' + esc(it.floor) + ' 楼起' : '进行中'}</span></li>`).join('')}</ul></section>`;
         return `<div class="lmp-view" data-view="overview">
             ${statusHTML(st)}
+            <ul class="lmp-list">${Object.entries({organized:'最近整理的摘要',saved:'确认保存的摘要',injected:'上轮写入提示'}).map(([k,label]) => `<li class="lmp-row"><span>${label}</span><span>${esc(st.progress?.[k] || '尚未确认')}</span></li>`).join('')}</ul>
             ${metricsHTML(st)}
             <section class="lmp-sec"><h3>最近记住的事</h3><ul class="lmp-list">${rows === '' ? '' : rows}</ul></section>
             ${sus}
@@ -1049,9 +1053,11 @@
         ['crosslinkStopwords', '交叉链接停用词'],
     ];
 
+    const devEnabled = () => store.get(LS_KEYS.dev, '0') === '1';
+    const laneAllowed = id => !['lab', 'dev'].includes(id) || devEnabled();
     function lanesHTML() {
         return `<div class="lmp-lanes" role="tablist" aria-label="设置分组">
-            ${LANES.map((l) => `<button type="button" role="tab" class="lmp-lane" data-lane="${l.id}" aria-selected="${lane === l.id}">${l.label}</button>`).join('')}
+            ${LANES.filter(l => laneAllowed(l.id)).map((l) => `<button type="button" role="tab" class="lmp-lane" data-lane="${l.id}" aria-selected="${lane === l.id}">${l.label}</button>`).join('')}
         </div>`;
     }
     const laneHintHTML = () => {
@@ -1408,6 +1414,7 @@
        真正可用的（时间线 / 人物 / 悬念 / 检查点 / 关系图 / 纠正）留在「记忆」页，
        这一页只放「记忆」页没有、但引擎确实提供的东西。 */
     let missingFloors = [];
+    let scanPlan = null;
     let scanPhase = 'idle';      /* idle 未扫 | scanned 扫过 | backfilled 刚补完 */
     let lastBackfill = null;
     let exportEmpty = null;      /* 上一次导出拿到空字符串时的标签（用于 empty 三态） */
@@ -1445,13 +1452,10 @@
                     return { state: 'absent', why: '这个版本的引擎没有 scanMissingFloors，扫不出漏记，补提取也就无从下手。' };
                 }
                 const canBack = typeof e.backfillFloors === 'function';
+                if (scanPlan && !scanPlan.valid()) return { state:'empty', badge:'需重新扫描', why:'聊天或原文已变。' };
+                if (scanPhase === 'running') return { state:'empty', badge:'提取中', why:'本批尚未结束。' };
                 if (scanPhase === 'backfilled' && lastBackfill) {
-                    const b = lastBackfill;
-                    return {
-                        state: 'empty',
-                        badge: '刚补完',
-                        why: '补提取跑完了：成功 ' + b.ok + ' / 失败 ' + b.fail + ' / 跳过 ' + b.skipped + '。想再核对一遍，点「扫描」。',
-                    };
+                    return { state:'empty', ...lastBackfill };
                 }
                 if (scanPhase !== 'scanned') {
                     return { state: 'empty', badge: '待扫描', why: '还没扫过 —— 点一次「扫描」才知道有没有漏。' };
@@ -1461,7 +1465,7 @@
                 }
                 return {
                     state: 'ready',
-                    badge: missingFloors.length + ' 楼待补',
+                    badge: scanPlan.count + ' 楼待补',
                     why: canBack ? '' : '这个版本没有 backfillFloors，只能看、不能补。',
                 };
             },
@@ -1495,15 +1499,9 @@
                 const r = x.data.r;
                 const rows = x.data.rows;
                 const row = (k, v) => `<div class="lmp-frow"><span class="lmp-frow-k">${esc(k)}</span><span class="lmp-frow-v lmp-ro">${esc(v)}</span></div>`;
-                const list = rows.slice(-6).reverse().map((o) => row(
-                    o.source || '?',
-                    (o.ok ? '成功' : '失败')
-                    + (o.floor != null ? ' · 第 ' + o.floor + ' 楼' : '')
-                    + (o.reason ? ' · ' + o.reason : '')
-                )).join('');
-                return row('最近成功', r.lastAt || '—')
-                    + row('最近楼层', r.lastFloor == null ? '—' : r.lastFloor)
-                    + (r.lastDenied ? row('被拒原因', r.lastDenied) : '')
+                const list = rows.map(o => row(o.source || '?', `尝试 ${o.attempted} · 成功 ${o.persisted} · 拒绝 ${o.denied}`)).join('');
+                return row('最近登记', r.lastAt ? new Date(r.lastAt).toLocaleString() : '尚未确认')
+                    + (r.lastDenied ? row('最近被拒', [r.lastDenied.source, r.lastDenied.reason].filter(Boolean).join('：')) : '')
                     + list;
             },
         },
@@ -1594,12 +1592,11 @@
         {
             id: 'devmode',
             title: '开发者模式',
-            sub: '打开后「微调」「体检」两页常驻（这两页在这一版里本来就都在，这个开关只影响旧入口是否显示开发者面）。',
+            sub: '显示微调、完整导出与原始读数。基础体检始终可用。',
             probe: () => ({ state: 'ready', badge: uiDevOn ? '已打开' : '关着' }),
             acts: () => [],
             body() {
-                return frow('开发者模式', uiDevOn ? '已打开' : '关着',
-                    `<label class="lmp-switch lmp-switch-inrow"><input type="checkbox" data-dash-dev${uiDevOn ? ' checked' : ''}><span class="lmp-track" aria-hidden="true"></span></label>`);
+                return `<label class="lmp-row lmp-switch"><span class="lmp-row-main">显示开发者工具</span><input type="checkbox" data-dash-dev${uiDevOn ? ' checked' : ''}><span class="lmp-track" aria-hidden="true"></span></label>`;
             },
         },
     ];
@@ -1609,6 +1606,7 @@
     }
 
     function settingsHTML(st) {
+        if (!laneAllowed(lane)) lane = 'conn';
         const c = cfg();
         const dev = store.get(LS_KEYS.dev, '0') === '1';
         const inner = lane === 'how' ? laneHowHTML(c)
@@ -1673,6 +1671,7 @@
         const st = readState();
         const body = root.querySelector('.lmp-body');
         body.innerHTML = view === 'overview' ? overviewHTML(st) : (view === 'memory' ? memoryHTML(st) : settingsHTML(st));
+        if (view === 'overview') window.LonShaPlayerContinuityUI?.mountResume(body);
         root.querySelectorAll('.lmp-tabs button').forEach((b) => {
             const on = b.dataset.view === view;
             b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1772,8 +1771,8 @@
             const dv = e.target.closest('input[data-dash-dev]');
             if (dv) {
                 store.set(LS_KEYS.dev, dv.checked ? '1' : '0');
-                const sub = dv.closest('.lmp-frow')?.querySelector('.lmp-frow-k > em');
-                if (sub) sub.textContent = dv.checked ? '已打开' : '关着';
+                render();
+                root.querySelector('[data-dash-dev]')?.focus();
                 toast(dv.checked ? '开发者模式已打开' : '开发者模式已关');
                 return;
             }
@@ -1917,19 +1916,27 @@
     function scanMissing() {
         const e = engOf();
         if (!e || typeof e.scanMissingFloors !== 'function') { toast('这个版本没有扫描接口'); return; }
-        const list = safe(() => e.scanMissingFloors(), []) || [];
-        missingFloors = Array.isArray(list) ? list.slice() : [];
+        scanPlan = safe(() => e.scanBackfillPlan(), null);
+        missingFloors = scanPlan?.targets || [];
+        if (!scanPlan) { scanPhase = 'idle'; render(); toast('无法确认当前聊天，请重新扫描'); return; }
         scanPhase = 'scanned';
         lastBackfill = null;
         render();   /* 徽标与三态形状跟着变：待扫描 → N 楼待补 / 0 楼 */
-        toast(missingFloors.length ? '发现 ' + missingFloors.length + ' 楼漏记' : '没有漏记');
+        toast(scanPlan.count ? '发现 ' + scanPlan.count + ' 楼漏记' : '没有漏记');
     }
     function backfill() {
         const e = engOf();
         if (!e || typeof e.backfillFloors !== 'function') { toast('这个版本没有补提取接口'); return; }
         if (!missingFloors.length) { toast('先点「扫描」，看看有没有漏记'); return; }
+        const plan = scanPlan;
+        const reset = () => { scanPlan = null; missingFloors = []; scanPhase = 'idle'; render(); toast('聊天或原文已变，请重新扫描'); };
+        const valid = () => scanPlan === plan && engOf() === e && plan.valid();
+        if (!plan || !valid()) { reset(); return; }
+        if (scanPhase !== 'scanned') return;
         const n = Math.min(missingFloors.length, 30);
-        if (typeof confirm === 'function' && !confirm(`补提取 ${n} 楼会调用接口（费 token），继续？`)) return;
+        if (typeof confirm !== 'function' || !confirm(`聊天：${plan.chatId}\n补提取楼层：${plan.targets.join('、')}\n会调用接口、消耗 token 并可能写入存档。继续？`)) return;
+        if (!valid()) { reset(); return; }
+        scanPhase = 'running';
         const live = root && root.querySelector('[data-missing-live]');
         const say = (t) => { if (live) live.textContent = t; };
         say('正在补 0/' + n);
@@ -1937,14 +1944,17 @@
         Promise.resolve(e.backfillFloors(missingFloors.slice(0, n), (i, d) => {
             const done = (d && d.ok ? d.ok : 0) + (d && d.fail ? d.fail : 0);
             if (done) say('正在补 ' + done + '/' + n);
-        })).then((d) => {
-            const r = d || {};
-            lastBackfill = { ok: r.ok || 0, fail: r.fail || 0, skipped: r.skipped || 0 };
+        }, valid)).then((d) => {
+            if (scanPlan !== plan) return;
+            if (d?.stale || !valid()) { reset(); return; }
+            lastBackfill = window.LonShaPlayerContinuity?.backfillStatus(d || {}) || {badge:'结果未确认', why:'无法读取本批结果。'};
             missingFloors = [];
             scanPhase = 'backfilled';
-            render();   /* 这张卡自己变成「刚补完」的空态，三个数写在句子里 */
-            toast('补提取完成');
+            render();
+            toast(lastBackfill.badge);
         }).catch((err) => {
+            if (scanPlan !== plan) return;
+            scanPhase = 'scanned';
             say('补提取失败：' + (err && err.message ? err.message : err));
             toast('补提取失败');
         });

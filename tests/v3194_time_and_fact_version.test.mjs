@@ -375,7 +375,16 @@ test('v3194 17. 三面账进契约键、进存档、进恢复（少一处就是�
   }
   assert.ok(/'factVersions', 'eventThreads'/.test(src), '两面进 CARRYOVER_CONTRACT_KEYS（携带包契约）');
   // 恢复侧三条独立登记（单面坏不连坐）——「另存副本」与「漏登记」都会让这条翻红
-  assert.match(src, /_imp\('factVersions', data\.factVersions != null/, 'factVersions 走恢复管线');
+  const registration = src.match(/^[ \t]*_imp\('factVersions',.*$/m)?.[0];
+  assert.ok(registration, 'factVersions 走恢复管线');
+  const restore = new Function('_imp','globalThis','engine','data',registration);
+  const engine = {}, imported = FV.normalize(null);
+  for (const value of [imported, null]) {
+    let called = false;
+    restore((key,enabled,apply)=>{assert.equal(key,'factVersions');assert.ok(enabled);apply();},
+      {LonShaFactVersion:{normalize(x){called=true;assert.equal(x,value);return FV.normalize(x);}}}, engine, {factVersions:value});
+    assert.ok(called);assert.deepEqual(engine._factVersionState,FV.normalize(value));
+  }
   assert.match(src, /_imp\('eventThreads', data\.eventThreads != null/, 'eventThreads 走恢复管线');
   assert.match(src, /_imp\('repairLog', data\.repairLog != null/, 'repairLog 走恢复管线');
   // 恢复用的是裸名取库口：取库口定义在模块作用域，写成 this._xxxLib() 会抛 TypeError

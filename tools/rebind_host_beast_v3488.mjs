@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const ROOT = '/home/user/lmp-fresh';
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = path.join(ROOT, 'tests', 'audit', 'host_beast_baseline.json');
 const VER = 'v3.488.0';
 const PREV = 'v3.487.0';
@@ -63,7 +64,8 @@ const raiseM = (probe.member_count > lb.member_ceiling) || ((lb.member_ceiling -
 const newC = raiseC ? t + maxSlack : lb.ceiling;
 const newM = raiseM ? probe.member_count + mSlack : lb.member_ceiling;
 const deltaLines = t - old.total_lines;
-const reason = '[' + VER + '] 缝合「光域·镜忆」五条增量后的当版重绑：入口 index.js ' + t + ' 行（'
+const repeatReason = `[${VER}] 玩家连续性改动后重测：入口 ${t} 行，合并面 ${surface} 行，成员 ${probe.member_count}；扫描计划已移出入口。上界 ${newC} 行 / ${newM} 成员。`;
+const reason = sameVersionRerun ? repeatReason : '[' + VER + '] 缝合「光域·镜忆」五条增量后的当版重绑：入口 index.js ' + t + ' 行（'
     + (deltaLines >= 0 ? '+' : '') + deltaLines + '）、成员数 ' + probe.member_count + '；行上界'
     + (raiseC ? '**上抬至 ' + newC + '**' : '**不抬，仍为 ' + lb.ceiling + '**')
     + '（余量 ' + (newC - t) + ' <= slack ' + maxSlack + '）、成员上界'
@@ -76,7 +78,8 @@ const reason = '[' + VER + '] 缝合「光域·镜忆」五条增量后的当版
 lb.ceiling = newC;
 lb.member_ceiling = newM;
 lb.note = reason;
-(lb.history = lb.history || []).push({ ceiling: newC, member_ceiling: newM, milestone_version: VER, reason });
+if (lb.history?.at(-1)?.reason !== reason) (lb.history ||= []).push({ ceiling: newC, member_ceiling: newM, milestone_version: VER, reason });
+const previous = base.rebuilds[VER];
 
 base.rebuilds[VER] = {
     reason: '[' + VER + '] 缝合「光域·镜忆」五条增量：五条里两条（grain 双粒度 / 90-10 前缀分段）'
@@ -109,6 +112,15 @@ base.rebuilds[VER] = {
         top40_pct: Math.round((readings.top40_pct - old.top40_pct) * 10) / 10
     }
 };
+if (sameVersionRerun) {
+    const current = base.rebuilds[VER];
+    const history = previous.previous_measurements || [];
+    if (JSON.stringify(previous.readings) !== JSON.stringify(readings)) history.push({reason:previous.reason, readings:previous.readings});
+    current.previous_measurements = history;
+    current.reason = repeatReason;
+    current.unchanged = ["仍用 host_beast_probe 的同一套成员与行数统计口径。"];
+    current.not_done = "本次仅重测结构；本探针不验证宿主行为或性能。";
+}
 base.measured_at = VER;
 
 if (readings.top40_pct !== Math.round(top40l * 1000 / surface) / 10) throw new Error('占比不可复算');

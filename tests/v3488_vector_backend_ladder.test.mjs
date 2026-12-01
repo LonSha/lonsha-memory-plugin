@@ -235,11 +235,10 @@ test('14. observe 吃四种容器形态', () => {
 test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记', () => {
   const man = JSON.parse(read('manifest.json'));
   assert.equal(man.extra_js.includes('vector-backend-ladder.js'), true, '未登记进 manifest.extra_js');
-  /* [v3.489.0 重绑 465→467] 本版（缝合 Horon 三条机制）新增两个模块：
-   *   money-ledger-write-gate.js（钱财写入凭据判定）与 evidence-coread-recommend.js（共读推荐）。
-   *   两个都登记进 manifest.extra_js 且被业务真消费（scan_module_consumption 零消费=0、seam orphan=0），
-   *   故这里是「随真功能面重绑」而不是放宽：断言仍钉死总数，未来任何无对应判据的增删仍会当场翻红。 */
-  assert.equal(man.extra_js.length, 467, 'extra_js 应为 467（v3.488 的 465 + 本版两个模块）');
+  assert.equal(man.extra_js.length, 469, '465 个原模块、两个玩家模块、钱财门禁与共读推荐');
+  const core = man.extra_js.indexOf('player-continuity.js');
+  assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
+  assert.equal(new Set(man.extra_js).size, man.extra_js.length);
   const reg = read('optional-engine-registry.js');
   assert.equal(reg.includes("['VectorBackendLadder', 'vector-backend-ladder.js']"), true, '可选引擎台账里没有它 = 宿主装不上');
   const idx = read('index.js');

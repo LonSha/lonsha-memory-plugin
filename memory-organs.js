@@ -2996,6 +2996,7 @@ class StorageManager {
         //   首次调用时的 currentRev，用旧的写进 _confirmed 会让确认状态与真实
         //   落盘内容不对应（_confirmed 正是判断「内存是否已有对应存档」的依据）。
         let _lastPersistedRev = currentRev;
+        let playerSave = null;
         // [v3.166] 落盘身份必须成对：revision 取实际落盘批次，chatId 也必须取
         //   同一批次。只改 revision 会让 _confirmed 描述一个从未同时存在的「对」。
         let _lastPersistedChatId = String(chatId);
@@ -3146,6 +3147,8 @@ class StorageManager {
                          *   —— 异批写的就是同一格，同会话并发时 chatId 恰好相等，
                          *   会把「脱钩」误判成「留存」（假绿第三形）。 */
                         const _batchId = 'b' + String(curRev) + '-' + String(Math.random()).slice(2, 10);
+                        const summaryRows = curData?.summaries?.summaries ?? curData?.summaries;
+                        const summaryFloor = Array.isArray(summaryRows) ? summaryRows.reduce((max,s) => Number.isInteger(s?.floor) ? Math.max(max,s.floor) : max,-1) : -1;
                         _ctxW.chatMetadata.extensions[this.STORAGE_KEY] = {
                             version: VERSION,
                             revision: curRev,   /* [v3.272.0 O1] 用**本批自己的**修订号：此前写循环外首调 rev，合流批会把自己记错 */
@@ -3198,6 +3201,11 @@ class StorageManager {
                             errLog(new Error('目标会话 ' + String(curChatId) + ' 的写入在 await 之后已脱钩（当前 ' + String(_curLiveId) + '），本批延期重写'), 'DB.会话身份');
                         } else {
                             _persisted += 1;   // [v3.140] 真实落盘证据（写扩展位 + saveChat 均完成）
+                            playerSave = (_known && (_ctxW.saveChat || window.saveChat) && summaryFloor >= 0) ? {
+                                batchId: _batchId,
+                                meta: _ctxW.chatMetadata,
+                                floor: summaryFloor,
+                            } : null;
                             _lastPersistedRev = curRev;            // [v3.166] 实际落盘批次的修订号
                             _lastPersistedChatId = String(curChatId);   // [v3.166] 与之配对的 chat
                             if (_isEntry) { _batch.status = 'confirmed'; _batch.reason = ''; }
@@ -3247,6 +3255,7 @@ class StorageManager {
         if (_persisted > 0) {
             // [v3.166] 用实际最后落盘批次的修订号（原用首次调用的 currentRev，合流后滞后）
             this._confirmed = { chatId: _lastPersistedChatId, revision: _lastPersistedRev, ts: Date.now() };
+            this._playerSave = playerSave;
             this._lastWrite = {
                 // 整队有落盘、但**本批**没跟上 ⇒ 'partial'（既不是 confirmed，也不是 failed）
                 status: (_batch.status === 'confirmed') ? 'confirmed' : 'partial',
@@ -3327,6 +3336,7 @@ class StorageManager {
                 // [v3.138] CP-L2: 恢复管线收编单真源 restoreFromPayload（原 40 余行手写清单，三处副本之一）
                 window.LonShaMemory.engine.restoreFromPayload(data, { source: 'storage-load' });
                 window.LonShaMemory.engine._loadedChatId = chatId;   // [v3.140] CP: 装载身份登记
+                window.LonShaMemory.engine._playerLoadedMeta = ctx.chatMetadata;
             }
             return data;
         } catch (err) { return null; }

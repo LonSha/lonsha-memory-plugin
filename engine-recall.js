@@ -291,6 +291,13 @@
             // [v3.149] 卷摘要 intact 对账（柏宝书 #13 缝入）：折叠区下楼层被 swipe/编辑后卷摘要嵌失效叙事——召回前先校验并降级展开（零 LLM 调用纯机制自愈）
             try { if (engine.config.config.volumeIntegrityGuard !== false && engine.summary?.verifyVolumesIntact) engine.summary.verifyVolumesIntact(engine.config.config); } catch (e) { errLog(e, 'recallMemory.卷摘要对账'); }
             results.summary = engine.summary.search(query.text);
+            const continuity = globalThis.LonShaPlayerContinuity;
+            if (continuity?.findDisclosure) {
+                const c = continuity.ctx();
+                const row = continuity.findDisclosure(c, engine.summary.getActiveSummaries?.());
+                if (row) results.summary = [{ ...row, scope:'character', owner:c.name2, knownBy:[c.name2] },
+                    ...results.summary.filter(s => s.floor !== row.floor)];
+            }
             // [v3.183] 分支感知召回过滤（Branch-aware recall filter，Liyuan onCurrentBranch 的 LonSha 映射）：
             //   LonSha 没有会话树，「废弃分支」在这里表现为**摘要的来源楼层显示页已被翻掉**——
             //   摘要仍在索引里（它是按文本进的库），于是旧分支叙事会和当前分支一起被注入。

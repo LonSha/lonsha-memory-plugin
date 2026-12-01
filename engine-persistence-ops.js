@@ -1146,7 +1146,7 @@
             _imp('epochalHeritage', true, () => { engine._epochalHeritage = data.epochalHeritage; });
             _imp('lexicon', !!engine.lexicon, () => { engine.lexicon.import?.(data.lexicon); engine._invalidateBm25Corpus?.(); });
             // [v3.194] 三面新账：各自独立捕获（单面坏不连坐其余两面）
-            _imp('factVersions', data.factVersions != null, () => { engine._factVersionState = _factVersionLib()?.normalize?.(data.factVersions) || null; });
+            _imp('factVersions', typeof globalThis.LonShaFactVersion?.normalize === 'function', () => { engine._factVersionState = globalThis.LonShaFactVersion.normalize(data.factVersions); });
             _imp('eventThreads', data.eventThreads != null, () => { engine._eventThreadState = _eventCompletenessLib()?.normalize?.(data.eventThreads) || null; });
             _imp('repairLog', data.repairLog != null, () => { engine._repairState = _repairLoopLib()?.normalize?.(data.repairLog) || null; });
             _imp('timeWentBack', typeof data.timeWentBack === 'object', () => { engine._timeWentBack = { ...data.timeWentBack }; });

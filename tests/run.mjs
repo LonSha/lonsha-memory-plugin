@@ -161,7 +161,7 @@ function runOne(file, useTestRunner = true, attempt = 0) {
          *   墙钟被拉长数倍，兜底超时先到，健康树被记成红（实测 scan_break_kit_negctl：
          *   单跑 42.9s 全绿 / 嵌套下被 120s 超时杀掉）。阈值不是病根，**总并发**才是。
          *   `runOne` 每次只执行一个文件，故通报值恒为当前测试段并发度 OPT.jobs。 */
-        env: { ...process.env, LONSHA_TEST_JOBS: String(OPT.jobs) },
+        env: { ...process.env, TEST_SUMMARY_JSON: undefined, LONSHA_TEST_JOBS: String(OPT.jobs) },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true, // 独立进程组：孙进程随组一起收，避免孤儿残留
       });
@@ -356,7 +356,11 @@ async function main() {
   console.log(`[run] ${tests.length} 个测试文件 | 并发 ${OPT.jobs} | 单文件超时 ${TIMEOUT}ms`);
   console.log(`[run] 临时根 ${runTmp}（不在内存盘上）\n`);
   const t0 = Date.now();
-  const results = await pool(tests, OPT.jobs, runWithRetry);
+  // This suite starts its own audit pool; give it the runner to itself.
+  const nestedAudit = tests.filter(f => f.endsWith("v3159_audit_failclosed_and_fallback_parity.test.mjs"));
+  const regular = tests.filter(f => !nestedAudit.includes(f));
+  const results = await pool(regular, OPT.jobs, runWithRetry);
+  for (const f of nestedAudit) results.push(await runWithRetry(f));
 
   let totalPass = 0, totalFail = 0, anyFail = false;
   let auditSummary = null;

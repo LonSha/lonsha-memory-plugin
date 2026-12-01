@@ -35,7 +35,7 @@ test('v3.141 OMR 提取路径：await 后身份/栅栏变更则整栋丢弃（�
     assert.match(body.slice(guard, guard + 400), /\n\s+return;\s*\n/, '校验失败立即 return（后续写入全不可达）');
 });
 test('v3.141 backfill：租约身份声明在函数体顶层（保存点在 try 块外，内层声明会 ReferenceError）', () => {
-    const body = fnBody('async backfillFloors(floors, onProgress)', '\n        // [v3.47]');
+    const body = fnBody('async backfillFloors(floors, onProgress', '\n        // [v3.47]');
     const decl = body.indexOf('const _bfLease = { chatId: this.getCurrentChatId(), epoch: this._mutationEpoch }');
     const decl0 = body.indexOf('const _bfLease0 = _bfLease.chatId;');
     const cred = body.indexOf('let _bfCred = null;');
@@ -46,7 +46,7 @@ test('v3.141 backfill：租约身份声明在函数体顶层（保存点在 try 
     assert.ok(decl0 > 0 && decl0 < innerTry, 'chatId 别名在顶层');
     assert.ok(save > decl, '保存点引用已声明身份');
     assert.match(body, /_bfStale0 = true/, '租约失效置位');
-    assert.match(body, /if \(\(done\.ok \|\| done\.fail\) && !_bfStale0\)/, '租约失效时不落盘');
+    assert.match(body, /if \(done\.ok && !_bfStale0\)/, '租约失效或没有可保存产物时不落盘');
     assert.match(body, /this\._leaseDrop\(_bfLease, 'backfill', idx\)/, '逐楼丢弃走统一诊断');
 });
 test('v3.141 stmLtm 巩固：身份变更后游标状态不回写', () => {

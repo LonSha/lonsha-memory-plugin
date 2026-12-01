@@ -35,7 +35,9 @@ test('X2-3 对账：两边都有的算匹配，只在一边的分开列', () => 
     assert.deepEqual(m.onlyLocal, ['m-2']);
     assert.deepEqual(m.onlyRemote, ['m-3']);
     assert.equal(m.conflicts.length, 0);
-    assert.equal(m.reading, 'bridge-in-sync');
+    assert.equal(m.reading, 'bridge-partial');
+    assert.equal(B.match(LOCAL, LOCAL).reading, 'bridge-in-sync');
+    assert.equal(B.match([], []).reading, 'bridge-empty');
 });
 
 test('X2-4 差异可列出：字段级 local/remote 都给出来', () => {

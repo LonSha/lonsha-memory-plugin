@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 170807,
+  "ceiling": 171209,
   "maxSlack": 400,
-  "note": "v3.489.0 缝合 Horon 三条机制：新增 money-ledger-write-gate.js（228 行，钱财写入凭据判定/影子裁决/去重）与 evidence-coread-recommend.js（188 行，只学显式点击的共读推荐），均为真业务消费（module_consumption 零消费=0、seam orphan=0），非死代码回流。 【收紧】--bump 原先抬到 170853，实测 170418 后余量 435 > maxSlack 400，判据报「上界与实测脱节」；按规则收紧到 170818（= 170418 + 400），并同步本条 history（v3266 的「ceiling 必须等于最后一条 history」判据防的正是静默改数）。 【二次收紧 170818→170807】入口删掉一个零引用方法（_planFrozenArchive，A7.1 硬失败项）并把面板读数接进开发者折叠区后，实测回落到 170407 行；按「上界只跟活跃模块走、余量不超 maxSlack」重算并同步本条 history。",
+  "note": "合并玩家连续性与 P0-P2，469 个扩展模块加入口全部活跃；预算以合并实测重算。",
   "history": [
     {
       "ceiling": 21000,
@@ -537,7 +537,11 @@
     {
       "ceiling": 170807,
       "reason": "v3.489.0 缝合 Horon 三条机制：新增 money-ledger-write-gate.js（228 行，钱财写入凭据判定/影子裁决/去重）与 evidence-coread-recommend.js（188 行，只学显式点击的共读推荐），均为真业务消费（module_consumption 零消费=0、seam orphan=0），非死代码回流。 【收紧】--bump 原先抬到 170853，实测 170418 后余量 435 > maxSlack 400，判据报「上界与实测脱节」；按规则收紧到 170818（= 170418 + 400），并同步本条 history（v3266 的「ceiling 必须等于最后一条 history」判据防的正是静默改数）。 【二次收紧 170818→170807】入口删掉一个零引用方法（_planFrozenArchive，A7.1 硬失败项）并把面板读数接进开发者折叠区后，实测回落到 170407 行；按「上界只跟活跃模块走、余量不超 maxSlack」重算并同步本条 history。"
+    },
+    {
+      "ceiling": 171209,
+      "reason": "合并玩家连续性与 P0-P2，469 个扩展模块加入口全部活跃；预算以合并实测重算。"
     }
   ],
-  "_history_last": "ceiling 170293 → 170853（实测 170453 + slack 400）：v3.489.0 缝合 Horon 三条机制：新增 money-ledger-write-gate.js（228 行，钱财写入凭据判定/影子裁决/去重）与 evidence-coread-recommend.js（188 行，只学显式点击的共读推荐），均为真业务消费（module_consumption 零消费=0、seam orphan=0），非死代码回流。"
+  "_history_last": "ceiling 170807 → 171209（实测 170809 + slack 400）：合并玩家连续性与 P0-P2，469 个扩展模块加入口全部活跃；预算以合并实测重算。"
 }

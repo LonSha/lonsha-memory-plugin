@@ -1087,11 +1087,11 @@
             if (this.pairMem) {
                 /* [v3.430.0 · L12-X6] 兜底：captureCast 曾因 TDZ 必抛（见 index.js 处注释），
                  *   而这里没有外层 try（块内直接取用）——注入主路径会被一条非致命失败炸掉。
-                 *   语义：捕获不到登场角色 ⇒ 退回 scanned 里的 extracted.characters，再退空数组。 */
+                 *   生成阶段没有提取结果；拿不到登场角色就不注入关系对。 */
                 let _pairCast = null;
                 try { _pairCast = this.captureCast(); }
                 catch (e) { errLog(e, 'buildInjection.pairCast'); this._noteCaptureCastFail?.(e); }
-                const pairPrompt = this.pairMem.toPrompt(extracted?.characters || _pairCast || []);
+                const pairPrompt = this.pairMem.toPrompt(_pairCast || []);
                 if (pairPrompt) blocks.push(pairPrompt);
             }
             if (timelines.length) {
@@ -1559,15 +1559,6 @@
                 if (!this._currentStoryTime) {
                     this._currentStoryTime = (typeof this.getLatestStoryDate === 'function' && this.getLatestStoryDate()) || this.clock?.date || '当前时刻';
                 }
-                if (!this._currentAtmosphereResidual && recalled && recalled.length) {
-                    // 从最新召回内容中动态感知微观氛围
-                    const topText = recalled.slice(0, 3).map(r => r.text || '').join(' ');
-                    this._currentAtmosphereResidual = {
-                        tension: /紧张|危险|压抑|警惕|冷漠/.test(topText) ? 0.8 : 0.3,
-                        tenderness: /温柔|关切|拥抱|微笑|爱/.test(topText) ? 0.8 : 0.2,
-                        floor: (typeof this.getCurrentFloor === 'function' ? this.getCurrentFloor() : 1)
-                    };
-                }
                 if (!this._primingFocusFacts && recalled && recalled.length) {
                     // 取排序前 2 的高置信度事实作为注意力预热锚点
                     this._primingFocusFacts = recalled.slice(0, 2).map(r => r.text || '').filter(Boolean);
@@ -1621,9 +1612,11 @@
                 }
                 // 4. X1 微观氛围残差
                 const Atmo = _microAtmosphereLib();
-                if (Atmo && typeof Atmo.attachAtmosphereToRecall === 'function' && this._currentAtmosphereResidual) {
-                    const atmoBlock = Atmo.attachAtmosphereToRecall(this._currentAtmosphereResidual, this._currentSpeaker || '对方');
-                    if (atmoBlock) blocks.push(atmoBlock);
+                const residual = this._currentAtmosphereResidual;
+                if (Atmo?.attachAtmosphereToRecall && residual?.factId && typeof residual.text === 'string' && residual.text.trim()
+                    && recalled.some(f => (f.id || f.factId) === residual.factId)) {
+                    const [fact] = Atmo.attachAtmosphereToRecall([{ id: residual.factId }], [residual], { actors: [this._currentSpeaker] });
+                    if (typeof fact?.promptCue === 'string') blocks.push(fact.promptCue);
                 }
                 // 5. X2 注意力预热锚点插桩
                 const Prime = _attentionPrimingLib();
@@ -1726,6 +1719,12 @@
                     });
                 }
             } catch (e) { errLog(e, 'buildInjection.L10CognitiveBlocks'); }
+            const continuity = globalThis.LonShaPlayerContinuity;
+            if (continuity) {
+                const c = continuity.ctx();
+                const cue = continuity.expression(c, recalled);
+                if (cue) { blocks.push(cue); _countSource('playerContinuity', 1); }
+            }
             if (!blocks.length) return '';
             let full = `\n\n${NOTE}\n${blocks.join('\n')}\n${END}\n`;
             // [v3.25] 召回类型分级 + token 预算双层（MemoryPilot + 记忆库v5）:

@@ -4242,15 +4242,19 @@
             overlay.querySelector('#ls-extract-roles')?.addEventListener('click', async () => { plugin.showExtractRoles(); });
             overlay.querySelector('#ls-backfill')?.addEventListener('click', async () => {
                 const engine = plugin.engine;
-                const missing = engine.scanMissingFloors();
+                const plan = engine.scanBackfillPlan();
+                if (!plan) { toast('无法确认当前聊天，请重新扫描'); return; }
+                const missing = plan.targets;
                 if (!missing.length) { toast('没有缺失楼层，记忆全覆盖', 'success'); return; }
-                const preview = missing.slice(0, 10).join(', ') + (missing.length > 10 ? ` … 共 ${missing.length} 楼` : '');
-                if (!confirm(`发现 ${missing.length} 个楼层无记忆（AI 楼）。补提取将调用 API 逐楼提取，是否继续？\n\n楼层: ${preview}`)) return;
+                if (!confirm(`聊天：${plan.chatId}\n补提取楼层：${missing.join('、')}\n会调用接口、消耗 token 并可能写入存档。继续？`)) return;
+                if (!plan.valid()) { toast('聊天或原文已变，请重新扫描'); return; }
                 toast(`补提取中…（${Math.min(missing.length, 30)} 楼，需一些时间）`, 'wrench');
                 const done = await engine.backfillFloors(missing, (idx, d) => {
                     if ((d.ok + d.fail) % 5 === 0) toast(`补提取进度: ${d.ok + d.fail}/${Math.min(missing.length, 30)}`, 'wrench');
-                });
-                toast(`补提取完成: ${done.ok} 成功 / ${done.fail} 失败 / ${done.skipped} 跳过`, 'success');
+                }, plan.valid);
+                if (done.stale || !plan.valid()) { toast('聊天或原文已变，请重新扫描'); return; }
+                const status = window.LonShaPlayerContinuity?.backfillStatus(done);
+                toast(status ? `${status.badge}：${status.why}` : '本批结果未确认', done.persisted && !done.fail && done.ok ? 'success' : 'wrench');
             });
 
             /* ===== [v3.429.0 · L12-O8] 跳跃表结构化编辑器 + 实时读数 =====
@@ -5149,6 +5153,7 @@
                 <div class="ls-hint" style="text-align:center;margin-top:12px;"><span class="lsm-item" data-act="ckpt" style="cursor:pointer;color:var(--ls-text-3);"><i class="ls-ico" data-i="flag" aria-hidden="true"></i>时间检查点</span> · <span class="lsm-item" data-act="update" style="cursor:pointer;color:var(--ls-text-3);"><i class="ls-ico" data-i="refresh" aria-hidden="true"></i>检查更新</span></div>
             `;
             const ov = makeSheet('lonsha-home-overlay', '记忆', body);
+            window.LonShaPlayerContinuityUI?.mountResume(ov.querySelector('.ls-home-status')?.parentElement);
             const profileWrite = (profile) => {
                 if (!['balanced','quality','low-cost'].includes(profile)) return;
                 this.engine.config.config.extractionProfile = profile;
@@ -6045,6 +6050,7 @@
             const _types = _ctx?.eventTypes || window.event_types;
             if (_es && _types?.MESSAGE_RECEIVED) {
                 _es.on(_types.MESSAGE_RECEIVED, (messageId) => {
+                    window.LonShaPlayerContinuity?.received(window.SillyTavern.getContext(), Number(messageId), plugin.engine?._genSeq);
                     try { plugin.renderMemoryBadge(messageId); } catch (e) { reportUiError(e, 'badge.event'); }
                 });
             }

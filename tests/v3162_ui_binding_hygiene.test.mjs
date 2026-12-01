@@ -290,7 +290,7 @@ test('[3c] the stale "reserved, not yet effective" hint is gone', () => {
     // 两处相关提示现在必须是同一句准确表述。
     const fresh = 'D1/D2=插到更早位置缓解近因偏误（经 setExtensionPrompt depth 参数生效）';
     assert.ok(sui.includes(fresh), 'the accurate wording is present');
-    assert.ok(src.includes('setExtensionPrompt(String(key), String(content || \'\'), INJECT_POSITION_IN_CHAT'),
+    assert.match(src, /c\.setExtensionPrompt\(String\(key\), value, INJECT_POSITION_IN_CHAT, Math\.max\(0, Math\.round\(Number\(depth\) \|\| 0\)\)/,
         'the engine really does pass depth through setExtensionPrompt');
 });
 

@@ -301,7 +301,12 @@
                 })[0];
                 if (dup) return { ok: true, replayed: true, id: dup.id, superseded: [], note: '同键同值已在账上（不重复落）' };
                 const fl = self._numOrNull((it && it.floor !== undefined) ? it.floor : (it && it.entry && it.entry.floor));
+                if (entry.playerReplaceId) {
+                    const open = st0.facts.filter(f => !f.revoked && f.to == null && f.subject.toLowerCase() === subject.toLowerCase() && f.predicate.toLowerCase() === predicate.toLowerCase());
+                    if (open.length !== 1 || open[0].id !== entry.playerReplaceId) return {ok:false,reason:'record-changed'};
+                }
                 const r = FV.assertFact(st0, {
+                    ...(entry.playerReplaceId ? {conflictPolicy:'prefer-new'} : {}),
                     subject: subject, predicate: predicate, value: value,
                     origin: String(entry.origin || 'stated'),
                     from: fl, floor: fl, source: 'correction',

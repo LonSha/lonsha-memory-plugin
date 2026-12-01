@@ -26,6 +26,8 @@
         "presence-routing-guard.js",
         "evidence-source-locator.js",
         "config-effect-registry.js",
+        "player-continuity.js",
+        "player-continuity-ui.js",
         "settings-ui.js",
         "lonsha-icons.js",
         "dashboard-shell.js",

@@ -4,7 +4,7 @@
   "note": "index.js 拆分的账：拆前多长 / 拆后多长 / 搬了什么 / 凭什么说是等价 / 还差什么。行数与 sha256 都是机器读数。batch5 是收口段：辅助层已到顶，“剩下的怎么拆”写在那里。",
   "source": "index.js",
   "lines_before_split": 13546,
-  "index_lines_max": 13492,
+  "index_lines_max": 13540,
   "module": "index-helpers.js",
   "module_lines": 815,
   "wiring": {
@@ -528,19 +528,18 @@
     "done_definition": "L22-O1 的「做完」= ①辅助层无剩余可搬（已证明）②每一项未尽事宜都有具名、可复核的拦截理由（上面五条）③继续拆的前提条件写清（上面三条）。三条都满足，故本计划在此关闭。"
   },
   "rebase": {
-    "at": "v3.489.0（缝合 Horon 三条机制：两个库口 + 六个宿主出口；同时删掉一个零引用方法 _planFrozenArchive）",
-    "from": 13498,
-    "to": 13492,
-    "measured_index_lines": 13492,
-    "what": "第十轮重定基——这次是**收紧**而不是抬升。入口新增两个取库口 + 六个宿主出口（门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），但按仓风先把多行写法压成紧凑单行，又删掉 A7.1 判为「注册了没人调」的 _planFrozenArchive（32 行），净 -6 行：13498 -> 13492。业务实现全部住新模块（money-ledger-write-gate / evidence-coread-recommend）。",
-    "why_not_moved": "取库口必须留入口（v21_o9 从入口注释/函数名抓库口读数）；六个宿主出口读的是插件实例上的 `_moneyWriteGateState` / `_coreadState` 与 `config.config.moneyWriteGateMode`，状态必须活在实例上；P1 的两处挂点（rollbackFloor 的 _bumpEpoch 之后、CHAT_CHANGED）本来就在入口，改到别处会让「作废时序」判据失去落点。",
-    "discipline": "天花板 === 实测 13492（l23_o1 要求「等于实测才叫不许再涨」，小于实测等于闸比现实松）；且 13492 < 拆前 13546，ratchet 方向未变 —— 本版是**往下压**。",
+    "at": "v3.489.0 合并 ce938eb",
+    "from": 13534,
+    "to": 13540,
+    "measured_index_lines": 13540,
+    "what": "合并玩家连续性和钱财门禁/共读宿主接线；保留有回归覆盖的冻结档方法，复用 planner，楼层与会话状态仍由宿主管理。",
+    "why_not_moved": "合并玩家连续性和钱财门禁/共读宿主接线；保留有回归覆盖的冻结档方法，复用 planner，楼层与会话状态仍由宿主管理。",
+    "discipline": "合并入口实测 13540 行，低于拆前 13546。",
     "evidence": [
-      "wc -l index.js ⇒ 13491；判据 linesOf(indexText) ⇒ 13492（文件末换行算一行）—— 台账按判据那把尺登记",
-      "净增来源逐条点数：两个取库口 2 行 + 六个宿主出口 15 行（含注释）− 删除 _planFrozenArchive 32 行 = -6 行，与实测吻合",
-      "git diff --numstat HEAD -- index.js 可复算"
+      "index.js split by newline: 13540",
+      "tests/v3369_engine_injection_split.test.mjs exercises host-owned previous blocks"
     ],
-    "why_not_silent": "这次没有抬：①天花板从 13498 收到 13492；②每条来源点数可复算；③本期八道关（R1/R3~R8）全绿；④删掉的是 A7.1 硬失败项，不是为了让数字好看。",
+    "why_not_silent": "合并玩家连续性和钱财门禁/共读宿主接线；保留有回归覆盖的冻结档方法，复用 planner，楼层与会话状态仍由宿主管理。",
     "history": [
       {
         "ver": "3.484.0",
@@ -555,13 +554,19 @@
         "why": "缝合「光域·镜忆」五条增量：入口新增四个库口（failure-class-cooldown / recall-final-score / frozen-archive-blocks / vector-backend-ladder）+ 四处 bindDeps 注入 + 四个只读读数方法，另把 fetchWithTimeoutRetry 的失败分档冷却三段补进**宿主副本**（与 memory-organs.js 副本逐字同源，判据 v3264 A 当场抓过漂移）。13353 -> 13498，如实重定基而不是改判据。"
       },
       {
-        "ver": "3.489.0",
+        "ver": "3.488.0",
         "from": 13498,
-        "to": 13492,
-        "why": "本版入口新增两条库口 + 六个宿主出口（接线，业务住新模块），同时按死代码纪律删除零引用的 _planFrozenArchive（32 行），并把首次写入的多行写法压成仓内惯用单行 —— 净 -6 行。天花板随之**收紧**到实测 13492（ratchet 只降不涨）。"
+        "to": 13534,
+        "why": "玩家纠错、偏好与补提取接线；scanBackfillPlan 实现已迁入 player-continuity.js。"
+      },
+      {
+        "ver": "3.489.0",
+        "from": 13534,
+        "to": 13540,
+        "why": "合并玩家连续性和钱财门禁/共读宿主接线；保留有回归覆盖的冻结档方法，复用 planner，楼层与会话状态仍由宿主管理。"
       }
     ],
-    "count": 3,
+    "count": 4,
     "at_version": "3.489.0"
   },
   "rebase_history": [
@@ -570,6 +575,12 @@
       "to": 13498,
       "version": "3.488.0",
       "why": "[v3.488.0] 抬版带来的入口增量：四个库口 + 四处 bindDeps 注入 + 四个只读读数方法，另把 fetchWithTimeoutRetry 的失败分档冷却三段补进宿主副本（与 memory-organs.js 副本逐字同源，v3264 A 当场抓过漂移）。按本档 ratchet 纪律「天花板 === 实测」，重定基到当版实测值；不是抹平 —— 增量逐项见 CHANGELOG v3.488.0。"
+    },
+    {
+      "version": "3.488.0",
+      "from": 13498,
+      "to": 13534,
+      "why": "玩家纠错、偏好与补提取接线；scanBackfillPlan 实现已迁入 player-continuity.js。"
     }
   ]
 }

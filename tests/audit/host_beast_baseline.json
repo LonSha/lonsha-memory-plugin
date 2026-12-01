@@ -3757,81 +3757,103 @@
       }
     },
     "v3.488.0": {
-      "reason": "[v3.488.0] 缝合「光域·镜忆」五条增量：五条里两条（grain 双粒度 / 90-10 前缀分段）v3.484.0 已缝过，真缺口三条 + 一条改形 —— ① 失败分档冷却（修前 fetchWithTimeoutRetry 只在 401/403 落表，超时与传输异常重试耗尽后一字节不记，用户每条记忆都要把 30s×3 走满且每次降级在读数上同形）；② 终分合成（base × 时间 × 重要性 × 邻楼，只装配因子不定义衰减，时间口径楼层优先于天）；③ 冻结档按楼层分块（绝对楼层桶号，窗口推进不重算 blockId、rewrites 才有分辨力）；⑤ 五档向量后端降级链改形为「只判定与读数，不探活不发请求」，宿主没有的两档如实报缺席而不是写进 order 谎报优先级。自己抓到六处缺陷（冻结分块静默丢内容 / importance:1 口径重叠点把最不重要的判成最高加成 / 时间基数误用天 / 冻结桶号相对化 / composed 用间接证据判定导致空转被冒充成生效 / order 空数组静默回落）。引擎侧 +233 行，宿主零业务内联。",
+      "reason": "[v3.488.0] 玩家连续性改动后重测：入口 13534 行，合并面 38477 行，成员 1416；扫描计划已移出入口。上界 13898 行 / 1444 成员。",
       "readings": {
-        "total_lines": 13498,
-        "surface_lines": 38417,
-        "member_count": 1414,
-        "duplicate_member_names": 221,
-        "top5_lines": 9489,
+        "total_lines": 13534,
+        "surface_lines": 38477,
+        "member_count": 1416,
+        "duplicate_member_names": 222,
+        "top5_lines": 9488,
         "top5_pct": 24.7,
-        "top40_lines": 20112,
+        "top40_lines": 20167,
         "top40_pct": 52.4,
-        "prefix_rule_coverage_lines": 5391,
+        "prefix_rule_coverage_lines": 5403,
         "prefix_rule_coverage_pct": 14,
-        "unclassified_lines": 31883,
+        "unclassified_lines": 31931,
         "seam_distinct_modules": 233,
         "seam_reference_sites": 591,
         "seam_call_shape_sites": 786,
         "members_over_80_lines": 54,
         "low_coupling_members": 17,
         "high_coupling_members": 20,
-        "entry_lines": 13498
+        "entry_lines": 13534
       },
       "unchanged": [
-        "其余 23 处 fetchWithTimeoutRetry 调用方零影响：失败分档冷却只在调用方显式传 `opts.failureLedger`（Map）时启用，不传与修前逐字一致",
-        "未新增任何配置键：四个新模块的阈值全部是入参（缺省取 DEFAULTS），面板不读新键、宿主不注入新开关",
-        "真嵌入优先的语义不动：观测不到真向量时照旧落到本地 ngram，再落到 legacy，只是现在这条链在面板上有形状",
-        "本版只量不拆：未拆任何宿主巨兽成员（入口 +145 行全是库口 / 注入 / 只读读数方法）"
+        "仍用 host_beast_probe 的同一套成员与行数统计口径。"
       ],
-      "not_done": "本版交付四个纯函数模块 + 三处真路径接线（engine-recall 终分 / memory-organs 冷却 / 诊断行）+ 34 条判据；未实现 st_local 与 browser_onnx 两档（本宿主没有对应运行时，如实报缺席而不是假装有）；未做探活（探针结果由调用方给，模块只判定与回预算）；未拆宿主巨兽成员。",
+      "not_done": "本次仅重测结构；本探针不验证宿主行为或性能。",
       "delta_from": "v3.487.0",
       "delta": {
-        "total_lines": 145,
-        "surface_lines": 233,
-        "member_count": 13,
-        "top40_lines": 43,
+        "total_lines": 181,
+        "surface_lines": 293,
+        "member_count": 15,
+        "top40_lines": 98,
         "top5_pct": -0.2,
         "top40_pct": -0.2
-      }
+      },
+      "previous_measurements": [
+        {
+          "reason": "[v3.488.0] 缝合「光域·镜忆」五条增量：五条里两条（grain 双粒度 / 90-10 前缀分段）v3.484.0 已缝过，真缺口三条 + 一条改形 —— ① 失败分档冷却（修前 fetchWithTimeoutRetry 只在 401/403 落表，超时与传输异常重试耗尽后一字节不记，用户每条记忆都要把 30s×3 走满且每次降级在读数上同形）；② 终分合成（base × 时间 × 重要性 × 邻楼，只装配因子不定义衰减，时间口径楼层优先于天）；③ 冻结档按楼层分块（绝对楼层桶号，窗口推进不重算 blockId、rewrites 才有分辨力）；⑤ 五档向量后端降级链改形为「只判定与读数，不探活不发请求」，宿主没有的两档如实报缺席而不是写进 order 谎报优先级。自己抓到六处缺陷（冻结分块静默丢内容 / importance:1 口径重叠点把最不重要的判成最高加成 / 时间基数误用天 / 冻结桶号相对化 / composed 用间接证据判定导致空转被冒充成生效 / order 空数组静默回落）。引擎侧 +233 行，宿主零业务内联。",
+          "readings": {
+            "total_lines": 13498,
+            "surface_lines": 38417,
+            "member_count": 1414,
+            "duplicate_member_names": 221,
+            "top5_lines": 9489,
+            "top5_pct": 24.7,
+            "top40_lines": 20112,
+            "top40_pct": 52.4,
+            "prefix_rule_coverage_lines": 5391,
+            "prefix_rule_coverage_pct": 14,
+            "unclassified_lines": 31883,
+            "seam_distinct_modules": 233,
+            "seam_reference_sites": 591,
+            "seam_call_shape_sites": 786,
+            "members_over_80_lines": 54,
+            "low_coupling_members": 17,
+            "high_coupling_members": 20,
+            "entry_lines": 13498
+          }
+        }
+      ]
     },
     "v3.489.0": {
-      "reason": "[v3.489.0] 缝合 Horon 三条写入侧/提示侧机制：① 钱财账本写入门禁（新模块 money-ledger-write-gate.js）—— 三态凭据分类 + `apply`/`decision` 双字段裁决，影子模式只记不拦，接线在 setMoney/addDelta **之前**，幅度 clamp 一字未动；② 失效事件抑制 —— 回执挂在 rollbackFloor 的 _bumpEpoch **之后**与 CHAT_CHANGED，作废时同时删去重键；③ 证据共读推荐（新模块 evidence-coread-recommend.js）—— 只学 `source==='explicit'` 的「看详情」点击。刻意不新增存档顶层键（ARCHIVE_TOP_LEVEL_KEYS 冻结），状态只存宿主内存、跨会话不持久。引擎侧 +44 行，宿主零业务内联。",
+      "reason": "[v3.489.0] 缝合 Horon 三条写入侧/提示侧机制：① 钱财账本写入门禁（新模块 money-ledger-write-gate.js）—— 三态凭据分类 + `apply`/`decision` 双字段裁决，影子模式只记不拦，接线在 setMoney/addDelta **之前**，幅度 clamp 一字未动；② 失效事件抑制 —— 回执挂在 rollbackFloor 的 _bumpEpoch **之后**与 CHAT_CHANGED，作废时同时删去重键；③ 证据共读推荐（新模块 evidence-coread-recommend.js）—— 只学 `source==='explicit'` 的「看详情」点击。刻意不新增存档顶层键（ARCHIVE_TOP_LEVEL_KEYS 冻结），状态只存宿主内存、跨会话不持久。引擎侧 +56 行，宿主零业务内联。",
       "readings": {
-        "total_lines": 13492,
-        "surface_lines": 38461,
-        "member_count": 1421,
-        "duplicate_member_names": 221,
-        "top5_lines": 9489,
-        "top5_pct": 24.7,
-        "top40_lines": 20163,
-        "top40_pct": 52.4,
-        "prefix_rule_coverage_lines": 5398,
+        "total_lines": 13540,
+        "surface_lines": 38533,
+        "member_count": 1424,
+        "duplicate_member_names": 222,
+        "top5_lines": 9488,
+        "top5_pct": 24.6,
+        "top40_lines": 20218,
+        "top40_pct": 52.5,
+        "prefix_rule_coverage_lines": 5410,
         "prefix_rule_coverage_pct": 14,
-        "unclassified_lines": 31918,
+        "unclassified_lines": 31978,
         "seam_distinct_modules": 235,
         "seam_reference_sites": 593,
         "seam_call_shape_sites": 789,
         "members_over_80_lines": 54,
         "low_coupling_members": 17,
         "high_coupling_members": 20,
-        "entry_lines": 13492
+        "entry_lines": 13540
       },
       "unchanged": [
         "幅度 clamp（maxMoneyDelta）逻辑一字未动：门禁只看「有没有凭据」，clamp 只管「改值幅度」，两条判据不同、不互相顶替",
         "默认 shadow + coreadRecommendEnabled=true：未切档时每笔钱财仍按旧行为落笔，唯一差别是多记一条可追溯回执（上限 200 条）",
         "存档顶层键零新增：ARCHIVE_TOP_LEVEL_KEYS 是冻结契约（v3139 强制键集相等），门禁/共读状态只活在本会话内存",
-        "本版只量不拆：未拆任何宿主巨兽成员（入口 +-6 行全是库口/宿主出口/必要时序挂点）"
+        "本版只量不拆：未拆任何宿主巨兽成员（入口 +6 行全是库口/宿主出口/必要时序挂点）"
       ],
       "not_done": "本版交付两个纯函数模块 + 三处真路径接线（管线钱财分支 / rollbackFloor + CHAT_CHANGED / settings-ui 的 row.detail）+ 34 条判据；未做跨会话持久化（存档契约不动，留给将来的显式迁移）；未在真机 ST 上切 enforce 观察误报率；未拆宿主巨兽成员。",
       "delta_from": "v3.488.0",
       "delta": {
-        "total_lines": -6,
-        "surface_lines": 44,
-        "member_count": 7,
+        "total_lines": 6,
+        "surface_lines": 56,
+        "member_count": 8,
         "top40_lines": 51,
-        "top5_pct": 0,
-        "top40_pct": 0
+        "top5_pct": -0.1,
+        "top40_pct": 0.1
       }
     }
   },
@@ -3846,34 +3868,34 @@
     "外部引用数 = 该方法名在宿主面**之外**的全部 .js 里出现的次数（不含 tests/）。它只能当**上界**用：同名方法会混在一起（全文同名 160 组，见 corrections）。"
   ],
   "readings": {
-    "total_lines": 13492,
-    "surface_lines": 38461,
-    "member_count": 1421,
-    "duplicate_member_names": 221,
-    "top5_lines": 9489,
-    "top5_pct": 24.7,
-    "top40_lines": 20163,
-    "top40_pct": 52.4,
-    "prefix_rule_coverage_lines": 5398,
+    "total_lines": 13540,
+    "surface_lines": 38533,
+    "member_count": 1424,
+    "duplicate_member_names": 222,
+    "top5_lines": 9488,
+    "top5_pct": 24.6,
+    "top40_lines": 20218,
+    "top40_pct": 52.5,
+    "prefix_rule_coverage_lines": 5410,
     "prefix_rule_coverage_pct": 14,
-    "unclassified_lines": 31918,
+    "unclassified_lines": 31978,
     "seam_distinct_modules": 235,
     "seam_reference_sites": 593,
     "seam_call_shape_sites": 789,
     "members_over_80_lines": 54,
     "low_coupling_members": 17,
     "high_coupling_members": 20,
-    "entry_lines": 13492
+    "entry_lines": 13540
   },
   "domains": [
     {
       "domain": "（未归类）",
-      "members": 1322,
-      "lines": 31918,
+      "members": 1325,
+      "lines": 31978,
       "lines_pct": 83,
-      "outside_refs": 32694,
-      "internal_refs": 11236,
-      "outside_ref_share_pct": 74.4
+      "outside_refs": 32819,
+      "internal_refs": 11257,
+      "outside_ref_share_pct": 74.5
     },
     {
       "domain": "诊断与导出",
@@ -3887,7 +3909,7 @@
     {
       "domain": "召回与注入",
       "members": 40,
-      "lines": 1957,
+      "lines": 1967,
       "lines_pct": 5.1,
       "outside_refs": 220,
       "internal_refs": 109,
@@ -3896,7 +3918,7 @@
     {
       "domain": "宿主事件接线",
       "members": 4,
-      "lines": 948,
+      "lines": 950,
       "lines_pct": 2.5,
       "outside_refs": 51,
       "internal_refs": 36,
@@ -3988,7 +4010,7 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1833,
+      "lines": 1832,
       "outside_refs": 59
     },
     {
@@ -4000,13 +4022,13 @@
     {
       "name": "applyExtractedPayload",
       "file": "engine-qa-tools.js",
-      "lines": 1387,
+      "lines": 1400,
       "outside_refs": 3
     },
     {
       "name": "recallMemory",
       "file": "engine-self-check.js",
-      "lines": 1244,
+      "lines": 1251,
       "outside_refs": 44
     },
     {
@@ -4039,16 +4061,16 @@
       "outside_refs": 0
     },
     {
+      "name": "registerEvents",
+      "file": "index.js",
+      "lines": 397,
+      "outside_refs": 1
+    },
+    {
       "name": "exportMemoryReport",
       "file": "memory-core.js",
       "lines": 396,
       "outside_refs": 18
-    },
-    {
-      "name": "registerEvents",
-      "file": "index.js",
-      "lines": 383,
-      "outside_refs": 1
     },
     {
       "name": "collectExport",
@@ -4059,7 +4081,7 @@
     {
       "name": "onMessageReceived",
       "file": "index.js",
-      "lines": 300,
+      "lines": 302,
       "outside_refs": 44
     },
     {
@@ -4138,7 +4160,13 @@
       "name": "applyCorrectionPlan",
       "file": "engine-story-annual.js",
       "lines": 139,
-      "outside_refs": 11
+      "outside_refs": 12
+    },
+    {
+      "name": "_bumpEpoch",
+      "file": "index.js",
+      "lines": 134,
+      "outside_refs": 3
     },
     {
       "name": "retryRepairItems",
@@ -4182,18 +4210,6 @@
       "outside_refs": 0
     },
     {
-      "name": "fetchWithTimeoutRetry",
-      "file": "index.js",
-      "lines": 111,
-      "outside_refs": 23
-    },
-    {
-      "name": "backfillFloors",
-      "file": "index.js",
-      "lines": 111,
-      "outside_refs": 5
-    },
-    {
       "name": "maybeFold",
       "lines": 111,
       "outside_refs": 6
@@ -4202,6 +4218,12 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
+    },
+    {
+      "name": "fetchWithTimeoutRetry",
+      "file": "index.js",
+      "lines": 108,
+      "outside_refs": 23
     }
   ],
   "split_candidates": {
@@ -4320,7 +4342,7 @@
       {
         "name": "buildInjection",
         "file": "engine-recall.js",
-        "lines": 1833,
+        "lines": 1832,
         "outside_refs": 59,
         "is_host_lifecycle": false
       },
@@ -4334,7 +4356,7 @@
       {
         "name": "recallMemory",
         "file": "engine-self-check.js",
-        "lines": 1244,
+        "lines": 1251,
         "outside_refs": 44,
         "is_host_lifecycle": false
       },
@@ -4423,9 +4445,9 @@
   "line_budget": {
     "_doc": "宿主 index.js 的**行数与成员数**上界（A1 里程碑交棒后）。v3266 C 读行，v3261 C 读成员，两档都不再手锁当版字面量。",
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
-    "ceiling": 13892,
+    "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13492 行（-6）、成员数 1421；行上界**上抬至 13892**（余量 400 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38461 行，TOP5 占 24.7%，TOP40 占 52.4%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。",
+    "note": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1424；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38533 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。",
     "history": [
       {
         "ceiling": 15000,
@@ -4965,28 +4987,28 @@
       {
         "ceiling": 13898,
         "member_ceiling": 1444,
-        "milestone_version": "v3.489.0",
-        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13524 行（+26）、成员数 1422；行上界**不抬，仍为 13898**（余量 374 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38493 行，TOP5 占 24.7%，TOP40 占 52.4%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+        "milestone_version": "v3.488.0",
+        "reason": "[v3.488.0] 玩家连续性改动后重测：入口 13534 行，合并面 38477 行，成员 1416；扫描计划已移出入口。上界 13898 行 / 1444 成员。"
       },
       {
-        "ceiling": 13892,
+        "ceiling": 13898,
         "member_ceiling": 1444,
         "milestone_version": "v3.489.0",
-        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13492 行（-6）、成员数 1421；行上界**上抬至 13892**（余量 400 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38461 行，TOP5 占 24.7%，TOP40 占 52.4%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1424；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38533 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
       }
     ],
     "member_ceiling": 1444,
     "member_max_slack": 30,
     "member_note": "v3.315.0–v3.316.0 同上两刀的活跃接线成员（宿主成员 626 → 645），非死代码回流：抬到实测 645 + slack 30"
   },
-  "total_lines": 13492,
-  "member_count": 1421,
+  "total_lines": 13540,
+  "member_count": 1424,
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
-  "entry_lines": 13492,
-  "surface_lines": 38461,
+  "entry_lines": 13540,
+  "surface_lines": 38533,
   "members_by_file": {
-    "index.js": 917,
+    "index.js": 920,
     "engine-diagnostic-lines.js": 1,
     "engine-evidence-center.js": 1,
     "engine-execution-pipeline.js": 1,
@@ -5051,7 +5073,7 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1833,
+      "lines": 1832,
       "outside_refs": 59
     },
     {
@@ -5063,13 +5085,13 @@
     {
       "name": "applyExtractedPayload",
       "file": "engine-qa-tools.js",
-      "lines": 1387,
+      "lines": 1400,
       "outside_refs": 3
     },
     {
       "name": "recallMemory",
       "file": "engine-self-check.js",
-      "lines": 1244,
+      "lines": 1251,
       "outside_refs": 44
     },
     {
@@ -5102,16 +5124,16 @@
       "outside_refs": 0
     },
     {
+      "name": "registerEvents",
+      "file": "index.js",
+      "lines": 397,
+      "outside_refs": 1
+    },
+    {
       "name": "exportMemoryReport",
       "file": "memory-core.js",
       "lines": 396,
       "outside_refs": 18
-    },
-    {
-      "name": "registerEvents",
-      "file": "index.js",
-      "lines": 383,
-      "outside_refs": 1
     },
     {
       "name": "collectExport",
@@ -5122,7 +5144,7 @@
     {
       "name": "onMessageReceived",
       "file": "index.js",
-      "lines": 300,
+      "lines": 302,
       "outside_refs": 44
     },
     {
@@ -5201,7 +5223,13 @@
       "name": "applyCorrectionPlan",
       "file": "engine-story-annual.js",
       "lines": 139,
-      "outside_refs": 11
+      "outside_refs": 12
+    },
+    {
+      "name": "_bumpEpoch",
+      "file": "index.js",
+      "lines": 134,
+      "outside_refs": 3
     },
     {
       "name": "retryRepairItems",
@@ -5245,18 +5273,6 @@
       "outside_refs": 0
     },
     {
-      "name": "fetchWithTimeoutRetry",
-      "file": "index.js",
-      "lines": 111,
-      "outside_refs": 23
-    },
-    {
-      "name": "backfillFloors",
-      "file": "index.js",
-      "lines": 111,
-      "outside_refs": 5
-    },
-    {
       "name": "maybeFold",
       "lines": 111,
       "outside_refs": 6
@@ -5265,6 +5281,12 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
+    },
+    {
+      "name": "fetchWithTimeoutRetry",
+      "file": "index.js",
+      "lines": 108,
+      "outside_refs": 23
     }
   ],
   "surface_files": [

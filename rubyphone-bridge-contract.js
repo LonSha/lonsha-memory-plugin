@@ -73,15 +73,13 @@
             matched.push({ messageId: id, fields: df.length });
             if (df.length) conflicts.push({ messageId: id, fields: df });
         });
-        return {
-            matched: matched,
-            conflicts: conflicts,
-            onlyLocal: Object.keys(l).filter(function (id) { return !r[id]; }),
-            onlyRemote: Object.keys(r).filter(function (id) { return !l[id]; }),
-            reading: Object.keys(l).length && Object.keys(r).length && matched.length
-                ? (conflicts.length ? ('bridge-diff:' + conflicts.length) : 'bridge-in-sync')
-                : 'bridge-single-side'
-        };
+        const onlyLocal = Object.keys(l).filter(id => !Object.hasOwn(r, id));
+        const onlyRemote = Object.keys(r).filter(id => !Object.hasOwn(l, id));
+        const reading = !matched.length && !onlyLocal.length && !onlyRemote.length ? 'bridge-empty'
+            : !matched.length ? 'bridge-single-side'
+            : conflicts.length ? 'bridge-diff:' + conflicts.length
+            : onlyLocal.length || onlyRemote.length ? 'bridge-partial' : 'bridge-in-sync';
+        return { matched, conflicts, onlyLocal, onlyRemote, reading };
     }
 
     /** 合并：默认保留本地；`prefer:'remote'` 需调用方显式给。 */

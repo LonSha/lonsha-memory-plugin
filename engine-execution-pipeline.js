@@ -914,7 +914,20 @@
                         if (_endDate2 && /[\d年月/.]/.test(_endDate2)) _summaryStoryTime = _endDate2;
                     }
                 } catch (e) { errLog(e, 'createSummary.storyTime'); }
+                const pc = globalThis.SillyTavern?.getContext?.();
+                const origin = pc?.chat?.[message.index], sourceText = origin?.mes, swipe = origin?.swipe_id, epoch = this._mutationEpoch;
                 const summary = await this.summary.createSummary(message, extracted?.summary, { maxLen: this.config.config.maxSummaryLength, storyTime: _summaryStoryTime });
+                if (summary && origin && pc.chatId === chatId) {
+                    this._playerSummary = {chatId,meta:pc.chatMetadata,origin,sourceText,swipe,epoch,summary};
+                    const live = globalThis.SillyTavern?.getContext?.();
+                    const current = live?.chatMetadata === pc.chatMetadata && live?.chat?.[message.index] === origin &&
+                        sourceText === origin.mes && swipe === origin.swipe_id && this._mutationEpoch === epoch;
+                    if (current && _branchOk && globalThis.LonShaPlayerContinuity?.validDisclosure?.(live, options.playerDisclosure, message.index)) {
+                        summary.playerDisclosure = options.playerDisclosure;
+                    } else {
+                        delete summary.playerDisclosure;
+                    }
+                }
                 // [v3.180] 第二次落笔：同一楼先落物品、后落摘要，**共用合并语义**（floor-ledger.stamp 读
                 //   现有附注判定「是否仍属本页」，属于则继承字段）。顺序不可交换的意义在于：后到的那次
                 //   读到的是「本页已有物品账」，于是补上 summary 字段而不是整格换新；两次落笔谁先谁后都对，
