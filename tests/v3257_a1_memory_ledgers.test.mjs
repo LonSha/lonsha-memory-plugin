@@ -150,7 +150,7 @@ test('v3257 B. 模块真加载：导出七项 + 六类真构造 + 逐类语义�
     pv.add('苏晚晴', '只有她知道的事', 3);
     assert.equal(pv.search(['苏晚晴']).length, 1);
     const pm = new M.PairMemory();
-    assert.equal(pm.addEntry('甲', '乙', 5, '', { event: '共同经历' }), true);
+    assert.equal(pm.addEntry('甲', '乙', 5, '', { event: '共同经历', knownBy: 'both' }), true);
     assert.ok(pm.toPrompt(['甲']).includes('[群像共同记忆·归因式]'));
     ok('导出七项；六类真构造且关键语义/注入块字面量抽检通过');
 });

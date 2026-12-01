@@ -660,7 +660,8 @@
             } catch (e) { errLog(e, 'summarizeRecallAudit'); return EMPTY; }
         }
         // [v1.5] 注入格式（抄 baibai 私密简报包裹 + HCDiary 分区结构）
-        buildInjection(recalled) {
+        buildInjection(recalled, turnSpeaker) {
+            const activeChar = turnSpeaker ?? (this._currentSpeaker || this._sceneState?.focusCharacter || '');
             // [v3.215.0] R2-A：本轮逐块读数草稿**无条件归零**（含空召回早返回路径）。
             //   修前：读数由调用方在 `if (inj2)` 里写，于是「本轮 0 块」与「本轮还没跑」
             //   在读数上同形（`total` 停在上一轮）。现在每次进入 buildInjection 先清空，
@@ -677,9 +678,9 @@
             // [L10-O7] 私密知情权安全围栏硬过滤
             try {
                 const Fence = _privyFenceLib();
-                if (Fence && typeof Fence.filterMemoriesForSpeaker === 'function' && this._currentSpeaker) {
+                if (Fence && typeof Fence.filterMemoriesForSpeaker === 'function') {
                     const userCircles = this._currentUserCircles || [];
-                    recalled = Fence.filterMemoriesForSpeaker(recalled, this._currentSpeaker, userCircles);
+                    recalled = Fence.filterMemoriesForSpeaker(recalled, activeChar, userCircles);
                 }
             } catch (e) { errLog(e, 'buildInjection.privyFence'); }
             /* [v3.446.0 · Presence Routing 在场权限防穿透与知情隔离过滤] */
@@ -687,7 +688,7 @@
                 const PresenceGuard = _presenceGuardLib();
                 if (PresenceGuard && typeof PresenceGuard.filterMemoriesByPresence === 'function') {
                     const inScene = this._sceneState ? this._sceneState.inSceneCharacters : (this._inSceneCharacters);
-                    const filterRes = PresenceGuard.filterMemoriesByPresence(recalled, inScene, this._currentSpeaker);
+                    const filterRes = PresenceGuard.filterMemoriesByPresence(recalled, inScene, activeChar);
                     recalled = filterRes.allowed;
                     this._lastPresenceFilterStats = filterRes.stats;
                 }
@@ -698,9 +699,7 @@
             try {
                 const CogFilter = _cognitiveHorizonLib();
                 const inScene = this._sceneState ? this._sceneState.inSceneCharacters : (this._inSceneCharacters);
-                const activeChar = this._currentSpeaker || (this._sceneState && this._sceneState.focusCharacter);
-                // 仅在明确指定了当前发言角色或现场角色时才启用四桶严格过滤，避免通用离线单测/全局回放中缺失上下文导致被全部封锁
-                if (CogFilter && typeof CogFilter.filterAndPartitionCognitiveHorizon === 'function' && (activeChar || inScene)) {
+                if (CogFilter && typeof CogFilter.filterAndPartitionCognitiveHorizon === 'function') {
                     const cogRes = CogFilter.filterAndPartitionCognitiveHorizon(recalled, activeChar, inScene);
                     recalled = [...cogRes.directLived, ...cogRes.sharedScene, ...cogRes.rumorUnverified];
                     this._lastCognitiveStats = cogRes.stats;
@@ -762,6 +761,7 @@
                 else if (item.source?.includes('timeline')) timelines.push(item);
                 else if (item.source?.includes('rubyphone')) phoneMem.push(item);
                 else if (item.source?.includes('diary')) diaries.push(item);
+                else if (item.graphEvidence) summaries.push(item);
                 else if (item.source?.includes('graph')) relations.push(item);
                 else if (item.source === 'memoryTree') treeNotes.push(item);
                 else if (item.source === 'dedup') dedupNotes.push(item);
@@ -867,7 +867,7 @@
             // [v3.94] CSE 级人物状态引擎注入（分层呈现+toward+可见性+待证标注）
             if (this.config.config.cseEnabled !== false) {
                 try {
-                    const cseText = this.cse?.toPrompt?.(null, { includePrivate: true, maxStates: 10 });
+                    const cseText = this.cse?.toPrompt?.(null, { includePrivate: false, privateFor: activeChar, maxStates: 10 });
                     if (cseText) blocks.push(cseText);
                     _countSource('cse', cseText ? 1 : 0);
                 } catch (e) { errLog(e, 'buildInjection.cse'); }
@@ -1069,13 +1069,14 @@
                 const cardsPrompt = this.cards.toPrompt();
                 if (cardsPrompt) blocks.push(cardsPrompt);
             }
+            const ledgerContext = { volumes: new Set((this.summary?.getIntactVolumes?.() || []).map(v => v.id)) };
             if (this.conflicts) {
-                const conflictPrompt = this.conflicts.toPrompt();
+                const conflictPrompt = this.conflicts.toPrompt(ledgerContext);
                 if (conflictPrompt) blocks.push(conflictPrompt);
             }
             // [v3.66] 正史增量注入（established/uncertain 分状态展示）
             if (this.deltaBook) {
-                const deltaPrompt = this.deltaBook.toPrompt();
+                const deltaPrompt = this.deltaBook.toPrompt(ledgerContext);
                 if (deltaPrompt) blocks.push(deltaPrompt);
             }
             // [v3.48] P1: 大纲导演注入（导演视角：本轮目标+节奏）
@@ -1085,13 +1086,7 @@
             }
             // [v3.49] P5: 群像共同记忆注入（只注入在场角色相关的关系对）
             if (this.pairMem) {
-                /* [v3.430.0 · L12-X6] 兜底：captureCast 曾因 TDZ 必抛（见 index.js 处注释），
-                 *   而这里没有外层 try（块内直接取用）——注入主路径会被一条非致命失败炸掉。
-                 *   生成阶段没有提取结果；拿不到登场角色就不注入关系对。 */
-                let _pairCast = null;
-                try { _pairCast = this.captureCast(); }
-                catch (e) { errLog(e, 'buildInjection.pairCast'); this._noteCaptureCastFail?.(e); }
-                const pairPrompt = this.pairMem.toPrompt(_pairCast || []);
+                const pairPrompt = this.pairMem.toPrompt([activeChar]);
                 if (pairPrompt) blocks.push(pairPrompt);
             }
             if (timelines.length) {
@@ -1559,7 +1554,7 @@
                 if (!this._currentStoryTime) {
                     this._currentStoryTime = (typeof this.getLatestStoryDate === 'function' && this.getLatestStoryDate()) || this.clock?.date || '当前时刻';
                 }
-                if (!this._primingFocusFacts && recalled && recalled.length) {
+                if ((turnSpeaker !== undefined || !this._primingFocusFacts) && recalled && recalled.length) {
                     // 取排序前 2 的高置信度事实作为注意力预热锚点
                     this._primingFocusFacts = recalled.slice(0, 2).map(r => r.text || '').filter(Boolean);
                 }
@@ -1587,6 +1582,7 @@
                         if (ref && ref.reframedNarrative) blocks.push('〔内心独白透镜〕' + ref.reframedNarrative);
                     }
                 }
+                if (turnSpeaker !== undefined) this._activeRestatements = null;
                 if (!this._activeRestatements && recalled && recalled.length && Lens && typeof Lens.recordAutobiographicalRestatement === 'function') {
                     const topFact = recalled[0];
                     if (topFact && (topFact.content || topFact.text)) {

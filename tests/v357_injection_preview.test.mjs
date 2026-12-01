@@ -64,7 +64,7 @@ test('=== 1. 注入缓存双路径验证 ===', () => {
     assert.ok(/this\.engine\._injection(Commit|Close)\(/.test(src), '读数由收尾落成（不得在 await 内落地）');
     assert.ok(!/this\._lastInjection = \{ html: inj/.test(src), '降级路径不再单独写 `_lastInjection`（诊断另存 `_diagnostics.dryRun`）');
     // 缓存的是裁剪后最终形态（buildInjection 返回值）——[v3.87] 起 inj2 为 let（追加前情注入）
-    assert.ok(src.includes('let inj2 = this.buildInjection(candidateItems);'), '主路径调用在位');
+    assert.ok(src.includes('let inj2 = this.buildInjection(candidateItems, turnSpeaker);'), '主路径调用在位');
     console.log('✓ 注入缓存双路径验证通过');
 });
 

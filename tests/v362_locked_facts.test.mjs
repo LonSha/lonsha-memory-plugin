@@ -185,7 +185,7 @@ test('=== 6. 注入流锁定区块位置正确（静态锚定区，Prompt Cache 
      *   这是「窗口宽度硬编码」造成的假红 —— 判据本意是「两个标记都在 buildInjection 体内、
      *   且锁定块在前」，与窗口宽度无关。改为按花括号配对取**真方法体**（bodyOf），
      *   语义一字不改且覆盖面更严：方法体外的同名串不再能被误命中。 */
-    const injBody = __bodyOf(src, 'buildInjection(recalled)');
+    const injBody = __bodyOf(src, 'buildInjection(recalled, turnSpeaker)');
     assert.ok(injBody && injBody.length > 1000, 'buildInjection 方法体可定位');
     const lfIdx = injBody.indexOf('[用户锁定剧情事实]');
     const protIdx = injBody.indexOf('protagonistTracking !== false');

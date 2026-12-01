@@ -963,6 +963,8 @@
         static _bigramJaccard(a, b) { return 0; }
         getChangesSince() { return []; }
         /* ── BM25 ── */
+        static audienceOf() { return { audienceConflict: true }; }
+        summaryDocument() { return { text: '', audienceConflict: true }; }
         _tokenize() { return []; }
         _lexExpand() { return ''; }
         _lexNormalize() { return ''; }
@@ -1298,6 +1300,13 @@
         maybeFoldHistorical() { return 0; }
         verifyVolumesIntact() { return { state: 'absent', broken: [], warnings: [] }; }
         getIntactVolumes() { return []; }
+        _foldAudienceLib() { return null; }
+        _publicFoldInput() { return false; }
+        _publicFoldLeaves() { return new Set(); }
+        _canShareFold() { return false; }
+        summaryAudienceKey() { return null; }
+        getPublicChronicles() { return []; }
+        getPublicRecentSummaries() { return []; }
         getActiveVolumes() { return []; }
         searchVolumes() { return []; }
         addGrandChronicle() { return null; }
@@ -1976,7 +1985,7 @@ function relativeTimeLabel(eventTime, nowTime) {
             this.cards = _newMemoryLedger('CardCollection');
             this.conflicts = _newMemoryLedger('ConflictBook');
             this.deltaBook = _newMemoryLedger('DeltaBook');  // [v3.66] 正史增量账本
-            // [v3.94] CSE 级人物状态引擎（自研融合增强版，window.LonShaCSE，降级为空实现）
+            Object.assign(this.summary, {deltaBook: this.deltaBook, conflicts: this.conflicts});  // fold side outputs feed the same ledgers as the role prompt
             this.cse = new (this._winModule('LonShaCSE', 'CSEngine') || function() {
                 return { set(){return null}, addFromExtracted(){return 0}, confirm(){return false}, get(){return []}, getToward(){return []}, toPrompt(){return ''}, shiftFloors(){return 0}, removeByFloor(){return 0}, removeChar(){return false}, export(){return {chars:{}}}, import(){} };
             })();
@@ -3435,7 +3444,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                         if (bridge?.backfill) {
                             // [v3.48] P0-4: backfill 携带剧情时钟快照（money_changes/conflicts 已在 extracted 原生 schema）
                             // [v3.59] A2: payload 携带群像记忆（bridge 回填手机）
-                            const _backfillPayload = { ...extracted, clock: this.clock?.export?.() || null, pairs: this.pairMem?.export?.()?.pairs || [], lockedFacts: (this.config.config.lockedFactsEnabled !== false) ? this.summary.getLockedFacts() : [], deltaBook: this.deltaBook?.export?.() || null, protagonist: this.status?.getProtagonist?.() || null, lifeDetails: (this.status?.lifeDetails || []).filter(d => d.tier !== 'archive') };   // [v3.81] A: 主角档案/生活小档案回填手机
+                            const _backfillPayload = { ...(_cognitiveHorizonLib()?.shareableExtract?.(extracted) ?? {}), clock: this.clock?.export?.() || null, pairs: (this.pairMem?.export?.()?.pairs || []).map(p => ({ ...p, entries: (p.entries || []).filter(e => e?.knownBy === 'both') })), lockedFacts: (this.config.config.lockedFactsEnabled !== false) ? this.summary.getLockedFacts() : [], deltaBook: {deltas: this.deltaBook?.getChangesSince?.(-1, 50) || []}, protagonist: this.status?.getProtagonist?.() || null, lifeDetails: (this.status?.lifeDetails || []).filter(d => d.tier !== 'archive') };   // [v3.81] A: 主角档案/生活小档案回填手机
                             bridge.backfill(_backfillPayload);
                             // [v3.49] P4: 心理暗流日记双端互通（幂等回填手机日记 App）
                             if (this.config.config.diaryBridgeEnabled !== false && this.diary?.diaries) {
@@ -3550,8 +3559,8 @@ function relativeTimeLabel(eventTime, nowTime) {
                 const content = (message.mes || '').substring(0, 2000);
                 // [v1.5] 抄 HCDiary：注入已知角色名单 + 前情提要（记忆回环）
                 const knownChars = this.getKnownCharacters();
-                const history = this.summary.getActiveSummaries().slice(-5).map(s => s.text).join('\n');
-                const volText = (this.summary.volumes || []).slice(-2).map(v => `【卷${v.floorStart}-${v.floorEnd}】${v.text}`).join('\n');
+                const history = (this.summary.getPublicRecentSummaries?.() || []).map(s => s.text).join('\n');
+                const volText = (this.summary.getIntactVolumes?.() || []).slice(-2).map(v => `【卷${v.floorStart}-${v.floorEnd}】${v.text}`).join('\n');
                 const historyFull = [volText, history].filter(Boolean).join('\n');
                 // [v3.62] 锁定事实：用户显式锁定，摘要必须逐字保留
                 const lockedText = (this.config.config.lockedFactsEnabled !== false) ? this.summary.lockedFactsForPrompt() : '';
@@ -4359,6 +4368,10 @@ function relativeTimeLabel(eventTime, nowTime) {
                 // [v3.12] 生成路径只读加载（原无条件 load 会 import 旧存档覆盖运行时——自愈/shift/编辑修改全被回退）
                 await this.storage.load(chatId, { preserveRuntime: true });
                 const query = this.buildQuery(context);
+                const host = window.SillyTavern?.getContext?.() || {};
+                const turnSpeaker = String(host.characters?.[host.characterId]?.name || this._sceneState?.focusCharacter || (!host.groupId && host.name2) || '').trim();
+                this._currentSpeaker = turnSpeaker;
+                const summaryKey = this.summary?.summaryAudienceKey?.(this.pairMem?.pairs) ?? null;
                 // [v2.9] RU-D: swipe 同楼重roll复用缓存（抄 anima _lastRetrievalPayload——同楼且同查询直接复用，省 rewrite+embedding+rerank 三次调用）
                 // [v3.109] 召回产物持久化（缝合 bionic turn-artifact）：在既有三元组缓存之外，
                 //   额外按「历史指纹」判定复用——上游更早楼层被编辑/swipe 后，位置与查询都没变
@@ -4372,20 +4385,11 @@ function relativeTimeLabel(eventTime, nowTime) {
                             const ctxChat2 = window.SillyTavern?.getContext?.()?.chat || [];
                             const curFloor2 = ctxChat2.length - 1;
                             const histFp = this._historyFingerprint ? this._historyFingerprint() : '';
-                            const want = {
-                                turnId: 'turn_' + curFloor2,
-                                artifactKind: 'recall',
-                                inputFingerprint: aa.createInputFingerprint({
-                                    turnId: 'turn_' + curFloor2,
-                                    userMessage: String(query.text || ''),
-                                    recentMessages: [hash32(String(query.recentText || ''))],
-                                    historyFingerprint: histFp,
-                                }),
-                                historyFingerprint: histFp,
-                            };
+                            const want = aa.recallIdentity(curFloor2, query.text, hash32(String(query.recentText || '')),
+                                histFp, turnSpeaker, summaryKey);
                             const hit2 = aa.findReusableArtifact(this._recallArtifacts, want);
                             // 仅在内存缓存缺失（新会话/重新打开）时才取用持久产物；内存缓存命中优先走既有路径
-                            if (hit2.artifact && !this._recallCache && !globalThis.LonShaPlayerContinuity?.containsCue?.(hit2.artifact.injectionText)) {
+                            if (summaryKey !== null && turnSpeaker && hit2.artifact && !this._recallCache && !globalThis.LonShaPlayerContinuity?.containsCue?.(hit2.artifact.injectionText)) {
                                 if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] [v3.109] 召回产物复用（跨会话命中，历史指纹一致）`);
                                 return hit2.artifact.injectionText;
                             } else if (this.config.config.debugMode && !hit2.artifact && hit2.reason === 'history-changed') {
@@ -4411,7 +4415,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                         const _idv = this._cacheIdentityStale(this._recallCache);
                         const _identOk = !(_idv && _idv.stale);
                         if (this.config.config.debugMode && _idv && _idv.stale) console.log(`[${PLUGIN_NAME}] [v3.254.0] 召回缓存失效（身份：${_idv.reason}${_idv.unjudgeable ? '，判据不全保守重算' : ''}），重算召回`);
-                        if (_identOk && this._recallCache.floor === curFloor && this._recallCache.queryKey === qKey && this._recallCache.injection
+                        if (_identOk && this._recallCache.floor === curFloor && summaryKey !== null && this._recallCache.summaryKey === summaryKey && turnSpeaker && this._recallCache.speaker === turnSpeaker && this._recallCache.queryKey === qKey && this._recallCache.injection
                             && this._recallCache.fp === curFp && !globalThis.LonShaPlayerContinuity?.containsCue?.(this._recallCache.injection)) {
                             if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] 召回缓存命中 (floor ${curFloor})`);
                             return this._recallCache.injection;
@@ -4485,7 +4489,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                             return added;
                         };
                         const _statusChanges = this.status?.getChangesSince?.(_timeCursor, _castForChanges, 8) || [];
-                        const _pairChanges = this.pairMem?.getChangesSince?.(_timeCursor, _castForChanges, 6) || [];
+                        const _pairChanges = this.pairMem?.getChangesSince?.(_timeCursor, [turnSpeaker], 6) || [];
                         const _itemChanges = (this.itemOps || []).filter(o => Number(o?.floor) > _timeCursor && (!o?.holder || !_castForChanges.length || _castForChanges.includes(String(o.holder)))).slice(-8)
                             .map(_i => ({ id: `item_change_${_i.floor}_${_i.name || ''}`, floor: _i.floor, text: `【物品变化】${_i.name || '物品'}${_i.holder ? `（持有者：${_i.holder}）` : ''}${_i.state ? `：${_i.state}` : ''}`, source: 'items:change' }));
                         const _addedStatus = _pushChange(_statusChanges);
@@ -4537,9 +4541,9 @@ function relativeTimeLabel(eventTime, nowTime) {
                         // 仅从 recalled 初始化会在 echoEnabled 时静默丢弃这些候选。
                         for (const r of candidateItems) merged.set(r.id || r.text || JSON.stringify(r).slice(0, 60), r);
                         for (const e of this.echo.tick()) {
-                            if (e.text && !merged.has(e.key)) merged.set(e.key, { id: e.key, text: e.text, source: e.source, echo: true });
+                            if (summaryKey !== null && e.summaryKey === summaryKey && e.text && e.audience && !merged.has(e.key)) merged.set(e.key, { ...e.audience, id: e.key, text: e.text, source: e.source, echo: true });
                         }
-                        this.echo.onRecalled(recalled);
+                        this.echo.onRecalled(recalled, summaryKey);
                         candidateItems = Array.from(merged.values()).slice(0, this.config.config.vectorTopK * 2 + numOr(this.config.config.echoMaxCount, 10));   // [v3.156] 0=不加回响
                     }
                 } catch (e) { errLog(e, 'onBeforeGeneration.回响池'); }
@@ -4576,7 +4580,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                             const dedupMarked = recallDedupMark(candidateItems, chatIdCc, String(query.text || ''));
                             if (dedupMarked && dedupMarked.length) {
                                 for (const dm of dedupMarked) {
-                                    candidateItems.push({ text: `[DEDUP已覆盖·若本轮查询需更深细节才用] ${dm.text || ''}`, source: 'dedup' });
+                                    candidateItems.push({ ...dm, text: `[DEDUP已覆盖·若本轮查询需更深细节才用] ${dm.text || ''}`, source: 'dedup' });
                                 }
                             }
                         } catch (e) { errLog(e, 'recallMemory.跨调用去重'); }
@@ -4598,7 +4602,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                             // [v3.249.0] M-O1：候选资格与最终限额分离——这一路要**全量**候选
                             //   （includeDeferred），上限只用于拿「按默认上限会被挡在评分之外的条数」读数；
                             //   去重与最终注入预算仍由下方 candidateItems 与 buildInjection 把关。
-                            const _urAll = this.unifiedRecall.graphToCandidates(this.graph.nodes, { includeDeferred: true }, _urCarry);
+                            const _urAll = this.unifiedRecall.graphToCandidates(this.graph.nodes, { includeDeferred: true, commonAudience: _cognitiveHorizonLib()?.commonAudience }, _urCarry);
                             /* [M3-O2] 事件级去重：同一事件的多节点（起因/经过/结果各切一个）不再各占
                              *   一个候选位——否则预算被同一件事的多个切面吃光，别的事件进不来。
                              *   无事件键的节点一律保留（「没有键」不等于「属于同一件事」）。 */
@@ -4626,7 +4630,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                                         }
                                     }
                                     if (txt && !candidateItems.some(x => (x.text || '') === txt)) {
-                                        candidateItems.push({ id: gc.id, text: txt, source: 'graph:' + gc._nodeType, _score: r.score || 0 });
+                                        candidateItems.push({ ...gc.audience, graphEvidence: true, id: gc.id, text: txt, source: 'graph:' + gc._nodeType, _score: r.score || 0 });
                                     }
                                 }
                             }
@@ -4766,7 +4770,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                             }
                         }
                     } catch (e) { errLog(e, 'onBeforeGeneration.returnGateAdmit'); }
-                    let inj2 = this.buildInjection(candidateItems);
+                    let inj2 = this.buildInjection(candidateItems, turnSpeaker);
                     /* [L22] 产品面读数随真实生成周期刷新，不是装载自检：图谱、摘要与本轮回执均取现值。 */
                     try { this.r22ProductReadout(); } catch (e) { errLog(e, 'L22.product-readout'); }
                     /* [v3.472.0 · L22] 文件级读数（manifest / 模块台账 / index.js 源码）是异步的：
@@ -4855,7 +4859,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                 try {
                     const cc = window.SillyTavern?.getContext?.()?.chat || [];
                     const _cm = cc[cc.length - 1];
-                    this._recallCache = {floor: cc.length - 1, queryKey: String(query.text || '').slice(0, 200), injection: inj2, fp: (this.config.config.swipeFingerprintGuard !== false && _cm) ? msgFpOf(_cm) : ''};   // [v3.89] + 三元组定位符的消息指纹位（写入/命中路径同受开关门控，保证关闭时指纹恒空串、行为退回 v2.9）
+                    this._recallCache = {floor: cc.length - 1, speaker: turnSpeaker, summaryKey, queryKey: String(query.text || '').slice(0, 200), injection: inj2, fp: (this.config.config.swipeFingerprintGuard !== false && _cm) ? msgFpOf(_cm) : ''};   // [v3.89] + 三元组定位符的消息指纹位（写入/命中路径同受开关门控，保证关闭时指纹恒空串、行为退回 v2.9）
                     /* [v3.254.0] M-O4：写入**身份位**（会话/代际/修订/历史四元组）。
                        与命中路径同一判据来源（`_cacheIdentityOf`），故两者不可能各写一套；
                        取不到当下身份时如实写 null —— 命中侧按 `no-id` **放行**（旧格式是历史事实），
@@ -4869,12 +4873,8 @@ function relativeTimeLabel(eventTime, nowTime) {
                             if (aa) {
                                 const histFp = this._historyFingerprint ? this._historyFingerprint() : '';
                                 const plan = aa.planCommitArtifact(this._recallArtifacts, {
-                                    turnId: 'turn_' + (cc.length - 1),
-                                    artifactKind: 'recall',
-                                    floor: cc.length - 1,
-                                    userMessage: String(query.text || ''),
-                                    recentMessages: [hash32(String(query.recentText || ''))],
-                                    historyFingerprint: histFp,
+                                    ...aa.recallIdentity(cc.length - 1, query.text, hash32(String(query.recentText || '')),
+                                        histFp, turnSpeaker, summaryKey),
                                     stateFingerprint: String(msgFpOf(_cm) || ''),
                                     injectionText: inj2,
                                     selectedMemoryIds: (Array.isArray(this._lastSelectedIds)) ? this._lastSelectedIds : [],
@@ -6557,6 +6557,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                     const prev = byKey.get(key);
                     byKey.set(key, {
                         ...item,
+                        ...(prev ? _cognitiveHorizonLib().commonAudience(prev, item) : {}),
                         rrfScore: (prev?.rrfScore || 0) + rrfScore + rerankBonus,
                         hits: (prev?.hits || 0) + 1,   // 被几路召回命中
                         source: prev?.source ? prev.source + '+' : ['vector','diffusion','graph','summary','diary','rubyphone','timeline','pov','bm25','volume','status','holiday','suspense','presence','items','items_stored'][listIdx]
@@ -6744,7 +6745,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                 const ctx = window.SillyTavern?.getContext?.();
                 const curFloor = (ctx?.chat || []).length - 1;
                 const activeVols = this.summary?.getActiveVolumes?.() || [];
-                const recentSums = (this.summary?.summaries || []).slice(-5).map(s => s.text || s.summary || '').filter(Boolean);
+                const recentSums = (this.summary?.getPublicRecentSummaries?.() || []).map(s => s.text || s.summary || '').filter(Boolean);
                 const recapParts = [];
                 if (activeVols.length) {
                     recapParts.push(...activeVols.map(v => `（第${v.floorStart}-${v.floorEnd}楼）${v.text}`));
@@ -7472,7 +7473,7 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
                 // 重建 BM25 索引
                 try {
                     if (this.config.config.bm25Enabled) {
-                        { const _docs = this.summary.getActiveSummaries().map(s => ({id: 'sum_' + s.floor, text: s.text, floor: s.floor, source: 'bm25'})); const _fp = _docs.map(d => d.id + ':' + hash32(d.text)).join('|'); if (_fp !== this.bm25._corpusFp) { this.bm25.rebuild(_docs); this.bm25._corpusFp = _fp; } }
+                        { const _docs = this.summary.getActiveSummaries().map(s => this.bm25.summaryDocument(s)); const _fp = JSON.stringify(_docs.map(({text, ...meta}) => [hash32(text), meta])); if (_fp !== this.bm25._corpusFp) { this.bm25.rebuild(_docs); this.bm25._corpusFp = _fp; } }
                     }
                 } catch (e) { errLog(e, 'rollbackFloor.BM25重建'); }
                 if (this.config.config.debugMode) console.log(`[${PLUGIN_NAME}] 楼层 ${floor} 记忆已回滚`);
@@ -7737,7 +7738,7 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
                 try { const _rl = _repairLoopLib(); if (pack.repairLog != null && _rl?.normalize) this._repairState = _rl.normalize(pack.repairLog); } catch (e) { errLog(e, 'applyCarryover.repairLog'); }
                 try { if (Array.isArray(pack.vectors) && pack.vectors.length) this.vector.import(pack.vectors); } catch (e) { console.warn('[LonSha] 向量导入失败:', e); }
                 if (this.config.config.bm25Enabled) {
-                    { const _docs = this.summary.getActiveSummaries().map(s => ({id: 'sum_' + s.floor, text: s.text, floor: s.floor, source: 'bm25'})); const _fp = _docs.map(d => d.id + ':' + hash32(d.text)).join('|'); if (_fp !== this.bm25._corpusFp) { this.bm25.rebuild(_docs); this.bm25._corpusFp = _fp; } }
+                    { const _docs = this.summary.getActiveSummaries().map(s => this.bm25.summaryDocument(s)); const _fp = JSON.stringify(_docs.map(({text, ...meta}) => [hash32(text), meta])); if (_fp !== this.bm25._corpusFp) { this.bm25.rebuild(_docs); this.bm25._corpusFp = _fp; } }
                 }
                 if (this.config.config.debugMode && pack.counts) {
                     console.log(`[${PLUGIN_NAME}] 携带包导入: 图谱${this.graph.nodes.size}/${pack.counts.graphNodes} 日记${Object.values(this.diary?.diaries || {}).reduce((a, b) => a + b.length, 0)}/${pack.counts.diaries} 向量${this.vector.vectors.length}/${pack.counts.vectors}`);
@@ -7765,9 +7766,9 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
         // 只要无新史记折叠，顶槽字符串保持绝对恒定，确保大模型持续命中 Prefix Caching！
         buildVolumeInjection() {
             try {
-                const his = (this.summary.historical || []).slice(-3);
+                const his = (this.summary.getPublicChronicles?.() || []).slice(-3);
                 const isCacheFriendly = this.config.config.cacheFriendlyInjection !== false;
-                const vols = isCacheFriendly ? [] : (this.summary.getActiveVolumes ? this.summary.getActiveVolumes().slice(-3) : (this.summary.volumes || []).slice(-3));
+                const vols = isCacheFriendly ? [] : (this.summary.getActiveVolumes?.() || []).slice(-3);
                 if (!his.length && !vols.length) return '';
                 const parts = [];
                 if (his.length) parts.push('【史记·跨阶段总览】' + his.map(h => h.text).join('\n'));
@@ -13534,7 +13535,6 @@ function _collectNewFace() {
         }
     };
     // [L22-O1 · b2] opLogStatsCompat 已外移到 index-helpers.js（此处只留同名委托绑定，见文件头部）。
-
 
 
 })();

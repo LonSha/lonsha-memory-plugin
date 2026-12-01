@@ -70,7 +70,7 @@
         for (const p of PARTITIONS) buckets[p] = [];
         for (const item of list.slice(0, maxItems || list.length)) {
             const src = String(item?.source || '');
-            let part = EXACT[src];
+            let part = item?.graphEvidence ? 'summaries' : EXACT[src];
             if (!part) {
                 for (const [needle, name] of INCLUDES) {
                     if (src.includes(needle)) { part = name; break; }

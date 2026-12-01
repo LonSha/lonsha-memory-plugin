@@ -295,10 +295,11 @@ test('[3b] EchoPool: cap=3 and default 10 unchanged', () => {
 });
 /* ============ 4. hybridMerge RRF scoring + alpha weighted mode (real execution) ============ */
 const _mergeSrc = braceSpan(src, src.indexOf('hybridMerge(results) {'));
-const _mergeFactory = new Function('numOr', 'PLUGIN_NAME', 'return { ' + _mergeSrc + ' };');
+import cognitive from '../cognitive-horizon-bucket-filter.js';
+const _mergeFactory = new Function('numOr', 'PLUGIN_NAME', '_cognitiveHorizonLib', 'return { ' + _mergeSrc + ' };');
 function mergeWith(cfg, results) {
     const stub = { config: { config: cfg } };
-    return _mergeFactory(numOr, 'lonsha-memory-plugin').hybridMerge.call(stub, results);
+    return _mergeFactory(numOr, 'lonsha-memory-plugin', () => cognitive).hybridMerge.call(stub, results);
 }
 const rrf = (r) => 1 / (60 + r + 1);
 const BASE_CFG = { vectorTopK: 5, hybridAlpha: 0.7, debugMode: false, rerankEnabled: false };

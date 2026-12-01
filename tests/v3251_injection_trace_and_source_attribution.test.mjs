@@ -71,7 +71,7 @@ const HOST_METHODS = [
     '_injectionDiscardStale(myGen) {',
     '_buildDiagnosticsInjection(recalled) {',
     'buildInjectionReadout() {',
-    'buildInjection(recalled) {',
+    'buildInjection(recalled, turnSpeaker) {',
 ];
 function anyStub() {
     const s = new Proxy(function () {}, {
@@ -339,7 +339,7 @@ test('v3251 D1. tokenizer 按能力探测：三种宿主挂载点都能认出来
     }
 });
 test('v3251 D2. 探测必须在**每次构建时**做（不许缓存成启动时的一次判定）', () => {
-    const body = blockAt(IDX, IDX.indexOf('buildInjection(recalled) {'));
+    const body = blockAt(IDX, IDX.indexOf('buildInjection(recalled, turnSpeaker) {'));
     assert.ok(/const _tokSrc = \(\(\) => \{/.test(body), '探测写在方法体内（每次构建都跑）');
     assert.ok(!/_tokSrcCache|this\._tokSrc\b/.test(body), '不得把探测结果缓存到实例上');
     assert.ok(/estimateTextTokens\(CJK/.test(body), '探测不到时如实退回估算并在回执里标明');

@@ -156,6 +156,7 @@ function nodeToCandidate(node, opts = {}) {
 
   return {
     id: node.id,
+    audience: opts.commonAudience?.(node, d) || { audienceConflict: true },
     _nodeType: type,
     _label: label,
     comment: `[${type}] ${label}`,

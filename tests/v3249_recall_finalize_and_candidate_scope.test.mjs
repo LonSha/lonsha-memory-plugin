@@ -327,7 +327,7 @@ test('【D4】负控制：模块破坏（includeDeferred 失效）→ 同判据�
 /* ══════════ E 宿主接线：两处改动的字面形态 ══════════ */
 test('【E1】宿主接线：全量候选 + 精排路径入账', () => {
     const implSrc = idxSrc + String.fromCharCode(10) + recSrc;   // 形态在两面上分布不一，合看
-    assert.ok(implSrc.includes('graphToCandidates(this.graph.nodes, { includeDeferred: true }, _urCarry)'), '图谱路取全量候选');
+    assert.ok(implSrc.includes('graphToCandidates(this.graph.nodes, { includeDeferred: true, commonAudience: _cognitiveHorizonLib()?.commonAudience }, _urCarry)'), '图谱路取全量候选');
     assert.ok(implSrc.includes('_funnel.graphDeferred'), 'deferred 入漏斗台账');
     assert.ok(implSrc.includes("_funnel.rerankPath = 'llm'"), '精排路径入漏斗台账（有条件，不破坏空读轮次语义）');
     assert.ok(implSrc.includes('rec.rerankPath = String(this._rerankPath'), '审计记录路径归因');

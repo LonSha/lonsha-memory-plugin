@@ -487,7 +487,7 @@
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 643,
+    "test_files": 644,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
@@ -566,6 +566,7 @@
       "panel-v5-wiring.test.mjs",
       "player_continuity.test.mjs",
       "projection-absence.test.mjs",
+      "speaker_recall_derivatives.test.mjs",
       "story-clock-parse.test.mjs",
       "stress_bench.test.mjs",
       "supersede-integration.test.mjs",
@@ -1194,10 +1195,10 @@
     "per_file": {
       "manifest.json": "475ccafcac74",
       "package.json": "623ae399281b",
-      "index.js": "f0e172eb4730",
+      "index.js": "27a72966675c",
       "update-log.json": null,
       "README.md": "0dfd49f41c2b",
-      "PLAN.md": "c551f9e966db",
+      "PLAN.md": "6267bedf7372",
       "CHANGELOG.md": "4364de86e9b6",
       "TODO.md": "943fcdb1ab11",
       "tests/audit/doc_readings.json": "938c056a027b"

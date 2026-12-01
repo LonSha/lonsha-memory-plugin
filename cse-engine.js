@@ -297,13 +297,14 @@ class CSEngine {
    */
   toPrompt(character, opts = {}) {
     const includePrivate = opts.includePrivate !== false;
+    const privateFor = text(opts.privateFor);
     const maxStates = Number(opts.maxStates) || 10;
     const chars = character ? [character] : Object.keys(this.chars);
     const blocks = [];
     for (const ch of chars) {
       const c = this.chars[ch];
       if (!c || !c.states.length) continue;
-      const vis = c.states.filter(s => includePrivate || s.visibility !== VIS.PRIVATE);
+      const vis = c.states.filter(s => includePrivate || s.visibility !== VIS.PRIVATE || (privateFor && ch === privateFor));
       if (!vis.length) continue;
       // 分层排序：core → adaptive → situational，各层内按置信度+时间
       const order = { [LAYERS.CORE]: 0, [LAYERS.ADAPTIVE]: 1, [LAYERS.SITUATIONAL]: 2 };

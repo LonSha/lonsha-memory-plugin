@@ -167,6 +167,13 @@
         };
     }
 
+    function recallIdentity(floor, queryText, recentHash, historyFingerprint, turnSpeaker, summaryKey) {
+        const turnId = 'turn_' + floor;
+        const inputFingerprint = createInputFingerprint({ turnId, userMessage: String(queryText || ''),
+            recentMessages: [JSON.stringify(['speaker-v2', turnSpeaker, summaryKey]), recentHash], historyFingerprint });
+        return { floor, turnId, artifactKind: 'recall', historyFingerprint, inputFingerprint };
+    }
+
     function listOf(store) {
         if (Array.isArray(store)) return store;
         if (store && Array.isArray(store.artifacts)) return store.artifacts;
@@ -377,6 +384,7 @@
         stableStringify,
         hash32,
         createInputFingerprint,
+        recallIdentity,
         createArtifact,
         findReusableArtifact,
         planCommitArtifact,

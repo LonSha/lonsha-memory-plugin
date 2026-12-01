@@ -73,7 +73,11 @@
         arm('events', () => engine._eventThreadState || null);
         arm('facts', () => engine._factVersionState || null);
         arm('suspense', () => (engine.suspense && Array.isArray(engine.suspense.items)) ? engine.suspense.items : null);
-        arm('deltas', () => (engine.deltaBook && Array.isArray(engine.deltaBook.deltas)) ? engine.deltaBook.deltas : null);
+        arm('deltas', () => (engine.deltaBook && Array.isArray(engine.deltaBook.deltas))
+            ? (typeof engine.deltaBook.getShared === 'function'
+                ? engine.deltaBook.getShared(new Set((engine.summary?.getIntactVolumes?.() || []).map(v => v.id)))
+                : [])
+            : null);
         arm('actors', () => { const a = engine._qaKnownActors(0); return Array.isArray(a) ? a : null; });
         return out;
     }

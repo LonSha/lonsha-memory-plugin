@@ -1203,8 +1203,8 @@ timeAnchor: extracted?.time_anchor || null,
                 // [v3.148] 语料缓存（shujuku BM25-corpus-cache）：素材指纹一致时跳过重建（断崖截断/折叠后的高频重建全免）
                 if (this.config.config.bm25Enabled) {
                     try {
-                        const _docs = this.summary.getActiveSummaries().map(s => ({id: 'sum_' + s.floor, text: s.text, floor: s.floor, source: 'bm25'}));
-                        const _fp = _docs.map(d => d.id + ':' + hash32(d.text)).join('|');
+                        const _docs = this.summary.getActiveSummaries().map(s => this.bm25.summaryDocument(s));
+                        const _fp = JSON.stringify(_docs.map(({text, ...meta}) => [hash32(text), meta]));
                         if (_fp !== this.bm25._corpusFp) {
                             this.bm25.rebuild(_docs);
                             this.bm25._corpusFp = _fp;

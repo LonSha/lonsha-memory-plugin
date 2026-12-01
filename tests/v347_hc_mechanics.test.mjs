@@ -274,6 +274,6 @@ test('=== 7. 持久化与回滚链路完整性测试 ===', () => {
     // 注入接入
     assert.ok(src.includes('const moneyPrompt = this.moneyLedger.toPrompt();'), 'buildInjection 注入钱财');
     assert.ok(src.includes('const cardsPrompt = this.cards.toPrompt();'), 'buildInjection 注入卡牌');
-    assert.ok(src.includes('const conflictPrompt = this.conflicts.toPrompt();'), 'buildInjection 注入矛盾');
+    assert.ok(src.includes('const conflictPrompt = this.conflicts.toPrompt(ledgerContext);'), 'buildInjection 按来源注入矛盾');
     console.log('✓ 持久化与回滚链路完整性测试验证通过');
 });

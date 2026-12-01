@@ -9,6 +9,7 @@ cse-engine.test.mjs
 df5_inject_slot.test.mjs
 narrative-pulse.test.mjs
 player_continuity.test.mjs
+speaker_recall_derivatives.test.mjs
 story-clock-parse.test.mjs
 stress_bench.test.mjs
 supersede-integration.test.mjs

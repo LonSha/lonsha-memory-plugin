@@ -998,7 +998,10 @@ class SummarySystem {
         const floors = new Set(codes.map(c => Number(String(c).replace(/^AM/i, ''))).filter(n => !isNaN(n)));
         return (this.summaries || []).filter(s => floors.has(s.floor));
     }
-    getActiveSummaries() { return this.summaries.filter(s => !s.folded && !s.dormant); }
+    getActiveSummaries() {
+        const covered = new Set(this.getIntactVolumes().map(v => v.id));
+        return this.summaries.filter(s => !s.dormant && (!s.folded || !covered.has(s.volumeId)));
+    }
     search(query) { return this.getActiveSummaries().filter(s => s.text.includes(query)).slice(0, 5); }
     
     // [v3.38] 标记休眠：超过 threshold 楼层未提及且非高重要度的已折叠旧摘要进入休眠
@@ -1028,9 +1031,47 @@ class SummarySystem {
         return awakened;
     }
     // [v1.9] P1: 层级折叠——活跃摘要超过阈值时，把最早一批用 LLM 合并成卷摘要
+    _foldAudienceLib() {
+        return (typeof window !== 'undefined' && window.LonShaCognitiveHorizonFilter) ||
+            (typeof require === 'function' && require('./cognitive-horizon-bucket-filter.js'));
+    }
+    summaryAudienceKey(pairs = []) {
+        const lib = this._foldAudienceLib();
+        if (!lib?.audienceOf) return null;
+        const restricted = this.summaries.map(s => [s.floor, s.foldLeafId, lib.audienceOf(s)]).filter(r => Object.keys(r[2]).length);
+        const pairReaders = pairs.map(p => [p.a, p.b, (p.entries || []).map(e => [e.floor, e.timestamp, e.knownBy])]);
+        return JSON.stringify(['fold-ledger-v1', restricted, pairReaders,
+            this.getIntactVolumes().map(v => [v.id, !!v.archived]), this.getPublicChronicles().map(h => h.id)]);
+    }
+    _publicFoldInput(row) {
+        const audience = this._foldAudienceLib();
+        if (!row || !audience?.audienceOf) return false;
+        const attrs = audience.audienceOf(row);
+        if (attrs.scope === 'world') delete attrs.scope;
+        return !Object.keys(attrs).length;
+    }
+    _publicFoldLeaves() {
+        const publicIds = new Set(), seen = new Set();
+        for (const s of this.summaries) {
+            const id = s?.foldLeafId;
+            if (!id) continue;
+            if (seen.has(id)) publicIds.delete(id);
+            else if (this._publicFoldInput(s)) publicIds.add(id);
+            seen.add(id);
+        }
+        return publicIds;
+    }
+    getPublicRecentSummaries() {
+        return this.getActiveSummaries().filter(s => this._publicFoldInput(s)).slice(-5);
+    }
+    _canShareFold(row, leaves) {
+        return !row?.degraded && this._publicFoldInput(row) && Array.isArray(row.foldLeaves) &&
+            row.foldLeaves.length > 0 && row.foldLeaves.every(id => leaves.has(id));
+    }
     async maybeFold(config, llm) {
         if (this.folding || !config?.summaryFoldEnabled) return null;
-        const active = this.getActiveSummaries();
+        const publicInput = row => this._publicFoldInput(row);
+        const active = this.getActiveSummaries().filter(publicInput);
         if (active.length < (config.summaryFoldThreshold || 30)) return null;
         const batchSize = config.summaryFoldBatchSize || 20;
         const batch = active.slice(0, batchSize);
@@ -1039,13 +1080,17 @@ class SummarySystem {
         try {
             const list = batch.map(s => '- [第' + s.floor + '楼] ' + s.text).join('\n');
             // [v3.62] 增量摘要（dsh appendDelta 理念）：携带上一卷摘要为基线，只追加新增与更正，不重抄旧事件
-            const prevVol = this.volumes.length ? this.volumes[this.volumes.length - 1] : null;
+            const last = this.volumes[this.volumes.length - 1];
+            const prevVol = this.getIntactVolumes().includes(last) ? last : null;
             const baseline = prevVol ? '【既有卷摘要基线】（第' + prevVol.floorStart + '-' + prevVol.floorEnd + '楼，本次输出必须在此基线上追加，不要删除、概括或重新抄写基线中已记录的事件）\n' + prevVol.text + '\n\n' : '';
             // [v3.66] dsh 三合一：text（卷摘要）+ deltas（正史增量）+ conflicts（矛盾核对）一次产出
             const prompt = `你是剧情记忆整理员。${baseline}以下是新一段剧情的${batch.length}条楼层摘要（带楼层指针）。请返回 JSON 对象（只输出 JSON，不要 markdown 代码块）：
 {"text":"更新后的完整卷摘要（120-220字，在既有基线上追加，保留关键人物、地点、因果、转折、具体台词与数字，关键事实后附（第N楼）指针）","deltas":[{"evidenceFloor":来源楼层号,"summary":"新增事实一句话","status":"established或uncertain"}],"conflicts":[{"evidenceFloor":来源楼层号,"claim":"新说法","canon":"既有记录","severity":"low或medium或high"}]}
 deltas 只列本次新增的重要事实（established=有明确证据，uncertain=存疑待后续佐证）；conflicts 只列新旧说法对不上的矛盾（不把未知情况当冲突）。没有增量或矛盾时对应数组为空。\n\n${list}`;
             const raw = await llm.callAPI(prompt);
+            // A source can be edited while the fold request is in flight.
+            const current = new Set(this.summaries);
+            if (!batch.every(s => current.has(s) && publicInput(s)) || (prevVol && !this.getIntactVolumes().includes(prevVol))) return null;
             const rawText = String(raw || '').trim();
             // [v3.66] 三通道解析：优先 JSON（text+deltas+conflicts），降级纯文本（只取 text）
             let clean = '';
@@ -1068,9 +1113,10 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
             }
             clean = String(clean || '');
             if (clean && clean.length >= 20) {
+                const _volId = 'vol_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
                 // [v3.66] 双通道消费：deltas 进正史增量账本，conflicts 进矛盾账本
                 if (deltasList?.length && this.deltaBook) {
-                    const n = this.deltaBook.addFromList(deltasList, batch[0]?.floor);
+                    const n = this.deltaBook.addFromList(deltasList, batch[0]?.floor, _volId);
                     if (n > 0) {
                         if (config.debugMode) console.log(`[${PLUGIN_NAME}] 📒 正史增量 +${n} 条（卷摘要折叠）`);
                         // [v3.69] A2: OpLog delta 埋点（第 15 类型）
@@ -1079,11 +1125,12 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
                 }
                 if (conflictsList?.length && this.conflicts) {
                     for (const c of conflictsList) {
-                        this.conflicts.add(c?.claim, c?.canon, String(c?.claim || '').slice(0, 100), c?.note || '摘要核对', batch[0]?.floor, '', c?.severity);
+                        this.conflicts.add(c?.claim, c?.canon, String(c?.claim || '').slice(0, 100), c?.note || '摘要核对', batch[0]?.floor, '', c?.severity, _volId);
                     }
                 }
                 const floors = batch.map(s => s.floor).filter(f => f !== undefined && f !== null);
-                const _volId = 'vol_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+                const foldLeaves = new Set(prevVol?.foldLeaves || []);
+                batch.forEach((s, i) => foldLeaves.add(s.foldLeafId || (s.foldLeafId = _volId + ':' + i)));
                 // [v3.149] 源楼层指纹快照（柏宝书 #13 intact 判定素材）：折叠时对账当前指纹，任一失效→整卷降级+源摘要回活跃池
                 let _srcFps = null;
                 try {
@@ -1096,6 +1143,8 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
                 } catch (e) { _srcFps = null; }
                 this.volumes.push({
                     id: _volId,
+                    publicFoldVersion: 1,
+                    foldLeaves: [...foldLeaves],
                     text: clean,
                     floorStart: floors.length ? Math.min(...floors) : 0,
                     floorEnd: floors.length ? Math.max(...floors) : 0,
@@ -1143,28 +1192,47 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
         if (!config?.pyramidAutoExtend) return null;
         const tiers = Array.isArray(config.pyramidTiers) ? config.pyramidTiers : ['日记', '周记', '史记', '书', '传奇'];
         if (!this.genericTiers) this.genericTiers = [];
+        // Resolve every parent against the current archive. An ID shared by a
+        // public and a private row is ambiguous even if only one passes policy.
+        const sources = tier => {
+            let raw = this.historical, allowed = new Set(this.getPublicChronicles());
+            for (let level = 2; ; level++) {
+                const ids = new Set(), duplicates = new Set();
+                for (const row of raw) {
+                    if (ids.has(row?.id)) duplicates.add(row?.id);
+                    ids.add(row?.id);
+                }
+                const rows = raw.filter(r => typeof r?.id === 'string' && r.id && !duplicates.has(r.id) && allowed.has(r));
+                if (level === tier) return rows;
+                const parents = new Set(rows.map(r => r.id));
+                raw = this.genericTiers.find(g => g.tier === level + 1)?.items || [];
+                allowed = new Set(raw.filter(r => this._publicFoldInput(r) && !r.degraded &&
+                    Array.isArray(r.tierParents) && r.tierParents.length && r.tierParents.every(id => parents.has(id))));
+            }
+        };
         // 从 tier3 开始逐层检查：上一层（historical 或上一层 generic）积累超阈值 → 折叠
         let changed = false;
         for (let t = 3; t < tiers.length; t++) {
-            const sourceItems = t === 3 ? this.historical : (this.genericTiers.find(g => g.tier === t - 1)?.items || []);
+            const sourceItems = sources(t - 1).filter(r => !r.foldedUp);
             const threshold = config.historicalFoldThreshold || 12;
-            if (sourceItems.length < threshold) break;
-            // 当前层是否已存在
-            let cur = this.genericTiers.find(g => g.tier === t);
-            if (!cur) {
-                cur = { tier: t, name: tiers[t], items: [] };
-                this.genericTiers.push(cur);
-            }
-            // 折叠最近 threshold 条源条目
+            if (sourceItems.length < threshold) continue;
+            // 已折叠的源仍用于核验下游，但同批不再重复消费。
             const batch = sourceItems.slice(0, threshold);
-            const list = batch.map(x => (typeof x === 'string' ? x : (x.text || ''))).filter(Boolean).map(s => '- ' + s).join('\n');
+            const tierParents = batch.map(r => r.id), texts = batch.map(r => r.text);
+            const list = texts.filter(Boolean).map(s => '- ' + s).join('\n');
             if (!list) break;
             try {
                 const prompt = `你是历史学家。以下是同一段长剧情的${batch.length}个${tiers[t - 1]}条目。请把它们合并成一段更高层的${tiers[t]}级总览（250-400字）。记录要求：宁可详细，不可精简；保留关键人物、重要转折、长期伏笔与因果主线；只压缩逐字重复的描述。只输出概括本身，不要编号、不要markdown、不要换行。\n\n${list}`;
                 const raw = await llm.callAPI(prompt);
                 const clean = String(raw || '').replace(/^[-•\s]+/, '').trim();
                 if (clean && clean.length >= 30) {
+                    const live = new Set(sources(t - 1));
+                    if (!batch.every((r, i) => live.has(r) && !r.foldedUp && r.id === tierParents[i] && r.text === texts[i])) continue;
+                    let cur = this.genericTiers.find(g => g.tier === t);
+                    if (!cur) this.genericTiers.push(cur = {tier: t, name: tiers[t], items: []});
                     cur.items.push({
+                        id: 'tier_' + t + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9),
+                        tierParents,
                         text: clean,
                         floorStart: batch[0]?.floorStart ?? batch[0]?.floor ?? 0,
                         floorEnd: batch[batch.length - 1]?.floorEnd ?? batch[batch.length - 1]?.floor ?? 0,
@@ -1273,7 +1341,7 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
     // 导致永远 return null（史记折叠从不执行）。改用独立 foldingHistorical 标志。
     async maybeFoldHistorical(config, llm) {
         if (this.foldingHistorical) return null;
-        const vols = this.volumes;
+        const vols = this.getActiveVolumes();
         const threshold = config?.historicalFoldThreshold || 12;
         if (vols.length < threshold) return null;
         const batch = vols.slice(0, threshold);
@@ -1283,10 +1351,13 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
             // [v3.62] 史记详细保留哲学（dsh）：宁可详细不可精简，伏笔与未解决线索全保留，附楼层指针
             const prompt = `你是历史学家。以下是同一段长剧情的${batch.length}个阶段概括（周记）。请把它们合并成一段200-350字的历史总览（史记）。记录要求：宁可详细，不可精简；保留关键人物、重要转折、长期伏笔、已兑现与未兑现的约定、因果主线；保留专名、数字与关键台词；重要事实后附（第N楼）指针；只压缩逐字重复的描述。只输出概括本身，不要编号、不要markdown、不要换行。\n\n${list}`;
             const raw = await llm.callAPI(prompt);
+            const current = new Set(this.getActiveVolumes());
+            if (!batch.every(v => current.has(v))) return null;
             const clean = String(raw || '').replace(/^[-•\s]+/, '').trim();
             if (clean && clean.length >= 30) {
                 this.historical.push({
                     id: 'his_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    foldLeaves: [...new Set(batch.flatMap(v => v.foldLeaves))],
                     text: clean,
                     floorStart: batch[0]?.floorStart ?? 0,
                     floorEnd: batch[batch.length - 1]?.floorEnd ?? 0,
@@ -1354,7 +1425,14 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
     }
     // [v3.149] 健全卷查询：卷摘要召回/注入/上游折叠一律只消费 intact 卷（降级卷不注入、不入史记）
     getIntactVolumes() {
-        return (this.volumes || []).filter(v => v && !v.degraded);
+        if (!this.volumes?.length) return [];
+        const leaves = this._publicFoldLeaves();
+        const seen = new Set(), ambiguous = new Set();
+        for (const v of this.volumes) {
+            if (seen.has(v?.id)) ambiguous.add(v?.id);
+            seen.add(v?.id);
+        }
+        return this.volumes.filter(v => typeof v?.id === 'string' && v.id && !ambiguous.has(v.id) && this._canShareFold(v, leaves));
     }
     getActiveVolumes() { return this.getIntactVolumes().filter(v => !v.archived); }
     searchVolumes(limit = 2) { return this.getIntactVolumes().slice(-limit).reverse(); }   // [v3.149] 只召回健全卷（降级卷嵌失效叙事不得注入）
@@ -1372,6 +1450,7 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
             level: 3,
             source: opts.source || 'manual'
         };
+        entry.publicManual = entry.source === 'manual' && this._publicFoldInput(opts);
         this.historical.push(entry);
         // [v3.154] 史记上限显式化（anima #31）：与 foldHistorical 同一口径
         const _hisCapM = Math.max(1, Number((this.config && this.config.config && this.config.config.historicalRetention)) || 24);
@@ -1381,9 +1460,15 @@ deltas 只列本次新增的重要事实（established=有明确证据，uncerta
         }
         return entry;
     }
+    getPublicChronicles() {
+        if (!this.historical?.length) return [];
+        const leaves = this._publicFoldLeaves();
+        return this.historical.filter(h => this._canShareFold(h, leaves) ||
+            (h?.publicManual === true && h.source === 'manual' && this._publicFoldInput(h)));
+    }
     getGrandChroniclePrompt() {
-        if (!this.historical || !this.historical.length) return '';
-        const rows = this.historical.map(h => '- ' + h.text);
+        const rows = this.getPublicChronicles().map(h => '- ' + h.text);
+        if (!rows.length) return '';
         return '[宏观世界线·纪元史记]（长程核心脉络与不可变历史大事件）：\n' + rows.join('\n');
     }
     export() { return { summaries: this.summaries, volumes: this.volumes, historical: this.historical, lockedFacts: this.lockedFacts || [], genericTiers: this.genericTiers || [] }; }

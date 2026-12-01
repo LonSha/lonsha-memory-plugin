@@ -429,7 +429,7 @@ test('v3211 7. typedFactsBlocks 真跑：稳定/波动两块可分（抽真方�
     const lines = mo.stable.split('\n').filter((l) => l.startsWith('- '));
     A(lines.length <= 3, '★ 单一类型最多 3 行（防事件结果堆积吃掉注入预算），实为 ' + lines.length);
     // 7e buildInjection 必须真调用（结构化：方法体内出现对 typedFactsBlocks 的调用）
-    const bi = classMethodBody(idxSrc, 'buildInjection(recalled) {', 'buildInjection');
+    const bi = classMethodBody(idxSrc, 'buildInjection(recalled, turnSpeaker) {', 'buildInjection');
     A(bi.includes('typedFactsBlocks'), '★ buildInjection 必须真调用 typedFactsBlocks（否则注入面接了没人用）');
     A(bi.split('blocks.push(_tf.stable)').length - 1 === 1 && bi.split('blocks.push(_tf.volatile)').length - 1 === 1,
         '★ 两块必须**分开 push**（合成一块 ⇒ 短生命周期内容被当常驻，或长期规则被裁）');
@@ -487,7 +487,7 @@ test('v3211 10. 判据纯度：负控制是真源码破坏 + 同款真判据重�
     A(thrower(() => seg(idxSrc, '不存在的锚点XYZ', 'const VERSION', 'x')) !== null, '★ seg：起点锚点缺失必须抛');
     A(thrower(() => seg(idxSrc, 'const VERSION', 'NEVER_XYZ', 'x')) !== null, '★ seg：终点锚点缺失必须抛');
     A(thrower(() => classMethodBody(idxSrc, '_noSuchMethodXyz() {', 'x')) !== null, '★ classMethodBody：签名不存在必须抛');
-    A(classMethodBody(idxSrc, 'buildInjection(recalled) {', 'x').includes('typedFactsBlocks'), '★ classMethodBody：类体外的方法（外提模块里的对象字面量方法）按整面唯一命中回退可取');
+    A(classMethodBody(idxSrc, 'buildInjection(recalled, turnSpeaker) {', 'x').includes('typedFactsBlocks'), '★ classMethodBody：类体外的方法（外提模块里的对象字面量方法）按整面唯一命中回退可取');
     /* 多义必须抛用**合成源码**自证：真 class 体内每个方法名都只剩 1 份（外提已把重名搬去模块面），
      *   拿真源码举不出多义例；合成面还顺带证明判据不受真源码演化影响。 */
     A(thrower(() => classMethodBody('class MemoryEngine { a() { } a() { } }', 'a() {', 'x')) !== null, '★ classMethodBody：类体内签名多义必须抛，不吃首命中');
@@ -518,10 +518,10 @@ test('v3211 10. 判据纯度：负控制是真源码破坏 + 同款真判据重�
     // ★ 第二条负控制：删掉 buildInjection 的调用 ⇒ 注入面判据必须翻红
     const callAnchor = 'const _tf = (typeof this.typedFactsBlocks === \'function\') ? this.typedFactsBlocks() : null;';
     A(src0.split(callAnchor).length - 1 === 1, '★ 注入调用锚点恰好命中 1 次');
-    const brokenBi = classMethodBody(src0.replace(callAnchor, 'const _tf = null;'), 'buildInjection(recalled) {', 'buildInjection');
+    const brokenBi = classMethodBody(src0.replace(callAnchor, 'const _tf = null;'), 'buildInjection(recalled, turnSpeaker) {', 'buildInjection');
     A(brokenBi.includes('typedFactsBlocks') === false || !/blocks\.push\(_tf\.stable\)/.test(brokenBi),
         '★ 破坏后注入判据（真调用）可观测失效 —— 判据读的是真实调用形态');
-    A(/blocks\.push\(_tf\.stable\)/.test(classMethodBody(src0, 'buildInjection(recalled) {', 'buildInjection')),
+    A(/blocks\.push\(_tf\.stable\)/.test(classMethodBody(src0, 'buildInjection(recalled, turnSpeaker) {', 'buildInjection')),
         '原源码上同款判据为真（两向自证）');
 
     // 判据纯度：本套件的关键锚点字面量各自独立引用，不靠单一常量自证

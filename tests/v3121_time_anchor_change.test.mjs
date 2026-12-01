@@ -104,7 +104,7 @@ test('v3.125 变化候选精选后进入追踪与注入构建', () => {
   //   判据要守的是「精选 → 追踪 → 注入构建」的顺序，不是 const 这个关键字。
   const selectAt = src.search(/\b(?:const |let )?selRes = await this\.aiSelect\.route/);
   const trackAt = src.indexOf('this._lastSelectedIds = Array.from', selectAt);
-  const buildAt = src.indexOf('this.buildInjection(candidateItems)', trackAt);
+  const buildAt = src.indexOf('this.buildInjection(candidateItems, turnSpeaker)', trackAt);
   assert.ok(selectAt >= 0 && trackAt > selectAt && buildAt > trackAt);
 });
 

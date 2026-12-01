@@ -33,6 +33,37 @@
     EMBARGO_SILENT: 'EMBARGO_SILENT'    // 第四桶：认知禁区/绝对静默
   });
 
+  const audienceFields = ['owner', 'character', 'subject', 'scope', 'knownBy', 'clearanceLevel', 'circleId', 'circle', 'whisperWith', 'isRumor', 'unverified', 'via', 'lived', 'audienceConflict'];
+  // Empty values declare nothing (the classifier already reads them as absent). The extractor
+  // writes scope objective (public) or pov (private to owner); map both onto the reader scopes.
+  function audienceOf(row) {
+    const out = {};
+    for (const k of audienceFields) {
+      const v = row?.[k];
+      if (v !== undefined && v !== null && v !== '') out[k] = Array.isArray(v) ? v.slice() : v;
+    }
+    if (out.scope === 'objective') out.scope = 'world';
+    else if (out.scope === 'pov' && (out.owner || out.character)) out.scope = 'character';
+    return out;
+  }
+  // RubyPhone keeps its own copy and cannot re-check readers later, so private rows stay home.
+  function shareableExtract(extracted) {
+    if (!extracted || typeof extracted !== 'object') return {};
+    const open = r => { if (!r || typeof r !== 'object') return typeof r === 'string'; const a = audienceOf(r); if (a.scope === 'world') delete a.scope; return !Object.keys(a).length; };
+    const out = { ...extracted };
+    delete out.pov_memories; delete out.secrets; delete out.knowledge_changes;
+    if (Array.isArray(out.events)) out.events = out.events.filter(open);
+    if (Array.isArray(out.cse_states)) out.cse_states = out.cse_states.filter(s => s?.visibility !== 'private');
+    return out;
+  }
+  // One body can arrive with two declarations. Never resolve a disagreement by widening access.
+  function commonAudience(a, b) {
+    const left = audienceOf(a), right = audienceOf(b);
+    if (!Object.keys(left).length) return right;
+    if (!Object.keys(right).length || JSON.stringify(left) === JSON.stringify(right)) return left;
+    return { audienceConflict: true };
+  }
+
   function _cleanStr(s) {
     return typeof s === 'string' ? s.trim() : '';
   }
@@ -48,22 +79,23 @@
       return { bucket: BUCKETS.EMBARGO_SILENT, reason: 'invalid-memory' };
     }
 
+    if (memory.audienceConflict) return { bucket: BUCKETS.EMBARGO_SILENT, reason: 'conflicting-audience' };
     const speaker = _cleanStr(activeCharacter);
-    const sceneCast = Array.isArray(inSceneCharacters) ? inSceneCharacters.map(_cleanStr).filter(Boolean) : null;
-    const owner = _cleanStr(memory.character || memory.owner || memory.subject || '');
+    const owner = _cleanStr(memory.owner) || _cleanStr(memory.character);
     const scope = _cleanStr(memory.scope || '').toLowerCase();
     const source = _cleanStr(memory.source || '').toLowerCase();
     const isRumor = Boolean(memory.isRumor || memory.unverified || memory.via === 'rumor' || scope === 'rumor');
     const knownBy = Array.isArray(memory.knownBy) ? memory.knownBy.map(_cleanStr).filter(Boolean) : (owner ? [owner] : []);
 
-    // 1. 世界公共公理、系统时间常识：归入 SHARED_SCENE
-    if (scope === 'world' || source === 'worldprogress' || source === 'timeline') {
+    const attributed = Boolean(owner || _cleanStr(memory.subject) || Array.isArray(memory.knownBy));
+    // 来源标签只描述存放位置，不能覆盖显式归属或把传闻升级为事实。
+    if (!attributed && !isRumor && (scope === 'world' || (!scope && (source === 'worldprogress' || source === 'timeline')))) {
       return { bucket: BUCKETS.SHARED_SCENE, reason: 'world-common-ground' };
     }
 
     // 2. 传闻与道听途说：若角色听说过，归入 RUMOR_UNVERIFIED；否则禁运
     if (isRumor) {
-      if (!speaker || knownBy.includes(speaker) || (sceneCast && knownBy.some(k => sceneCast.includes(k)))) {
+      if (speaker && knownBy.includes(speaker)) {
         return { bucket: BUCKETS.RUMOR_UNVERIFIED, reason: 'unverified-hearsay' };
       }
       return { bucket: BUCKETS.EMBARGO_SILENT, reason: 'rumor-unheard-by-speaker' };
@@ -74,14 +106,9 @@
       return { bucket: BUCKETS.DIRECT_LIVED, reason: 'direct-lived-experience' };
     }
 
-    // 4. 现场共历判定 (SHARED_SCENE)：在场角色共同知晓
-    if (sceneCast && sceneCast.length > 0) {
-      const isKnownInScene = knownBy.some(k => sceneCast.includes(k));
-      const isSpeakerInScene = !speaker || sceneCast.includes(speaker);
-
-      if (isKnownInScene && isSpeakerInScene) {
-        return { bucket: BUCKETS.SHARED_SCENE, reason: 'shared-in-scene-witness' };
-      }
+    // shared 是记忆产生时的范围；现在与知情者同场不是当时目击的证据。
+    if (scope === 'shared' && speaker && knownBy.includes(speaker)) {
+      return { bucket: BUCKETS.SHARED_SCENE, reason: 'shared-in-scene-witness' };
     }
 
     // 5. 间接听说或转述
@@ -104,8 +131,7 @@
      *   故本条修复不放宽既有断言（禁区仍只对「已声明私密」生效）。
      *   口径：Fail-Closed 的正确含义是「已声明归属但发言者不在知情圈 ⇒ 禁运」，
      *   而不是「没写归属 ⇒ 谁也不许看」。 */
-    const declaresOwnership = Boolean(owner || scope || isRumor
-      || (Array.isArray(memory.knownBy) && memory.knownBy.length > 0));
+    const declaresOwnership = attributed || Boolean(scope || isRumor);
     if (!declaresOwnership) {
       return { bucket: BUCKETS.SHARED_SCENE, reason: 'unattributed-shared-baseline' };
     }
@@ -184,7 +210,7 @@
 
   return {
     VERSION: '3.454.0',
-    BUCKETS,
+    BUCKETS, audienceOf, commonAudience, shareableExtract,
     classifyCognitiveBucket,
     filterAndPartitionCognitiveHorizon,
     buildAntiOmniscienceSealHeader

@@ -95,7 +95,8 @@ ${win}`;
         search(characters) {
             const results = [];
             const allowed = new Set((characters || []).map(c => String(c || '').trim()).filter(Boolean));
-            for (const char of allowed) if (this.diaries[char]) results.push(...this.diaries[char].slice(-3));
+            // A diary is its writer's inner voice: owner lets the reader filter keep it with that character.
+            for (const char of allowed) if (this.diaries[char]) results.push(...this.diaries[char].slice(-3).map(e => ({ ...e, name: char, owner: char })));
             return results;
         }
         /** HCDiary 变化驱动适配：读取游标之后、指定角色的日记，返回副本。 */
@@ -107,7 +108,7 @@ ${win}`;
             for (const [name, entries] of Object.entries(this.diaries || {})) {
                 if (allowed.size && !allowed.has(name)) continue;
                 for (const entry of (Array.isArray(entries) ? entries : [])) {
-                    if (Number(entry?.floor) > cursor) out.push({ name, ...entry });
+                    if (Number(entry?.floor) > cursor) out.push({ name, ...entry, owner: name });
                 }
             }
             return out
@@ -365,7 +366,7 @@ ${contradictions}`;
             try {
                 const ctx = (typeof window !== 'undefined') ? window.SillyTavern?.getContext?.() : null;
                 const chat = ctx?.chat || [];
-                const recentSummaries = (engine.summary?.getActiveSummaries?.() || []).slice(-4)
+                const recentSummaries = (engine.summary?.getPublicRecentSummaries?.() || []).slice(-4)
                     .map(s => `- ${s.text}`).join('\n') || '(无)';
                 const openSusp = (engine.suspense?.openItems?.() || []).slice(-5)
                     .map(x => `- ${x.content}`).join('\n') || '(无)';

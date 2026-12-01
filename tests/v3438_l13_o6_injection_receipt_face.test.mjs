@@ -73,7 +73,7 @@ const HOST_METHODS = [
     '_injectionDiscardStale(myGen) {',
     '_buildDiagnosticsInjection(recalled) {',
     'buildInjectionReadout() {',
-    'buildInjection(recalled) {',
+    'buildInjection(recalled, turnSpeaker) {',
 ];
 const RESIDENT_MARKERS = ['[前情摘要]', '[角色状态]', '[角色关系]', '[关键事件·影响当前]', '[剧情时间线]'];
 const est = (t) => Math.ceil(String(t || '').length * 0.9);

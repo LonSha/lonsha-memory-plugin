@@ -3,6 +3,112 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import pipeline from '../engine-injection-pipeline.js';
+import vm from 'node:vm';
+import artifact from '../recall-artifact.js';
+import books from '../memory-books.js';
+import core from '../memory-core.js';
+
+test('回响与去重副本保留知情边界，旧回响无法证明归属，不重播', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
+  const echo = new books.EchoPool();
+  echo.import([{ key: 'old', text: '旧存档密文', life: 3 }]);
+  const rows = [{ id: 'b', text: '账簿锁在地窖', owner: 'Bob', knownBy: ['Bob'] }, { id: 'p', text: '窗外飘雪' }];
+  const sys = new core.SummarySystem();
+  sys.summaries = rows.map((r, floor) => ({...r, floor}));
+  const summaryKey = sys.summaryAudienceKey();
+  echo.onRecalled(rows, summaryKey);
+  const copy = new books.EchoPool();
+  copy.import(JSON.parse(JSON.stringify(echo.export())));
+  const start = src.indexOf('for (const e of this.echo.tick())');
+  const end = src.indexOf('this.echo.onRecalled(recalled, summaryKey)', start);
+  assert.ok(start > 0 && end > start);
+  const merged = new Map();
+  vm.runInNewContext(src.slice(start, end), { echo: copy, merged, summaryKey });
+  sys.summaries[1].knownBy = ['Bob'];
+  const revoked = new books.EchoPool(), stale = new Map();
+  revoked.import(JSON.parse(JSON.stringify(echo.export())));
+  vm.runInNewContext(src.slice(start, end), {echo: revoked, merged: stale, summaryKey: sys.summaryAudienceKey()});
+  assert.equal(stale.size, 0, '撤权前的回响不重播');
+  assert.deepEqual([...merged.keys()], ['b', 'p']);
+  const candidateItems = [...merged.values()];
+  const statement = src.split('\n').find(l => l.includes('candidateItems.push(') && l.includes('[DEDUP已覆盖'));
+  assert.ok(statement);
+  vm.runInNewContext(statement, { candidateItems, dm: candidateItems[0] });
+  for (const speaker of ['Bob', 'Alice']) {
+    const engine = { config: { config: { vectorTopK: 10, cacheFriendlyInjection: false } }, captureCast: () => ['Alice', 'Bob'],
+      _sceneState: { inSceneCharacters: ['Alice', 'Bob'] }, _currentSpeaker: 'Bob',
+      buildNpcTierRecords: () => [], _injectionBlocksOf: () => [] };
+    const text = pipeline.buildInjection(engine, candidateItems, speaker);
+    assert.ok(text.includes(rows[1].text));
+    assert.equal(text.includes(rows[0].text), speaker === 'Bob');
+    assert.equal(text.includes('旧存档密文'), false);
+  }
+});
+
+test('同楼同问题：内存与持久简报只命中原发言人', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
+  const start = src.indexOf('        async onBeforeGeneration(context) {');
+  const end = src.indexOf(String.fromCharCode(10) + '        }' + String.fromCharCode(10), start);
+  assert.ok(start > 0 && end > start);
+  const host = { name2: 'Bob', chat: [] };
+  const generate = vm.runInNewContext('({' + src.slice(start, end + 10) + '}).onBeforeGeneration', {
+    window: { SillyTavern: { getContext: () => host }, LonShaRecallArtifact: artifact },
+    hash32: () => 'recent', errLog(e) { throw e; }
+  });
+  const secret = '旧简报：私房钱在床底';
+  const summary = new core.SummarySystem();
+  summary.summaries.push({floor: 3, text: secret});
+  const summaryKey = summary.summaryAudienceKey();
+  const engine = { config: { config: { enabled: true, recallCacheEnabled: true } },
+    storage: { load: async () => {} }, getCurrentChatId: () => '同一会话',
+    buildQuery: () => ({ text: '同一问题', characters: ['Bob'] }), _cacheIdentityStale: () => null,
+    recallWorthRunning: () => false, _historyFingerprint: () => 'history',
+    summary, _recallCache: { floor: -1, fp: '', queryKey: '同一问题', injection: secret, speaker: 'Bob', summaryKey } };
+  for (const cache of ['memory', 'artifact']) {
+    if (cache === 'artifact') {
+      engine._recallCache = null;
+      engine.config.config.recallArtifactEnabled = true;
+      engine._recallArtifacts = artifact.planCommitArtifact([], { turnId: 'turn_-1', artifactKind: 'recall',
+        userMessage: '同一问题', recentMessages: [JSON.stringify(['speaker-v2', 'Bob', summaryKey]), 'recent'],
+        historyFingerprint: 'history', injectionText: secret }).store;
+    }
+    for (const speaker of ['Bob', 'Alice', '', 'Bob']) {
+      host.name2 = speaker;
+      assert.equal(await generate.call(engine), speaker === 'Bob' ? secret : '', cache + ':' + speaker);
+      assert.equal(engine._currentSpeaker, speaker);
+    }
+    summary.summaries[0].knownBy = ['Alice'];
+    assert.equal(await generate.call(engine), '', cache + ': 同人撤权后不复用');
+    delete summary.summaries[0].knownBy;
+  }
+});
+
+test('同场换人：最终简报只带本人的秘密、本人听到的传闻和公共基线', () => {
+  const cast = ['Alice', 'Bob'];
+  const engine = {
+    config: { config: { vectorTopK: 12, cacheFriendlyInjection: false } },
+    _sceneState: { inSceneCharacters: cast }, captureCast: () => cast,
+    buildNpcTierRecords: () => [], _injectionBlocksOf: () => []
+  };
+  const rows = [
+    { text: '暗格里有蓝钥匙', scope: 'character', owner: 'Alice', knownBy: ['Alice'] },
+    { text: '私房钱在床底', scope: 'character', owner: 'Bob', knownBy: ['Bob'] },
+    { text: '东码头有暗船', isRumor: true, knownBy: ['Bob'] },
+    { text: '两人约在北门', scope: 'shared', knownBy: cast },
+    { text: '城里正在下雨' }
+  ];
+  for (const speaker of ['Bob', 'Alice', '']) {
+    engine._currentSpeaker = speaker;
+    const text = pipeline.buildInjection(engine, rows);
+    assert.ok(text.includes(rows[3].text) === Boolean(speaker), '有明确知情者的共同经历');
+    assert.ok(text.includes(rows[4].text), '匿名公共基线');
+    assert.equal(text.includes(rows[0].text), speaker === 'Alice', '钥匙：' + speaker);
+    assert.equal(text.includes(rows[1].text), speaker === 'Bob', '私房钱：' + speaker);
+    assert.equal(text.includes(rows[2].text), speaker === 'Bob', '传闻：' + speaker);
+    if (speaker === 'Bob') assert.ok(text.includes('[传闻/道听途说·未证实] ' + rows[2].text));
+  }
+});
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');

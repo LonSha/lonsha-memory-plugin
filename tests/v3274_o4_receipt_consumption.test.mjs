@@ -96,7 +96,7 @@ const HOST_METHODS = [
     '_injectionDiscardStale(myGen) {',
     '_buildDiagnosticsInjection(recalled) {',
     'buildInjectionReadout() {',
-    'buildInjection(recalled) {',
+    'buildInjection(recalled, turnSpeaker) {',
 ];
 function anyStub() {
     const s = new Proxy(function () {}, {

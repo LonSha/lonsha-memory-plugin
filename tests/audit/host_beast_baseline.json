@@ -3818,19 +3818,19 @@
       ]
     },
     "v3.489.0": {
-      "reason": "[v3.489.0] 缝合 Horon 三条写入侧/提示侧机制：① 钱财账本写入门禁（新模块 money-ledger-write-gate.js）—— 三态凭据分类 + `apply`/`decision` 双字段裁决，影子模式只记不拦，接线在 setMoney/addDelta **之前**，幅度 clamp 一字未动；② 失效事件抑制 —— 回执挂在 rollbackFloor 的 _bumpEpoch **之后**与 CHAT_CHANGED，作废时同时删去重键；③ 证据共读推荐（新模块 evidence-coread-recommend.js）—— 只学 `source==='explicit'` 的「看详情」点击。刻意不新增存档顶层键（ARCHIVE_TOP_LEVEL_KEYS 冻结），状态只存宿主内存、跨会话不持久。引擎侧 +56 行，宿主零业务内联。",
+      "reason": "[v3.489.0] 缝合 Horon 三条写入侧/提示侧机制：① 钱财账本写入门禁（新模块 money-ledger-write-gate.js）—— 三态凭据分类 + `apply`/`decision` 双字段裁决，影子模式只记不拦，接线在 setMoney/addDelta **之前**，幅度 clamp 一字未动；② 失效事件抑制 —— 回执挂在 rollbackFloor 的 _bumpEpoch **之后**与 CHAT_CHANGED，作废时同时删去重键；③ 证据共读推荐（新模块 evidence-coread-recommend.js）—— 只学 `source==='explicit'` 的「看详情」点击。刻意不新增存档顶层键（ARCHIVE_TOP_LEVEL_KEYS 冻结），状态只存宿主内存、跨会话不持久。引擎侧 +141 行，宿主零业务内联。",
       "readings": {
         "total_lines": 13540,
-        "surface_lines": 38533,
-        "member_count": 1424,
-        "duplicate_member_names": 222,
-        "top5_lines": 9488,
+        "surface_lines": 38618,
+        "member_count": 1439,
+        "duplicate_member_names": 229,
+        "top5_lines": 9484,
         "top5_pct": 24.6,
-        "top40_lines": 20218,
-        "top40_pct": 52.5,
-        "prefix_rule_coverage_lines": 5410,
+        "top40_lines": 20213,
+        "top40_pct": 52.3,
+        "prefix_rule_coverage_lines": 5401,
         "prefix_rule_coverage_pct": 14,
-        "unclassified_lines": 31978,
+        "unclassified_lines": 32072,
         "seam_distinct_modules": 235,
         "seam_reference_sites": 593,
         "seam_call_shape_sites": 789,
@@ -3849,11 +3849,11 @@
       "delta_from": "v3.488.0",
       "delta": {
         "total_lines": 6,
-        "surface_lines": 56,
-        "member_count": 8,
-        "top40_lines": 51,
+        "surface_lines": 141,
+        "member_count": 23,
+        "top40_lines": 46,
         "top5_pct": -0.1,
-        "top40_pct": 0.1
+        "top40_pct": -0.1
       }
     }
   },
@@ -3869,16 +3869,16 @@
   ],
   "readings": {
     "total_lines": 13540,
-    "surface_lines": 38533,
-    "member_count": 1424,
-    "duplicate_member_names": 222,
-    "top5_lines": 9488,
+    "surface_lines": 38618,
+    "member_count": 1439,
+    "duplicate_member_names": 229,
+    "top5_lines": 9484,
     "top5_pct": 24.6,
-    "top40_lines": 20218,
-    "top40_pct": 52.5,
-    "prefix_rule_coverage_lines": 5410,
+    "top40_lines": 20213,
+    "top40_pct": 52.3,
+    "prefix_rule_coverage_lines": 5401,
     "prefix_rule_coverage_pct": 14,
-    "unclassified_lines": 31978,
+    "unclassified_lines": 32072,
     "seam_distinct_modules": 235,
     "seam_reference_sites": 593,
     "seam_call_shape_sites": 789,
@@ -3890,11 +3890,11 @@
   "domains": [
     {
       "domain": "（未归类）",
-      "members": 1325,
-      "lines": 31978,
+      "members": 1340,
+      "lines": 32072,
       "lines_pct": 83,
-      "outside_refs": 32819,
-      "internal_refs": 11257,
+      "outside_refs": 32899,
+      "internal_refs": 11266,
       "outside_ref_share_pct": 74.5
     },
     {
@@ -3902,7 +3902,7 @@
       "members": 22,
       "lines": 2068,
       "lines_pct": 5.4,
-      "outside_refs": 3751,
+      "outside_refs": 3773,
       "internal_refs": 6,
       "outside_ref_share_pct": 99.8
     },
@@ -3918,8 +3918,8 @@
     {
       "domain": "宿主事件接线",
       "members": 4,
-      "lines": 950,
-      "lines_pct": 2.5,
+      "lines": 941,
+      "lines_pct": 2.4,
       "outside_refs": 51,
       "internal_refs": 36,
       "outside_ref_share_pct": 58.6
@@ -3947,9 +3947,9 @@
       "members": 9,
       "lines": 55,
       "lines_pct": 0.1,
-      "outside_refs": 218,
+      "outside_refs": 220,
       "internal_refs": 10,
-      "outside_ref_share_pct": 95.6
+      "outside_ref_share_pct": 95.7
     },
     {
       "domain": "事件链/完整性",
@@ -4010,8 +4010,8 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1832,
-      "outside_refs": 59
+      "lines": 1828,
+      "outside_refs": 58
     },
     {
       "name": "selfCheck",
@@ -4051,7 +4051,7 @@
     {
       "name": "onBeforeGeneration",
       "file": "index.js",
-      "lines": 619,
+      "lines": 610,
       "outside_refs": 5
     },
     {
@@ -4087,7 +4087,7 @@
     {
       "name": "refresh",
       "file": "index.js",
-      "lines": 238,
+      "lines": 237,
       "outside_refs": 35
     },
     {
@@ -4198,6 +4198,11 @@
       "outside_refs": 1
     },
     {
+      "name": "maybeFold",
+      "lines": 120,
+      "outside_refs": 6
+    },
+    {
       "name": "optimizeMemory",
       "file": "index.js",
       "lines": 118,
@@ -4208,11 +4213,6 @@
       "file": "index.js",
       "lines": 113,
       "outside_refs": 0
-    },
-    {
-      "name": "maybeFold",
-      "lines": 111,
-      "outside_refs": 6
     },
     {
       "name": "_o9Gate",
@@ -4342,8 +4342,8 @@
       {
         "name": "buildInjection",
         "file": "engine-recall.js",
-        "lines": 1832,
-        "outside_refs": 59,
+        "lines": 1828,
+        "outside_refs": 58,
         "is_host_lifecycle": false
       },
       {
@@ -4390,7 +4390,7 @@
       {
         "name": "refresh",
         "file": "index.js",
-        "lines": 238,
+        "lines": 237,
         "outside_refs": 35,
         "is_host_lifecycle": false
       },
@@ -4447,7 +4447,7 @@
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
     "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1424；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38533 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。",
+    "note": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1439；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38618 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。",
     "history": [
       {
         "ceiling": 15000,
@@ -4995,6 +4995,42 @@
         "member_ceiling": 1444,
         "milestone_version": "v3.489.0",
         "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1424；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38533 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 同版复测：角色知情范围、折叠来源检查与缓存身份变更。入口 13540 行，合并面 38591 行，1437 成员；入口上界 13898、成员上界 1444 均未提高。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1438；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38614 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1438；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38614 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13541 行（+7）、成员数 1439；行上界**不抬，仍为 13898**（余量 357 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38619 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1439；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38618 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1444,
+        "milestone_version": "v3.489.0",
+        "reason": "[v3.489.0] 缝合 Horon 三条机制的当版重绑：入口 index.js 13540 行（+6）、成员数 1439；行上界**不抬，仍为 13898**（余量 358 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38618 行，TOP5 占 24.6%，TOP40 占 52.3%。入口增量全部是**接线**（两个取库口 + 六个宿主出口：门禁状态/描述/按楼层作废/整本作废、共读记录/推荐/描述），业务实现全部住新模块（money-ledger-write-gate 227 行 / evidence-coread-recommend 187 行），没有一行业务内联；另把首次写入的多行写法按仓风压成紧凑单行，净增 26 行。"
       }
     ],
     "member_ceiling": 1444,
@@ -5002,13 +5038,13 @@
     "member_note": "v3.315.0–v3.316.0 同上两刀的活跃接线成员（宿主成员 626 → 645），非死代码回流：抬到实测 645 + slack 30"
   },
   "total_lines": 13540,
-  "member_count": 1424,
+  "member_count": 1439,
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
   "entry_lines": 13540,
-  "surface_lines": 38533,
+  "surface_lines": 38618,
   "members_by_file": {
-    "index.js": 920,
+    "index.js": 928,
     "engine-diagnostic-lines.js": 1,
     "engine-evidence-center.js": 1,
     "engine-execution-pipeline.js": 1,
@@ -5022,7 +5058,7 @@
     "engine-story-annual.js": 28,
     "memory-core.js": 4,
     "index-helpers.js": 12,
-    "undefined": 175
+    "undefined": 182
   },
   "unclassified_top": [
     "_moduleLib",
@@ -5073,8 +5109,8 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1832,
-      "outside_refs": 59
+      "lines": 1828,
+      "outside_refs": 58
     },
     {
       "name": "selfCheck",
@@ -5114,7 +5150,7 @@
     {
       "name": "onBeforeGeneration",
       "file": "index.js",
-      "lines": 619,
+      "lines": 610,
       "outside_refs": 5
     },
     {
@@ -5150,7 +5186,7 @@
     {
       "name": "refresh",
       "file": "index.js",
-      "lines": 238,
+      "lines": 237,
       "outside_refs": 35
     },
     {
@@ -5261,6 +5297,11 @@
       "outside_refs": 1
     },
     {
+      "name": "maybeFold",
+      "lines": 120,
+      "outside_refs": 6
+    },
+    {
       "name": "optimizeMemory",
       "file": "index.js",
       "lines": 118,
@@ -5271,11 +5312,6 @@
       "file": "index.js",
       "lines": 113,
       "outside_refs": 0
-    },
-    {
-      "name": "maybeFold",
-      "lines": 111,
-      "outside_refs": 6
     },
     {
       "name": "_o9Gate",

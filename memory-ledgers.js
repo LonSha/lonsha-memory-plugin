@@ -118,7 +118,8 @@
             const th = Number(threshold) || 8;
             let n = 0;
             for (const ev of (events || [])) {
-                if (!ev || (Number(ev.importance) || 0) < th) continue;
+                // Cards are shown to every speaker; a pov or reader-limited event never becomes one.
+                if (!ev || (Number(ev.importance) || 0) < th || Object.keys(readerFields(ev)).length) continue;
                 if (this.forge(ev.type || '事件', ev.description, floor, '🃏', storyTime)) n++;
             }
             return n;
@@ -138,10 +139,30 @@
         import(data) { if (data && Array.isArray(data.cards)) this.cards = data.cards; }
     }
 
+    // Same field list as cognitive-horizon-bucket-filter.js audienceFields (parity is tested;
+    // this module stays dependency-free).
+    const AUDIENCE_FIELDS = ['owner', 'character', 'subject', 'scope', 'knownBy', 'clearanceLevel', 'circleId', 'circle', 'whisperWith', 'isRumor', 'unverified', 'via', 'lived', 'audienceConflict'];
+    function readerFields(row, skip = []) {
+        const out = {};
+        for (const k of AUDIENCE_FIELDS) {
+            const v = row?.[k];
+            if (skip.includes(k) || v === undefined || v === null || v === '') continue;
+            if (k === 'scope' && (v === 'world' || v === 'objective')) continue;
+            out[k] = Array.isArray(v) ? v.slice() : v;
+        }
+        return out;
+    }
+    // Rows predating origin tracking, and rows carrying any reader limit, remain in export()
+    // but never in shared prose. ledgerOrigin names a source; it is not a reader grant.
+    function sharedRows(rows, volumes, skip) {
+        return rows.filter(r => r && !Object.keys(readerFields(r, skip)).length &&
+            (r.ledgerOrigin === 'direct' || volumes?.has(r.ledgerOrigin)));
+    }
+
     class ConflictBook {
         constructor() { this.conflicts = []; }
         /** 登记真矛盾（幂等：同 subject 同版本对不重复登记） */
-        add(subject, versionA, versionB, note, floor, storyTime, severity) {
+        add(subject, versionA, versionB, note, floor, storyTime, severity, ledgerOrigin = 'direct', readers = {}) {
             const s = String(subject || '').trim();
             if (!s || s.length < 2) return false;
             const a = String(versionA || '').slice(0, 100);
@@ -154,7 +175,7 @@
                 subject: s.slice(0, 40), versionA: a, versionB: b,
                 note: String(note || '').slice(0, 60),
                 floor: floor || 0, time: String(storyTime || '').slice(0, 30),
-                severity: sev,
+                severity: sev, ledgerOrigin, ...readerFields(readers, ['subject']),
                 timestamp: Date.now()
             });
             if (this.conflicts.length > 30) this.conflicts.shift();
@@ -164,14 +185,15 @@
         addFromExtracted(list, floor, storyTime) {
             let n = 0;
             for (const c of (list || [])) {
-                if (this.add(c?.subject, c?.versionA, c?.versionB, c?.note, floor, storyTime, c?.severity)) n++;
+                if (this.add(c?.subject, c?.versionA, c?.versionB, c?.note, floor, storyTime, c?.severity, 'direct', c)) n++;
             }
             return n;
         }
         /** 注入提示词：矛盾显式标注，提示 AI 这些事实存在多版本，不得擅自裁决 */
-        toPrompt() {
-            if (!this.conflicts.length) return '';
-            const rows = this.conflicts.slice(-6).map(c =>
+        toPrompt({ volumes } = {}) {
+            const source = sharedRows(this.conflicts, volumes, ['subject']);
+            if (!source.length) return '';
+            const rows = source.slice(-6).map(c =>
                 `- ${c.subject}：版本A「${c.versionA}」 ↔ 版本B「${c.versionB}」${c.note ? `（${c.note}）` : ''}${c.severity && c.severity !== 'medium' ? ` 【严重度:${c.severity}】` : ''}`);
             return `[未决矛盾·显式标注]（以下事实存在多个对不上的版本，是剧情资产。对话涉及这些事实时保持张力或自然揭示，严禁擅自裁决谁对谁错）：\n${rows.join('\n')}`;
         }
@@ -187,7 +209,7 @@
     class DeltaBook {
         constructor() { this.deltas = []; }
         /** 登记增量事实（幂等：同 evidenceFloor 同 summary 不重复） */
-        add(summary, status, evidenceFloor) {
+        add(summary, status, evidenceFloor, ledgerOrigin = 'direct', readers = {}) {
             const s = String(summary || '').trim();
             if (!s || s.length < 4) return false;
             const st = ['established', 'uncertain'].includes(status) ? status : 'uncertain';
@@ -195,17 +217,17 @@
             this.deltas.push({
                 summary: s.slice(0, 150),
                 status: st,
-                evidenceFloor: evidenceFloor || 0,
+                evidenceFloor: evidenceFloor || 0, ledgerOrigin, ...readerFields(readers),
                 timestamp: Date.now()
             });
             if (this.deltas.length > 60) this.deltas.shift();
             return true;
         }
         /** 从 LLM deltas 数组批量登记 */
-        addFromList(list, floor) {
+        addFromList(list, floor, ledgerOrigin = 'direct') {
             let n = 0;
             for (const d of (list || [])) {
-                if (this.add(d?.summary, d?.status, d?.evidenceFloor ?? floor)) n++;
+                if (this.add(d?.summary, d?.status, d?.evidenceFloor ?? floor, ledgerOrigin, d)) n++;
             }
             return n;
         }
@@ -221,14 +243,16 @@
             return n;
         }
         /** 变化驱动读取：只返回游标之后产生的增量事实，不修改账本。 */
-        getChangesSince(floor = -1, limit = 50) {
+        getChangesSince(floor = -1, limit = 50, volumes) {
             const cursor = Number.isFinite(Number(floor)) ? Number(floor) : -1;
             const cap = Math.min(50, Math.max(0, Number(limit) || 0));
-            return this.deltas.filter(d => Number(d?.evidenceFloor) > cursor).slice(-cap).map(d => ({ ...d }));
+            return cap ? sharedRows(this.deltas, volumes).filter(d => Number(d.evidenceFloor) > cursor).slice(-cap).map(d => ({ ...d })) : [];
         }
+        /** 可共享视图（年鉴等派生读数用）；完整原始行只走 export()。 */
+        getShared(volumes) { return sharedRows(this.deltas, volumes).map(d => ({ ...d })); }
         /** 注入提示词：增量事实分状态展示；传 sinceFloor 时仅输出变化 */
-        toPrompt({ sinceFloor = null, limit = 4 } = {}) {
-            const source = sinceFloor === null || sinceFloor === undefined ? this.deltas : this.getChangesSince(sinceFloor, 50);
+        toPrompt({ sinceFloor = null, limit = 4, volumes } = {}) {
+            const source = sinceFloor === null || sinceFloor === undefined ? sharedRows(this.deltas, volumes) : this.getChangesSince(sinceFloor, 50, volumes);
             if (!source.length) return '';
             const cap = Math.min(20, Math.max(1, Number(limit) || 4));
             const est = source.filter(d => d.status === 'established').slice(-cap);
@@ -273,7 +297,7 @@
                 otherThink: String(attribution?.otherThink || '').slice(0, 80),
                 bothAgreed: String(attribution?.bothAgreed || '').slice(0, 80),
                 // 认知归属：只有单方知道的事实时显式标注
-                knownBy: attribution?.knownBy === 'both' ? 'both' : 'one',
+                knownBy: Array.isArray(attribution?.knownBy) ? attribution.knownBy.slice() : attribution?.knownBy === 'both' ? 'both' : 'one',
                 floor: floor || 0,
                 time: String(storyTime || '').slice(0, 30),
                 timestamp: Date.now()
@@ -296,21 +320,23 @@
             return n;
         }
         /** 注入：关系对的历史事件线（Topical Clip 风格） */
-        toPrompt(presentChars) {
+        _reader(pair, entry, speaker) {
+            return !!speaker && (speaker === norm(pair.a) || speaker === norm(pair.b)) &&
+                (entry?.knownBy === 'both' || (Array.isArray(entry?.knownBy) && entry.knownBy.some(n => norm(n) === speaker)));
+        }
+        toPrompt(characters) {
             if (!this.pairs.length) return '';
-            const present = new Set((presentChars || []).map(c => norm(c)));
-            // 只注入在场角色相关的关系对
-            const relevant = this.pairs.filter(p => present.has(p.a) || present.has(p.b));
+            const speaker = characters?.length === 1 ? norm(characters[0]) : '';
+            const relevant = this.pairs.filter(p => p.entries.some(e => this._reader(p, e, speaker)));
             if (!relevant.length) return '';
             const rows = [];
             for (const pair of relevant.slice(-5)) {
-                const recent = pair.entries.slice(-3);
+                const recent = pair.entries.filter(e => this._reader(pair, e, speaker)).slice(-3);
                 for (const e of recent) {
                     let line = `- ${pair.a} × ${pair.b}：${e.event}`;
                     if (e.actorDo) line += `｜${e.actorDo}`;
                     if (e.otherThink) line += `｜${e.otherThink}`;
                     if (e.bothAgreed) line += `｜共同：${e.bothAgreed}`;
-                    if (e.knownBy === 'one') line += '｜⚠️仅单方知晓';
                     rows.push(line);
                 }
             }
@@ -320,11 +346,10 @@
         getChangesSince(floor = -1, characters = [], limit = 6) {
             const cursor = Number.isFinite(Number(floor)) ? Number(floor) : -1;
             const cap = Math.min(20, Math.max(0, Number(limit) || 0));
-            const allowed = new Set((characters || []).map(x => norm(x)).filter(Boolean));
+            const speaker = characters?.length === 1 ? norm(characters[0]) : '';
             const rows = [];
             for (const pair of (this.pairs || [])) {
-                if (allowed.size && !allowed.has(norm(pair.a)) && !allowed.has(norm(pair.b))) continue;
-                for (const e of (pair.entries || [])) if (Number(e.floor) > cursor) rows.push({ id: `pair_change_${pair.key}_${e.floor}`, floor: e.floor, text: `【关系变化】${pair.a} × ${pair.b}：${e.event}`, source: 'pair:change' });
+                for (const e of (pair.entries || [])) if (this._reader(pair, e, speaker) && Number(e.floor) > cursor) rows.push({ id: `pair_change_${pair.key}_${e.floor}`, floor: e.floor, text: `【关系变化】${pair.a} × ${pair.b}：${e.event}`, knownBy: [characters[0]], source: 'pair:change' });
             }
             return rows.sort((a,b) => Number(a.floor)-Number(b.floor)).slice(-cap).map(x => ({ ...x }));
         }

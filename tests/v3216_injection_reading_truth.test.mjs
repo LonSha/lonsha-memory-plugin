@@ -129,7 +129,7 @@ const HOST_METHODS = [
     '_injectionDiscardStale(myGen) {',
     '_buildDiagnosticsInjection(recalled) {',
     'buildInjectionReadout() {',
-    'buildInjection(recalled) {',
+    'buildInjection(recalled, turnSpeaker) {',
 ];
 
 /* ───────────────── 万能 stub（真源码方法体真跑用） ───────────────── */

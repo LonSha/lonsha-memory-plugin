@@ -63,7 +63,7 @@ test('=== 1. 静态关键字检查 ===', () => {
     assert.ok(src.includes("this.deltaBook = _newMemoryLedger('DeltaBook');"), '实例化');
     assert.ok(src.includes('deltaBook: this.deltaBook.export()'), 'export 持久化');
     assert.ok(src.includes('this.deltaBook.import(pack.deltaBook)'), 'import 恢复');
-    assert.ok(src.includes('this.deltaBook.toPrompt()'), '注入流');
+    assert.ok(src.includes('this.deltaBook.toPrompt(ledgerContext)'), '注入流核验当前可公开的卷');
     assert.ok(src.includes('this.deltaBook.addFromList(deltasList'), 'maybeFold 消费');
     // 三合一 prompt
     assert.ok(src.includes('deltas 只列本次新增的重要事实'), 'deltas 纪律');

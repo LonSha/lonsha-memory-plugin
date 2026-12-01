@@ -444,7 +444,7 @@
                         for (const b of query.branches) branchSet.push({ key: b.key, text: b.text, weight: Number(b.weight) || 0 });
                     }
                     results.bm25 = engine.bm25.searchBranches(branchSet, bmTopK, {cliffCut: true, minResults: 2, aliasMap: query.aliases})
-                        .map(d => ({id: d.id, text: d.text, floor: d.floor, score: d.score, branchScores: d.branchScores, source: 'bm25'}));
+                        .map(d => ({...d, branchScores: d.branchScores, source: 'bm25'}));
                     if (engine.config.config.heatOnRecallEnabled) {
                         for (const b of results.bm25) { try { engine.vector.heatByText(b.text); } catch (e) { errLog(e, 'nonfatal') } }
                     }
@@ -452,7 +452,7 @@
                         const seenB = new Set(results.bm25.map(x => x.id));
                         for (const q2 of query.queries) {
                             for (const d of engine.bm25.search(q2, 3)) {
-                                if (!seenB.has(d.id)) { seenB.add(d.id); results.bm25.push({id: d.id, text: d.text, floor: d.floor, score: d.score, source: 'bm25'}); }
+                                if (!seenB.has(d.id)) { seenB.add(d.id); results.bm25.push({...d, source: 'bm25'}); }
                             }
                         }
                     }
@@ -640,7 +640,7 @@
             // [v1.9] P1: 卷摘要召回（已折叠的高层概括）
             if (engine.config.config.summaryFoldEnabled && engine.summary.volumes.length) {
                 results.volume = engine.summary.searchVolumes(2)
-                    .map(v => ({id: v.id, text: `【卷${v.floorStart}-${v.floorEnd}】${v.text}`, floor: v.floorStart, source: 'volume'}));
+                    .map(v => ({...v, id: v.id, text: `【卷${v.floorStart}-${v.floorEnd}】${v.text}`, floor: v.floorStart, source: 'volume'}));
             }
             // [v3.456.0 · V18] 演化去重与相关链动态补充召回 (STBME #18 evolution edge link)
             if (engine.config.config.pyramidEvolutionEnabled && engine._pyramidEvolutionState?.links?.length && results.summary?.length) {
@@ -654,7 +654,7 @@
                             if (l.fromId === sid && !sumIds.has(l.toId)) {
                                 const target = (engine.summary?.summaries || []).find(x => x && (x.id || ('sum_' + x.floor)) === l.toId);
                                 if (target && !target.archivedForSleep) {
-                                    relatedToAdd.push({
+                                    relatedToAdd.push({ ...target,
                                         id: target.id || ('sum_' + target.floor),
                                         text: `【演化关联】${target.text}`,
                                         floor: target.floor,
@@ -684,7 +684,7 @@
                         const kwHits = [];
                         if (kw.length) {
                             for (const s of engine.summary.getActiveSummaries()) {
-                                if (kw.some(k => s.text.includes(k))) kwHits.push({id: 'hol_' + s.floor, text: s.text, floor: s.floor, holiday: h.name, source: 'holiday'});
+                                if (kw.some(k => s.text.includes(k))) kwHits.push({...s, id: 'hol_' + s.floor, text: s.text, floor: s.floor, holiday: h.name, source: 'holiday'});
                             }
                             results.holiday = kwHits.slice(0, 3);
                         }
@@ -829,7 +829,7 @@
                     const awakened = engine.summary.awakenByEntities(presentEntities);
                     if (awakened?.length) {
                         for (const aw of awakened) {
-                            results.summary.push({ id: 'sum_' + aw.floor, text: `【久别重现】${aw.text}`, floor: aw.floor, source: 'summary', awakened: true });
+                            results.summary.push({ ...aw, id: 'sum_' + aw.floor, text: `【久别重现】${aw.text}`, floor: aw.floor, source: 'summary', awakened: true });
                         }
                     }
                 }
@@ -853,7 +853,7 @@
                                     for (const _id of (_ap.ids || [])) {
                                         const _s = _pool.find((x) => (x && (x.id || ('sum_' + x.floor))) === _id);
                                         if (_s && !results.summary.some((y) => y && y.floor === _s.floor && y.source === 'summary')) {
-                                            results.summary.push({ id: 'sum_' + _s.floor, text: '【情景重现】' + _s.text, floor: _s.floor, source: 'summary', awakened: true });
+                                            results.summary.push({ ..._s, id: 'sum_' + _s.floor, text: '【情景重现】' + _s.text, floor: _s.floor, source: 'summary', awakened: true });
                                         }
                                     }
                                 }

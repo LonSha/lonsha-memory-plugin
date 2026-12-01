@@ -146,6 +146,13 @@ class IncrementBookmark {
 
 // [v2.5] RF: 回响池（抄 anima echoConfig——召回过的记忆停留N轮，防同一记忆"闪现又消失"）
 class EchoPool {
+    static audienceOf(item) {
+        const audience = {};
+        for (const field of ['owner', 'character', 'subject', 'scope', 'knownBy', 'clearanceLevel', 'circleId', 'circle', 'whisperWith', 'isRumor', 'unverified', 'via', 'lived', 'audienceConflict']) {
+            if (item[field] !== undefined) audience[field] = Array.isArray(item[field]) ? item[field].slice() : item[field];
+        }
+        return audience;
+    }
     // [v3.91] 审计修复：baseLife/maxCount 原为硬编码 2/30，绕过 config.echoBaseLife(2)/echoMaxCount(10)，
     //         配置项与 UI 滑块调整均无实际效果，且容量行为与声明不符。改为构造注入（cfgGetter 惰性读取，支持运行时改配置）。
     constructor(cfgGetter = null, errLog = null) {
@@ -162,15 +169,18 @@ class EchoPool {
         const v = Number(this._cfg?.()?.echoMaxCount);
         return Number.isFinite(v) && v >= 0 ? Math.round(v) : 10;
     }
-    onRecalled(recalled) {
+    onRecalled(recalled, summaryKey = null) {
         try {
             const now = Date.now();
             const baseLife = this._baseLife();
             for (const item of (recalled || []).slice(0, 20)) {
                 const key = item.id || item.text || JSON.stringify(item).slice(0, 60);
                 const exist = this.items.find(x => x.key === key);
-                if (exist) { exist.life = Math.max(exist.life, baseLife); exist.lastSeen = now; }   // 重要度更高的条目粘更久
-                else this.items.push({ key, text: item.text || item.content || item.summary || '', source: item.source, life: baseLife, lastSeen: now });
+                // 正文与权限一起刷新。空对象表示来源确实未标归属，区别于旧存档丢失的权限。
+                const audience = EchoPool.audienceOf(item);
+                const row = { key, text: item.text || item.content || item.summary || '', source: item.source, audience, summaryKey, life: Math.max(exist?.life || 0, baseLife), lastSeen: now };
+                if (exist) Object.assign(exist, row);
+                else this.items.push(row);
             }
             const cap = this._maxCount();
             // [v3.156] cap=0 时 `slice(-0)` === `slice(0)` === 原数组（不会清空），
@@ -789,6 +799,9 @@ class BM25 {
     _lexNormalize(text) { return this._lexExpand(text, null, false); }
     /** 查询端归一（searchBranches 的分支构建处调用）：附加规范名 + 释义短语 */
     normalizeQueryByLexicon(text, lx) { return this._lexExpand(text, lx, true); }
+    summaryDocument(s) {
+        return { ...EchoPool.audienceOf(s), id: 'sum_' + s.floor, text: s.text, floor: s.floor, source: 'bm25' };
+    }
     rebuild(docs, lexicon = null) {
         this.docs = docs || [];
         this.N = this.docs.length;
