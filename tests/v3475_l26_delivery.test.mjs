@@ -142,12 +142,28 @@ test('B4 边界如实：X2 仍按双仓纪律标「未交付」，没有写成�
     /* 真机读数按「生成那一版」记录，不强制等于当版；只要求是合法三段号 ——
        否则每发一版都要重跑真机才能绿，等于把判据变成「必须有人守着」。 */
     assert.match(String(rh.version), /^[0-9]+[.][0-9]+[.][0-9]+$/, '真机读数版本号非法：' + rh.version);
-    // 措辞由 state-report 生成器决定（「ST 未就绪…先起 SillyTavern」或「未执行」），
-    // 判据只锁语义：必须给出「为什么没跑」，且不许出现「通过 / 已复核」这类宣称。
-    const why = String(rh.reason || '');
-    assert.ok(why.length >= 8, '真机读数必须写出未跑的原因（不许空着）');
-    assert.match(why, /未就绪|未执行|unavailable/, '真机读数须说明为何没跑：' + why);
-    assert.ok(!/通过|已复核/.test(why), '真机读数不许写成通过：' + why);
+    /* ★ [v3.490.0 修既有] 本条原来**只认「没跑」这一态**：强制 `reason` 里有「未就绪/未执行」，
+     *   且明令不许出现「通过 / 已复核」。于是真起 ST 跑通之后，这条门反过来红了 ——
+     *   「谁真去验，谁就把门弄红」。正确口径与 l23_o4 的 A1 一致：**按读数的态分流**。
+     *     · 环境态：必须写出「为什么没跑」（不许空着、不许写成通过）；
+     *     · 跑过态：必须是合法终态（success / product-defect），且结论与 defects 互不矛盾 ——
+     *       这一支本来就是更强的证据（真的跑过），没有理由罚它。 */
+    if (String(rh.verdict) === 'environment-unavailable') {
+        // 措辞由 state-report 生成器决定（「ST 未就绪…先起 SillyTavern」或「未执行」），
+        // 判据只锁语义：必须给出「为什么没跑」，且不许出现「通过 / 已复核」这类宣称。
+        const why = String(rh.reason || '');
+        assert.ok(why.length >= 8, '真机读数必须写出未跑的原因（不许空着）');
+        assert.match(why, /未就绪|未执行|unavailable/, '真机读数须说明为何没跑：' + why);
+        assert.ok(!/通过|已复核/.test(why), '真机读数不许写成通过：' + why);
+    } else {
+        assert.ok(['success', 'product-defect'].includes(String(rh.verdict)),
+            '真机读数若已跑过，verdict 必须是 success / product-defect，实 ' + rh.verdict);
+        assert.equal(typeof rh.ok, 'boolean', '跑过态必须给 ok 布尔');
+        const defects = Array.isArray(rh.defects) ? rh.defects : null;
+        assert.ok(defects, '跑过态必须给 defects 数组（空数组也要写）');
+        assert.equal(rh.ok, defects.length === 0,
+            '跑过态的 ok 与 defects 必须一致（ok=' + rh.ok + ' / defects=' + defects.length + '）');
+    }
 });
 
 test('B5 落地产物可复算：健康看板的异常分支确实由数据触发（旧写法永不成立）', () => {

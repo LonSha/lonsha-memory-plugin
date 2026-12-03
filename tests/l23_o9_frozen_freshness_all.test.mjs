@@ -32,7 +32,7 @@ const DAY = 86400000;
 const LEDGER = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
 const NOW = Date.parse(LEDGER.judged_at);
 
-test('A1 覆盖齐：盘上每一份带时间戳的检查读数都在登记表里（10/10），且生产者文件都在盘', () => {
+test('A1 覆盖齐：盘上每一份带时间戳的检查读数都在登记表里（11/11），且生产者文件都在盘', () => {
     const stampKeys = ['generatedAt', 'generated_at', 'measured_at'];
     const onDisk = [];
     for (const name of fs.readdirSync(AUDIT)) {
@@ -49,7 +49,9 @@ test('A1 覆盖齐：盘上每一份带时间戳的检查读数都在登记表�
         assert.ok(fs.existsSync(path.join(ROOT, e.rel)), e.rel + ' 必须在盘');
         assert.ok(fs.existsSync(path.join(ROOT, e.producer)), e.rel + ' 的生产者 ' + e.producer + ' 必须在盘');
     }
-    assert.equal(FROZEN_READINGS.length, 10, '登记份数应等于实测 10（盘面变了就同步这张表）');
+    /* [v3.490.0] 10 → 11：新增「深度档案」真宿主读数（dossier_realhost_readings.json）。
+     *   份数硬编码是**故意**的：盘面变了就必须有人来这里同步，而不是让覆盖率悄悄松掉。 */
+    assert.equal(FROZEN_READINGS.length, 11, '登记份数应等于实测 11（盘面变了就同步这张表）');
 });
 
 test('A2 三态各答各的：每份判定必是三态之一；expired 必须给可复制刷新命令', () => {

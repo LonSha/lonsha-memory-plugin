@@ -138,4 +138,7 @@ export const FROZEN_READINGS = [
     /* 这一份正是本刀修的那个键名缺陷的现场：它用的是 `generated_at`（snake），
      * 修前 parseTimestamp 只认 `generatedAt` ⇒ 这份**有时间戳**的读数被判成「缺时间戳」。 */
     { rel: 'tests/audit/module_consumption_ledger.json', producer: 'tests/audit/scan_module_consumption.mjs', producer_verified: true },
+    /* [v3.490.0] 「深度档案」真宿主读数：`producer_verified: true` 是**实测**的 ——
+     *   本轮连跑该探针两次，亲眼见它重写本文件（读数条数 26→29 / 内容随探针改动而变）。 */
+    { rel: 'tests/audit/dossier_realhost_readings.json', producer: 'tests/audit/_dossier_realhost_probe.mjs', producer_verified: true },
 ];

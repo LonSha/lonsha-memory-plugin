@@ -60,6 +60,26 @@
 **一处是本版真改进，不是补登记**：`v3283` 点名 `kinds`（六类 kind 名的字面量）在 `dossier-parse.js` 与 `dossier-store.js` 各持一份、逐字相同。它不是「刻意的自足副本」—— `SECTIONS` 的键序本来就是这六个名字的真源，`createState().rows` 的键序同理。故**没有登记这一簇，而是真去重**：parse 改成 `Object.keys(SECTIONS)`、store 改成 `Object.keys(createState().rows)`，副本面自然消失（新增一类只改一处）。区分「该登记的刻意副本」与「该消掉的顺手副本」是这条台账纪律的实质。
 **结构纪律（本轮最贵的一课）**：`memory-config.js` 的输出格式里，`facts` 必须仍是 schema 末项，因为迁移锚 `_FACTS_PROMPT_ANCHOR_NEW` 靠「`cse_states` 闭合 → `facts`」紧邻结构激活、v3211 的 `seg()` 靠尾部锚切段。第一版把 `dossier` 追加在 `facts` 之后 ⇒ 两条锚同时断（v3211 报 `a=1 b=0`）；第二版把 `dossier` 放到 `facts` 前但 `cse_states` 被挤到 `facts` 之后 ⇒ 迁移锚断链（`_FACTS_PROMPT_ANCHOR_NEW` 找不到 = 迁移静默不生效、不报错）。最终顺序定为 `location → dossier → cse_states → facts`。**教训**：靠位置/尾部锚激活的旧迁移，在「只加字段」时也会静默失效；加字段时要先问「谁靠顺序活着」。
 
+### 真宿主验证（同版补记）：沙箱 28 条判据全绿 ≠ 产品面装起来了
+v3.490.0 的 28 条判据全跑在 Node 沙箱里（四份 IIFE 依次塞进同一个 `vm` 上下文）。那只证明代码自洽 —— **不证明真 SillyTavern 页面里装起来了、更不证明引擎那三个接线点拿得到这四份模块**。本仓有先例：v3.300.0 之前宿主根本不加载 `extra_js`，沙箱全绿而产品面全空。故本版补的是**真宿主取证**（ST 1.19.1，`/tmp/st/data` 隔离数据根，`127.0.0.1:8123`，Playwright Chromium 1148 走 CDP）：
+- **既有三块回归（装载面 / 写盘闭环 / 世界线纪元）跑通**：`extra_js` **473/473** 装载、`window` 上 **414** 个 `LonSha*` 全局、`script[src]` **473** 个、`config` 键 **230**、装载失败项 `[]`；写盘闭环在「await 期间切聊」时 `lastWriteStatus=failed` / `entryReason=detached-after-await` / `confirmed=null`（一个字节都没落地）、排队批 C/D 两批真落盘且四次落盘的 `slotChatId` 全等于当时的 `curChatId`；世界线 `epochAdvance={applied:true,floor:60,why:carried}`、四桶 `era1=blocked / now=kept / beta=blocked / nolocate=undecided`；页面未捕获异常 `[]`。
+- **新写 `tests/audit/_dossier_realhost_probe.mjs`（五面 29 条读数 / 0 缺陷）**：`mount` 四全局齐、`census` 6 类 **57** 列、四个 `selfCheck` 全 `ok`；`spec` 满档 2998 字 / 紧凑档 **989** 字 / 列键 57 个一个不漏；`write` 六类各接通（**事件身份列是 `title`、编年是 `period`**，不是 `name`）、空串两轮后旧值仍在、`-` 真清空且 `stats.cleared=1`、`canon` 归并留 `绣娘→阿绣` 且行数不增、地点 `parent/links` 落地、未知列 `ideology` 被丢且计 `droppedKeys=1`；`persist` `collectExport()` 真带 `extensions.lonshaDossierState`、清空后 `restoreFromPayload` 经 `hydrateState` 往返 `identical`、`restored` 里有该键；`inject` 紧预算 `dropped=6` 且块尾有「因预算省略」、焦点实体排前、松预算 `dropped=0`、空档空串。
+- **探针首跑被真 API 打回三次**，每次都是沙箱照不出、真页面才照得出的形态：`S.columnsOf` 不存在（真名 `columns`）、`render()` 的省略条数在 `stats.dropped` 而不是 `droppedTotal`、事件/编年的身份列不是 `name`。**这就是真宿主的意义**：它不是「再跑一遍单测」。
+- **刻意不做两件事（诚实边界）**：「不调 LLM」——模型会不会按 57 列填，只能靠真实长对话样本回看 `_dossierRead` 的 `parseFail/coerced/droppedKeys`；「不写产品存档」——跑完把 `_dossierState` 逐字还原（原值 `undefined` 就还 `undefined`）。探针通道刻意与三份前身**不同形**（`openPage()` + 扁平 `send/js`），不给 `v3284` 的副本台账添假账。
+
+### 同版修掉的四类「门口径」缺陷（都是真跑之后才照出来的）
+真跑不只是产出证据，它把三道**「谁真去验，谁就把门弄红」**的门照了出来 —— 这类门比没有门更坏：它让「不验」成为唯一能保持全绿的姿势。
+1. **`_realhost_suite.mjs` 落的键面与 `_realhost_judge.mjs` 读的键面从未对齐**（真缺陷，本版修）：判据读聚合键 `load.status` / `load.hasUI` / `write.same` / `write.swap` / `write.drain`，而落盘侧只写了拆开的点号键、且**算过 `hasUI` 却从没记下来** ⇒ 跑过态读数**从来过不了判据**。它之所以一直没暴露，正是因为 `l23_o4` 的 A1 强制「当前必须是环境态」（CI 无 ST，永远是环境态）。补齐五个聚合键后，跑过态首度 `mode=ran / ok=true`（33 条读数），并据此新增 `dossier_realhost` 读数接门。
+2. **`l23_o4` A2 的扫描正则前缀粘连**（真缺陷，本版修）：`['"`][^'"`\n]*realhost_readings\.json` 会把 `dossier_realhost_readings.json` 也命中 ⇒ 新增一份以它结尾的读数，就把它自己的探针/判据/门三件一起误判成「realhost 读数的第二个落盘者」（实测报了 4 个假落盘者）。口径改为「basename 前必须是路径分隔/引号/空白或行首」。
+3. **`l23_o4` A1/B1 与 `v3475` B4 只认「没跑」这一态**（口径缺陷，本版修）：前者断言 `mode==='env'`，后者强制 `reason` 里有「未就绪/未执行」且不许出现「通过」。真跑通之后五条 + 一条断言一起红。改为**按读数当前的态分流**（环境态要成因面齐 / 跑过态要三块过阈值；跑过态必须是合法终态且 `ok` 与 `defects` 互不矛盾），两态不同形与全部负控制一字未动 —— 放松的只是「现在是哪一态」。
+4. **负控制曾经依赖现场状态**（口径缺陷，本版修）：`l23_o4` 的 D1/D2 用 `clone(READING)` 造「环境态缺 cause」，一旦真跑过，这两条就从「验判据」退化成「验现场」。改为按定义合成 `envFixture()`，与现场解耦。
+
+### 新增的读数与门（本版落地，同版接门）
+- `tests/audit/_dossier_realhost_probe.mjs`：五面取证探针，落 `tests/audit/dossier_realhost_readings.json`。
+- `tests/audit/_dossier_realhost_judge.mjs`：**阈值唯一真源**（五面必填键 / 6 类 57 列下界 / 紧凑档 1400 字上界 / 首轮期望条数表 / 读数条数下界），判据文件只调用不重写。
+- `tests/dossier_v1_realhost.test.mjs`（**13 断言**）：A1 真读数过判据且 `version` 必须等于 `index.js` 现行 `VERSION`（抬版不重跑探针即红）；A2 落盘者唯一；B1~B9 九条负控制（面未成立 / 列数缩水 / 模板无 `{{DOSSIER_SPEC}}` / 填进去仍是占位文案 / 六类有一类没接通 / 存档往返不一致 / 静默截断 / `success` 却带 `defects` / 页面未捕获异常）；C1 **只改值不改旗标也必须红**（证明判据读的是值）；C2 读数缺来源即红。
+- 两份台账同步：`dossier_realhost_readings.json` 登记进 `_freshness_judge.FROZEN_READINGS`（`producer_verified:true`，实测连跑两次都重写了本文件）、`dossier_v1_realhost.test.mjs` 登记进 `catalog_reference_consumers.tsv`；`l23_o9` 的覆盖率份数 10→11。
+
 ### 未做
 **不证明**模型真会按 57 列填满（那是 prompt 工程质量，只能靠真实长对话样本回看读数：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys` 就是给这件事留的仪表）；**不证明**注入之后模型的写法变了（需真宿主人工回看）；**不证明** 57 列就是「够细」的上限（列集可扩，扩了要抬 `SPEC_VERSION` 并同步紧凑档与判据）。档案面板（人读面）本版未做 —— 数据在状态里、注入已生效，但界面上还看不到。
 ## v3.489.0

@@ -48,6 +48,27 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 const READING = JSON.parse(read('tests/audit/realhost_readings.json'));
 
+/* 合成的「环境态」基线：成因面齐（cause / causeGroup / causeAction / causeWhy / reason 全按
+ * `_realhost_judge` 的真源填）。★ [v3.490.0 修既有] 为什么要合成一份而不是拿真读数来克隆：
+ *   D1/D2 是「环境态缺 cause / 偷带 readings ⇒ 必须红」的负控制，**前提**是手上那份是环境态。
+ *   原来直接用 `clone(READING)`，一旦真跑过一次（读数变跑过态），这两条负控制就从
+ *   「验判据」退化成「验现场状态」，红得毫无信息量。夹具按定义合成，才与现场解耦。 */
+function envFixture(patch = {}) {
+  const cause = 'no-st-endpoint';
+  return {
+    schema: 'realhost-readings@1',
+    version: '3.490.0',
+    verdict: 'environment-unavailable',
+    cause,
+    causeGroup: ENV_CAUSES.includes(cause) ? 'env' : 'non-env',
+    causeAction: CAUSE_ACTION[cause],
+    causeWhy: 'fixture：拿不到 ST 端点（本夹具只验判定体，不描述任何一次真跑）',
+    env: { stUrl: 'http://127.0.0.1:1/', httpCode: 0 },
+    reason: 'fixture',
+    ...patch,
+  };
+}
+
 /* 合成的「跑过态」基线：三块读数都满足阈值（阈值本身不在这里重写，判定由 judge 给）。 */
 function ranFixture(patch = {}) {
   return {
@@ -84,16 +105,27 @@ function ranFixture(patch = {}) {
   };
 }
 
-test('A1 真读数可判：三态之内且当前是环境态，成因面必须齐（缺 cause 的「跑不了」= 没说清为什么）', () => {
+/* ★ [v3.490.0 修既有] 本条原为「当前必须是环境态」。那条断言在**真有 ST 的机器上**会红 ——
+ *   也就是「谁真去验，谁就把门弄红，于是没人真去验」。实测现场：本轮起真 SillyTavern
+ *   （1.19.1，127.0.0.1:8123）跑通了 `_realhost_suite.mjs`（29 读数 / 0 缺陷），
+ *   读数就从环境态变成跑过态，五条断言一起红。
+ *   正确口径不是「只认环境态」，而是「**落在三态之内、且按当前态把该态的面判满**」：
+ *   环境态要成因面齐（缺 cause 的「跑不了」= 没说清为什么），跑过态要三块过阈值。
+ *   两态不同形那条（B1）与偏差防守（D 组）一字未动 —— 放松的只是「现在是哪一态」。 */
+test('A1 真读数可判：三态之内，且按当前态判满（环境态要成因 / 跑过态要阈值）', () => {
   const r = judgeReadingsShape(READING);
   assert.ok(r.mode !== 'unknown', '真读数必须落在三态之内，实 ' + r.mode + '：' + r.problems.join(' | '));
-  assert.equal(r.mode, 'env', '当前环境应当是「跑不了」（无 ST / 无浏览器）；若真跑过了请更新本判据的口径，'
-    + '而不是让它两边都算过');
-  assert.deepEqual(r.problems, [], '环境态成因面不自洽：\n- ' + r.problems.join('\n- '));
-  assert.ok(ALL_CAUSES.includes(READING.cause), 'cause 必须是 ALL_CAUSES 之一，实 ' + READING.cause);
-  assert.equal(READING.causeGroup, ENV_CAUSES.includes(READING.cause) ? 'env' : 'non-env', 'causeGroup 必须与 cause 同源');
-  assert.equal(READING.causeAction, CAUSE_ACTION[READING.cause], 'causeAction 必须逐字等于处置表（不许各写一份）');
-  ok('真读数 mode=env / cause=' + READING.cause + ' / 处置=「' + String(READING.causeAction).slice(0, 18) + '…」');
+  assert.deepEqual(r.problems, [], '当前态（' + r.mode + '）不自洽：\n- ' + r.problems.join('\n- '));
+  if (r.mode === 'env') {
+    assert.ok(ALL_CAUSES.includes(READING.cause), 'cause 必须是 ALL_CAUSES 之一，实 ' + READING.cause);
+    assert.equal(READING.causeGroup, ENV_CAUSES.includes(READING.cause) ? 'env' : 'non-env', 'causeGroup 必须与 cause 同源');
+    assert.equal(READING.causeAction, CAUSE_ACTION[READING.cause], 'causeAction 必须逐字等于处置表（不许各写一份）');
+    ok('真读数 mode=env / cause=' + READING.cause + ' / 处置=「' + String(READING.causeAction).slice(0, 18) + '…」');
+  } else {
+    assert.ok(r.checkedBlocks.length > 0, '跑过态必须至少真判过一块');
+    ok('真读数 mode=ran / 真判过 ' + r.checkedBlocks.join('+') + ' / verdict=' + READING.verdict
+      + ' / 读数 ' + (Array.isArray(READING.readings) ? READING.readings.length : 0) + ' 条');
+  }
 });
 
 test('A2 落盘者唯一：realhost_readings.json 只能由 _realhost_suite.mjs 写', () => {
@@ -120,10 +152,15 @@ test('A2 落盘者唯一：realhost_readings.json 只能由 _realhost_suite.mjs 
       scanned += 1;
       const src = strip(fs.readFileSync(p, 'utf8'));
       /* (1) 字面量路径 —— 涵盖 writeFileSync('x/realhost_readings.json') 写法 */
-      const hitLiteral = /['"`][^'"`\n]*realhost_readings\.json/.test(src);
+      /* ★ [v3.490.0 修既有] 必须挡**前缀粘连**：`[^'"`\n]*` 会让 `dossier_realhost_readings.json`
+       *   也命中（前缀 `dossier_` 被吃掉）⇒ 新增一份以 realhost_readings.json 结尾的读数，
+       *   就会把它的探针/判据/门三件一起误判成「realhost 读数的第二个落盘者」。
+       *   实测现场：本轮加 dossier 真宿主探针后，本判据 A2 报了 4 个假落盘者。
+       *   口径改为「文件名前必须是路径分隔/引号/空白或行首」，即 basename 必须**恰好**是这个文件。 */
+      const hitLiteral = /(?:^|[/'"`\s])realhost_readings\.json/.test(src);
       /* (2) 绑定名：const|let|var NAME = …… realhost_readings.json ……（同一行） */
       const binders = [];
-      const reBind = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*realhost_readings\.json/g;
+      const reBind = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*(?:^|[/'"`\s])realhost_readings\.json/g;
       let m;
       while ((m = reBind.exec(src))) binders.push(m[1]);
       let writes = false;
@@ -151,10 +188,12 @@ test('A2 落盘者唯一：realhost_readings.json 只能由 _realhost_suite.mjs 
 
 test('B1 两态键面互斥（环境态不含跑过态的键；跑过态不含环境态的键）', () => {
   const env = judgeReadingsShape(READING);
-  assert.equal(env.ok, true, '真环境态必须自洽：' + env.problems.join(' | '));
-  for (const k of RAN_ONLY_KEYS) {
+  assert.equal(env.ok, true, '真读数必须自洽：' + env.problems.join(' | '));
+  /* 按当前态反向查键：环境态不许带跑过态的键，跑过态不许带环境态的键（两向都验，不只看一边）。 */
+  const forbidden = env.mode === 'env' ? RAN_ONLY_KEYS : ENV_ONLY_KEYS;
+  for (const k of forbidden) {
     assert.ok(!Object.prototype.hasOwnProperty.call(READING, k),
-      '环境态读数出现了跑过态的键 ' + k + ' —— 两态必须不同形');
+      '当前态（' + env.mode + '）读数出现了另一态的键 ' + k + ' —— 两态必须不同形');
   }
   const ran = ranFixture();
   for (const k of ENV_ONLY_KEYS) {
@@ -185,7 +224,7 @@ test('C2 跑过态：globals 低于阈值必须红（阈值真源是 MIN_GLOBALS
 });
 
 test('D1 负控制：环境态缺 cause ⇒ 红', () => {
-  const bad = clone(READING);
+  const bad = envFixture();
   delete bad.cause;
   const r = judgeReadingsShape(bad);
   assert.equal(r.ok, false, '缺 cause 的环境态竟然通过');
@@ -193,7 +232,7 @@ test('D1 负控制：环境态缺 cause ⇒ 红', () => {
 });
 
 test('D2 负控制：环境态偷带 readings ⇒ 红（「跑不了」伪装成「跑过」）', () => {
-  const bad = clone(READING);
+  const bad = envFixture();
   bad.readings = [];
   const r = judgeReadingsShape(bad);
   assert.equal(r.ok, false, '环境态带 readings 竟然通过 —— 这正是「两态同形」的漏洞');

@@ -1,0 +1,420 @@
+{
+  "schema": "dossier-realhost@1",
+  "generatedAt": "2026-12-03T22:44:34.830Z",
+  "version": "3.490.0",
+  "blocks": {
+    "mount": true,
+    "spec": true,
+    "write": true,
+    "persist": true,
+    "inject": true
+  },
+  "readings": [
+    {
+      "block": "pre",
+      "key": "version",
+      "value": "3.490.0",
+      "source": "仓库 manifest.version（与真宿主部署版本逐字相同）"
+    },
+    {
+      "block": "mount",
+      "key": "globals",
+      "value": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "真页面 window.LonShaDossier{Schema,Store,Parse,Inject} 是否存在"
+    },
+    {
+      "block": "mount",
+      "key": "census",
+      "value": {
+        "version": 1,
+        "kinds": 6,
+        "columns": 57,
+        "perKind": {
+          "character": 15,
+          "location": 11,
+          "faction": 9,
+          "item": 7,
+          "event": 10,
+          "chronicle": 5
+        }
+      },
+      "source": "真页面 LonShaDossierSchema.census()"
+    },
+    {
+      "block": "mount",
+      "key": "specVersion",
+      "value": 1,
+      "source": "真页面 LonShaDossierSchema.SPEC_VERSION"
+    },
+    {
+      "block": "mount",
+      "key": "selfCheck.schema",
+      "value": {
+        "ok": true,
+        "bad": [],
+        "census": {
+          "version": 1,
+          "kinds": 6,
+          "columns": 57,
+          "perKind": {
+            "character": 15,
+            "location": 11,
+            "faction": 9,
+            "item": 7,
+            "event": 10,
+            "chronicle": 5
+          }
+        }
+      },
+      "source": "真页面 schema.selfCheck()"
+    },
+    {
+      "block": "mount",
+      "key": "selfCheck.store",
+      "value": {
+        "ok": true,
+        "bad": [],
+        "caps": {
+          "character": 120,
+          "location": 80,
+          "faction": 40,
+          "item": 120,
+          "event": 200,
+          "chronicle": 80
+        },
+        "counts": {
+          "character": 1,
+          "location": 0,
+          "faction": 0,
+          "item": 0,
+          "event": 0,
+          "chronicle": 0
+        }
+      },
+      "source": "真页面 store.selfCheck()"
+    },
+    {
+      "block": "mount",
+      "key": "selfCheck.parse",
+      "value": {
+        "ok": true,
+        "bad": []
+      },
+      "source": "真页面 parse.selfCheck()"
+    },
+    {
+      "block": "mount",
+      "key": "selfCheck.inject",
+      "value": {
+        "ok": true,
+        "bad": []
+      },
+      "source": "真页面 inject.selfCheck()"
+    },
+    {
+      "block": "spec",
+      "key": "fullLen",
+      "value": 2998,
+      "source": "真页面 S.specText() 长度（满档）"
+    },
+    {
+      "block": "spec",
+      "key": "compactLen",
+      "value": 989,
+      "source": "真页面 S.specText(null,{mode:\"compact\"}) 长度"
+    },
+    {
+      "block": "spec",
+      "key": "keyCount",
+      "value": 57,
+      "source": "真页面 kindKeys()×columnsOf() 的列键总数"
+    },
+    {
+      "block": "spec",
+      "key": "missingInCompact",
+      "value": [],
+      "source": "紧凑档里缺的列键（期望空：少一个键那一列就永远填不进来）"
+    },
+    {
+      "block": "spec",
+      "key": "promptWiring",
+      "value": {
+        "tplLen": 8945,
+        "placeholderCount": 1,
+        "fill": {
+          "total": 1,
+          "applied": 1,
+          "missed": [],
+          "modes": {
+            "DOSSIER_SPEC": "exact"
+          },
+          "len": 9918,
+          "hasKeys": true,
+          "hasPlaceholder": false,
+          "stillHasToken": false
+        }
+      },
+      "source": "★ 真机 extractionPrompt 模板里 {{DOSSIER_SPEC}} 的个数 + 按真源 fuzzy-patch 填进去后的读数"
+    },
+    {
+      "block": "write",
+      "key": "identityColumns",
+      "value": {
+        "character": "name",
+        "location": "name",
+        "faction": "name",
+        "item": "name",
+        "event": "title",
+        "chronicle": "period"
+      },
+      "source": "真页面按 schema 取回的六类身份列名（探针样本必须照它喂）"
+    },
+    {
+      "block": "write",
+      "key": "afterCreate",
+      "value": {
+        "character": 2,
+        "location": 1,
+        "faction": 1,
+        "item": 1,
+        "event": 1,
+        "chronicle": 1
+      },
+      "source": "★ 真页面 Parse.apply 新建六类后的 Store.counts()（六类各 1 条才算六类都接通）"
+    },
+    {
+      "block": "write",
+      "key": "emptyStringKeepsOld",
+      "value": {
+        "appearance": "左眉一道旧疤",
+        "identity": "药庐学徒"
+      },
+      "source": "★ 空串补写后旧值是否还在（期望 左眉一道旧疤 / 药庐学徒）"
+    },
+    {
+      "block": "write",
+      "key": "dashClears",
+      "value": {
+        "secret": "",
+        "clearedStat": 1
+      },
+      "source": "★ 列值 \"-\" 是否真清空并计 stats.cleared（期望空 / 1）"
+    },
+    {
+      "block": "write",
+      "key": "aliasMerge",
+      "value": {
+        "renames": [],
+        "rows": 2,
+        "id": "阿绣",
+        "status": "在药庐养伤"
+      },
+      "source": "★ 换叫法+自报别名是否归并成一行（期望 character 行数 2 / id=阿绣 / 状态已写入）"
+    },
+    {
+      "block": "write",
+      "key": "canonRename",
+      "value": {
+        "renames": [
+          "绣娘→阿绣"
+        ],
+        "goal": "查清师父旧案",
+        "rows": 2
+      },
+      "source": "★ 引擎真实口径（canon 把「绣娘」归一成「阿绣」）：期望 renames ≥1 条、goal 落在既有行、行数不增"
+    },
+    {
+      "block": "write",
+      "key": "edges",
+      "value": {
+        "parent": "南街",
+        "links": "渡口、后山"
+      },
+      "source": "★ 地点的 parent / links（「人物地图」的两条边）是否真存进去"
+    },
+    {
+      "block": "write",
+      "key": "firstRound",
+      "value": {
+        "created": 7,
+        "patched": 0,
+        "rejected": 0,
+        "droppedKeys": 1,
+        "parseFail": 0,
+        "absent": 0,
+        "coerced": 0,
+        "rejects": [],
+        "notes": []
+      },
+      "source": "首轮 Parse.apply 的四态读数（在真页面实例上）"
+    },
+    {
+      "block": "write",
+      "key": "unknownColumnDropped",
+      "value": {
+        "droppedKeys": 1,
+        "factionIdeology": null
+      },
+      "source": "★ 未知列（势力类的 ideology）是否被丢弃并计入读数，而不是硬塞进行里（期望 droppedKeys=1 / 值为 null）"
+    },
+    {
+      "block": "persist",
+      "key": "carried",
+      "value": true,
+      "source": "★ engine.collectExport() 里是否真带 extensions.lonshaDossierState"
+    },
+    {
+      "block": "persist",
+      "key": "roundTrip",
+      "value": {
+        "before": {
+          "character": 1,
+          "location": 0,
+          "faction": 0,
+          "item": 0,
+          "event": 0,
+          "chronicle": 0
+        },
+        "after": {
+          "character": 1,
+          "location": 0,
+          "faction": 0,
+          "item": 0,
+          "event": 0,
+          "chronicle": 0
+        },
+        "identical": true,
+        "restored": [
+          "extensions.lonshaResonanceState",
+          "extensions.lonshaPyramidEvolutionState",
+          "extensions.lonshaSymphonyState",
+          "extensions.lonshaAntiConfusionState",
+          "extensions.lonshaPsychologicalDefenseState",
+          "extensions.lonshaHypergraphCausalState",
+          "extensions.lonshaMemoryHealingImmunityState",
+          "extensions.lonshaDossierState",
+          "extensions.lonshaCounterfactualFirewallState",
+          "extensions.lonshaEpistemicParallaxState",
+          "extensions.lonshaMacroEpochState",
+          "extensions.lonshaCovertEspionageState",
+          "extensions.lonshaObsessiveTraumaState",
+          "extensions.lonshaDynamicCovenantState",
+          "extensions.lonshaDreamMetaphorState",
+          "extensions.lonshaSomaticReflexState",
+          "extensions.lonshaGameTheoryState",
+          "extensions.lonshaDeepMemoryAtlasState",
+          "extensions.lonshaFactionTerritoryState",
+          "extensions.lonshaLongTailFlashbackState",
+          "extensions.lonshaReputationSocialGraphState",
+          "extensions.lonshaSoulBrandReincarnationState",
+          "extensions.lonshaFateClimaxLoomState",
+          "extensions.lonshaRippleBusState",
+          "extensions.lonshaCausalityLockState",
+          "extensions.lonshaTabooDefenseState",
+          "extensions.lonshaParallaxIsolationState",
+          "extensions.lonshaSoulBrandSynthesisState",
+          "extensions.lonshaEmotionalAnchorState",
+          "extensions.lonshaAmnesiaPuzzleState",
+          "extensions.lonshaExposureRiskState",
+          "extensions.lonshaBurnoutDecayState",
+          "graph",
+          "summaries",
+          "diaries",
+          "vectors",
+          "povs",
+          "timeline",
+          "status",
+          "clock",
+          "ledger",
+          "suspense",
+          "scene",
+          "echo",
+          "prequel",
+          "supersede",
+          "reflection",
+          "charMem",
+          "worldProg",
+          "itemOps",
+          "narrativeEntropy",
+          "recallArtifacts",
+          "diaryInjectFloor",
+          "timelineInjectFloor",
+          "timelineCursorFingerprint",
+          "deltaBook",
+          "cse",
+          "pulse",
+          "outline",
+          "pairMem",
+          "moneyLedger",
+          "cards",
+          "conflicts",
+          "opLog",
+          "lockedFacts",
+          "recallSourceStats",
+          "memoryAnnealingCurve",
+          "phaseTransitionSafeguard",
+          "epilogueRetrospective",
+          "intergenerationalTotem",
+          "roundSnapshots",
+          "multiResolutionArchive",
+          "epochalHeritage",
+          "lexicon"
+        ],
+        "appearance": "左眉一道旧疤"
+      },
+      "source": "★ 清空后 restoreFromPayload 是否经 hydrateState 重建出同一份计数与列值"
+    },
+    {
+      "block": "inject",
+      "key": "tight",
+      "value": {
+        "dropped": 6,
+        "shown": 4,
+        "len": 182,
+        "hasOmissionLine": true
+      },
+      "source": "★ 预算 200 时的渲块：被省略的条数是否如实写在块尾"
+    },
+    {
+      "block": "inject",
+      "key": "focusFirst",
+      "value": true,
+      "source": "★ 焦点实体（阿绣）是否排在路人之前"
+    },
+    {
+      "block": "inject",
+      "key": "loose",
+      "value": {
+        "dropped": 0,
+        "len": 460
+      },
+      "source": "预算 4000 时同批数据（期望 dropped=0：预算够就不许省）"
+    },
+    {
+      "block": "inject",
+      "key": "empty",
+      "value": {
+        "text": "",
+        "isEmpty": true
+      },
+      "source": "空档必须是空块（不许凭空产出一段「暂无」）"
+    },
+    {
+      "block": "tail",
+      "key": "pageErrors",
+      "value": [],
+      "source": "真页面未捕获异常（期望空）"
+    }
+  ],
+  "defects": [],
+  "pageErrors": [],
+  "ok": true,
+  "verdict": "success",
+  "note": "本读数只证「四内核在真页面装起来了、三条合并纪律在真实例上成立、存档恢复往返一致、渲块会如实交代省略」。它**不证明**模型会按 57 列填满（要真实长对话样本回看 parseFail/coerced），也**不等价于真机人工验收**。",
+  "source": "tests/audit/_dossier_realhost_probe.mjs"
+}

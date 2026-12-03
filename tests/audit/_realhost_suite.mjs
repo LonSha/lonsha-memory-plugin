@@ -298,6 +298,13 @@ if (!ONE || ONE === 'load') {
     note('load', 'version', load.version, '真页面 plugin.VERSION');
     note('load', 'configKeys', load.configKeys, '真页面 config 键数（远小于真实现即为精简快照）');
     note('load', 'fails', load.fails, '真页面装载失败项（期望空）');
+    /* ★ [v3.490.0 修既有] 判据（`_realhost_judge.judgeLoad`）读的是**聚合键** `status` / `hasUI`，
+     *   而落盘侧一直只写了点号键 `extraJs.status` 且**算过 hasUI 却从没记下来**。
+     *   后果：跑过态读数从来过不了判据 —— 而门又要求「当前必须是环境态」，于是这个缺口永远看不见。
+     *   （本轮真起 ST 跑通后 A1 才把它照出来：7 条 problem 全是「实 undefined」）
+     *   键面 owner 是判据，落盘侧补键，不改判据口径。 */
+    note('load', 'status', load.status, '真页面 plugin._extraJsLoad.status（聚合键，判据 judgeLoad 读它）');
+    note('load', 'hasUI', load.hasUI, '真页面 plugin.showSettingsPanel 是否可调用（面板入口挂上没有）');
     /* 判定**不在这里**：交给 `_realhost_judge.mjs`（探针只量，判据只判）。
      *   若探针体内再留一份内联判据，离线证伪的就只是副本 —— 真跑时用的是另一份。 */
     for (const m of judgeLoad(load)) flag('load', m);
@@ -409,6 +416,11 @@ if (!ONE || ONE === 'write') {
     note('write', 'drain.landedHasC', write.drain.landedHasC, '★ C 批数据是否真落盘');
     note('write', 'drain.landedHasD', write.drain.landedHasD, '★ D 批数据是否真落盘');
     note('write', 'drain.calls', write.drain.calls, '★ 每次落盘那一刻：格子里的 chatId vs 当前会话 chatId');
+    /* ★ [v3.490.0 修既有] 同上：`judgeWrite` 读的是聚合对象 `same` / `swap` / `drain`，
+     *   落盘侧只有拆开的点号键 ⇒ 跑过态永远判不过。这里补三个聚合键（点号键保留，人读更细）。 */
+    note('write', 'same', write.same, '同会话整批读数（聚合键，判据 judgeWrite 读它）');
+    note('write', 'swap', write.swap, 'await 期间切聊整批读数（聚合键）');
+    note('write', 'drain', write.drain, '排队批整批读数（聚合键，含 calls 观测点）');
     if (write.restored === false) note('write', 'restoreError', write.restoreError, '还原失败（如实记，不静默）');
 
     for (const m of judgeWrite(write)) flag('write', m);

@@ -9,182 +9,91 @@
    "patterns": [],
    "jobs": 3
   },
-  "tests_total": 645,
-  "tests_wall_s": 1350,
+  "tests_total": 646,
+  "tests_wall_s": 945.7,
   "slowest_top": [
    {
     "file": "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs",
-    "duration": 317629,
+    "duration": 246033,
     "status": 0
    },
    {
     "file": "tests/v3230_dead_method_disposal.test.mjs",
-    "duration": 220491,
+    "duration": 165614,
     "status": 0
    },
    {
     "file": "tests/v3279_o7_scanner_decl_surface.test.mjs",
-    "duration": 177208,
-    "status": 0
-   },
-   {
-    "file": "tests/v3204_no_cross_repo_binding.test.mjs",
-    "duration": 143369,
-    "status": 0
-   },
-   {
-    "file": "tests/v3228_dead_methods_ledger.test.mjs",
-    "duration": 127779,
+    "duration": 152188,
     "status": 0
    },
    {
     "file": "tests/v34271_plan_baseline.test.mjs",
-    "duration": 125878,
+    "duration": 103231,
+    "status": 0
+   },
+   {
+    "file": "tests/v3228_dead_methods_ledger.test.mjs",
+    "duration": 82900,
+    "status": 0
+   },
+   {
+    "file": "tests/v3204_no_cross_repo_binding.test.mjs",
+    "duration": 74764,
     "status": 0
    },
    {
     "file": "tests/v3161_config_reachability.test.mjs",
-    "duration": 106323,
-    "status": 0
-   },
-   {
-    "file": "tests/v3206_process_reaping.test.mjs",
-    "duration": 97560,
-    "status": 0
-   },
-   {
-    "file": "tests/l22_o1_index_split.test.mjs",
-    "duration": 94634,
-    "status": 0
-   },
-   {
-    "file": "tests/v3225_replay_floor_gate.test.mjs",
-    "duration": 85266,
+    "duration": 66591,
     "status": 0
    },
    {
     "file": "tests/v3427_l11_audit_face_repair.test.mjs",
-    "duration": 77688,
+    "duration": 56914,
     "status": 0
    },
    {
-    "file": "tests/v3207_ledger_entity_contract.test.mjs",
-    "duration": 76961,
+    "file": "tests/l22_o1_index_split.test.mjs",
+    "duration": 54000,
     "status": 0
    },
    {
-    "file": "tests/v3116_dead_code.test.mjs",
-    "duration": 75981,
-    "status": 0
-   },
-   {
-    "file": "tests/v3235_rollback_preview.test.mjs",
-    "duration": 75678,
+    "file": "tests/v3206_process_reaping.test.mjs",
+    "duration": 53378,
     "status": 0
    },
    {
     "file": "tests/v3319_ci_faithful_probe_and_attribution.test.mjs",
-    "duration": 53809,
+    "duration": 45673,
+    "status": 0
+   },
+   {
+    "file": "tests/v3236_snapshot_restore_and_clear.test.mjs",
+    "duration": 44477,
+    "status": 0
+   },
+   {
+    "file": "tests/v3116_dead_code.test.mjs",
+    "duration": 44382,
+    "status": 0
+   },
+   {
+    "file": "tests/v3207_ledger_entity_contract.test.mjs",
+    "duration": 43536,
+    "status": 0
+   },
+   {
+    "file": "tests/v3235_rollback_preview.test.mjs",
+    "duration": 43376,
     "status": 0
    }
   ],
   "audit_passed": 76,
   "audit_total": 76,
   "source": "node tests/run.mjs --audit",
-  "rebound_at": "2026-12-03T21:53:54.824Z"
+  "rebound_at": "2026-12-03T23:33:11.798Z"
  },
  "rebinds": [
-  {
-   "version": "3.430.0",
-   "scope": {
-    "full": true,
-    "patterns": [],
-    "jobs": 3
-   },
-   "tests_total": 429,
-   "tests_wall_s": 317.3,
-   "slowest_top": [
-    {
-     "file": "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs",
-     "duration": 102895,
-     "status": 0
-    },
-    {
-     "file": "tests/v3230_dead_method_disposal.test.mjs",
-     "duration": 72942,
-     "status": 0
-    },
-    {
-     "file": "tests/v3279_o7_scanner_decl_surface.test.mjs",
-     "duration": 64470,
-     "status": 0
-    },
-    {
-     "file": "tests/v3228_dead_methods_ledger.test.mjs",
-     "duration": 39544,
-     "status": 0
-    },
-    {
-     "file": "tests/v3161_config_reachability.test.mjs",
-     "duration": 32253,
-     "status": 0
-    },
-    {
-     "file": "tests/v3204_no_cross_repo_binding.test.mjs",
-     "duration": 31689,
-     "status": 0
-    },
-    {
-     "file": "tests/v3207_ledger_entity_contract.test.mjs",
-     "duration": 22956,
-     "status": 0
-    },
-    {
-     "file": "tests/v34271_plan_baseline.test.mjs",
-     "duration": 22548,
-     "status": 0
-    },
-    {
-     "file": "tests/v3131_ground_truth.test.mjs",
-     "duration": 19636,
-     "status": 0
-    },
-    {
-     "file": "tests/v3427_l11_audit_face_repair.test.mjs",
-     "duration": 19188,
-     "status": 0
-    },
-    {
-     "file": "tests/v3203_version_guard_handover.test.mjs",
-     "duration": 18715,
-     "status": 0
-    },
-    {
-     "file": "tests/v3206_process_reaping.test.mjs",
-     "duration": 17988,
-     "status": 0
-    },
-    {
-     "file": "tests/v3116_dead_code.test.mjs",
-     "duration": 16970,
-     "status": 0
-    },
-    {
-     "file": "tests/v3236_snapshot_restore_and_clear.test.mjs",
-     "duration": 16627,
-     "status": 0
-    },
-    {
-     "file": "tests/v3319_ci_faithful_probe_and_attribution.test.mjs",
-     "duration": 15712,
-     "status": 0
-    }
-   ],
-   "audit_passed": 68,
-   "audit_total": 68,
-   "source": "node tests/run.mjs --audit",
-   "rebound_at": "2026-10-31T12:10:10.912Z"
-  },
   {
    "version": "3.431.0",
    "scope": {
@@ -1185,6 +1094,97 @@
    "audit_total": 76,
    "source": "node tests/run.mjs --audit",
    "rebound_at": "2026-12-03T21:53:54.824Z"
+  },
+  {
+   "version": "3.490.0",
+   "scope": {
+    "full": true,
+    "patterns": [],
+    "jobs": 3
+   },
+   "tests_total": 646,
+   "tests_wall_s": 945.7,
+   "slowest_top": [
+    {
+     "file": "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs",
+     "duration": 246033,
+     "status": 0
+    },
+    {
+     "file": "tests/v3230_dead_method_disposal.test.mjs",
+     "duration": 165614,
+     "status": 0
+    },
+    {
+     "file": "tests/v3279_o7_scanner_decl_surface.test.mjs",
+     "duration": 152188,
+     "status": 0
+    },
+    {
+     "file": "tests/v34271_plan_baseline.test.mjs",
+     "duration": 103231,
+     "status": 0
+    },
+    {
+     "file": "tests/v3228_dead_methods_ledger.test.mjs",
+     "duration": 82900,
+     "status": 0
+    },
+    {
+     "file": "tests/v3204_no_cross_repo_binding.test.mjs",
+     "duration": 74764,
+     "status": 0
+    },
+    {
+     "file": "tests/v3161_config_reachability.test.mjs",
+     "duration": 66591,
+     "status": 0
+    },
+    {
+     "file": "tests/v3427_l11_audit_face_repair.test.mjs",
+     "duration": 56914,
+     "status": 0
+    },
+    {
+     "file": "tests/l22_o1_index_split.test.mjs",
+     "duration": 54000,
+     "status": 0
+    },
+    {
+     "file": "tests/v3206_process_reaping.test.mjs",
+     "duration": 53378,
+     "status": 0
+    },
+    {
+     "file": "tests/v3319_ci_faithful_probe_and_attribution.test.mjs",
+     "duration": 45673,
+     "status": 0
+    },
+    {
+     "file": "tests/v3236_snapshot_restore_and_clear.test.mjs",
+     "duration": 44477,
+     "status": 0
+    },
+    {
+     "file": "tests/v3116_dead_code.test.mjs",
+     "duration": 44382,
+     "status": 0
+    },
+    {
+     "file": "tests/v3207_ledger_entity_contract.test.mjs",
+     "duration": 43536,
+     "status": 0
+    },
+    {
+     "file": "tests/v3235_rollback_preview.test.mjs",
+     "duration": 43376,
+     "status": 0
+    }
+   ],
+   "audit_passed": 76,
+   "audit_total": 76,
+   "source": "node tests/run.mjs --audit",
+   "rebound_at": "2026-12-03T23:33:11.798Z"
   }
  ]
 }
