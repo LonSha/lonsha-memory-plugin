@@ -436,6 +436,10 @@
                      *   造一个 createState 会凭空发明不存在的状态并静默落盘 —— 比不登记更坏。 */
                     this._exposureRiskState ? { lonshaExposureRiskState: _collForSave(this._exposureRiskState) } : {},
                     this._burnoutDecayState ? { lonshaBurnoutDecayState: _collForSave(this._burnoutDecayState) } : {},
+                    /* [dossier-v1] 深度档案（人物/地点/势力/物品/事件/编年）。走既有 extensions 命名空间，
+                     * 不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键。hydrate 侧用 dossier-store.hydrateState 重建，
+                     * 于是「老存档没有这个键」与「这个键被写坏了」都不会抛 —— 本仓点名的「一读就崩」形态。 */
+                    this._dossierState ? { lonshaDossierState: this._dossierState } : {},
                     /* [v3.487.0] 存档来源身份戳：**现场生成、且放在最后一个实参**，
                      *   于是即便 _archiveExtensions 里残留了上一份戳，也会被这里盖掉。
                      *   （恢复侧还会主动剥掉它，两道防线是刻意的：戳失真过一次就很难查。）*/
@@ -705,6 +709,19 @@
                     res.restored.push('extensions.lonshaMemoryHealingImmunityState');
                 } catch (e) {
                     res.failed.push({ key: 'extensions.lonshaMemoryHealingImmunityState', error: String(e?.message || e) });
+                }
+            }
+            /* [dossier-v1] 深度档案恢复。**必须走 dossier-store.hydrateState 而不是直接赋值**：
+             *   它能把三种坏档（缺 rows / rows 是数组 / 根本不是对象）重建而不是抛，
+             *   于是导入一份旧档、或被外部工具改坏的档，都不会让整个插件在启动时崩掉。 */
+            if (!dry && _ext && _ext.lonshaDossierState) {
+                try {
+                    const _DST = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaDossierStore : null), 'dossier-store.js');
+                    this._dossierState = (_DST && typeof _DST.hydrateState === 'function')
+                        ? _DST.hydrateState(_ext.lonshaDossierState) : null;
+                    res.restored.push('extensions.lonshaDossierState');
+                } catch (e) {
+                    res.failed.push({ key: 'extensions.lonshaDossierState', error: String(e?.message || e) });
                 }
             }
             if (!dry && _ext && _ext.lonshaCounterfactualFirewallState) {

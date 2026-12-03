@@ -1,17 +1,17 @@
 {
   "schema": "state-report@1",
   "generated_by": "tools/gen_state_report.mjs",
-  "version": "3.489.0",
+  "version": "3.490.0",
   "version_sources": {
-    "manifest": "3.489.0",
-    "package": "3.489.0",
-    "index_const": "3.489.0"
+    "manifest": "3.490.0",
+    "package": "3.490.0",
+    "index_const": "3.490.0"
   },
   "version_same": true,
-  "human_index_version": "3.489.0",
+  "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 469,
+    "extra_js": 473,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -481,17 +481,22 @@
       "frozen-archive-blocks.js",
       "vector-backend-ladder.js",
       "money-ledger-write-gate.js",
-      "evidence-coread-recommend.js"
+      "evidence-coread-recommend.js",
+      "dossier-schema.js",
+      "dossier-store.js",
+      "dossier-parse.js",
+      "dossier-inject.js"
     ],
-    "root_js": 482,
+    "root_js": 486,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 644,
+    "test_files": 645,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
       "df5_inject_slot.test.mjs",
+      "dossier_v1.test.mjs",
       "l15_batch_a_presence_whisper.test.mjs",
       "l15_batch_b_correction_rupture.test.mjs",
       "l15_batch_c_elastic_taboo.test.mjs",
@@ -1170,9 +1175,9 @@
   },
   "full_run": {
     "status": "registered",
-    "registered_at": "3.489.0",
-    "tests_total": 643,
-    "assertions": 6585,
+    "registered_at": "3.490.0",
+    "tests_total": 645,
+    "assertions": 6643,
     "audit": "76/76",
     "reason": "登记版本与当前版本同源（登记的是**最近一次全量实跑**的读数，不是本次现跑）"
   },
@@ -1193,15 +1198,15 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "475ccafcac74",
-      "package.json": "623ae399281b",
-      "index.js": "27a72966675c",
+      "manifest.json": "f9f4135d9b07",
+      "package.json": "82ab35fc7cfa",
+      "index.js": "208cfdaf7de5",
       "update-log.json": null,
-      "README.md": "0dfd49f41c2b",
-      "PLAN.md": "6267bedf7372",
-      "CHANGELOG.md": "4364de86e9b6",
-      "TODO.md": "943fcdb1ab11",
-      "tests/audit/doc_readings.json": "938c056a027b"
+      "README.md": "e1b733920739",
+      "PLAN.md": "d0384acc130c",
+      "CHANGELOG.md": "4e2fa91f526d",
+      "TODO.md": "0a3fd6adb2a7",
+      "tests/audit/doc_readings.json": "4af0267025be"
     }
   },
   "unknown": [],

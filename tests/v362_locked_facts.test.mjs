@@ -203,7 +203,9 @@ test('=== 7. 配置默认值与守卫检查 ===', () => {
     const emIdx = src.indexOf('async extractMemoryWithLLM');
     // [v3.184] 窗口由 2500 提到 3600：占位符填充改走 fuzzy-patch（多了取库、token 表与读数落点）；
     //   {{LOCKED_FACTS}} 实测落在方法起始 +3351 处（此前紧邻起点）。
-    const emSrc = src.slice(emIdx, emIdx + 3600);
+    // [v3.490.0] 窗口 3600 -> 4600：新增 {{DOSSIER_SPEC}} 占位符与 token 填充后，
+    //   {{LOCKED_FACTS}} 实测落在方法起始 +4061 处（修前 +3351），仍在窗口内可断言。
+    const emSrc = src.slice(emIdx, emIdx + 4600);
     assert.ok(emSrc.includes('lockedFactsForPrompt'), '提取管线接锁定事实');
     assert.ok(emSrc.includes("{{LOCKED_FACTS}}"), '提取 prompt 占位符');
     // 占位符名必须仍是 LOCKED_FACTS（换填充机制不得顺手改键名——那会静默废掉用户的模板）

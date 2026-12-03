@@ -949,6 +949,54 @@
                     fresh.forEach(i => blocks.push(`- ${i.text || ''}`));
                 }
             }
+            /* ============ [dossier-v1] 深度档案注入 ============
+             * 【位置选择的理由】紧跟在【前情摘要】【相关片段】之后：
+             *   前面两块回答「**发生了什么**」，这一块回答「**他/它到底是什么**」（外貌/说话方式/
+             *   图什么/带什么/和谁有旧账）。模型读到这里正好是「先看事、再看人」的自然顺序。
+             *
+             * 【为什么不做常驻】常驻=每轮必注，而档案渲染默认吃 800 字（约整段预算的 1/4）。
+             *   让它走**触发分区**（随预算裁剪）更诚实：预算紧的时候先让位于前情与角色状态；
+             *   而本块自己会如实交代「另有 N 条因预算省略」，被裁掉多少模型是知道的。
+             *
+             * 【焦点】焦点取本轮在场的角色名（statuses 里的名字）与当前场景：
+             *   排序时它们优先，避免「阿绣在场、注入里却是隔壁城的三个路人」。
+             *
+             * 【空档不注】档案为空时整块不 push —— 空块占预算且会诱导模型以为「档案里什么都没有」。 */
+            try {
+                const _di = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaDossierInject : null), 'dossier-inject.js');
+                const _dsr = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaDossierStore : null), 'dossier-store.js');
+                if (_di && _dsr && typeof _di.render === 'function' && !_di.isEmpty(this._dossierState)) {
+                    const _focus = [];
+                    for (let i = 0; i < statuses.length; i++) if (statuses[i] && statuses[i].name) _focus.push(statuses[i].name);
+                    const _geoNow = (typeof this.status?.getGeoLocation === 'function') ? this.status.getGeoLocation() : null;
+                    if (_geoNow) {
+                        if (Array.isArray(_geoNow.path)) _focus.push(_geoNow.path[_geoNow.path.length - 1]);
+                        else if (_geoNow.name) _focus.push(_geoNow.name);
+                    }
+                    const _rend = _di.render(this._dossierState, {
+                        /* 预算不新开配置键：从既有 injectionBudget 派生（默认 3000 → 800）。
+                         * 为什么不在群里再加一个滑块：本仓的配置键要被「可设」「被消费」「有效果说明」三面
+                         * 同时收口，为一个上限值开新键的维护成本高于收益；而上限本身随总预算缩放才是对的
+                         * （用户把总预算调到 1500 时，档案块不该还按 800 硬吃一半以上）。 */
+                        budget: Math.max(200, Math.min(800, Math.floor((Number(this.config.config.injectionBudget) || 3000) * 0.27))),
+                        focus: _focus,
+                        rowMax: 160
+                    });
+                    if (_rend && _rend.text) {
+                        blocks.push(_rend.text);
+                        _countSource('dossier', 1);
+                        this._dossierInjectRead = {
+                            /* 楼层现场取，不用闭包外的变量：本函数里没有 currentFloor（只有更后面的局部 curFloor），
+                             * 写错一个标识符会被外层 try 吞成「档案块从来不出现」——那正是本仓反复治的静默失效。 */
+                            floor: (typeof this.getCurrentFloor === 'function' ? this.getCurrentFloor() : null),
+                            chars: _rend.stats.chars, budget: _rend.stats.budget,
+                            included: _rend.stats.included, dropped: _rend.stats.dropped,
+                            byKind: _rend.stats.byKind, droppedByKind: _rend.stats.droppedByKind,
+                            focus: _focus.slice(0, 12)
+                        };
+                    } else { _countSource('dossier', 0); }
+                } else { _countSource('dossier', 0); }
+            } catch (e) { errLog(e, 'buildInjection.dossier'); _countSource('dossier', 0); }
             if (statuses.length) {
                 blocks.push('[角色状态]');
                 statuses.forEach(s => {

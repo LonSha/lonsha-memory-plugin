@@ -207,7 +207,8 @@ test('v3184f 8. 8 处占位符填充全部改走 patchTokens（字面 replace �
     // 提取提示词 6 个（KNOWN_CHARS / HISTORY / SUSPENSE / LOCKED_FACTS / SCENES / CONTENT）
     const i = src.indexOf('const _tokens = {');
     assert.ok(i > 0, 'token 表存在');
-    const seg = src.slice(i, i + 2200);   // 缺席退路实测落在 +1734 处
+    // [v3.490.0] 窗口 2200 -> 2800：DOSSIER_SPEC 键插入后缺席退路实测落在 +2425 处。
+    const seg = src.slice(i, i + 2800);   // 缺席退路实测落在 +2425 处
     for (const k of ['KNOWN_CHARS', 'HISTORY', 'SUSPENSE', 'LOCKED_FACTS', 'SCENES', 'CONTENT']) {
         assert.ok(seg.includes(k + ':'), 'token 键保真: ' + k);
     }

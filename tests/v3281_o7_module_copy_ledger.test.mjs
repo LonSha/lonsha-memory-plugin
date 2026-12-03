@@ -117,6 +117,17 @@ const MIN_CLUSTERS = 12;
  * 本档 A/B 段会当场翻红（簇级双向判据）。
  */
 const LEDGER = [
+    /* [v3.490.0 · dossier-v1] 四个零依赖 IIFE 内核各自持一份取值/判形原语：本仓装载模型没有模块系统
+     *   （extra_js 逐条 script 装载，模块间只能走 window 全局），收拢成一份等于「依赖另一块先挂载」，
+     *   即本仓反过的跨模块静默读旧值形态。四簇由 B1 从盘上实测点名（md5 与成员集合同源，非手抄）。 */
+    ['_schema', ['dossier-inject.js', 'dossier-parse.js', 'dossier-store.js'], 'dea2faa5',
+        '取当前类别的列定义（KINDS[k] 与 byKind 索引）；三模块自足，避免「schema 没挂载就静默读空」'],
+    ['_store', ['dossier-inject.js', 'dossier-parse.js'], '428e8732',
+        '取/建类别节点（id → node）；两模块各持一份，不引 store 模块的私有结构'],
+    ['s', ['dossier-inject.js', 'dossier-parse.js'], 'dc379cf7',
+        '字符串化原语（非串给空串）；解析面与注入面对「没给」同口径'],
+    ['s', ['dossier-schema.js', 'dossier-store.js'], 'e1f21a65',
+        '同一体在 schema/store 各一份：schema 定列、store 写列，两层都要把值串化'],
     ['safeStr', ['era-handoff-draft.js', 'fact-correction-transaction.js', 'relationship-repair-response.js'], 'dc385445', '字符串安全转换原语；三模块自足避免跨模块静默读旧值'],
     ['_sanitizeStr', ['character-reinterpretation-versions.js', 'lore-version-conclusion-reconcile.js', 'scene-character-seating-partition.js'], '757a290a', '字符串净化原语；三模块各自持有独立作用域'],
     ['text', ['commitment-instance-lifecycle.js', 'knowledge-relay-chain.js', 'past-event-narration-compare.js'], '4dd05e42', '通用文本提取原语；各模块零依赖运行独立自足'],

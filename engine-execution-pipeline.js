@@ -268,6 +268,51 @@
                     } catch (e) { errLog(e, 'onMessageReceived.charMem写入'); }
                 }
 
+                /* ============ [dossier-v1] 深度档案写入 ============
+                 * 【这一块在解决什么】
+                 *   上面几条路径（graph / status / pov / charMem）记的是「**发生了什么**」：
+                 *   图谱里的人物节点只有名字和 source，地点只有 path，物品只有 name/holder/state。
+                 *   于是召回能命中「她」，但没人知道他长什么样、说话什么调、图什么、跟谁有旧账、
+                 *   身上带着什么 —— 注入时无话可写。档案就是补这一层「**他/它到底是什么**」。
+                 *
+                 * 【纪律】
+                 *   · **只加不改**：既有 graph/status/pov/charMem 路径一字不动，档案是并行的一条独立账本；
+                 *     任何一处失败都只影响档案，不许把本轮其它记忆写入带崩（故整段 try 包住）。
+                 *   · 没配档案节（extracted.dossier 缺省）时**什么都不做**，也不落任何读数 ——
+                 *     「本轮没提」和「档案坏了」必须区分（见 dossier-parse 的 absent / parseFail）。
+                 *   · 主名归并走本引擎自己的 resolveCharacterName：档案里的名字必须与图谱同源，
+                 *     否则会出现「图谱有阿绣、档案有绣娘」的同人两套档，比没有档案更坏。
+                 *   · 读数（新增/补写/拒收/挤出）挂在 this._dossierRead，供诊断面点名。 */
+                try {
+                    const _dp = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaDossierParse : null), 'dossier-parse.js');
+                    const _ds = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaDossierStore : null), 'dossier-store.js');
+                    if (_dp && _ds && typeof _dp.apply === 'function') {
+                        if (extracted && Object.prototype.hasOwnProperty.call(extracted, 'dossier')) {
+                            this._dossierState = _ds.hydrateState(this._dossierState);
+                            const _before = _ds.counts(this._dossierState);
+                            const _read = _dp.apply(this._dossierState, extracted.dossier, {
+                                floor: message.index || 0,
+                                canon: (typeof this.resolveCharacterName === 'function') ? (n) => this.resolveCharacterName(n) : null
+                            });
+                            this._dossierRead = {
+                                floor: message.index || 0,
+                                ok: _read.ok, applied: _read.applied, created: _read.created, patched: _read.patched,
+                                rejected: _read.rejected, cleared: _read.cleared, droppedKeys: _read.droppedKeys,
+                                evicted: _read.evicted, parseFail: _read.parseFail, absent: _read.absent,
+                                coerced: _read.coerced, renames: _read.renames.slice(0, 12),
+                                rejects: _read.rejects.slice(0, 8),
+                                before: _before, after: _ds.counts(this._dossierState)
+                            };
+                            if (_read.rejected && this.config?.config?.debugMode) {
+                                console.warn(`[${PLUGIN_NAME}] 档案拒收 ${_read.rejected} 行：` + JSON.stringify(_read.rejects.slice(0, 3)));
+                            }
+                            if (_read.evicted && this.config?.config?.debugMode) {
+                                console.warn(`[${PLUGIN_NAME}] 档案超容量，挤出 ${_read.evicted} 条旧档（楼层 ${message.index || 0}）`);
+                            }
+                        }
+                    }
+                } catch (e) { errLog(e, 'onMessageReceived.dossier写入'); }
+
                 // [v3.46] 吸收 Bakemono: 剧情时钟维护与回忆隔离
                 try {
                     const curFloor = message.index || 0;

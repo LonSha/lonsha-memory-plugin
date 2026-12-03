@@ -111,6 +111,9 @@ const MESSAGE_WORDS = Object.values(KIT.BREAK_MSG);
  *   为什么是台账而不是「数量检查」：本仓 v3.246 刚把「收编了谁」与「判据覆盖谁」
  *   收敛成同源；一个纯计数会被「新文件接入、老文件掉队」相互抵消掉。 */
 const REGISTRY = [
+    /* [v3.490.0] 本档从唯一真源取 breakSource：F 组四条负控制全部在**破坏副本**上跑真判据
+     *   （挖掉「空串不覆盖」/ 清空省略尾巴模板 / parseFail 恒置 0 / 紧凑档退化成满档）。按 B1 台账纪律登记。 */
+    'dossier_v1.test.mjs',
     /* [v3.279.0 O7 第三批] 本档从 tests/_break_kit.mjs 取 breakSource / loadBroken 配套口径（三条真源码破坏，
      *   锚点取自 memory-aux.js 的 OpLog 三处记账行）；按 B1 台账纪律在此登记。 */
     'v3169_ledger_selfreport.test.mjs',

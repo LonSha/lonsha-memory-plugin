@@ -468,3 +468,7 @@ frozen-archive-blocks.js	yes	yes	none	host-seam
 vector-backend-ladder.js	yes	yes	optional-engine-registry.js	host-seam
 money-ledger-write-gate.js	yes	yes	none	host-seam
 evidence-coread-recommend.js	yes	yes	none	host-seam
+dossier-schema.js	yes	yes	dossier-inject.js;dossier-parse.js;dossier-store.js	host-seam
+dossier-store.js	yes	yes	dossier-inject.js;dossier-parse.js	host-seam
+dossier-parse.js	yes	yes	none	host-seam
+dossier-inject.js	yes	yes	none	host-seam

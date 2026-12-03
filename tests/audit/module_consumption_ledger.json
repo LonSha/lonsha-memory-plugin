@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-01T02:28:55.752Z",
-  "extra_js_count": 469,
-  "host_injected_count": 264,
-  "total_modules": 470,
+  "generated_at": "2026-12-03T17:41:37.587Z",
+  "extra_js_count": 473,
+  "host_injected_count": 265,
+  "total_modules": 474,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 470,
+  "active_count": 474,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -1008,8 +1008,8 @@
       "surface": [
         "cognitive-horizon-bucket-filter"
       ],
-      "prod_call_sites": 4,
-      "business_call_sites": 4,
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -1021,6 +1021,11 @@
         },
         {
           "file": "index.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "memory-core.js",
           "count": 1,
           "type": "file_binding"
         },
@@ -2163,6 +2168,117 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "dossier-inject.js": {
+      "module": "dossier-inject.js",
+      "surface": [
+        "dossier-inject"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "engine-injection-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "dossier-parse.js": {
+      "module": "dossier-parse.js",
+      "surface": [
+        "dossier-parse"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "engine-execution-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "dossier-schema.js": {
+      "module": "dossier-schema.js",
+      "surface": [
+        "dossier-schema"
+      ],
+      "prod_call_sites": 4,
+      "business_call_sites": 4,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "dossier-inject.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "dossier-parse.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "dossier-store.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "dossier-store.js": {
+      "module": "dossier-store.js",
+      "surface": [
+        "dossier-store"
+      ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "dossier-inject.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "dossier-parse.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "engine-execution-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "engine-injection-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
+          "file": "engine-persistence-ops.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "double-identity-espionage-theater.js": {
       "module": "double-identity-espionage-theater.js",

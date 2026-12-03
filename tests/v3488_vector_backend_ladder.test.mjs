@@ -235,7 +235,8 @@ test('14. observe 吃四种容器形态', () => {
 test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记', () => {
   const man = JSON.parse(read('manifest.json'));
   assert.equal(man.extra_js.includes('vector-backend-ladder.js'), true, '未登记进 manifest.extra_js');
-  assert.equal(man.extra_js.length, 469, '465 个原模块、两个玩家模块、钱财门禁与共读推荐');
+  /* [v3.490.0] dossier-v1 四个内核入场（469 → 473）；本行是 manifest 面指纹，抬版必须同步改写。 */
+  assert.equal(man.extra_js.length, 473, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

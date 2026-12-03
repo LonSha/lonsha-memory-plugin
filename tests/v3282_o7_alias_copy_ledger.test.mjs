@@ -162,7 +162,14 @@ const ALIAS_LEDGER = [
      *   档头声明不引兄弟模块的原语(理由与 v3281 同簇留痕一致:收拢会把「本模块自足」换成
      *   「依赖另一个模块先挂载」)。★ 判据真抓到东西:成员集合确实多了一处。 */
     ['fn', ['_floorOf', 'floorOf'], ['extract-feedback.js', 'knowledge-preview.js', 'knowledge-trace.js', 'pov-projection.js'], 228, '6fe7a611'],
-    ['fn', ['_isObj', '_isPlain', 'isPlainObject'], ['extract-feedback.js', 'memory-migrate-pack.js', 'project-registry.js', 'projection-pipeline.js'], 57, 'dd6bb22c'],
+    /* [v3.490.0 · dossier-v1] 三个零依赖 IIFE 内核（inject/parse/store）各自持一份判形原语，
+     *   与 extract-feedback / memory-migrate-pack / project-registry / projection-pipeline
+     *   **逐字同源**（md5 dd6bb22c 未变，体长 57）。四簇同族理由：extra_js 逐条 script 装载、
+     *   无模块系统，收拢成一份即「依赖另一块先挂载」＝本仓反过的跨模块静默读旧值。
+     *   本次是**成员集合扩容**（md5 未漂移），不是为本档开洞：B1 原样点名了这三个新成员；
+     *   ★ 同一簇的名字集也多了一个 `isObj`（dossier 三模块用的就是这个名字，与原四模块
+     *   的 `_isObj` / `_isPlain` / `isPlainObject` 同体）—— 名字集是簇键的一部分，必须一并登记。 */
+    ['fn', ['_isObj', '_isPlain', 'isObj', 'isPlainObject'], ['dossier-inject.js', 'dossier-parse.js', 'dossier-store.js', 'extract-feedback.js', 'memory-migrate-pack.js', 'project-registry.js', 'projection-pipeline.js'], 57, 'dd6bb22c'],
     /* [v3.445.0 · L13-X5] memory-migrate-pack.js 是**零依赖纯函数 IIFE**（档头声明不引兄弟模块、
      *   能力一律由宿主注入），故自持一份与 extract-feedback 等同形同值的 _isObj 原语并入了上行；
      *   另自持空值文本化原语 _s（与 worldline-memory.js 的 txt 同体异名）—— 收拢即引入跨模块

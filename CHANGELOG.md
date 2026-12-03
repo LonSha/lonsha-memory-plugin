@@ -1,3 +1,67 @@
+## v3.490.0
+**「深度档案」v1：人物/地点/势力/物品/事件/编年六类共 57 列的结构化档案，四个纯函数内核 + 五个接线点全部接通。**
+用户的原话是「记忆的东西太少了，人物地图还有其他的，全部都不够细」。修前的实况（读码，不是猜）：提取 prompt 在 `memory-config.js` 里已经有 20 多个字段，而 `engine-execution-pipeline.js` 的落库只用了其中很少一部分 —— characters 只 `addNode({type:'character', name, data:{source}})`、scenes 只存 `path`+`desc`、items 只有 name/holder/state，**势力与编年史在规格里根本不存在**。结论是「记忆里有这个角色，但说不上他长什么样、说话什么调、图什么、和谁有旧账、身上带着什么」—— 召回时能命中的只有名字，注入时无话可写。本版处理的就是这条：**不是加召回权重，是让每一类实体真的有列可填**。
+参考 `/home/user/memory-plugin-research/shujuku` 的 8 张表模型（`src/shared/table-defaults/important-chars.js` 的 7 列 + `deleteNode:"禁止删除"` + `updateNode` 要求增量更新 + `note` 逐列行内说明），**只搬结构、不搬实现**：本仓没有 SQL、没有表 UI、状态是一份随存档走的 JSON，照抄实现必然打架。这条纪律写在 `dossier-schema.js` 文件头。
+### 四个内核（均为纯函数 IIFE，走 `_moduleLib` 取全局，不 import）
+| 文件 | 行数 | 它回答的唯一问题 |
+|---|---|---|
+| `dossier-schema.js` | 456 | 「有哪些列、每列装什么、超长怎么裁」—— 六类 **57 列**：人物 15 / 地点 11 / 势力 9 / 物品 7 / 事件 10 / 编年 5 |
+| `dossier-store.js` | 394 | 「这一轮的增量怎么写进已有档案」—— 合并纪律的唯一真源 |
+| `dossier-parse.js` | 331 | 「模型没提到某个字段」与「模型给的我读不懂」是两件不同的事 |
+| `dossier-inject.js` | 314 | 「在预算内把最相关的几行摆给模型，并且如实交代省了多少」 |
+- **人物 15 列**：name / aliases / gender_age / identity / appearance / personality / speech_style / ability / faction / items / goal / secret / relation_to_protagonist / past / status。
+- **地点 11 列**里有 `parent`（归属边）与 `links`（邻接边）—— 这两列才是「人物地图」真能画出来的数据基础；修前 scenes 只有路径与一句话描述，连「谁在谁里面」都没有。
+- 每列 `{key,label,hint,max,hard}`，身份列 `hard:true`（不可缺）；工具函数 `normalize` 丢弃未知列**并计数** `droppedKeys`（不静默吞）、数组自动 join「、」、按 `max` 裁；`validate` 拒收对象硬塞与缺身份列。
+- **抽取面两档**：`specText()` 满档 57 列逐列写 hint，实测 2998 字；`specText(null,{mode:'compact'})` 紧凑档 **989 字**。理由是一条成本事实：规格随**每一楼**的提取 prompt 发一次，每楼多 3000 字就是每楼多约 3000 输入成本，而边际收益第 3 楼之后基本为零。紧凑档的取舍是**列键名一个不少**（少一个键那一列就永远填不进来），释义只留「不解释就一定会填错」的七条（past/events 增量语义、parent/links 建边语义、secret 指针语义、status 可观察语义、ability/function 传闻标注、relation_to_protagonist 亲疏+事实、title/period 同一起法）。判据里钉死三条：紧凑档必须显著短于满档、必须 ≤1400 字、**每个列键都必须出现**。
+### store 的三条合并纪律（本层命门）
+1. **空串不覆盖**：patch 里为空/缺省一律保留旧值 —— 模型没提 ≠ 事实没了。若每轮整行覆盖，后一轮没提到的列会被空串抹掉，记忆会**越记越少**（这正是用户抱怨的那个症状的另一种成因）。
+2. **要清空必须明说**：列值写 `-` 或显式 `meta.clear:[列名]`，且留痕可审计。
+3. **身份列不可改**：改名走 `merge()` 两行合一并留别名，不在原行上改。
+另有 `SCHEMA_KEY='dossier@1'`、`MAX_HISTORY=300`、`CAPS={character:120, location:80, faction:40, item:120, event:200, chronicle:80}`、`resolveAlias`（A→B→C 走到 C，环形止步上限 8 跳）、`_evict`（先淘汰 lastFloor 最旧、同楼层再淘汰信息列最少的，计 `stats.evicted`）、`hydrateState`（缺 rows / rows 是数组 / 完全坏档，一律重建不抛）。
+### 「越记越少」的第一现场：store 首跑抓到两个真 bug
+首次 `selfCheck` 得 `ok:false, bad:["别名应当归并（实测 2 行）","合并后旧行未删除"]`。读源码定位到两处真缺陷：
+1. **别名分叉**：模型这轮把「阿绣」叫成「绣娘」并在 `aliases` 里注明同人时，`upsert` 只按 `name` 建行 ⇒ 同一个人裂成两行。这是「记忆越记越少」的另一种形态 —— 越记越碎。修法是新增「别名消歧」段：本行报的名字若还不存在、而它声明的别名里有一个已存在，就以既有行为准并把这个新叫法登记为别名；**反向不动** —— 既有行已有别名指向别处时，既有关系比本轮猜测更可信。
+2. **身份列根本没写进去**：新建行时 `fields` 是空对象，而身份列在列循环里被 `if (key === idField) continue` 跳过 ⇒ `renderRow`/`brief`/`hydrate` 全都能走通、但**主名是空的**。修法是新建时 `const seed = {}; seed[idField] = id;`。
+同时改的是**判据而不是实现**的地方：原 `selfCheck` 把「A→B→C 换叫法」与「真并存两行要合并」压成一条断言，两件不同的事混在一起就永远分不清红在哪；改为分开测，并补 `resolveAlias` / 「merge 未搬列」/「merge 覆盖目标列」三条。
+### parse 的四态读数（本版最重要的语义澄清）
+`absent`（载荷整个没出现，**不是错**，不该告警）/ `parseFail`（出现了但形态不可读，**必须报**：意味着 prompt 与模型脱节或流被截断）/ `coerced`（形态不标准但可救，救回来要记账）/ `rejected`（行本身不合法，逐条带 reason）。为什么允许「救」而不一律拒绝：提取是**每楼一次**的在线过程，一次 parse 失败等于这一楼信息永久丢失、没有重放机会。反过来**不能救的**（缺身份列）坚决不收 —— 收进去就是一条查不到、也无法归并的孤儿行。`coerceSection` 三种可救形态：字符串拆名单（每条只带身份列，不许猜字段）、单对象当一行、混合数组（null 丢掉但记账）。`SECTIONS` 只认几个确定别名：多认一个就等于多开一条「模型随便写个键也能进库」的路。主名归并交给调用方的 `canon` 钩子（engine 侧有 `resolveCharacterName`，本层不越权改名）。
+### inject 的两条防错设计
+1. **静默截断**必须杜绝：超预算就砍尾巴而块尾不留话，模型会以为看了全档 —— 于是「她明明是药师」被按路人写。故一旦有行被省略，块尾必留 `（另有 N 条档案因预算省略）`，且 `droppedTotal` 同时并入「同类超量省略」与「预算截断」两类读数。
+2. **等权排布**必须杜绝：按插入顺序吐会让本轮真正相关的实体排到后面被裁。排序 = **焦点**（在场角色名 + 当前地理末级）→ `weightOf` 信息量 → `lastFloor` 最近；`candidates` 过滤掉 `weightOf(row)<=0` 的「只有名字的空行」（否则档案块会被「查无此人的名字」挤满）。`clip()` 按**码点**切而不是 UTF-16 单元切，避免 emoji 被劈成半个；为了让尾巴塞得下宁可再挤掉一行 —— 「少给几行字」可以接受，「让模型判断错自己看全没看全」不可以。
+- 刻意**不复用** `injection-router.trimToBudget`：那个函数按「HEAD + 常驻块 + TAIL」整段裁剪，套进档案块会把别人的 HEAD/TAIL 吃进来 —— 同形不同义。
+### 五个接线点（都是「只加不改」）
+1. `memory-config.js`：第 12 条规则（档案记「他/它到底是什么」跨楼累积，scenes/items 记「发生了什么」流水）+ `{{DOSSIER_SPEC}}` 占位符 + 输出格式加 `"dossier": {characters/locations/factions/items/events/chronicles}`。
+2. `index.js` 的 `_tokens`：`DOSSIER_SPEC` 走 `_moduleLib(() => window.LonShaDossierSchema, 'dossier-schema.js')` 取 `specText(null,{mode:'compact'})`；取不到时给**可见占位文案**（「档案列规格未加载：本轮请只按既有字段输出，不要输出 dossier」）而不是空串 —— 空串会让「紧凑档没配」和「模块没加载」同形。
+3. `engine-execution-pipeline.js` 的写入分支：整段 try 包住、不以失败带崩其它记忆；**没配档案节时什么都不做也不落读数**（`hasOwnProperty.call(extracted,'dossier')`）；主名归并走引擎自己的 `resolveCharacterName`（否则会出现「图谱有阿绣、档案有绣娘」的同人两套档）；既有 graph/status/pov/charMem 路径**一字未动**（档案是并行独立账本）。
+4. `engine-persistence-ops.js` 两端：存档侧插在 `_burnoutDecayState` 之后走既有 `extensions` 命名空间（不动 `ARCHIVE_TOP_LEVEL_KEYS` 冻结顶层键）；恢复侧走 `hydrateState` 而**不是直接赋值**（三种坏档重建而不是抛）。
+5. `engine-injection-pipeline.js` 的注入块：位置在 `[相关片段·关键词命中]` 之后（「先看事、再看人」），**不做常驻**、走触发分区（预算紧时先让位于前情与角色状态，而本块自己会交代被裁掉多少）；空档整块不 push。
+- **不新开配置键**：`dossierInjectBudget` / `dossierInjectRowMax` / `dossierFullSpec` 三个原计划的键全部删掉，改为从既有 `injectionBudget` 派生 `Math.max(200, Math.min(800, Math.floor((injectionBudget||3000)*0.27)))`。理由：本仓配置键要被「可设 / 被消费 / 有效果说明」三面同时收口，多一个键就是多三处要同步的台账。
+### 同版抓到并修掉的三处「静默失效」形态
+1. **作用域外标识符**：注入块里写了 `floor: currentFloor`，而该函数作用域内没有这个名字（只有更后面的局部 `curFloor`）—— 会被外层 `try` 吞成「档案块从来不出现」，不报错、不崩溃、只失效。改为现场 `this.getCurrentFloor()`。
+2. **空串当占位符**：见接线点 2，会让「没配」与「没加载」同形。
+3. **同名两套真源**：`dossier-schema.js` 与 `dossier-inject.js` 各有一个 `clip`，一个带省略号一个不带 —— 同一个 `max` 在两条路径上产出不同字符串，「这列到底是满了还是被砍了」在读数上就再也分不出来。判据 A4 首跑红在这条（`cut.endsWith('…')`）。修法不是删一个（schema 是最底层，反过来让顶层依赖底层是环），而是**两份保留、语义钉死一致**（带省略号 + 按码点切），并在判据里加 5 组跨模块一致性断言。
+### 台账与装载面
+`manifest.extra_js` 469→**473**（末尾四个是四个 dossier 文件），`package.json` / `index.js` / `manifest.json` / 三份内核副本五处版本同源抬到 3.490.0。重跑两份台账：`gen_extra_js_seam_ledger.mjs --write` ⇒ 总模块 473 / host-seam 435 / module-internal 38 / **orphan 0**；`gen_module_consumption_ledger.mjs --write` ⇒ 474 模块 / 474 活跃 / **zero_consumption_count 0** / load_surface_only 0（证明四个新文件真被业务消费，不是只登记不接线）。
+### 判据
+`tests/dossier_v1.test.mjs`（28 条；27 条功能 + 末尾 G1 当版锚）+ 各内核自带 `selfCheck`。六组：规格面（双导出 API 面一致 / 四个 selfCheck 全绿 / 6 类 ≥50 列 / 紧凑档含全部列键且 ≤1400 / 未知列丢弃计数·数组合并·对象硬塞被拒·码点截断）、合并面（**空串不覆盖★** / `-` 清空留痕 / 换叫法不分叉 / `merge` 两行合一 / 超容量淘汰计数 / `hydrate` 八种坏档全重建）、解析面（**absent≠parseFail★** / 形态漂移留痕 / 拒收带 reason / 两轮增量端到端）、注入面（**省略必须如实交代★** / 焦点优先 / 空行不占预算·空档不产块·类过滤）、接线面（prompt 占位符取自 schema 而不在 prompt 另写一份 / 写入分支区分「没配」/ 存档两端 / 注入块不引用作用域外变量 / manifest 473 与台账零孤儿零零消费）、负控制（用 `tests/_break_kit.mjs` 的 `breakSource` 在**破坏副本**上跑真判据：挖掉「空串不覆盖」、清空省略尾巴模板、`parseFail` 恒置 0、把紧凑档退化成满档 —— 四种破坏必须各自翻红）。
+装载器把四份 IIFE 依次塞进**同一个** sandbox（sandbox 自己当 window），与浏览器里 extra_js 逐条 `<script>` 的装载面一致 —— 于是「模块间取全局」这条真实路径被真跑过，而不是靠测试里手写 require 拼出来。
+### 抬版回归：全量首跑 22 红，逐条归因（零产品缺陷，五处是读数欠账、一处是本版真改进）
+本版收口前按纪律跑了全量（`--audit --jobs 3 --audit-jobs 2`）⇒ **623/645 文件 · 6605 断言 / 37 失败 · 876s · 22 个文件红**。逐条读原文归因，**没有一条是产品缺陷**，全部是「抬版没同步读数」或「本版新增接线导致窗口/锚点位移」：
+| 失败面 | 归因 | 处置 |
+|---|---|---|
+| `v3203` / `v34271` / `v3461` / `v3241` / `v3319` / `v362` | 当版锚缺失、PLAN 三行与磁盘不一致、接线读数陈旧 | 新增 `dossier_v1.test.mjs` 的 G1 当版锚；`gen_plan_baseline --write` 重生成；台账脚本重跑 |
+| `v3116` / `v3205` | 活跃总量 172512 越上界 171209 | `dead_code_budget --bump` ⇒ **172906**（按纪律留原因） |
+| `v3281` / `v3282` / `v3283` | 四内核引入的逐字副本簇未登记 | 登记 4 个模块↔模块簇 + 1 个别名簇（扩容 `isObj` 这个名字）；**常量表簇改为真去重**（见下） |
+| `l23_o6` / `l23_o9` / `l22_o1` / `v21_o3` | 台账因 `index.js` 行数变化而腐烂 | `gen_write_only_disposal` / `gen_freshness_report` / `index_split_ledger` rebase / `loading_surface_proof` 重跑 |
+| `v362` / `v3184` | 窗口偏移（`{{LOCKED_FACTS}}` 实测 +4061、`moduleMissing` 实测 +2425） | 窗口 3600→4600 / 2200→2800，配注实测坐标 |
+| `v3211` | 输出格式字段顺序变化，尾部锚 0 命中 | 见下「结构纪律」 |
+| `v3159` | [2d] 把 `scan_break_kit_negctl.mjs` 误杀：它单跑实测 82.6s/83.2s（473 模块面、5 片整仓镜像），脚本本身 exit 0 全绿，但在「外层 3 × 内层 4 = 12 进程 / 8 核」下超过 135s 兜底超时 ⇒ `got null` | 兜底基数 120s→**200s**（按实测 ≥2× 余量重定；放缩系数与 2× 上限口径不变，真挂死照样收） |
+
+**一处是本版真改进，不是补登记**：`v3283` 点名 `kinds`（六类 kind 名的字面量）在 `dossier-parse.js` 与 `dossier-store.js` 各持一份、逐字相同。它不是「刻意的自足副本」—— `SECTIONS` 的键序本来就是这六个名字的真源，`createState().rows` 的键序同理。故**没有登记这一簇，而是真去重**：parse 改成 `Object.keys(SECTIONS)`、store 改成 `Object.keys(createState().rows)`，副本面自然消失（新增一类只改一处）。区分「该登记的刻意副本」与「该消掉的顺手副本」是这条台账纪律的实质。
+**结构纪律（本轮最贵的一课）**：`memory-config.js` 的输出格式里，`facts` 必须仍是 schema 末项，因为迁移锚 `_FACTS_PROMPT_ANCHOR_NEW` 靠「`cse_states` 闭合 → `facts`」紧邻结构激活、v3211 的 `seg()` 靠尾部锚切段。第一版把 `dossier` 追加在 `facts` 之后 ⇒ 两条锚同时断（v3211 报 `a=1 b=0`）；第二版把 `dossier` 放到 `facts` 前但 `cse_states` 被挤到 `facts` 之后 ⇒ 迁移锚断链（`_FACTS_PROMPT_ANCHOR_NEW` 找不到 = 迁移静默不生效、不报错）。最终顺序定为 `location → dossier → cse_states → facts`。**教训**：靠位置/尾部锚激活的旧迁移，在「只加字段」时也会静默失效；加字段时要先问「谁靠顺序活着」。
+
+### 未做
+**不证明**模型真会按 57 列填满（那是 prompt 工程质量，只能靠真实长对话样本回看读数：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys` 就是给这件事留的仪表）；**不证明**注入之后模型的写法变了（需真宿主人工回看）；**不证明** 57 列就是「够细」的上限（列集可扩，扩了要抬 `SPEC_VERSION` 并同步紧凑档与判据）。档案面板（人读面）本版未做 —— 数据在状态里、注入已生效，但界面上还看不到。
 ## v3.489.0
 合并玩家连续性更新 `ce938eb` 后保留冻结档跨轮重写计数，四个新增模块均已装载。合并回归：643/643 个测试文件、6585 条断言、0 失败，审计 76/76；下文 642 文件为合并前功能分支的读数。
 **缝合 Horon 的三条写入侧/提示侧机制（P0/P1/P2）。只搬机制、独立重写，未复制实现代码。**

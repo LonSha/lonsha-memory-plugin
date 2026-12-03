@@ -112,16 +112,20 @@ const AUDIT_CONCURRENCY = (() => {
 const AUDIT_TIMEOUT = (() => {
     const n = parseInt(process.env.V3159_AUDIT_TIMEOUT || '', 10);
     if (Number.isFinite(n) && n > 0) return n;
-    /* [v3.474.0] 兜底超时按超订倍数放缩（见上）：单跑 = 120s（历史口径）；
-     *   全量 7 路并发下 7×3/8 ≈ 2.6 ⇒ 取上限 2× = 240s。
-     *   仍远小于「真挂死」的合理上限，且任何脚本单跑都在 43s 内。 */
+    /* [v3.490.0] 兜底基数 120s → **200s**（实测重定，不是凑绿）：
+     *   `scan_break_kit_negctl.mjs` 现在单跑实测 **82.6s / 83.2s**（连测两次，473 模块面；
+     *   它按变体各自镜一片整仓、共 5 片，成本随仓体线性走）。原 120s 只留 1.45× 余量，
+     *   而 v3.490.0 全量实跑（`--jobs 3` ⇒ 内层 4 路，共 12 进程 / 8 核）里它被 135s 杀掉：
+     *   `got null`，而脚本本身 exit 0 全绿 —— 即「刚好慢」被误判成「挂死」。
+     *   兜底超时守的是挂死，不是刚好慢，故按实测 ≥2× 余量定基数；放缩与上限口径不变。
+     *   仍远小于单文件超时（420s），且真挂死照样会被收。 */
     const cores = (typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length) || 4;
     const outer = (() => {
         const k = parseInt(process.env.LONSHA_TEST_JOBS || '', 10);
         return Number.isFinite(k) && k > 0 ? k : 1;
     })();
     const factor = Math.max(1, Math.min(2, (outer * 3) / cores));
-    return Math.round(120000 * factor);
+    return Math.round(200000 * factor);
 })();
 
 /* [v3.206.0] 与 tests/run.mjs 同一条真根因：**孙进程泄漏**。

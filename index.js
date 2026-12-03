@@ -1,7 +1,7 @@
 (function() {
     'use strict';
     const PLUGIN_NAME = 'LonSha记忆引擎';
-    const VERSION = '3.489.0';
+    const VERSION = '3.490.0';
     // [v3.165] 事件接线的注册点总数（单一真源）。
     //   此前这个数字在两处独立硬编码（失败哨兵 expected=7 与 selfCheck 文案），
     //   加一个注册点必须记得同时改两处；漏一处就出现「哨兵以为该有 7 个、实际注册了 8 个」
@@ -2044,7 +2044,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                         _testimonyBoardLib: _testimonyBoardLib,
                         _worldlineMemoryLib: _worldlineMemoryLib,
                         /* [v3.428.0 · L12-O1] 五件零消费内核注入（engine-diagnostic-lines 的业务面用）。
-                         *   取库口在本文件下方（与 _narrativeLayerLib 同级），此处只做**引用**，
+                        *   取库口在本文件下方（与 _narrativeLayerLib 同级），此处只做**引用**，
                          *   业务判断全在诊断层 → 宿主不重写规则。 */
                         _institutionLib: _institutionLib,
                         _relationDynamicsLib: _relationDynamicsLib,
@@ -3583,6 +3583,9 @@ function relativeTimeLabel(eventTime, nowTime) {
                     LOCKED_FACTS: _tokVal(() => lockedText, '（无）'),
                     SCENES: _tokVal(() => (this.config.config.sceneEnabled && this.scene.nodes.size) ? this.scene.brief() : '', '（暂无已登记场景）'),
                     CONTENT: _tokVal(() => content, '（本轮无正文）'),
+                    /* [dossier-v1] 档案列规格的唯一真源在 dossier-schema.js 的 specText：本行只取文本、不另写一份列说明；
+                     * 默认 compact 档（≈989 字/楼）；取不到时给可见占位文案而不是空串（空串会让「没配」与「没加载」同形）。 */
+                    DOSSIER_SPEC: _tokVal(() => { const _ds = _moduleLib(() => window.LonShaDossierSchema, 'dossier-schema.js'); return (_ds && typeof _ds.specText === 'function') ? _ds.specText(null, { mode: 'compact' }) : '（档案列规格未加载：本轮请只按 characters/events/scenes/items 的既有字段输出，不要输出 dossier）'; }),
                 };
                 let prompt;
                 if (_fpLib && typeof _fpLib.patchTokens === 'function') {
