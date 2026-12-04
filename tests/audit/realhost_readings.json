@@ -1,6 +1,6 @@
 {
   "schema": "realhost-readings@1",
-  "generatedAt": "2026-12-03T23:23:27.675Z",
+  "generatedAt": "2026-12-04T03:54:08.819Z",
   "version": "3.490.0",
   "verdict": "environment-unavailable",
   "cause": "no-st-endpoint",
