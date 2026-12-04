@@ -21,7 +21,9 @@
    "id": "P1-3",
    "repo": "mem",
    "title": "秘密边界玩家视图",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-3 commit / tests/v3491_dossier_board.test.mjs B12-B15",
+   "note": "三态判定单一真源；不知情侧零字符；三层守卫（面板计数/渲染早退/内核 knowledgeOf 空 viewer 兜底）"
   },
   {
    "id": "P1-4",

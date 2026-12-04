@@ -872,6 +872,57 @@
                     body = html;
                 }
             }
+                    /* [P1-3] 秘密边界：只回答「谁知道 / 谁不知道」。
+                     *   红线：不知情的那一侧**一个字符都不带**（连标题都不给，标题往往就是秘密本身）。
+                     *   判定一律调 secret-ledger 的 knowledgeOf（三态单一真源），面板不另写一套「该不该给他看」。
+                     *   fail-closed：当前没有说话人，或秘密模块没装上，就**一条正文都不展开**，只报计数。 */
+                    const SEC = (eng && eng.worldProg && eng.worldProg.secretLedger) ? eng.worldProg.secretLedger : null;
+                    const secItems = (SEC && Array.isArray(SEC.items)) ? SEC.items : null;
+                    if (secItems && secItems.length) {
+                        const secViewer = String((eng && eng._currentSpeaker) || '').trim();
+                        const SEC_API = window.LonShaSecretLedger || null;
+                        const secCounts = { knower: 0, listed: 0, undecided: 0 };
+                        const secKnown = [];
+                        for (let i = 0; i < secItems.length; i++) {
+                            const it = secItems[i] || {};
+                            const k = (SEC_API && typeof SEC_API.knowledgeOf === 'function')
+                                ? SEC_API.knowledgeOf(it, secViewer)
+                                : 'unlisted';
+                            if (k === 'knower' && secViewer) {
+                                secCounts.knower += 1;
+                                secKnown.push({ id: String(it.id || ''), body: String(it.secret || '') });
+                            } else if (k === 'listed') {
+                                secCounts.listed += 1;
+                            } else {
+                                secCounts.undecided += 1;
+                            }
+                        }
+                        body += '<details class="ls-group" data-secret-board="1" data-secret-viewer="' + escAttr(secViewer)
+                            + '" data-secret-knower="' + escAttr(String(secCounts.knower))
+                            + '" data-secret-withheld="' + escAttr(String(secCounts.listed))
+                            + '" data-secret-undecided="' + escAttr(String(secCounts.undecided)) + '">'
+                            + '<summary>秘密边界（' + esc(String(secItems.length)) + ' 条）</summary>';
+                        if (!secViewer) {
+                            body += '<div class="ls-hint">当前没有说话人，所以一条秘密正文都不展开 —— 这不是「没有秘密」。</div>';
+                        } else if (secCounts.knower) {
+                            body += '<div class="ls-hint">' + esc(secViewer) + ' 已知情 ' + esc(String(secCounts.knower)) + ' 条：</div>';
+                            for (let i = 0; i < secKnown.length; i++) {
+                                body += '<div class="ls-item" data-secret-id="' + escAttr(secKnown[i].id) + '">'
+                                    + '<div class="ls-item-text">' + esc(secKnown[i].body || '（这条没有正文）') + '</div></div>';
+                            }
+                        } else {
+                            body += '<div class="ls-hint">' + esc(secViewer) + ' 目前没有一条在册的知情秘密。</div>';
+                        }
+                        if (secCounts.listed) {
+                            body += '<div class="ls-hint" data-secret-withheld-line="1">另有 ' + esc(String(secCounts.listed))
+                                + ' 条有知情名单、但不在你名下 —— 这里只报条数，不报内容。</div>';
+                        }
+                        if (secCounts.undecided) {
+                            body += '<div class="ls-hint" data-secret-undecided-line="1">还有 ' + esc(String(secCounts.undecided))
+                                + ' 条判不了（条目根本没给知情名单）—— 单独一档，不当成「你都不知道」。</div>';
+                        }
+                        body += '<div class="ls-hint">判定来自秘密账本的 knowledgeOf（三态），面板不另写第二套谁该知道的规则。</div></details>';
+                    }
             if (viewType === 'summaries') {
                 title = '摘要列表';
                 const list = faceRead(() => (s.summary ? '' : '摘要服务缺席'), () => s.summary.summaries);
