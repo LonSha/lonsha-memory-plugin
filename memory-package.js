@@ -97,7 +97,7 @@
     ]);
 
     /** 受限正文字段键（与 X6/X7 的 `SECRET_BODY_KEYS` **同形同值**，E 段判据钉住三处一致）。 */
-    const SECRET_BODY_KEYS = Object.freeze(['secret', 'secretText', 'secretBody']);
+    const SECRET_BODY_KEYS = Object.freeze(['secret', 'secretText', 'secretBody', 'grants']);
 
     /** 受限正文站位串。★ **定长**：不随原文本长变化（否则长度就是读数）。 */
     const SECRET_MASK = '⟨受限正文已隐去⟩';

@@ -24,8 +24,9 @@ import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import {
-    judgeDossierReadings, regroupByBlock, SCHEMA, BLOCKS, MIN_READINGS,
+    judgeDossierReadings, regroupByBlock, SCHEMA, BLOCKS, MIN_READINGS, MIN_COLUMNS,
 } from './audit/_dossier_realhost_judge.mjs';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
@@ -62,7 +63,21 @@ test('A1 真读数过判据，且版本与现行 index.js 一致', () => {
     assert.equal(DOC.version, live[1],
         '读数版本 ' + DOC.version + ' 与现行 ' + live[1] + ' 不一致 —— 抬版后必须重跑 '
         + 'node tests/audit/_dossier_realhost_probe.mjs（否则这份读数描述的是上一版的世界）');
-    assert.ok(DOC.readings.length >= MIN_READINGS, '读数条数 ' + DOC.readings.length + ' 少于下界 ' + MIN_READINGS);
+assert.ok(DOC.readings.length >= MIN_READINGS, '读数条数 ' + DOC.readings.length + ' 少于下界 ' + MIN_READINGS);
+    /* 设备快照是**下界证据**（拍在 v1 口径：六类 57 列）。三条交叉核对，各自管一段：
+     *   ① 现行列数/类数 ≥ 快照 —— 否则「验过的列」被删了，而判据还在为旧世界作证；
+     *   ② 快照 ≥ 判据下界 —— 判据的下界不许自己漂移；
+     *   ③ 现行 SPEC_VERSION 与 schema 自报一致 —— 免得「读数升了、代码没升」。
+     * 现行规格的**精确**列数由 tests/dossier_v1.test.mjs A2 钉住，这里不重复写数字。 */
+    const Sch = createRequire(import.meta.url)(path.join(ROOT, 'dossier-schema.js'));
+    const liveCensus = Sch.census();
+    const snapCensus = (regroupByBlock(DOC.readings).grouped.mount || {}).census || {};
+    assert.ok(liveCensus.columns >= snapCensus.columns,
+        '现行列数 ' + liveCensus.columns + ' 少于设备快照 ' + snapCensus.columns + '（把验过的列删掉了：必须重跑探针或补回列）');
+    assert.ok(liveCensus.kinds >= snapCensus.kinds, '现行类数 ' + liveCensus.kinds + ' 少于设备快照 ' + snapCensus.kinds);
+    assert.ok(snapCensus.columns >= MIN_COLUMNS, '快照列数 ' + snapCensus.columns + ' 低于判据下界 ' + MIN_COLUMNS);
+    assert.equal(liveCensus.version, Sch.SPEC_VERSION, 'schema 自报的 SPEC_VERSION 与 census 不一致');
+
     const { grouped, dup } = regroupByBlock(DOC.readings);
     assert.deepEqual(dup, [], '读数不该有重复键：' + dup.join(','));
     assert.ok(grouped.write && Object.prototype.hasOwnProperty.call(grouped.write, 'afterCreate'),

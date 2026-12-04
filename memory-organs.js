@@ -2464,7 +2464,7 @@ class WorldProgress {
         }
     }
     // 输出注入（buildInjection 调用）: 包含约定账本、活跃支线与不在场推进
-    toInjection(knownChars = []) {
+    toInjection(knownChars = [], viewer = undefined, ability = '') {
         const results = [];
         const names = Array.isArray(knownChars) ? knownChars.filter(Boolean).slice(0, 8) : [];
         const notices = names.map(name => this.getReEntryNotice(name)).filter(Boolean);
@@ -2544,9 +2544,9 @@ class WorldProgress {
          *   「一条都没有」同形（本仓治理过多轮的静默少条）。 */
         const secretApi = (typeof window !== 'undefined' && window.LonShaSecretLedger) || null;
         if (secretApi && typeof secretApi.renderForViewer === 'function') {
-            /* 读侧身份取**在场名单里的第一个已知角色**（与 knownChars 同源，不另取真源）。 */
-            const reader = names.length ? names[0] : '';
-            const secretView = secretApi.renderForViewer(this.secretLedger, reader, 5);
+            /* 生成调用显式传本轮发言者；旧单人入口仍可识别唯一读者。 */
+            const reader = viewer === undefined && names.length === 1 ? names[0] : (viewer || '');
+            const secretView = secretApi.renderForViewer(this.secretLedger, reader, 5, ability);
             const secretRead = this._secretRead || (this._secretRead = { rendered: 0, withheld: 0, known: 0, notKnower: 0, undecided: 0, noViewer: 0, malformed: 0, owners: 0 });
             const sr = secretView.read || {};
             secretRead.rendered += Number(sr.rendered) || 0;
@@ -2559,7 +2559,7 @@ class WorldProgress {
                 results.push({
                     id: 'wp_secret_ledger',
                     text: secretView.text,
-                    source: 'worldprogress+secret-ledger'
+                    source: 'worldprogress+secret-ledger', knownBy: reader ? [reader] : [], scope: reader ? 'character' : 'world', owner: reader
                 });
             }
         } else if (secretApi) {

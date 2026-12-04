@@ -191,7 +191,7 @@ tempo 语义：buildup=铺垫蓄力，mixed=松紧交替，surge=高压密集，
 9j. knowledge_changes：角色对事实的认知边界变化。角色在场外期间明确不知道某事实填 {"action":"unaware","character":"角色主名","fact":"事实"}；本轮明确获知填 {"action":"reveal","character":"角色主名","fact":"事实"}。没有则填空数组。只记录正文明确表达的认知，不根据沉默推断。
 9k. promises_resolve：本轮明确履行或违约的既有承诺。填 {"id":"承诺账本中的 prom_ 编号","status":"fulfilled|broken"}；没有则填空数组。只能处理【未竟约定与承诺】中已有的编号。
 9l. facts：可选【显式类型事实】通道——九种类型里**属于**本轮的才填。每条 {"subject":"主语（角色主名/物品名/地点名）","predicate":"简短谓词（如 所在/好感/持有/结果）","value":"取值或结果","type":"九种类型名之一"}。九个 type 逐字取：character-state（人物状态）/ relationship-state（关系状态，谓词写成「对某人的关系」）/ location-state（人物所在）/ item-state（物品状态，谓词写成「持有的物品名」）/ event-outcome（已发生事件的结果，多条只并列不互相覆盖）/ plot-thread（伏笔线索）/ player-preference（用户本人的偏好）/ world-rule（长期世界规则，锁定项）/ scene-fact（只在当下场景一时成立）。type 必须逐字用上述九个名字之一【写错这条会被拒绝入账】；拿不准类型就**整条不填**，绝不猜。宁少不滥：只填正文明确写出、且上面 9b/9c/9d/9e 等专项字段没有覆盖的事实（那些字段已有的内容不要在这里重复填一份）。没有则填空数组。
-9m. secrets：本轮产生的、**某个/某些角色此刻绝不该知道**的事。与 pov_memories 的分工是：pov 记「谁的视角」，secrets 记「谁还不知道」——**后者必须点名守密人**。每条 {"secret":"一句话说清","keeper":["还不知情的人"],"knowers":["已经知道的人（可空）"],"about":["这件事关于谁（可空）"],"progress":0}。keeper 必填（说不出「谁还不知道」就整条不要填，系统会拒绝入账）；knowers 缺省空 ⇒ 注入时按未给名单处理（**宁可不注入，不可误注入**），故只要本轮正文里已经有人知道了，就把他们的主名填进 knowers。不是秘密的普通信息（已公开/无保密必要）**不要**填这里，以免把账本灌满无效条目。没有则填空数组。
+9m. secrets：只记明确有不知情者的秘密。每条含 secret、keeper（必填，不该知道的人）、knowers（已知情姓名）、about、progress。逐人证据填 grants 数组：{name,source,via,heardAs,floor}；source 为 ACTOR/WITNESS/HEARSAY/INFERRED/RUMOR，via 为消息来自谁，heardAs 只写此人实际听到或推断的版本。对须技能才能识别的当事/目击线索，另填 requiresAbilities（所需技能名数组）和 noticedCue（此人实际注意到的迹象）。只有在场不算看懂；没有依据不编造，普通公开信息不入账。
 
 12. dossier：本轮的【长期档案】——人物/地点/势力/物品/事件/编年，按下面的列规格填成「档案行」。它与上面的 scenes/items 分工不同：scenes/items 记**发生了什么**（流水），dossier 记**他/它到底是什么**（档案，跨楼累积、逐列增量补）。
     · 只填**本轮新出现，或本轮有新信息**的行；没新信息的行不要重复输出（重复输出不会报错，但会白占预算）。

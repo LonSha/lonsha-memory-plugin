@@ -315,7 +315,7 @@
      *   如实声明边界比「覆盖到看不见的地方」可靠。
      */
     const SECRET_MASK = '（正文不对外提供：秘密正文只在注入路径按知情名单渲染）';
-    const SECRET_BODY_KEYS = ['secret', 'secretText', 'secretBody'];
+    const SECRET_BODY_KEYS = ['secret', 'secretText', 'secretBody', 'grants'];
     /**
      * 剥掉一个值顶层的秘密正文键。**只读、不改调用方的对象**（含正文时才浅拷贝）。
      * @returns {{value:*, masked:number}} masked = 被剥掉**真内容**的键数（0 或 1）

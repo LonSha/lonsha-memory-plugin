@@ -377,7 +377,7 @@
                     takeRow(mkRow('knows', Object.assign({}, rowBase, {
                         /* knowers 是名单级判定，正文**可以**给（他已经知道了）——
                          *   但只有在他确实在名单里时。判据 B3 锁这一点。 */
-                        title: text(it.secret, 180), basis: 'knower-list', reason: 'knowers-list'
+                        title: it.grants?.length ? text(globalThis.LonShaSecretLedger?.bodyForViewer?.(it, viewer), 180) : text(it.secret, 180), basis: 'knower-list', reason: 'knowers-list'
                     })));
                     continue;
                 }

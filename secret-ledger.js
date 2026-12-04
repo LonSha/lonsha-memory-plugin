@@ -48,6 +48,26 @@
       progress: percent(event.progress)
     };
   }
+  // 名单仍供旧读者使用；逐人证据另外保存。名字本身不证明亲历。
+  function grantsOf(value) {
+    const out = new Map();
+    for (const raw of Array.isArray(value) ? value : []) {
+      if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string') continue;
+      const name = text(raw.name, 40), key = name.toLowerCase();
+      if (!name || (!out.has(key) && out.size >= 8)) continue;
+      const source = ['ACTOR','WITNESS','HEARSAY','INFERRED','RUMOR'].includes(raw.source) ? raw.source : 'UNKNOWN';
+      const observed = raw.requiresAbilities !== undefined || raw.noticedCue !== undefined;
+      const observation = observed ? { requiresAbilities: raw.requiresAbilities === undefined ? [] : (Array.isArray(raw.requiresAbilities) && raw.requiresAbilities.length <= 8 && raw.requiresAbilities.every(s => typeof s === 'string' && s.trim() && s.length <= 80) ? raw.requiresAbilities.slice() : null), noticedCue: typeof raw.noticedCue === 'string' ? text(raw.noticedCue, 120) : '' } : {};
+      out.set(key, { name, source, via: text(raw.via, 40), heardAs: text(raw.heardAs, 180), floor: raw.floor == null ? null : finiteFloor(raw.floor), ...observation });
+    }
+    return [...out.values()];
+  }
+  function viewerBody(item, viewer, ability) {
+    const g = grantsOf(item.grants).find(x => x.name.toLowerCase() === text(viewer, 40).toLowerCase());
+    if (!g) return item.secret;
+    if (g.requiresAbilities !== undefined && !root.EpistemicFourBucketGuard?.observationAllowed?.({bucket: ['WITNESS','ACTOR'].includes(g.source) ? 'shared' : 'hearsay', witnesses: [viewer], noticedCue: { [viewer]: g.noticedCue }, requiresAbilities: g.requiresAbilities}, viewer, ability)) return '';
+    return g.heardAs || (['ACTOR','WITNESS'].includes(g.source) ? item.secret : '');
+  }
   function copyItem(item) {
     const status = item.status === 'revealed' || item.status === 'dropped' ? item.status
       : (item.status === 'advancing' ? 'advancing' : 'sealed');
@@ -58,6 +78,7 @@
       keeper: names(item.keeper),
       // [v3.306.0 · M-O8] 知情名单随条目走（与 keeper 成对，单份契约）
       knowers: names(item.knowers),
+      ...(Array.isArray(item.grants) && item.grants.length ? { grants: grantsOf(item.grants) } : {}),
       about: names(item.about),
       progress: prog == null ? 0 : prog,
       status,
@@ -157,7 +178,7 @@
    * viewer 为空 ⇒ 只见公开面（未给知情名单的条目），
    *   **不得**因「不知道看的人是谁」就全放行（与 X6 filterByKeeper 逐字同口径）。
    * 剔除一律计数可见（分三档）—— 静默少条会让「被挡住」读成「本来就没有」。 */
-  function filterForViewer(items, viewer) {
+  function filterForViewer(items, viewer, ability) {
     const list = Array.isArray(items) ? items : [];
     const vw = text(viewer, 40);
     const visible = [];
@@ -165,8 +186,15 @@
     for (const it of list) {
       const k = knowledgeOf(it, vw);            // 'knower' | 'listed' | 'unlisted'
       const pass = vw ? (k === 'knower') : (k === 'unlisted');
-      if (pass) {
+      if (pass && !it?.grants?.length) {
         visible.push(it);
+        if (k === 'knower') known++;
+        continue;
+      }
+      const body = pass ? viewerBody(it, vw, ability) : '';
+      if (body) {
+        const { grants: _private, history: _events, ...projection } = it;
+        visible.push({ ...projection, secret: body });
         if (k === 'knower') known++;
         continue;
       }
@@ -187,7 +215,9 @@
      *   keeper = 还不知情的人（写侧纪律用）；knowers = 已经知道的人（读侧边界用）。
      *   缺省空 ⇒ 该条在读侧按「未给名单」（unlisted）处理：不进角色载荷，
      *   由调用方按名单无关的公开面兜底并把「判不了」计进读数。 */
-    const knowers = names(input && input.knowers);
+    const grants = grantsOf([...(Array.isArray(input?.knowers) ? input.knowers : []), ...(Array.isArray(input?.grants) ? input.grants : [])]);
+    const plain = Array.isArray(input?.knowers) ? input.knowers.filter(x => typeof x === 'string') : input?.knowers;
+    const knowers = names([...grants.map(g => g.name), ...names(plain)]);
     const given = input && input.progress != null && input.progress !== '';
     const progress = percent(input && input.progress);
     if (given && progress == null) return reject(state, 'bad-progress');
@@ -197,14 +227,18 @@
     if (existing) {
       /* 知情名单只**追加**不覆盖：后到的提取轮次补「谁也已经知道了」，
        *   一次漏填的轮次不得把已经建立的知情事实清空。 */
+      const before = JSON.stringify([existing.knowers, existing.grants]);
+      const duplicate = eventKey && existing.history.some(e => e.eventKey === eventKey);
+      if (duplicate) return result(state, { item: copyItem(existing), replayed: true, changed: false });
       if (knowers.length) existing.knowers = names((existing.knowers || []).concat(knowers));
-      const replayed = !eventKey || existing.history.some((event) => event.eventKey === eventKey);
+      if (grants.length) existing.grants = grantsOf([...(existing.grants || []), ...grants].filter(g => listHas(existing.knowers, g.name)));
+      const replayed = !eventKey && before === JSON.stringify([existing.knowers, existing.grants]);
       if (eventKey && !replayed) record(existing, { action: 'seal', eventKey, floor: finiteFloor(input && input.floor), source: text(input && input.source, 40), note: '', progress: existing.progress });
       return result(state, { item: copyItem(existing), replayed, changed: !replayed });
     }
     if (openCount(state) >= MAX_OPEN) return reject(state, 'open-cap');
     const item = copyItem({
-      id: nextId(state), secret, keeper, knowers, about: input && input.about,
+      id: nextId(state), secret, keeper, knowers, grants, about: input && input.about,
       progress: progress == null ? 0 : progress, status: 'sealed', revision: LE.REVISION.CREATE,
       floor: input && input.floor, updatedFloor: input && input.floor,
       revealedFloor: null, source: input && input.source, history: []
@@ -311,9 +345,9 @@
    *   wp_knowledge 的「切勿未卜先知」同规格，此前只有秘密面缺席）。
    *   read（逐档计数）随文本一起回：让「挡下了几条、其中几条判不了」可被诊断看见。 */
   const SECRET_HEAD = '【尚未揭露的秘密｜仅知情名单内的人知晓，未列名者一概不知情，严禁未卜先知或代其说破】';
-  function renderForViewer(rawState, viewer, limit) {
+  function renderForViewer(rawState, viewer, limit, ability) {
     const all = list(rawState, { status: 'unrevealed' });
-    const v = filterForViewer(all, viewer);
+    const v = filterForViewer(all, viewer, ability);
     const vw = text(viewer, 40);
     const items = v.visible.slice(-(finite(limit) || MAX_OPEN));
     const read = {
@@ -384,6 +418,7 @@
     normalize, seal, advance, reveal, drop, remove, sweep, list, render,
     // [v3.306.0 · M-O8] 知识范围面：注入/诊断/下游导出共用的单一真源
     knowledgeOf, filterForViewer, renderForViewer,
+    bodyForViewer: (item, viewer, ability) => knowledgeOf(item, viewer) === 'knower' ? viewerBody(item, viewer, ability) : '',
     evaluateDecryptionProgress,
     line
   });

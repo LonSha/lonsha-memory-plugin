@@ -23,6 +23,18 @@
             this.characterKnowledgeRegistry = new Map(); // charName -> Set(factIds)
         }
 
+        // A gated observation requires exact verified skills and a cue attributed to this reader.
+        static observationAllowed(fact, viewer, ability) {
+            if (fact.requiresAbilities === undefined && fact.noticedCue === undefined) return true;
+            if (!viewer || !['experienced', 'shared'].includes(fact.bucket || fact.knowledgeBucket)) return false;
+            if (fact.perspectiveHolder !== viewer && !(Array.isArray(fact.witnesses) && fact.witnesses.includes(viewer))) return false;
+            const cue = fact.noticedCue;
+            if (!cue || !Object.hasOwn(cue, viewer) || typeof cue[viewer] !== 'string' || !cue[viewer].trim()) return false;
+            const required = fact.requiresAbilities === undefined ? [] : fact.requiresAbilities;
+            const skills = new Set(typeof ability === 'string' ? ability.split(/[,，、;；\n]/).map(s => s.trim()) : []);
+            return Array.isArray(required) && required.every(s => typeof s === 'string' && !!s.trim() && skills.has(s.trim()) && !/据传|自称|传闻/.test(s));
+        }
+
         assignFact(factId, factContent, bucketType = "hearsay", metadata = {}) {
             if (!["experienced", "shared", "hearsay", "forbidden"].includes(bucketType)) {
                 bucketType = "hearsay";
@@ -37,12 +49,17 @@
                 content: factContent,
                 perspectiveHolder: metadata.perspectiveHolder || null,
                 witnesses: Array.isArray(metadata.witnesses) ? metadata.witnesses : [],
+                bucket: bucketType, requiresAbilities: metadata.requiresAbilities, noticedCue: metadata.noticedCue,
                 assignedAt: Date.now()
             });
             return { factId, bucket: bucketType, secured: true };
         }
 
-        canCharacterKnow(characterName, factId) {
+        canCharacterKnow(characterName, factId, ability) {
+            for (const bucket of ['experienced', 'shared', 'hearsay']) {
+                const row = this.buckets[bucket].get(factId);
+                if (row && !EpistemicFourBucketGuard.observationAllowed(row, characterName, ability)) return { permitted: false, reason: 'missing-observation-evidence' };
+            }
             if (!characterName || !factId) return { permitted: false, reason: "参数不合法" };
         
             // 禁区绝对不可知
@@ -82,16 +99,17 @@
             };
         }
 
-        sanitizePromptInjection(perspectiveCharacter, rawFacts = []) {
+        sanitizePromptInjection(perspectiveCharacter, rawFacts = [], ability) {
             const filtered = [];
             const blocked = [];
 
             for (const fact of rawFacts) {
                 const fid = fact.id || fact._id || String(fact);
-                const access = this.canCharacterKnow(perspectiveCharacter, fid);
-                if (access.permitted) {
+                const access = this.canCharacterKnow(perspectiveCharacter, fid, ability);
+                if (access.permitted && EpistemicFourBucketGuard.observationAllowed(fact, perspectiveCharacter, ability)) {
+                    const { noticedCue, ...visible } = fact;
                     filtered.push({
-                        ...fact,
+                        ...visible,
                         _epistemicBucket: access.bucket,
                         _epistemicTag: access.bucket === "experienced" ? "【亲身经历】" : access.bucket === "shared" ? "【现场目击】" : "【道听途说】"
                     });

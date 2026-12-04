@@ -1,6 +1,9 @@
 /* ============================================================
- * tests/dossier_v1.test.mjs — v3.490.0 · 深度档案 dossier-v1
- *   把「记忆里只有名字」补成「人物/地点/势力/物品/事件/编年 六类共 57 列」
+ * tests/dossier_v1.test.mjs — v3.490.0 · 深度档案 dossier-v1 / v2
+ *   把「记忆里只有名字」补成「人物/地点/势力/物品/事件/编年 六类共 80 列」
+ *   （v1 打底 57 列；v2 同版补丁扩到 80 列，加的都是新维度 —— 人物的原话/习惯动作/软肋/
+ *     身体/居所/亲近者/敌视者、地点的归属/进入条件/危险/格局、势力的主事者/口碑/规矩、
+ *     物品的价值/流转旧事/使用限制、事件的代价/转折/后续、编年的主线推进/基调/收束局面）
  * ------------------------------------------------------------
  * 【为什么要有这一整层（病灶原文）】
  *   改前：`engine-execution-pipeline.js` 的 applyExtractedPayload 收到 characters 只做
@@ -26,7 +29,7 @@
  *   · 不证明模型真会按列填满 —— 那是 prompt 工程质量，只能靠真实长对话的样本回看；
  *     本档只保证「填进来的东西不会丢、不会被空串抹掉、不会分叉成两行」。
  *   · 不证明注入后模型的写法变了 —— 需要真宿主人工回看。
- *   · 不证明 57 列就是「够细」的上限 —— 列集可扩，扩了要抬 SPEC_VERSION（见 A 组）。
+ *   · 不证明 80 列就是「够细」的上限 —— 列集可扩，扩了要抬 SPEC_VERSION 与 MIN_COLUMNS（见 A2/A5）。
  * ============================================================ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -93,13 +96,20 @@ test('A1 四个内核对自证全绿（selfCheck 是它们的自带体检，不�
 
 // ---------------------------------------------------------------- A 规格面
 
-test('A2 规格：6 类 ≥50 列，身份列必须是首列且必填，SPEC_VERSION 有值', () => {
+test('A2 规格：6 类 80 列（棘轮），身份列必须是首列且必填，SPEC_VERSION 已抬到 2', () => {
     const S = loadScripts().LonShaDossierSchema;
     const c = S.census();
     assert.equal(c.kinds, 6, '类数应为 6（人物/地点/势力/物品/事件/编年）');
-    assert.ok(c.columns >= 50, `列数应 ≥50（深度不足），实测 ${c.columns}`);
+    /* 精确值，不是 ≥50：加列时**必须同步抬** MIN_COLUMNS 与这里的期望值。
+     *   否则「扩了但没锁」—— 下次有人删掉两列，判据照样绿（v1 时代 `>= 50` 就是这个洞）。 */
+    assert.equal(c.columns, 80, `列数应为 80（v2 扩容后），实测 ${c.columns}`);
+    assert.deepEqual(c.perKind,
+        { character: 22, location: 15, faction: 12, item: 10, event: 13, chronicle: 8 },
+        '逐类列数：' + JSON.stringify(c.perKind));
+    assert.equal(S.MIN_COLUMNS, c.columns, 'MIN_COLUMNS 必须与实列数相等（棘轮就靠这一条成立）');
+    assert.equal(S.MIN_KINDS, c.kinds, 'MIN_KINDS 必须与实际类数相等');
     assert.equal(c.version, S.SPEC_VERSION);
-    assert.ok(S.SPEC_VERSION >= 1);
+    assert.equal(S.SPEC_VERSION, 2, '列集一变必须抬 SPEC_VERSION（否则旧档不会被判「要不要补列」）');
     for (const k of S.KINDS) {
         const cols = S.COLUMNS[k.key];
         assert.ok(cols.length >= 5, `${k.key} 列数过少`);
@@ -147,6 +157,26 @@ test('A4 归一化：未知列丢弃并计数、数组合并成顿号串、对�
     const I = loadScripts().LonShaDossierInject;
     for (const [t, m] of [['😀😀😀😀😀😀', 4], ['一二三四五六', 3], ['ab', 9], ['', 5], ['一二三', 3]]) {
         assert.equal(S.clip(t, m), I.clip(t, m), `两份 clip 在 (${t},${m}) 上分歧`);
+    }
+});
+
+test('A5 v2 扩展列：rank 只有两档、每类都有扩展列、身份列必须是核心列', () => {
+    const S = loadScripts().LonShaDossierSchema;
+    for (const k of S.KINDS) {
+        const cols = S.COLUMNS[k.key];
+        let core = 0;
+        let extra = 0;
+        for (const col of cols) {
+            const r = col.rank == null ? 1 : col.rank;
+            assert.ok(r === 1 || r === 2, `${k.key}.${col.key} 的 rank 只能是 1 或 2，得 ${r}`);
+            if (r === 2) extra += 1; else core += 1;
+        }
+        assert.equal(cols[0].rank == null || cols[0].rank === 1, true,
+            `${k.key} 的身份列必须是核心列（扩展列会在注入截断时先被砍掉）`);
+        /* 只加核心列等于「每一行都变长、没有新维度」；只加扩展列等于「新维度永远轮不到渲染」。
+         * 故两档都要有，且核心列不许被扩到喧宾夺主。 */
+        assert.ok(core >= 5, `${k.key} 核心列少于 5（基础面被删了？实测 ${core}）`);
+        assert.ok(extra >= 2, `${k.key} 扩展列少于 2（v2 扩容没落到这一类，实测 ${extra}）`);
     }
 });
 
@@ -228,6 +258,35 @@ test('B6 hydrate 对三种坏档一律重建而不抛（老存档一读就崩是
     const back = St.hydrateState(JSON.parse(JSON.stringify(st)));
     assert.equal(back.rows.character['阿绣'].fields.appearance, '疤');
     assert.equal(back.rows.character['阿绣'].firstFloor, 7);
+});
+
+test('B7 规格迁移：v1 老档 hydrate 留下「旧口径」记账，现行档不记账（抬 SPEC_VERSION 的唯一实际动作）', () => {
+    const St = loadScripts().LonShaDossierStore;
+    const old = St.hydrateState({
+        schema: St.SCHEMA_KEY, specVersion: 1,
+        rows: { character: { 阿绣: { id: '阿绣', fields: { name: '阿绣', appearance: '左眉有疤' }, firstFloor: 3, lastFloor: 7, updates: 2 } } }
+    });
+    assert.equal(old.specVersion, 2, 'hydrate 后 specVersion 应升到当前值');
+    assert.equal(old.stats.specMigrations, 1, 'v1 老档必须记一次迁移（否则「旧档缺列」永远不可见）');
+    assert.equal(old.specMigratedFrom, 1, '必须记「从哪一版来」，否则不知道该补哪些列');
+    assert.equal(old.rows.character['阿绣'].fields.appearance, '左眉有疤', '迁移不许丢已有列值');
+    assert.equal(old.rows.character['阿绣'].fields.habit, undefined, '旧档缺的新列应是「没有」，不许伪造成空串凑数');
+    assert.ok(!St.hydrateState(St.createState()).stats.specMigrations, '现行档不该被记成迁移过');
+    const twice = St.hydrateState(JSON.parse(JSON.stringify(old)));
+    assert.equal(twice.stats.specMigrations, 1, '迁移后的档再读不该重复累加（否则每次重启都在「迁移」）');
+});
+
+test('B8 简报点名六类：事件/编年也在（它们靠标题/时段去重，模型看不见就会另起一行）', () => {
+    const St = loadScripts().LonShaDossierStore;
+    const st = St.createState();
+    St.upsert(st, 'character', { name: '阿绣', identity: '药铺学徒' }, { floor: 1 });
+    St.upsert(st, 'event', { title: '药铺失火' }, { floor: 12 });
+    St.upsert(st, 'chronicle', { period: '第3日' }, { floor: 12 });
+    const b = St.brief(st);
+    for (const head of ['- 阿绣', '- 事件：', '- 编年：']) {
+        assert.ok(b.indexOf(head) >= 0, `简报缺「${head}」：` + b);
+    }
+    assert.ok(b.indexOf('药铺失火') >= 0 && b.indexOf('第3日') >= 0, '简报里的去重键必须是主名/标题/时段本身：' + b);
 });
 
 // ---------------------------------------------------------------- C 解析面
@@ -330,6 +389,22 @@ test('D3 只有名字的空行不占预算；空档不产块；类过滤生效',
     assert.ok(only.text.indexOf('铜镜') >= 0);
     assert.ok(only.text.indexOf('路人甲') < 0);
     assert.equal(S.LonShaDossierInject.isEmpty(st), false);
+});
+
+test('D4 列变多之后：渲染先给核心列、后给扩展列，注入截断不会砍掉外貌留下口癖', () => {
+    const S = loadScripts();
+    const st = S.LonShaDossierStore.createState();
+    S.LonShaDossierStore.upsert(st, 'character', {
+        name: '阿绣', appearance: '左眉有疤，靛蓝短褐', identity: '城南药铺学徒',
+        personality: '寡言', habit: '搓袖口', voice: '您先请'
+    }, { floor: 3 });
+    const row = S.LonShaDossierStore.renderRow(st, 'character', '阿绣');
+    assert.ok(row.indexOf('外貌衣着') >= 0 && row.indexOf('习惯动作') >= 0, '两档列都应渲染：' + row);
+    assert.ok(row.indexOf('外貌衣着') < row.indexOf('习惯动作'),
+        '核心列必须排在扩展列之前（顺序即截断优先级）：' + row);
+    const r = S.LonShaDossierInject.render(st, { budget: 200, rowMax: 40 });
+    assert.ok(r.text.indexOf('外貌衣着') >= 0, '截断把核心列砍掉了、留下的是扩展列：' + r.text);
+    assert.ok(r.text.indexOf('习惯动作') < 0, '夹具前提：40 字上限应当已经吃不下扩展列：' + r.text);
 });
 
 // ---------------------------------------------------------------- E 接线面

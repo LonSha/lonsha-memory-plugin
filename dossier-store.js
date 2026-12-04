@@ -15,7 +15,9 @@
  *   「为什么这条档案是这么写的」必须能答，否则冲突时只能整行推翻 —— 那是丢信息不是修信息。
  *
  * 【容量】
- *   每类实体上限（人物 120 / 地点 80 / 势力 40 / 物品 120 / 事件 200 / 编年 80）。
+ *   每类实体上限（人物 160 / 地点 100 / 势力 60 / 物品 140 / 事件 260 / 编年 100）。
+ *   v2 抬过一次（原 120/80/40/120/200/80）：列变多之后「一条档案承载的信息」变多，
+ *   同样的实体数能装下的信息量翻倍，若上限不动，新增的列会先把旧实体挤出去（越扩越丢）。
  *   超限时**先淘汰「最久没被更新且信息列最少」的行**，并记进 `evicted` 读数。
  *   淘汰不是静默删除：调用方可以把 `evicted` 展示出来（「有 N 条旧档案被新档案挤出」）。
  *
@@ -27,7 +29,7 @@
 
     const SCHEMA_KEY = 'dossier@1';
     const MAX_HISTORY = 300;
-    const CAPS = Object.freeze({ character: 120, location: 80, faction: 40, item: 120, event: 200, chronicle: 80 });
+    const CAPS = Object.freeze({ character: 160, location: 100, faction: 60, item: 140, event: 260, chronicle: 100 });
 
     function _schema() {
         if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
@@ -90,6 +92,17 @@
         }
         base.history = Array.isArray(st.history) ? st.history.filter(isObj).slice(-MAX_HISTORY) : [];
         if (isObj(st.stats)) base.stats = Object.assign(base.stats, st.stats);
+        /* ---- 规格迁移记账（抬 SPEC_VERSION 的**唯一**实际动作）----
+         * v1 时代抬版只是改个数字：旧档被当成满档，新加的列永远空着，而且没人知道。
+         * 现在老档 hydrate 时记一次 `specMigrations` + `specMigratedFrom`，
+         * 「这批存档是旧口径、缺列待补」在读数上可见，调用方可以据此提示或重扫。
+         * 不会重复累加：迁移后的 state 再存档时 specVersion 已是当前值，下次走不到这个分支。 */
+        const curVer = (_schema() && Number(_schema().SPEC_VERSION)) || 1;
+        const fromVer = Number(st.specVersion);
+        if (Number.isFinite(fromVer) && fromVer > 0 && fromVer < curVer) {
+            base.stats.specMigrations = (Number(base.stats.specMigrations) || 0) + 1;
+            base.specMigratedFrom = fromVer;
+        }
         return base;
     }
 
@@ -340,6 +353,12 @@
         if (factions.length) lines.push('- 势力：' + factions.slice(0, limit).map(r => r.id).join('、'));
         const items = list(st, 'item');
         if (items.length) lines.push('- 物品：' + items.slice(0, limit).map(r => r.id).join('、'));
+        /* 事件按 title、编年按 period 去重 —— 模型得先看见「这两条已经存在」才不会另起一行。
+         *   v1 的简报只到物品为止，于是事件/编年这两类最容易越记越碎（换个措辞就是新行）。 */
+        const evs = list(st, 'event');
+        if (evs.length) lines.push('- 事件：' + evs.slice(0, limit).map(r => r.id).join('、'));
+        const chs = list(st, 'chronicle');
+        if (chs.length) lines.push('- 编年：' + chs.slice(0, limit).map(r => r.id).join('、'));
         return lines.join('\n');
     }
 
@@ -350,14 +369,22 @@
         if (!row || !S) return '';
         const o = isObj(opts) ? opts : {};
         const cols = S.columns(kind);
-        const parts = [];
+        const idKey = S.idField(kind);
+        /* 核心列（rank 1，缺省）在前、扩展列（rank 2）在后：
+         *   inject 会给整行一个 rowMax 上限并整段截断，**顺序决定先被砍的是谁**。
+         *   列一多，若仍按声明序渲染，v2 新增的扩展列会先把「外貌衣着 / 身份职业」挤出上限
+         *   —— 那是「记得更多、可读更少」。故按 rank 稳定排序（同 rank 保持声明序）。 */
+        const core = [];
+        const extra = [];
         for (let i = 0; i < cols.length; i++) {
             const key = cols[i].key;
+            if (key === idKey) continue;
             const v = s(row.fields[key]);
             if (!v) continue;
-            if (key === S.idField(kind)) continue;
-            parts.push(cols[i].label + '：' + v);
+            const bit = cols[i].label + '：' + v;
+            if (Number(cols[i].rank) === 2) extra.push(bit); else core.push(bit);
         }
+        const parts = core.concat(extra);
         if (!parts.length) return '';
         return (o.head || ('【' + id + '】')) + parts.join('；');
     }
@@ -409,6 +436,27 @@
         if (!hydrateState({ rows: [] }).rows) bad.push('hydrate(rows:[]) 未重建');
         if (brief(st).indexOf('阿绣') < 0) bad.push('简报未含主名');
         if (!renderRow(st, 'character', '阿绣').indexOf('外貌衣着') < 0) bad.push('行渲染缺列标签');
+        /* 渲染顺序：核心列先于扩展列。列一多，顺序就决定 rowMax 截断时先砍谁 ——
+         *   顺序反了等于「记得更多、可读更少」，而且没有任何报错。 */
+        const stro = createState();
+        upsert(stro, 'character', { name: '丙', habit: '搓袖口先咳一声', appearance: '左眉有疤' }, { floor: 1 });
+        const rr = renderRow(stro, 'character', '丙');
+        if (rr.indexOf('外貌衣着') < 0 || rr.indexOf('习惯动作') < 0) bad.push('行渲染漏列：' + rr);
+        if (rr.indexOf('外貌衣着') > rr.indexOf('习惯动作')) bad.push('核心列未排在扩展列之前（截断会先砍外貌，留下习惯动作）');
+        /* 规格迁移：老档 hydrate 必须留下「这是旧口径」的记账（抬 SPEC_VERSION 的唯一实际动作） */
+        const old = hydrateState({
+            schema: SCHEMA_KEY, specVersion: 1,
+            rows: { character: { 阿某: { id: '阿某', fields: { name: '阿某' }, firstFloor: 1, lastFloor: 1, updates: 1 } } }
+        });
+        if (old.stats.specMigrations !== 1) bad.push('v1 老档 hydrate 未记 specMigrations，得 ' + old.stats.specMigrations);
+        if (old.specMigratedFrom !== 1) bad.push('v1 老档 hydrate 未记 specMigratedFrom，得 ' + old.specMigratedFrom);
+        if (hydrateState(createState()).stats.specMigrations) bad.push('现行档被误判为旧档');
+        /* 简报必须点名事件/编年：这两类靠「标题/时段」去重，模型看不见就会另起一行 */
+        const stb = createState();
+        upsert(stb, 'event', { title: '药铺失火' }, { floor: 12 });
+        upsert(stb, 'chronicle', { period: '第3日' }, { floor: 12 });
+        const bf = brief(stb);
+        if (bf.indexOf('事件：') < 0 || bf.indexOf('编年：') < 0) bad.push('简报未点名事件/编年：' + bf);
         return { ok: bad.length === 0, bad: bad, caps: CAPS, counts: counts(st) };
     }
     function state_rows_has(st, kind, id) {

@@ -113,10 +113,9 @@ const blow = (id) => { const b = []; return { push: (x) => b.push(x), get: () =>
 // ══════════════════════════════════════════════════════════════════
 test('v3306 A1~A3. ★★★★★ 注入面 / 导出面 / 生产口（修前三条全缺）', () => {
   // A1：toInjection 不得再直调名单无关的 render
-  const toInj = orgSrc.slice(orgSrc.indexOf('    toInjection(knownChars = []) {'),
-    orgSrc.indexOf('    // ===== 约定账本 (Promises Ledger) =====') > 0
-      ? orgSrc.indexOf('    toInjection(knownChars = []) {') + 40000
-      : orgSrc.length);
+  const entry = orgSrc.indexOf('    toInjection(knownChars');
+  assert.ok(entry >= 0, 'toInjection 入口');
+  const toInj = orgSrc.slice(entry, entry + 40000);
   const secretSeg = toInj.slice(toInj.indexOf('秘密账本'), toInj.indexOf('前文回扣账本'));
   assert.ok(secretSeg.length > 200, 'toInjection 里必须能找到秘密账本段');
   assert.ok(secretSeg.includes('renderForViewer'), 'A1 秘密面必须走 renderForViewer');
@@ -133,7 +132,7 @@ test('v3306 A1~A3. ★★★★★ 注入面 / 导出面 / 生产口（修前三
 
   // A3：生产口（提取通道）
   assert.ok(cfgSrc.includes('secrets：'), 'A3 提取声明必须有 secrets 通道');
-  assert.ok(cfgSrc.includes('keeper 必填'), 'A3 必须声明 keeper 必填');
+  assert.match(cfgSrc, /keeper[（\s]+必填/, 'A3 必须声明 keeper 必填');
   assert.ok(idxSrc.includes('extracted.secrets'), 'A3 应用块必须读 extracted.secrets');
   assert.ok(idxSrc.includes("this.recordSecretFact({"), 'A3 必须真调 recordSecretFact');
   assert.ok(idxSrc.includes("source: 'secrets'"), 'A3 必须带来源标记');
@@ -306,7 +305,9 @@ test('v3306 E1~E3 + F1. ★★★★★ 三条真源码破坏负控制 + 判据�
 
     const mkWorld = (dir) => {
       const d = mkdtempSync(path.join(os.tmpdir(), 'v3306-'));
-      cpSync(ROOT, d, { recursive: true, filter: (s) => !s.split(path.sep).includes('.git') });
+      for (const file of ['ledger-entity.js', 'secret-ledger.js', 'memory-organs.js']) {
+        cpSync(path.join(ROOT, file), path.join(d, file), { dereference: true });
+      }
       return d;
     };
     const withBroken = (dir, rel, from, to, fn) => {

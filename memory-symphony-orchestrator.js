@@ -120,6 +120,10 @@
             ? engine.getKnownCharacters() 
             : (Array.isArray(query.characters) ? query.characters : []);
         const currentSpeaker = query.speaker || engine._currentSpeaker || (knownCharacters[0] || '对方');
+        // Gate before any derived directive, echo, or intermediate copy can consume the text.
+        const viewer = query.speaker ?? engine._currentSpeaker ?? '';
+        const ability = engine._dossierState?.rows?.character?.[viewer]?.fields?.ability;
+        candidates = candidates.filter(c => c && ((c.requiresAbilities === undefined && c.noticedCue === undefined) || globalThis.EpistemicFourBucketGuard?.observationAllowed?.(c, viewer, ability) === true));
         const activeFloor = Number(query.floor || engine._currentFloor || 1);
 
         trace.stages.perception = {
@@ -1414,7 +1418,8 @@ ${spatialDirectives}` : spatialDirectives;
                     if (!id) continue;
                     const bucket = cand && (cand.bucket || cand.knowledgeBucket);
                     guard.assignFact(id, String((cand && (cand.text || cand.content)) || ''), bucket, {
-                        perspectiveHolder: currentSpeaker,
+                        perspectiveHolder: cand.perspectiveHolder || cand.owner || null,
+                        requiresAbilities: cand.requiresAbilities, noticedCue: cand.noticedCue,
                         witnesses: Array.isArray(cand && cand.witnesses) ? cand.witnesses : []
                     });
                 }
@@ -1423,7 +1428,7 @@ ${spatialDirectives}` : spatialDirectives;
                 const allowed = [];
                 for (const cand of finalCandidates) {
                     const id = String(cand && (cand.id || cand.key || cand.text || '')).slice(0, 80);
-                    const verdict = id ? guard.canCharacterKnow(currentSpeaker, id) : { permitted: true };
+                    const verdict = id ? guard.canCharacterKnow(currentSpeaker, id, ability) : { permitted: cand.requiresAbilities === undefined && cand.noticedCue === undefined };
                     if (verdict && verdict.permitted === false) denied++; else allowed.push(cand);
                 }
                 if (denied > 0) finalCandidates = allowed;

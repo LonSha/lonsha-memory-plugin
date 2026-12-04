@@ -4374,7 +4374,9 @@ function relativeTimeLabel(eventTime, nowTime) {
                 const host = window.SillyTavern?.getContext?.() || {};
                 const turnSpeaker = String(host.characters?.[host.characterId]?.name || this._sceneState?.focusCharacter || (!host.groupId && host.name2) || '').trim();
                 this._currentSpeaker = turnSpeaker;
-                const summaryKey = this.summary?.summaryAudienceKey?.(this.pairMem?.pairs) ?? null;
+                const baseSummaryKey = this.summary?.summaryAudienceKey?.(this.pairMem?.pairs) ?? null;
+                const speakerAbility = this._dossierState?.rows?.character?.[turnSpeaker]?.fields?.ability || '';
+                const summaryKey = baseSummaryKey === null ? null : String(hash32(JSON.stringify(['viewer-v2', baseSummaryKey, this.worldProg?.secretLedger?.items, speakerAbility])));
                 // [v2.9] RU-D: swipe 同楼重roll复用缓存（抄 anima _lastRetrievalPayload——同楼且同查询直接复用，省 rewrite+embedding+rerank 三次调用）
                 // [v3.109] 召回产物持久化（缝合 bionic turn-artifact）：在既有三元组缓存之外，
                 //   额外按「历史指纹」判定复用——上游更早楼层被编辑/swipe 后，位置与查询都没变
@@ -4568,7 +4570,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                     if (this.worldProg.pendingWrite) this.worldProg.publish();
                 }
             } catch (e) { errLog(e, 'onBeforeGeneration.世界推进推演'); }
-            const prog = this.config.config.worldProgressEnabled && this.worldProg ? this.worldProg.toInjection(this.captureCast?.() || []) : [];
+            const prog = this.config.config.worldProgressEnabled && this.worldProg ? this.worldProg.toInjection(this.captureCast?.() || [], turnSpeaker, speakerAbility) : [];
                         for (const wp of prog) {
                             if (!candidateItems.some(r => (r.text || '') === wp.text)) candidateItems.push(wp);
                         }
@@ -4851,7 +4853,7 @@ function relativeTimeLabel(eventTime, nowTime) {
                     if (triggerPhrase) {
                         const users = window.SillyTavern?.getContext?.()?.chat?.filter(m => m.is_user) || [];
                         const lastUser = users.length ? String(users[users.length - 1]?.mes || '') : '';
-                        const worldNote = this.worldProg?.toInjection?.() || [];
+                        const worldNote = this.worldProg?.toInjection?.([], turnSpeaker, speakerAbility) || [];
                         const noteText = worldNote.map(w => w.text || w.content || '').filter(Boolean).slice(0, 5).join('\n');
                         if (lastUser.includes(triggerPhrase) && noteText) {
                             inj2 += '\n\n〔场外世界推进·按需指令已触发〕' + noteText;

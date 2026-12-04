@@ -33,7 +33,12 @@ export const BLOCKS = ['mount', 'spec', 'write', 'persist', 'inject'];
  *  否则「版本从哪读来的」「异常是哪抓的」就成了无人认领的断言。 */
 export const META_BLOCKS = ['pre', 'tail'];
 
-/** 深档的结构下界：六类、57 列。缩列会让「深度档案」名不副实，故当下界卡。 */
+/* 深档的结构下界：六类、57 列。
+ *   这是**设备快照口径**（`dossier_realhost_readings.json` 拍在 v1：六类 57 列），判据判的是那份读数，
+ *   不是现行代码。现行规格只许更细：它的精确列数由 `tests/dossier_v1.test.mjs` A2 钉住，
+ *   而「现行不得低于快照」由 `dossier_v1_realhost.test.mjs` A1 交叉核对（两件事分开，各管一段）。
+ *   抬版加列**不需要重跑探针**（加列不会让旧读数变成假话，只会让它变成下界），
+ *   但缩列必须重跑 —— 那时旧读数会高于现行，交叉核对会当场翻红并点名。 */
 export const MIN_KINDS = 6;
 export const MIN_COLUMNS = 57;
 

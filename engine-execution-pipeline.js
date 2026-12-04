@@ -658,7 +658,7 @@
                                     action: 'seal',
                                     secret: secretText.slice(0, 180),
                                     keeper: raw.keeper || raw.keepers || [],
-                                    knowers: raw.knowers || [],
+                                    knowers: raw.knowers || [], grants: raw.grants || [],
                                     about: raw.about || [],
                                     progress: raw.progress,
                                     floor: wpFloor,
