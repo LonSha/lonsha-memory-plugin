@@ -37,7 +37,9 @@
    "id": "P1-5",
    "repo": "mem",
    "title": "档案检索",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-5 commit / tests/v3491_dossier_board.test.mjs D1-D10",
+   "note": "只搜本档；trim + 两侧归一；零命中不等于档案空；空查询不冒充全命中；重建走 showBrowser 并归还焦点"
   },
   {
    "id": "P1-6",

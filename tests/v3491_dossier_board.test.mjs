@@ -50,14 +50,15 @@ function makeRunner(dosCode) {
     const body = [
         'return (function (eng, window) {',
         'let title = "", body = ""; const viewType = "dossier";',
+        'const LS_DOSSIER_Q = String(__LSQ || "");   // 真源码里由 mount 闭包持有，切片里按参数注入',
         FACE_CODE,
         dosCode,
         'return { title: title, body: body, faceState: faceState };',
         '})(eng, window);'
     ].join('\n');
     // eslint-disable-next-line no-new-func
-    const f = new Function('eng', 'window', 'esc', 'escAttr', 'reportUiError', body);
-    return (eng, win) => f(eng, win, esc, escAttr, () => {});
+    const f = new Function('eng', 'window', 'esc', 'escAttr', 'reportUiError', '__LSQ', body);
+    return (eng, win, q) => f(eng, win, esc, escAttr, () => {}, q);
 }
 
 const SCHEMA = {
@@ -85,8 +86,8 @@ const WIN = { LonShaDossierSchema: SCHEMA };
 function mkState() {
     return { rows: { character: {}, location: {}, faction: {}, item: {}, event: {}, chronicle: {} }, aliases: {} };
 }
-function run(eng, win) {
-    return makeRunner(DOS_CODE)(eng, win || WIN);
+function run(eng, win, q) {
+    return makeRunner(DOS_CODE)(eng, win || WIN, q);
 }
 
 test('A 结构面：入口卡片 / 视图分支 / 面板根节点各恰一处', () => {
@@ -360,4 +361,96 @@ test('C9 只读：渲染不改动 state（快照一致）', () => {
     const snap = JSON.stringify(st);
     run({ _dossierState: st });
     assert.equal(JSON.stringify(st), snap, '面板不得回写 state');
+});
+
+/* ──────────────────────────────────────────────────────────
+ * P1-5 档案检索（[P1-5] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkStateQ() {
+    return {
+        rows: {
+            character: {
+                '阿绣': { id: '阿绣', fields: { name: '阿绣', identity: '绣娘' }, firstFloor: 1, lastFloor: 5, updates: 2 }
+            },
+            location: {}, faction: {}, item: {}, event: {}, chronicle: {}
+        },
+        history: []
+    };
+}
+function engQ() { return { _dossierState: mkStateQ() }; }
+
+test('D1 结构面：检索框 / 绑定选择器 / 检索词声明 / 重建路径各恰一处', () => {
+    assert.equal(UI.split('id="ls-dossier-q"').length - 1, 1, '检索框恰一处');
+    assert.equal(UI.split("ov.querySelector('#ls-dossier-q')").length - 1, 1, '绑定选择器恰一处');
+    assert.equal(UI.split("let LS_DOSSIER_Q = '';").length - 1, 1, '检索词只在内存里声明一处（不落存档）');
+    assert.equal(UI.split("plugin.showBrowser('dossier')").length - 1, 1, '重建必须走 showBrowser，不就地改 DOM');
+});
+
+test('D2 命中：类型 / 条目 / 列标签 / 值 都落 DOM，命中数机读如实', () => {
+    const r = run(engQ(), WIN, '绣娘');
+    assert.ok(r.body.indexOf('data-dossier-hits="1"') >= 0, '命中数应为 1');
+    assert.ok(r.body.indexOf('data-dossier-q="绣娘"') >= 0, '检索词须机读可读');
+    assert.ok(r.body.indexOf('身份职业') >= 0, '缺 schema 列标签（不吐 key）');
+    assert.ok(r.body.indexOf('阿绣') >= 0, '缺条目名');
+});
+
+test('D3 检索词先 trim：前后空格不影响命中', () => {
+    const r = run(engQ(), WIN, '  绣娘  ');
+    assert.ok(r.body.indexOf('data-dossier-hits="1"') >= 0, 'trim 后应命中 1 处');
+    assert.ok(r.body.indexOf('data-dossier-q="绣娘"') >= 0, '机读检索词也应是 trim 后的形态');
+});
+
+test('D4 零命中与「档案空」不同形', () => {
+    const r = run(engQ(), WIN, '绝无此词');
+    assert.ok(r.body.indexOf('data-dossier-hits="0"') >= 0, '零命中须机读为 0');
+    assert.ok(r.body.indexOf('档案里没有出现这个词') >= 0, '零命中须解释成「没出现」，不是「没有档案」');
+});
+
+test('D5 空查询不输出命中块：不把「没搜」读成「全部命中」', () => {
+    const r = run(engQ(), WIN, '');
+    assert.ok(r.body.indexOf('data-dossier-hits') < 0, '空查询不得出现命中块');
+});
+
+test('D6 大小写归一：英文值小写也能搜到', () => {
+    const st = mkStateQ();
+    st.rows.item = { '青锋剑': { id: '青锋剑', fields: { name: '青锋剑', note: 'Sharpen 过的刃' } } };
+    const r = run({ _dossierState: st }, WIN, 'sharpen');
+    assert.ok(r.body.indexOf('Sharpen') >= 0, '小写检索须命中大写原文');
+});
+
+test('D7 负控制：两侧归一都拆掉，D6 必须真翻红', () => {
+    /* 只拆一侧拆不出红：ql 保留原样、值侧仍 lowercase，'sharpen' 照样命中 'Sharpen'。
+     * 归一是一个**成对**的动作，判据必须把成对的两侧一起拆，否则测的是一半。 */
+    let broken = DOS_CODE.replace('const ql = Q5.toLowerCase();', 'const ql = Q5;');
+    assert.notEqual(broken, DOS_CODE, '破坏甲没打中（ql 侧）');
+    const beforeVal = broken;
+    broken = broken.split('.toLowerCase().indexOf(ql)').join('.indexOf(ql)');
+    assert.notEqual(broken, beforeVal, '破坏乙没打中（值侧）');
+    const st = mkStateQ();
+    st.rows.item = { '青锋剑': { id: '青锋剑', fields: { name: '青锋剑', note: 'Sharpen 过的刃' } } };
+    const r = makeRunner(broken)({ _dossierState: st }, WIN, 'sharpen');
+    assert.ok(r.body.indexOf('data-dossier-hits="0"') >= 0, '拆掉归一后仍命中 -> D6 没在守');
+});
+
+test('D8 转义：字段值里的尖括号不得成为标签', () => {
+    const st = mkStateQ();
+    st.rows.character['阿绣'].fields.identity = '绣娘<img src=x>';
+    const r = run({ _dossierState: st }, WIN, 'img src');
+    assert.ok(r.body.indexOf('<img') < 0, '命中值必须转义，不得原样落 DOM');
+    assert.ok(r.body.indexOf('img src') >= 0, '转义后文本仍须可读');
+});
+
+test('D9 只读：检索不改动 state（快照一致）', () => {
+    const st = mkStateQ();
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '绣娘');
+    assert.equal(JSON.stringify(st), snap, '检索不得回写 state');
+});
+
+test('D10 负控制：把零命中说成「档案是空的」，D4 必须真翻红', () => {
+    const broken = DOS_CODE.replace('档案里没有出现这个词', '档案是空的');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const r = makeRunner(broken)(engQ(), WIN, '绝无此词');
+    assert.ok(r.body.indexOf('档案是空的') >= 0, '破坏未生效');
+    assert.ok(r.body.indexOf('档案里没有出现这个词') < 0, 'D4 的诚实边界没在守');
 });

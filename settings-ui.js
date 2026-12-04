@@ -10,6 +10,10 @@
         if (!plugin) { setTimeout(mount, 200); return; }
 
         const PLUGIN_NAME = 'LonSha记忆引擎';
+        /* [P1-5] 档案检索词：面板每次重建都从这一处读（不塞进存档、不写进配置）。
+         *   为什么放内存而不是 state：检索是**看的方式**，不是档案事实；
+         *   写进存档会让「搜过什么」变成可被别人读到的东西。 */
+        let LS_DOSSIER_Q = '';
         const reportUiError = (error, tag = 'nonfatal') => {
             try {
                 const logger = window.LonShaMemory?.reportError;
@@ -758,6 +762,12 @@
                 const D_KINDS = ['character', 'location', 'faction', 'item', 'event', 'chronicle'];
                 const D_LABEL = { character: '人物', location: '地点', faction: '势力', item: '物品', event: '事件', chronicle: '编年' };
                 const dState = eng ? eng._dossierState : null;
+                const Q5 = String(LS_DOSSIER_Q || '').trim();
+                const dSearchBar = '<div class="ls-row" data-dossier-search="1">'
+                    + '<input class="ls-input ls-input-sm" id="ls-dossier-q" type="text"'
+                    + ' value="' + escAttr(Q5) + '"'
+                    + ' placeholder="在档案里搜：人名 / 地名 / 列值（只搜这一份档案）" />'
+                    + '</div>';
                 const dRead = faceRead(
                     () => (!dState || typeof dState !== 'object' || !dState.rows || typeof dState.rows !== 'object')
                         ? '档案模块未加载，或这个故事还没生成过档案' : '',
@@ -869,7 +879,73 @@
                         html += '<div class="ls-hint">还没有：' + esc(missing.join('、')) + '（不是「不支持」，是这几类暂时没抽到）。</div>';
                     }
                     html += '</div>';
-                    body = html;
+                    body = dSearchBar + html;
+                    /* [P1-5] 档案检索：只在这份档案里找字，**不跨账**（跨账是 P2-1 的事）。
+                     *   三条口径：
+                     *     (1) 命中按「类型 -> 条目 -> 列」的原序输出，不排序、不加权（排序会假装自己懂相关性）；
+                     *     (2) 零命中与「档案空」不同形 —— 零命中说的是「这词没出现」，不是「没有档案」；
+                     *     (3) 空查询不输出命中块 —— 否则「没搜」会被读成「全部命中」。
+                     *   只读：本块不改 state、不写配置。 */
+                    if (Q5) {
+                        const ql = Q5.toLowerCase();
+                        const hits = [];
+                        for (let i5 = 0; i5 < D_KINDS.length; i5++) {
+                            const k5 = D_KINDS[i5];
+                            const b5 = (dState.rows[k5] && typeof dState.rows[k5] === 'object') ? dState.rows[k5] : {};
+                            const ids5 = Object.keys(b5);
+                            const cols5 = (window.LonShaDossierSchema && typeof window.LonShaDossierSchema.columns === 'function')
+                                ? window.LonShaDossierSchema.columns(k5) : [];
+                            for (let a5 = 0; a5 < ids5.length; a5++) {
+                                const id5 = ids5[a5];
+                                const row5 = b5[id5] || {};
+                                const f5 = (row5.fields && typeof row5.fields === 'object') ? row5.fields : {};
+                                if (String(id5).toLowerCase().indexOf(ql) >= 0) {
+                                    hits.push({ kind: k5, id: id5, col: '（条目名）', val: String(id5) });
+                                }
+                                for (let b5i = 0; b5i < cols5.length; b5i++) {
+                                    const ck5 = cols5[b5i].key;
+                                    const cv5 = f5[ck5];
+                                    if (cv5 === undefined || cv5 === null) continue;
+                                    if (String(cv5).toLowerCase().indexOf(ql) >= 0) {
+                                        hits.push({ kind: k5, id: id5, col: String(cols5[b5i].label || ck5), val: String(cv5) });
+                                    }
+                                }
+                                /* 列定义之外的字段也要搜得到：抽取器写进来的键可能比 schema 多，
+                                 *   只搜 schema 会让「明明写进去了却搜不到」。 */
+                                const ek5 = Object.keys(f5);
+                                for (let c5 = 0; c5 < ek5.length; c5++) {
+                                    let declared = false;
+                                    for (let d5 = 0; d5 < cols5.length; d5++) { if (cols5[d5].key === ek5[c5]) { declared = true; break; } }
+                                    if (declared) continue;
+                                    const ev5 = f5[ek5[c5]];
+                                    if (ev5 === undefined || ev5 === null || ev5 === '') continue;
+                                    if (String(ev5).toLowerCase().indexOf(ql) >= 0) {
+                                        hits.push({ kind: k5, id: id5, col: ek5[c5], val: String(ev5) });
+                                    }
+                                }
+                            }
+                        }
+                        body += '<details class="ls-group" data-dossier-hits="' + escAttr(String(hits.length))
+                            + '" data-dossier-q="' + escAttr(Q5) + '"><summary>检索「' + esc(Q5) + '」：命中 '
+                            + esc(String(hits.length)) + ' 处</summary>';
+                        if (!hits.length) {
+                            body += '<div class="ls-hint">0 命中 —— 档案里没有出现这个词（不是「档案是空的」；档案本体在上面那一栏）。</div>';
+                        } else {
+                            const HIT_SHOW = 40;
+                            for (let h5 = 0; h5 < hits.length && h5 < HIT_SHOW; h5++) {
+                                body += '<div class="ls-item"><div class="ls-item-meta">'
+                                    + esc(D_LABEL[hits[h5].kind] || String(hits[h5].kind)) + ' · ' + esc(hits[h5].id)
+                                    + ' · ' + esc(hits[h5].col) + '</div><div class="ls-item-text">'
+                                    + esc(hits[h5].val) + '</div></div>';
+                            }
+                            if (hits.length > HIT_SHOW) {
+                                body += '<div class="ls-hint">另有 ' + esc(String(hits.length - HIT_SHOW))
+                                    + ' 处没显示（只列前 ' + esc(String(HIT_SHOW)) + ' 处）。</div>';
+                            }
+                        }
+                        body += '</details>';
+                    }
+
                 }
             }
                     /* [P1-4] 档案变更史：抽取器**怎么改过**这份档案（不是剧情史）。
@@ -2756,6 +2832,36 @@
                     });
                 });
             });
+
+            /* [P1-5] 档案检索框：输入即走 showBrowser 重建。
+             *   为什么不就地改 DOM：本仓反复记过「面板显示的」与「内核存的」各说一套的事故；
+             *   重建让两份读数走同一条路径。
+             *   重建后归还焦点与光标（否则每敲一个字就要重新点输入框 —— 等于不可用）。 */
+            {
+                const dq = ov.querySelector('#ls-dossier-q');
+                if (dq) {
+                    let _dqT = null;
+                    dq.addEventListener('input', () => {
+                        const v = String(dq.value || '');
+                        if (_dqT) clearTimeout(_dqT);
+                        _dqT = setTimeout(() => {
+                            LS_DOSSIER_Q = v;
+                            try {
+                                ov.remove();
+                                plugin.showBrowser('dossier');
+                                setTimeout(() => {
+                                    const ni = document.querySelector('#ls-dossier-q');
+                                    if (!ni) return;
+                                    try {
+                                        ni.focus();
+                                        ni.setSelectionRange(ni.value.length, ni.value.length);
+                                    } catch (_fe) { /* 焦点归还失败不影响检索本身 */ }
+                                }, 0);
+                            } catch (e) { reportUiError(e, 'dossier-search'); }
+                        }, 200);
+                    });
+                }
+            }
 
             /* [v3.433.0 · L13-X2] whatif 交互绑定：选锚点 -> 只读推演 -> 受影响条目可点开核对。
              *   绑定块与视图渲染分离（与 xseries 同口径：先渲染再绑定，改一半必炸）。 */
