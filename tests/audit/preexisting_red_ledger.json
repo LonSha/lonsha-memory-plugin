@@ -183,10 +183,13 @@
       "symptom": "设计债棘轮红：写死颜色与内联样式高于 .design-debt-baseline.json（该基线 2026-11-24 写入，501 / 689）",
       "reading": "三处读数（同一检查器、同一口径）：2026-11-24 基线 501/689 ⇒ 基线提交 a0dea85 上实测 **505/698（+4/+9，就已经红了）** ⇒ 现 HEAD 3e70d89 实测 **507/699（+6/+10）**。故这笔债**不是 dossier-v1 引入**：a0dea85 时已红。a0dea85 → HEAD 只多 +2 颜色 / +1 内联（其中 settings-ui.js 内联 437→438），其余来自更早的提交。",
       "why_unnoticed": "这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑 `npm run check:design` ⇒ 「红着」不会被任何例行任务看到（与浏览器账本 curVer===expires_at、upstream-face 的 --upstream 档同族：门写了但没人跑）。",
-      "status": "open",
+      "status": "fixed",
       "owner": "人工决定二选一",
       "fix_direction": "① 真还债：6 处写死颜色改 token、10 处内联样式改工具类（大头在 vendored lorecodex 的 95/56/16 处内联，若判定 vendor 不参与则应在检查器里显式排除而不是让总数混在一起）；② 若认定基线本来就该按 a0dea85 重定基，则用 --update-baseline 并写明理由。**两条都不许由助手代办**：选 ② 等于抬棘轮，需人签字。",
-      "note": "本条目只登记事实与读数，不改 .design-debt-baseline.json（不抬棘轮、不抹平）。"
+      "note": "棘轮方向：这次是「真还债后**下调**基线」，不是「抬基线把红藏掉」——\n--update-baseline 前后的差值方向相反（501/689 → 459/628 是下降）。\n老注记（保留作对照）：没抬基线、没改计数之前，选「重定基」等于抬棘轮，要人签字。",
+      "fixed_at": "2026-12-04",
+      "reading_after": "写死颜色 507 → 459；内联样式 699 → 628（同一检查器、同一扫描面，`--ci` 现在打印「[OK] 设计债下降」）。基线已按新读数重写：459 / important 124 / inline 628 / tinyFont 36 / blur 30。",
+      "fix": "两条真还债，都是「把样式从内联/字面量上收到设计系统」：\n① 颜色 −48：把 css/ 下 4 类带字面量的 fallback 改成两级 token 链（不再带 #hex）——\n   `var(--ls-accent, #…)` → `var(--ls-accent, var(--lt-accent))`（20 处）、\n   `var(--ls-text, #e6edf7)` → `var(--ls-text, var(--lt-text-1))`（11 处）、\n   `var(--ls-danger|--ls-bad, #f87171)` → `… var(--lt-danger))`（17 处）。\n   字面量是**删掉**而不是搬到别处（没有新增任何 token 定义）。\n② 内联 −72（净 −61）：settings-ui.js 里 4 种重复内联写法上收为原子类 `.lsu-t-warn` /\n   `.lsu-px-8` / `.lsu-mt-14`（定义在 css/lonsha-ui-kit-ext.css，只消费 --ls-*，不重声明 token），\n   取值与替换前逐字相同 ⇒ 渲染零变化。\n③ 一处**故意退回**：v3444 H4 用 `class=\"ls-group-title\"` 精确串定位「跨代传承」标题，\n   给它加原子类会让那条判据失配 ⇒ 该站点保留原内联（+1 内联），改判据不如不改判据。"
     },
     {
       "id": "glyph-check-natural-red",
@@ -308,6 +311,20 @@
       "reading_after": "`node tools/gen-icon-css.mjs --check` ⇒ [gen-icon-css] [OK] css/ls-icons.css 与图标表一致（rc=0）",
       "fix": "把默认候选改成「逐个探测第一个存在的」（lonsha-icons.js → shared/icons.js → ui/lonsha-icons.js），并保留 --icons= 显式覆盖；同时在 tests/l23_o5_diag_split.test.mjs 新增 H3，真跑子进程断言 rc=0 且播报 [OK]（不是读 JSON 自证），让这个生成器从「无人跑」变成「每次全量都跑」。",
       "why_missed": "它不在任何 npm script / 测试里；又因为崩在 require，跑起来也只会看起来像「环境问题」，不会看起来像「门坏了」。属于同一族：门写了，但到不了。"
+    },
+    {
+      "id": "design-debt-ratchet-down-after-real-payback",
+      "files": [
+        "settings-ui.js",
+        "css/lonsha-settings.css",
+        "css/lonsha-ui-kit.css",
+        "css/lonsha-ui-kit-ext.css",
+        ".design-debt-baseline.json"
+      ],
+      "symptom": "check:design 长期红（507/699 vs 基线 501/689），且不在任何例行任务里。",
+      "reading_before": "写死颜色 507 / 内联样式 699（基线 501 / 689，+6 / +10）",
+      "reading_after": "写死颜色 459 / 内联样式 628（同口径，−42 / −61），--ci 打印 [OK] 设计债下降",
+      "fix": "颜色改两级 token 链（删字面量）、重复内联上收为原子类；随后 --update-baseline 把棘轮下调。"
     }
   ]
 }

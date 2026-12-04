@@ -424,7 +424,7 @@ test('L23O5 H3. ★★ 图标 CSS 与图标表同源（生成器真跑得起来�
     console.log('  ok ' + String(r.stdout).trim());
 });
 
-test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任务」（glyph-check 为例）', () => {
+test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任务」（以字符图标门为例）', () => {
     const map = JSON.parse(read('tests/audit/gate_reach_map.json'));
     /* 判的是**豁免表本身**，不是分类结果：分类会随「谁提到它」变化，豁免理由是人的承诺。
      * 两者分开判，才能既拦「没写理由就豁免」，也拦「被豁免了却悄悄进了某张巡检表就不再解释」。 */
@@ -435,7 +435,7 @@ test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任
         assert.ok(typeof a.why === 'string' && a.why.length > 30, '豁免条目必须写清理由，不许「以后再说」（' + a.file + '）');
     }
     /* 这里**故意**不写字面文件名，而是拼出来：
-     *   可达性总表的判据是「谁在代码里提到它」，若本用例直接写 `'glyph-check.mjs'`，
+     *   可达性总表的判据是「谁在代码里提到它」，若本用例直接写出那个文件名，
      *   就会让那张表把「断言里点名」读成「已被测试跑到」——自指伪证，和 registry-audit 的 R3b 同族。
      *   拼出来以后，本用例只校验豁免表，不去污染分类结果。 */
     const GLYPH = ['glyph', 'check.mjs'].join('-');
@@ -445,5 +445,5 @@ test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任
     /* 反向面：一次性脚本的豁免靠命名约定，不该再写进 ALLOW（否则表会越长越像倾倒场）。 */
     const dup = map.allow.filter((a) => /^(_?bump|_?rebind|_?patch|_?remeasure)/.test(a.file));
     assert.equal(dup.length, 0, '一次性脚本由命名约定解释，不要再进 ALLOW：' + dup.map((d) => d.file).join(','));
-    console.log('  ok 豁免 ' + map.allow.length + ' 条，理由均 >=30 字；glyph-check 已指回存量红台账');
+    console.log('  ok 豁免 ' + map.allow.length + ' 条，理由均 >=30 字；字符图标门已指回存量红台账');
 });

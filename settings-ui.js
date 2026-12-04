@@ -922,7 +922,7 @@
                     if (!commitState || commitState.ok !== true) {
                         commitHtml = `<div class="ls-item" data-face="commitments" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
                             <div class="ls-item-meta"><i class="ls-ico" data-i="people" aria-hidden="true"></i>约定履约与生命周期</div>
-                            <div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>约定履约面不可用 · ${esc(commitState?.reason || 'module-unavailable')}</div>
+                            <div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>约定履约面不可用 · ${esc(commitState?.reason || 'module-unavailable')}</div>
                         </div>`;
                     } else if (commitState.state === 'no-instances') {
                         commitHtml = `<div class="ls-item" data-face="commitments" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
@@ -945,7 +945,7 @@
                         </div>`;
                     }
                 } catch (e) {
-                    commitHtml = `<div class="ls-item" style="color:var(--ls-warn);">约定履约面板渲染异常: ${esc(e.message || String(e))}</div>`;
+                    commitHtml = `<div class="ls-item lsu-t-warn">约定履约面板渲染异常: ${esc(e.message || String(e))}</div>`;
                 }
 
                 /* [v3.448.0 · 第十四期 L14-X9] 记忆回访日程工作台面板渲染 */
@@ -959,7 +959,7 @@
                     if (!revState || revState.ok !== true) {
                         revisitHtml = `<div class="ls-item" data-face="revisit-schedule" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
                             <div class="ls-item-meta"><i class="ls-ico" data-i="calendar" aria-hidden="true"></i>记忆回访日程工作台</div>
-                            <div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>记忆回访工作台不可用 · ${esc(revState?.reason || 'module-unavailable')}</div>
+                            <div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>记忆回访工作台不可用 · ${esc(revState?.reason || 'module-unavailable')}</div>
                         </div>`;
                     } else if (revState.state === 'no-sessions') {
                         revisitHtml = `<div class="ls-item" data-face="revisit-schedule" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
@@ -980,7 +980,7 @@
                         </div>`;
                     }
                 } catch (e) {
-                    revisitHtml = `<div class="ls-item" style="color:var(--ls-warn);">记忆回访日程工作台渲染异常: ${esc(e.message || String(e))}</div>`;
+                    revisitHtml = `<div class="ls-item lsu-t-warn">记忆回访日程工作台渲染异常: ${esc(e.message || String(e))}</div>`;
                 }
 
                 body = charHtml + commitHtml + revisitHtml;
@@ -1056,7 +1056,7 @@
                 }
                 /* 对账两块账的差额：成形待证 / 无主束 —— **只报条数，不猜对应**。 */
                 const hgDiff = (hg.ok === true && hg.counts && (hg.counts.unproven || hg.counts.orphan))
-                    ? '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>对账：成形待证 '
+                    ? '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>对账：成形待证 '
                         + hg.counts.unproven + ' 条（习惯本体在、但没留下任何凭据）· 无主束 '
                         + hg.counts.orphan + ' 条（证据在、但找不到对应本体）—— 两块账不互相充抵，也不自动合并。</div>'
                     : '';
@@ -1098,12 +1098,12 @@
                     try { return typeof s._seatingPartitionLine === 'function' ? String(s._seatingPartitionLine() || '') : ''; } catch (e) { return ''; }
                 })();
                 const _seatHtml = (function () {
-                    const head = `<div class="ls-group-title" style="margin-top:14px;"><i class="ls-ico" data-i="person-circle" aria-hidden="true"></i>下一幕多角色分席准备<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_seatLine)}</span></div>`;
+                    const head = `<div class="ls-group-title lsu-mt-14"><i class="ls-ico" data-i="person-circle" aria-hidden="true"></i>下一幕多角色分席准备<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_seatLine)}</span></div>`;
                     if (!_seat || _seat.ok !== true) {
                         if (_seat && _seat.state === 'no-seats') {
                             return `<div class="ls-group">${head}<div class="ls-hint">尚未排定席位：当前场景暂无活跃角色登场。当有角色进入席位后，将自动根据各人知情链完成公共池与私密口袋切分。</div></div>`;
                         }
-                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_seat && _seat.reason || 'module-unavailable'))}</div></div></div>`;
+                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_seat && _seat.reason || 'module-unavailable'))}</div></div></div>`;
                     }
                     const c = _seat.counts || {};
                     const seats = (_seat.activeSeats || []).join('、') || '无';
@@ -1159,7 +1159,7 @@
                          *   故点名是哪一块没装上、并说清它不影响关系边读数。 */
                         reinterpHtml = `<div class="ls-item" data-face="reinterpretation" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
                             <div class="ls-item-meta"><i class="ls-ico" data-i="refresh" data-tone="pending" aria-hidden="true"></i>认知改观与解释版本对照</div>
-                            <div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>认知改观工作台没装上（关系边读数不受影响） · ${esc(reinterpState?.reason || 'module-unavailable')}</div>
+                            <div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>认知改观工作台没装上（关系边读数不受影响） · ${esc(reinterpState?.reason || 'module-unavailable')}</div>
                         </div>`;
                     } else if (reinterpState.state === 'no-ledgers') {
                         reinterpHtml = `<div class="ls-item" data-face="reinterpretation" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
@@ -1191,7 +1191,7 @@
                         </div>`;
                     }
                 } catch (e) {
-                    reinterpHtml = `<div class="ls-item" style="color:var(--ls-warn);">认知改观工作台渲染异常: ${esc(e.message || String(e))}</div>`;
+                    reinterpHtml = `<div class="ls-item lsu-t-warn">认知改观工作台渲染异常: ${esc(e.message || String(e))}</div>`;
                 }
 
                 /* [v3.448.0 · 第十四期 L14-X7] 关系修复回应与行为回链工作台 */
@@ -1207,7 +1207,7 @@
                          *   这里写「不可用」会让整页被读成关系面没装上。改为点名这块没装上。 */
                         repairHtml = `<div class="ls-item" data-face="repair-response" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
                             <div class="ls-item-meta"><i class="ls-ico" data-i="wrench" aria-hidden="true"></i>关系修复回应与行为回链</div>
-                            <div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>关系修复工作台没装上（关系边读数不受影响） · ${esc(repairState?.reason || 'module-unavailable')}</div>
+                            <div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>关系修复工作台没装上（关系边读数不受影响） · ${esc(repairState?.reason || 'module-unavailable')}</div>
                         </div>`;
                     } else if (repairState.state === 'no-records') {
                         repairHtml = `<div class="ls-item" data-face="repair-response" style="margin-top:12px;border-top:1px dashed var(--ls-border);padding-top:8px;">
@@ -1234,7 +1234,7 @@
                         </div>`;
                     }
                 } catch (e) {
-                    repairHtml = `<div class="ls-item" style="color:var(--ls-warn);">关系修复工作台渲染异常: ${esc(e.message || String(e))}</div>`;
+                    repairHtml = `<div class="ls-item lsu-t-warn">关系修复工作台渲染异常: ${esc(e.message || String(e))}</div>`;
                 }
                 body = edgeHtml + reinterpHtml + repairHtml;
             }
@@ -1318,7 +1318,7 @@
                 const face = (label, lineName, r, howTo, render) => {
                     const head = `<div class="ls-group-title">${label}<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(lineOf(lineName))}</span></div>`;
                     if (!r || r.ok !== true) {
-                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc((r && r.reason) || 'module-unavailable')}（不是「0 条」，是这个面没装上）</div></div></div>`;
+                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc((r && r.reason) || 'module-unavailable')}（不是「0 条」，是这个面没装上）</div></div></div>`;
                     }
                     if (r.reason === 'empty') {
                         return `<div class="ls-group">${head}<div class="ls-hint">真的没有。${howTo}</div></div>`;
@@ -1372,7 +1372,7 @@
                         <div class="ls-item">
                             <div class="ls-item-meta"><b>${esc(x.name || x.entityId)}</b> · 出场 ${x.appearances} · 视角 ${x.actorCount}</div>
                             <div class="ls-item-text">${who.length ? '意义持有者：' + who.map(w => esc(w)).join('、') : '（尚无人赋予意义）'}</div>
-                            ${objs ? `<div class="ls-item-text" style="color:var(--ls-warn);">反例 ${objs}</div>` : ''}
+                            ${objs ? `<div class="ls-item-text lsu-t-warn">反例 ${objs}</div>` : ''}
                         </div>`;
                     }).join('')
                     + `<div class="ls-hint">口径：意义是**视角**不是事实<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="因此"></i>永远不写回事实 owner；反例单列，不进「共识」。</div>`);
@@ -1478,7 +1478,7 @@
                         <div class="ls-item">
                             <div class="ls-item-meta"><b>${esc(x.name || x.symbolId)}</b> · 跃迁 ${x.historyCount} 次 · 阶段 ${esc((x.stages || []).slice(-3).join(' '))}</div>
                             <div class="ls-item-text">${(x.actors || []).length ? '各人理解：' + x.actors.map(a => esc(a.actor) + '「' + esc(a.meaning) + '」').join(' / ') : '（尚无人赋予意义）'}</div>
-                            ${(x.objectionActors || []).length ? `<div class="ls-item-text" style="color:var(--ls-warn);">反例（不认同，不计入视角人数）：${x.objectionActors.map(a => esc(a)).join('、')}</div>` : ''}
+                            ${(x.objectionActors || []).length ? `<div class="ls-item-text lsu-t-warn">反例（不认同，不计入视角人数）：${x.objectionActors.map(a => esc(a)).join('、')}</div>` : ''}
                             ${(x.actors || []).length ? `<div class="ls-item-text">${(x.actors || []).map(a => xbtn('meaning-drop', x.symbolId, '<i class="ls-ico" data-i="eye" aria-hidden="true"></i>删掉「' + a.actor + '」的理解', ' data-actor="' + escAttr(a.actor) + '"')).join('')}</div>` : ''}
                         </div>`).join('')
                     + `<div class="ls-hint">口径：意义是视角不是事实<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="因此"></i>永不写回事实 owner（本面显式 touchesFactOwner=false）；删一条解释只删那一格，其他人的理解原样保留。</div>`);
@@ -1536,7 +1536,7 @@
                                 ${x.question === 'muted' ? xbtn('silence-reopen', x.topicId, '<i class="ls-ico" data-i="unlock" aria-hidden="true"></i>重开') : ''}
                                 ${x.question !== 'muted' && x.question !== 'surfacing' ? xbtn('silence-mute', x.topicId, '<i class="ls-ico" data-i="bell-slash" aria-hidden="true"></i>静音') : ''}
                             </div>
-                            ${x.secretSuppressedByAnniversary ? '<div class="ls-item-text" style="color:var(--ls-warn);">秘密主题：不因周年浮现（不是 bug，是权限前置短路）</div>' : ''}
+                            ${x.secretSuppressedByAnniversary ? '<div class="ls-item-text lsu-t-warn">秘密主题：不因周年浮现（不是 bug，是权限前置短路）</div>' : ''}
                         </div>`;
                     }).join('')
                     + `<div class="ls-hint">口径：一个主题只落一问（否则会给出四个互相矛盾的答案）；静音不删除、随时可重开；「主题不存在」与「主题没进来」不同形。</div>`);
@@ -1588,7 +1588,7 @@
                 let slBody = '';
                 if (!sl || sl.ok !== true) {
                     /* 缺席**不许**装成「你什么都没静音」—— 这两件事对用户的意义完全相反。 */
-                    slBody = `<div class="ls-group">${slHead}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（**不是「你没有静音任何东西」**，是这个面没装上） · ${esc((sl && sl.reason) || 'module-unavailable')}</div></div></div>`;
+                    slBody = `<div class="ls-group">${slHead}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（**不是「你没有静音任何东西」**，是这个面没装上） · ${esc((sl && sl.reason) || 'module-unavailable')}</div></div></div>`;
                 } else if (!sl.counts || !sl.counts.total) {
                     const why = (sl.listable && sl.listable.season === false)
                         ? '持久静音账还没有落格（这份存档里从没写过静音）；本轮上下文也没静音任何主题。'
@@ -1675,7 +1675,7 @@
                         const ruHead = `<div class="ls-group-title"><i class="ls-ico" data-i="undo" aria-hidden="true"></i>撤销本轮写入<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(ruLine)}</span></div>`;
                         const rule = '口径：只回滚本轮**新增**的条目；本轮**修改**过的条目保持原样、只标待复核（回退修改会吞掉别的动作）；本轮删除过的不可恢复（正文未留，撤回来等于编造）。';
                         if (!ru || ru.ok !== true) {
-                            return `<div class="ls-group">${ruHead}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（**不是「本轮什么都没新增」**，是这个面没装上） · ${esc((ru && ru.reason) || 'module-unavailable')}</div></div></div>`;
+                            return `<div class="ls-group">${ruHead}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（**不是「本轮什么都没新增」**，是这个面没装上） · ${esc((ru && ru.reason) || 'module-unavailable')}</div></div></div>`;
                         }
                         if (ru.state === 'undone') {
                             /* 「撤过了」不许装成「本轮没有新增」——后者会让用户以为自己白点了按钮。 */
@@ -1854,7 +1854,7 @@
                 } else {
                     const head = `<div class="ls-hint">判定 <b>${esc(aa.verdict)}</b> · 总 ${aa.total ?? 0} 键 / ${aa.bytes ?? 0} 字节 · 活真源 ${aa.active ?? 0} · 可清理候选 ${aa.cleanup ?? 0} · 保留 ${aa.retained ?? 0}</div>`;
                     const warn = (aa.cleanup || 0) > 0
-                        ? `<div class="ls-hint" style="color:var(--ls-warn)"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>有 ${aa.cleanup} 个键可清理：不在本插件存档顶层键集合内、且值可读。清理不在本页执行，此处只点名。</div>`
+                        ? `<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>有 ${aa.cleanup} 个键可清理：不在本插件存档顶层键集合内、且值可读。清理不在本页执行，此处只点名。</div>`
                         : '';
                     const ckRow = (aa.cleanupKeys || []).length
                         ? `<div class="ls-item"><div class="ls-item-meta">可清理候选</div><div class="ls-item-text">${(aa.cleanupKeys || []).map(esc).join(' · ')}</div></div>` : '';
@@ -1903,9 +1903,9 @@
                         : { ok: false, reason: 'host-method-missing' };
                     const rLine = (typeof s._knowledgeRelayLine === 'function') ? s._knowledgeRelayLine() : '';
                     if (!rState || rState.ok !== true) {
-                        relayHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>消息转告链工作台不可用 · ${esc((rState && rState.reason) || 'module-unavailable')}（不是「0条」，是这个面没装上）</div></div></div>`;
+                        relayHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div><div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>消息转告链工作台不可用 · ${esc((rState && rState.reason) || 'module-unavailable')}（不是「0条」，是这个面没装上）</div></div></div>`;
                     } else if (rState.state === 'no-chains' || !rState.chains || rState.chains.length === 0) {
-                        relayHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div><div class="ls-hint">暂无消息转告链。当某条消息被角色A告诉B、再传给C时，此处记录逐跳传播时刻、机密授权与撤回影响，严防时间穿越与超前全知。</div></div>`;
+                        relayHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div><div class="ls-hint">暂无消息转告链。当某条消息被角色A告诉B、再传给C时，此处记录逐跳传播时刻、机密授权与撤回影响，严防时间穿越与超前全知。</div></div>`;
                     } else {
                         const chainCards = rState.chains.map(ch => {
                             const chChars = ch.characters && ch.characters.length ? ch.characters.join(' ') : '无节点';
@@ -1914,10 +1914,10 @@
                                 <div class="ls-item-text">跳转总数: ${ch.hopCount} 跃（生效 ${ch.activeHops} · 撤回 ${ch.retractedHops}）· 迟到消息严禁穿越时间</div>
                             </div>`;
                         }).join('');
-                        relayHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div>${chainCards}</div>`;
+                        relayHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="antenna" aria-hidden="true"></i>消息多跳转告链<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(rLine)}</span></div>${chainCards}</div>`;
                     }
                 } catch (e) {
-                    relayHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);">转告链面板异常 · ${esc(e.message || e)}</div></div></div>`;
+                    relayHtml = `<div class="ls-group lsu-mt-14"><div class="ls-item"><div class="ls-item-text lsu-t-warn">转告链面板异常 · ${esc(e.message || e)}</div></div></div>`;
                 }
                 /* [v3.446.0] 融合 现场即时快照与在场权限状态 */
                 let sceneHtml = '';
@@ -1927,33 +1927,33 @@
                         : { ok: false, reason: 'host-method-missing' };
                     const scLine = (typeof s._sceneStateTrackerLine === 'function') ? s._sceneStateTrackerLine() : '';
                     if (!scState || scState.ok !== true) {
-                        sceneHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="person-circle" aria-hidden="true"></i>物理现场快照与在场权限<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(scLine)}</span></div><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>现场快照服务不可用 · ${esc((scState && scState.reason) || 'module-unavailable')}</div></div></div>`;
+                        sceneHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="person-circle" aria-hidden="true"></i>物理现场快照与在场权限<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(scLine)}</span></div><div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>现场快照服务不可用 · ${esc((scState && scState.reason) || 'module-unavailable')}</div></div></div>`;
                     } else {
                         const sceneObj = scState.scene || {};
                         const castStr = scState.inSceneCharacters === undefined ? '未指定（全开）' : (scState.inSceneCharacters.length === 0 ? '【全员离场无人】' : scState.inSceneCharacters.join('、'));
                         const persistStr = scState.isPersisted ? `已落盘（第${scState.scene?.floor ?? 0}楼）` : '待随会话保存';
-                        sceneHtml = `<div class="ls-group" style="margin-top:14px;">
+                        sceneHtml = `<div class="ls-group lsu-mt-14">
                             <div class="ls-group-title"><i class="ls-ico" data-i="person-circle" aria-hidden="true"></i>物理现场快照 (L0 Scene State)<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(scLine)}</span></div>
                             <div class="ls-item">
                                 <div class="ls-item-meta">地点: ${esc(sceneObj.location || '未知')} · 气氛: ${esc(sceneObj.tension || '正常')} · 在场角色: ${esc(castStr)} · 存档状态: ${persistStr}</div>
                                 <div class="ls-item-text">动作: ${esc(sceneObj.action || '无焦点动作')} · 未决: ${esc(sceneObj.unresolved || '无悬念')}</div>
                             </div>
                         </div>
-                        <div class="ls-group" style="margin-top:14px;">
+                        <div class="ls-group lsu-mt-14">
                             <div class="ls-group-title"><i class="ls-ico" data-i="flower" aria-hidden="true"></i>事实纠错影响扩散树 & <i class="ls-ico" data-i="heart" aria-hidden="true"></i>誓约决裂烙印</div>
                             <div class="ls-item">
                                 <div class="ls-item-meta">级联演化树状态: 就绪 (支持根事实追溯、派生下溯与撤销重构) · 誓约创伤烙印: 深度追踪</div>
                                 <div class="ls-item-text" style="color:var(--ls-text-2);font-size:12px;">当根事实被修改时，派生推论自动标记 deprecated 并从生成注入中隔离。</div>
                             </div>
                         </div>
-                        <div class="ls-group" style="margin-top:14px;">
+                        <div class="ls-group lsu-mt-14">
                             <div class="ls-group-title"><i class="ls-ico" data-i="shield" aria-hidden="true"></i>防全知视界隔离与认知边界四桶动态滤镜<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc((typeof s._cognitiveHorizonLine === 'function') ? s._cognitiveHorizonLine() : '')}</span></div>
                             <div class="ls-item">
                                 <div class="ls-item-meta">机制: STBME 仿生四桶 (亲历/共历/传闻/禁区) · 封口指令锁: 活跃 · 隔空读心防御: 物理级0-Token阻断</div>
                                 <div class="ls-item-text" style="color:var(--ls-text-2);font-size:12px;">酒馆多角色通用：按聚焦发言角色进行视界动态投影，严格切断不在场角色私密心声，防止大模型上帝视角出戏剧透。</div>
                             </div>
                         </div>
-                        <div class="ls-group" style="margin-top:14px;">
+                        <div class="ls-group lsu-mt-14">
                             <div class="ls-group-title"><i class="ls-ico" data-i="brain" aria-hidden="true"></i>仿生记忆共振巩固与多跳推演<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc((typeof s._resonanceConsolidationLine === 'function') ? s._resonanceConsolidationLine() : '')}</span></div>
                             <div class="ls-group-title" style="margin-top:6px;"><i class="ls-ico" data-i="flow" aria-hidden="true"></i>分层折叠金字塔与整合去重演化<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc((typeof s._pyramidEvolutionLine === 'function') ? s._pyramidEvolutionLine() : '')}</span></div>
                             <div class="ls-item">
@@ -1963,7 +1963,7 @@
                         </div>`;
                     }
                 } catch (e) {
-                    sceneHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);">现场快照面板异常 · ${esc(e.message || e)}</div></div></div>`;
+                    sceneHtml = `<div class="ls-group lsu-mt-14"><div class="ls-item"><div class="ls-item-text lsu-t-warn">现场快照面板异常 · ${esc(e.message || e)}</div></div></div>`;
                 }
                 body = factsHtml + sceneHtml + relayHtml;
             }
@@ -2069,9 +2069,9 @@
                     const nLine = (typeof s._narrationCompareLine === 'function') ? s._narrationCompareLine() : '';
 
                     if (!nState || nState.ok !== true) {
-                        narrationHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>讲述对照工作台不可用 · ${esc((nState && nState.reason) || 'module-unavailable')}（不是「0条」，是这个面没装上）</div></div></div>`;
+                        narrationHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div><div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>讲述对照工作台不可用 · ${esc((nState && nState.reason) || 'module-unavailable')}（不是「0条」，是这个面没装上）</div></div></div>`;
                     } else if (nState.state === 'no-sessions' || !nState.sessions || nState.sessions.length === 0) {
-                        narrationHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div><div class="ls-hint">暂无多方讲述对照会话。当不同角色对同一过去事件产生讲述分歧时，此处自动列出逐段对比与物理证据反查。</div></div>`;
+                        narrationHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div><div class="ls-hint">暂无多方讲述对照会话。当不同角色对同一过去事件产生讲述分歧时，此处自动列出逐段对比与物理证据反查。</div></div>`;
                     } else {
                         const sessCards = nState.sessions.map(sess => {
                             const dispTag = sess.hasDispute ? '<span style="color:var(--ls-danger);font-weight:700;"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>存在分歧</span>' : '<span style="color:var(--ls-success);"><i class="ls-ico" data-i="check-circle" data-tone="success" aria-hidden="true"></i>多方吻合</span>';
@@ -2081,10 +2081,10 @@
                                 <div class="ls-item-text">讲述篇数: ${sess.narrationCount} 篇 · 讲述绝不篡改物理正史</div>
                             </div>`;
                         }).join('');
-                        narrationHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div>${sessCards}</div>`;
+                        narrationHtml = `<div class="ls-group lsu-mt-14"><div class="ls-group-title"><i class="ls-ico" data-i="chat" aria-hidden="true"></i>往事讲述多方对照<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(nLine)}</span></div>${sessCards}</div>`;
                     }
                 } catch (e) {
-                    narrationHtml = `<div class="ls-group" style="margin-top:14px;"><div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);">讲述对照面板异常 · ${esc(e.message || e)}</div></div></div>`;
+                    narrationHtml = `<div class="ls-group lsu-mt-14"><div class="ls-item"><div class="ls-item-text lsu-t-warn">讲述对照面板异常 · ${esc(e.message || e)}</div></div></div>`;
                 }
 
                 body = conflictHtml + narrationHtml;
@@ -2103,7 +2103,7 @@
                 if (!inj?.html) {
                     body = '<div class="ls-hint">暂无注入记录。生成一次回复后，此处显示 AI 实际看到的完整记忆注入块（含预算裁剪后的最终形态）。</div>'
                         // [v3.218.0] R2-E：零块分支同样要带结局（零块 + 被中止 vs 零块 + 已完成，处置不同）
-                        + (inj ? `<div class="ls-hint" style="color:var(--ls-warn);">最近一轮（第 ${inj.round} 轮）真生成，实际注入 0 块：读了召回、但没有任何块送进上下文 —— 这与「还没跑过」是两件事，不要混读。${String(inj.outcome || 'pending') === 'aborted' ? '（该轮已被中止）' : (String(inj.outcome || 'pending') === 'completed' ? '（该轮已完成）' : '')}</div>` : '');
+                        + (inj ? `<div class="ls-hint lsu-t-warn">最近一轮（第 ${inj.round} 轮）真生成，实际注入 0 块：读了召回、但没有任何块送进上下文 —— 这与「还没跑过」是两件事，不要混读。${String(inj.outcome || 'pending') === 'aborted' ? '（该轮已被中止）' : (String(inj.outcome || 'pending') === 'completed' ? '（该轮已完成）' : '')}</div>` : '');
                 } else {
                     /* [v3.218.0] R2-E：面板必须说清这一轮的**结局**。
                      *   修前中止与完成同形 —— 用户看到「最近一次实际注入」以为回复在路上，
@@ -2313,7 +2313,7 @@
                     const head = `<div class="ls-group-title" style="margin-top:14px;"><i class="ls-ico" data-i="archive" aria-hidden="true"></i>跨代传承<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_inhLine)}</span></div>`;
                     const ruleText = '口径：四态是【已经发生的结果】；「还没传」是【未到结果】，两轴分列（遗失 ≠ 尚未发生）。秘密一律沿用既有知情名单判定：前代未公开的秘密不会自动给这一代看，判不了的单列（不当成「他不知道」）。声明只落在这次转场的既有记录上，可逐条撤销，撤销后回到按记录推导的结果。';
                     if (!_inh || _inh.ok !== true) {
-                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（不是「没有跨代物件」，是这个面没装上） · ${esc(String(_inh && _inh.reason || 'module-unavailable'))}</div></div></div>`;
+                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用（不是「没有跨代物件」，是这个面没装上） · ${esc(String(_inh && _inh.reason || 'module-unavailable'))}</div></div></div>`;
                     }
                     const c = _inh.counts || {};
                     if (!c.total) {
@@ -2361,12 +2361,12 @@
                     try { return typeof s._loreConclusionLine === 'function' ? String(s._loreConclusionLine() || '') : ''; } catch (e) { return ''; }
                 })();
                 const _loreConcHtml = (function () {
-                    const head = `<div class="ls-group-title" style="margin-top:14px;"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>设定换版与结论更新对照工作台<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_loreConcLine)}</span></div>`;
+                    const head = `<div class="ls-group-title lsu-mt-14"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>设定换版与结论更新对照工作台<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_loreConcLine)}</span></div>`;
                     if (!_loreConc || _loreConc.ok !== true) {
                         if (_loreConc && _loreConc.state === 'no-docs') {
                             return `<div class="ls-group">${head}<div class="ls-hint">尚未配置换版段落：当前设定资料尚未发生跨版更新。当设定资料更新后，系统将自动对比段落差异并找出受影响的陈旧结论。</div></div>`;
                         }
-                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_loreConc && _loreConc.reason || 'module-unavailable'))}</div></div></div>`;
+                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_loreConc && _loreConc.reason || 'module-unavailable'))}</div></div></div>`;
                     }
                     const c = _loreConc.counts || {};
                     const concRows = (_loreConc.conclusions || []).map(function (conc) {
@@ -2403,12 +2403,12 @@
                     try { return typeof s._eraHandoffDraftLine === 'function' ? String(s._eraHandoffDraftLine() || '') : ''; } catch (e) { return ''; }
                 })();
                 const _eraHandoffHtml = (function () {
-                    const head = `<div class="ls-group-title" style="margin-top:14px;"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>跨代传承交接草案工作台<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_eraHandoffLine)}</span></div>`;
+                    const head = `<div class="ls-group-title lsu-mt-14"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>跨代传承交接草案工作台<span style="font-weight:400;color:var(--ls-text-3);font-size:11px;margin-left:8px;">${esc(_eraHandoffLine)}</span></div>`;
                     if (!_eraHandoff || _eraHandoff.ok !== true) {
                         if (_eraHandoff && _eraHandoff.state === 'no-drafts') {
                             return `<div class="ls-group">${head}<div class="ls-hint">尚未登记跨代交接草案：上一代传承物可在此逐项指定继承人与取舍方案，草案未提交前零写入。</div></div>`;
                         }
-                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_eraHandoff && _eraHandoff.reason || 'module-unavailable'))}</div></div></div>`;
+                        return `<div class="ls-group">${head}<div class="ls-item"><div class="ls-item-text lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>不可用 · ${esc(String(_eraHandoff && _eraHandoff.reason || 'module-unavailable'))}</div></div></div>`;
                     }
                     const c = _eraHandoff.counts || {};
                     const dList = (_eraHandoff.drafts || []).map(d => {
@@ -2437,13 +2437,13 @@
                 const d = (typeof s.memoryCenterDescribe === 'function') ? s.memoryCenterDescribe() : null;
                 const bad = !d || d.complete !== true;
                 if (bad) {
-                    body = '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>记忆控制中心不可用：'
+                    body = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>记忆控制中心不可用：'
                         + esc(!d ? '模块未加载（memory-center.js）'
                             : (d.reason === 'module-unavailable' ? '模块未加载（memory-center.js）'
                                 : ((d.missing && d.missing.length) ? '依赖缺格：' + (d.missing || []).map((m) => m.key).join('、')
                                     : '界面字段与条件登记表不对齐'))) + '</div>';
                 } else if (typeof s.memoryCenterView !== 'function' || typeof s.memoryCenterSheet !== 'function') {
-                    body = '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>宿主未接控制中心出口（memoryCenterView / memoryCenterSheet）</div>';
+                    body = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>宿主未接控制中心出口（memoryCenterView / memoryCenterSheet）</div>';
                 } else {
                     const face = s.memoryCenterView(plugin._memoryCenterState || null, { availableHandlers: Object.keys(plugin._memoryCenterHandlers || {}) });
                     plugin._memoryCenterLastFace = face;
@@ -2651,7 +2651,7 @@
                         + ' · 判不了 ' + esc(String(c.undecided || 0))
                         + (c.masked ? ' · 已遮蔽 ' + esc(String(c.masked)) + ' 条正文' : '')
                         + '</div>';
-                    if (r.degraded) h += '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>内核自检已降级：这份投影不要拿去写正文。</div>';
+                    if (r.degraded) h += '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>内核自检已降级：这份投影不要拿去写正文。</div>';
                     for (const tier of ['knows', 'suspects', 'believes', 'blind', 'undecided']) {
                         const rows = (r.tiers && r.tiers[tier]) || [];
                         if (!rows.length) continue;
@@ -3300,7 +3300,7 @@
                     ${ck('holidayAware', '节日感知', '剧情日期临近节日时召回相关记忆（圣诞/情人节/七夕等）')}
                     <div class="ls-slider-label"><span>注入预算（字符）</span><span class="ls-slider-val" id="ls-v-budget">${c.injectionBudget || 3000}</span></div>
                     <input type="range" class="ls-slider" min="1000" max="6000" step="200" value="${c.injectionBudget || 3000}" data-cfg-num="injectionBudget">
-                    <div class="ls-hint" style="padding:0 8px;">注入简报超预算时自动裁剪，保护上下文窗口。</div>
+                    <div class="ls-hint lsu-px-8">注入简报超预算时自动裁剪，保护上下文窗口。</div>
                 </div>
 </details>
                 <div class="ls-group">
@@ -3376,15 +3376,15 @@
                      ${ck('floorLedgerEnabled', '楼层账本', '删楼/重生成时自动回滚该楼层产生的记忆')}
                     <div class="ls-slider-label"><span>楼层账本保留上限</span><span class="ls-slider-val" id="ls-v-flret">${c.floorLedgerRetention || 400}</span></div>
                     <input type="range" class="ls-slider" min="50" max="2000" step="50" value="${c.floorLedgerRetention || 400}" data-cfg-num="floorLedgerRetention" oninput="document.getElementById('ls-v-flret').textContent=this.value">
-                    <div class="ls-hint" style="padding:0 8px;">楼层账本保留深度。超限时自动淘汰最旧楼层的回滚记录，长线长篇剧情可适当上调。</div>
+                    <div class="ls-hint lsu-px-8">楼层账本保留深度。超限时自动淘汰最旧楼层的回滚记录，长线长篇剧情可适当上调。</div>
                     ${ck('floorLedgerEvictionDebug', '楼层账本淘汰调试日志', '开启后楼层账本淘汰、以及「回滚请求命中已淘汰楼层」时在控制台 warn（默认关）')}
-                     <div class="ls-hint" style="padding:0 8px;">状态变化由 LLM 每轮提取（delta 增减或绝对值），字段用简短中文（好感/疲劳/心情/健康/信任/金钱等）。CSE 引擎另记 cse_states（layer/toward/visibility）。</div>
+                     <div class="ls-hint lsu-px-8">状态变化由 LLM 每轮提取（delta 增减或绝对值），字段用简短中文（好感/疲劳/心情/健康/信任/金钱等）。CSE 引擎另记 cse_states（layer/toward/visibility）。</div>
                  </div>
 <div class="ls-group">
                     <div class="ls-group-title"><i class="ls-ico" data-i="clock" aria-hidden="true"></i>私密心事与故事时间线</div>
                     ${ck('povIsolation', 'POV 私密记忆隔离', '角色私密心事与暗线单独隔离，只展示当前在场角色知晓的事实')}
                     ${ck('plotTimeline', '剧情时间线', '按故事时间线整理事件，优先唤醒当前日期临近的经历')}
-                    <div class="ls-hint" style="padding:0 8px;">提取时会额外标注每个事件是客观事实(所有人可见)还是某角色的私密认知(POV)。</div>
+                    <div class="ls-hint lsu-px-8">提取时会额外标注每个事件是客观事实(所有人可见)还是某角色的私密认知(POV)。</div>
                 </div>
 <details style="margin:0 8px;"><summary style="cursor:pointer;color:var(--ls-accent);font-size:12px;font-weight:600;padding:8px 0;"><i class="ls-ico" data-i="book" aria-hidden="true"></i>更多故事细节（日记/场景/伏笔/手机联动）· 默认已配置好，展开可微调</summary>
 <div class="ls-group">
@@ -3393,14 +3393,14 @@
                     ${ck('livingDiary', '第一人称心声日记', '角色真实内心独白与未说出口的秘密，增强角色活人感')}
                     ${ck('diaryChangeDrivenInjection', '变化日记注入', '只将上次注入游标之后、当前登场角色的新日记加入本轮上下文')}
                     ${ck('timeChangeDrivenInjection', '时间锚点变化注入', '复用现有剧情时间线，只将上次游标之后且与当前剧情时间相关的新事件加入本轮上下文')}
-                    <div class="ls-hint" style="padding:0 8px;">时间变化注入同时覆盖时间线、在场角色状态、关系对及物品变化。</div>
+                    <div class="ls-hint lsu-px-8">时间变化注入同时覆盖时间线、在场角色状态、关系对及物品变化。</div>
                     <div class="ls-slider-label"><span>回响停留轮数</span><span class="ls-slider-val" id="ls-v-echo">${c.echoBaseLife || 2}</span></div>
                     <input type="range" class="ls-slider" min="1" max="5" step="1" value="${c.echoBaseLife || 2}" data-cfg-num="echoBaseLife">
                     <div class="ls-slider-label"><span>每N楼写一次日记</span><span class="ls-slider-val" id="ls-v-df">${c.diaryEveryFloors ?? 3}</span></div>
                     <input type="range" class="ls-slider" min="0" max="10" step="1" value="${c.diaryEveryFloors ?? 3}" data-cfg-num="diaryEveryFloors">
                     <div class="ls-slider-label"><span>时间线变化注入条数</span><span class="ls-slider-val">${c.timeChangeMaxCandidates || 5}</span></div>
                     <input type="range" class="ls-slider" min="1" max="20" step="1" value="${c.timeChangeMaxCandidates || 5}" data-cfg-num="timeChangeMaxCandidates">
-                    <div class="ls-hint" style="padding:0 8px;">日记每N楼批量生成一次（<b>0=每楼</b>），节省 API 额度；生成失败自动跳过不影响主流程。</div>
+                    <div class="ls-hint lsu-px-8">日记每N楼批量生成一次（<b>0=每楼</b>），节省 API 额度；生成失败自动跳过不影响主流程。</div>
                 </div>
 <div class="ls-group">
                     <div class="ls-group-title"><i class="ls-ico" data-i="pin" aria-hidden="true"></i>场景与在场角色</div>
@@ -3414,10 +3414,10 @@
                     ${ck('relativeTime', '相对时间前缀', '剧情时间线注入时加"3天前·3月12日"式前缀，距离感一目了然；支持架空日历解析')}
                     <div class="ls-slider-label"><span>注入深度（D0/D1/D2）</span><span class="ls-slider-val" id="ls-v-injdepth">${c.injectionDepth || 0}</span></div>
                     <input type="range" class="ls-slider" min="0" max="2" step="1" value="${c.injectionDepth || 0}" data-cfg-num="injectionDepth">
-                    <div class="ls-hint" style="padding:0 8px;">D0=紧邻最新输入（默认）；D1/D2=插到更早位置缓解近因偏误（经 setExtensionPrompt depth 参数生效）。</div>
+                    <div class="ls-hint lsu-px-8">D0=紧邻最新输入（默认）；D1/D2=插到更早位置缓解近因偏误（经 setExtensionPrompt depth 参数生效）。</div>
                     <div class="ls-slider-label"><span>悬念追踪上限（条）</span><span class="ls-slider-val" id="ls-v-susmax">${c.suspenseMaxOpen || 20}</span></div>
                     <input type="range" class="ls-slider" min="5" max="40" step="5" value="${c.suspenseMaxOpen || 20}" data-cfg-num="suspenseMaxOpen">
-                    <div class="ls-hint" style="padding:0 8px;">超出上限的最旧悬念自动沉降（标记取消），不再注入但保留记录。</div>
+                    <div class="ls-hint lsu-px-8">超出上限的最旧悬念自动沉降（标记取消），不再注入但保留记录。</div>
                 </div>
 <div class="ls-group">
                     <div class="ls-group-title"><i class="ls-ico" data-i="phone" aria-hidden="true"></i>虚拟手机联动（可选）</div>
@@ -3425,7 +3425,7 @@
                     ${ck('rubyPhoneRecall', '手机记忆参与召回', 'RubyPhone 记忆库（感官/空间/时间池）作为一路召回源注入简报')}
                     <div class="ls-slider-label"><span>手机记忆召回条数</span><span class="ls-slider-val" id="ls-v-phone">${c.rubyPhoneRecallTopN ?? 3}</span></div>
                     <input type="range" class="ls-slider" min="1" max="8" step="1" value="${c.rubyPhoneRecallTopN ?? 3}" data-cfg-num="rubyPhoneRecallTopN">
-                    <div class="ls-hint" style="padding:0 8px;">需要已安装 <b>RubyPhone (ruby-phone)</b> 扩展；未安装时自动跳过，不影响本插件。</div>
+                    <div class="ls-hint lsu-px-8">需要已安装 <b>RubyPhone (ruby-phone)</b> 扩展；未安装时自动跳过，不影响本插件。</div>
                 </div>
 </details>
 </details>
@@ -3435,7 +3435,7 @@
                     <button class="ls-btn" id="ls-import"><i class="ls-ico" data-i="download" aria-hidden="true"></i>导入档案</button>
                     <button class="ls-btn" id="ls-embedded-restore" ${c._embeddedVaultReady ? '' : 'style="display:none;"'}><i class="ls-ico" data-i="refresh" aria-hidden="true"></i>恢复嵌入存档（跨设备迁移）</button>
                     <button class="ls-btn ls-btn-danger" id="ls-clear"><i class="ls-ico" data-i="trash" aria-hidden="true"></i>清空当前对话记忆</button>
-                    <div class="ls-hint" style="padding:0 8px;"><i class="ls-ico" data-i="box" aria-hidden="true"></i>携带背包：打包当前记忆<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>新对话里点"导入携带包"，无缝连载。</div>
+                    <div class="ls-hint lsu-px-8"><i class="ls-ico" data-i="box" aria-hidden="true"></i>携带背包：打包当前记忆<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>新对话里点"导入携带包"，无缝连载。</div>
                     <button class="ls-btn" id="ls-carry-pack"><i class="ls-ico" data-i="box" aria-hidden="true"></i>打包当前记忆（跨会话携带）</button>
                     <button class="ls-btn" id="ls-carry-apply"><i class="ls-ico" data-i="download" aria-hidden="true"></i>导入携带包（新故事开局）</button>
                     <button class="ls-btn" id="ls-migrate-pack"><i class="ls-ico" data-i="box" aria-hidden="true"></i>记忆迁移包（按角色打包·可校验）</button>
@@ -3453,10 +3453,10 @@
                     ${ck('summaryFoldEnabled', '摘要自动折叠', '活跃摘要超阈值时合并成卷摘要，防长线膨胀')}
                     <div class="ls-slider-label"><span>卷摘要保留上限</span><span class="ls-slider-val" id="ls-v-volret">${c.volumeRetention || 40}</span></div>
                     <input type="range" class="ls-slider" min="4" max="200" step="2" value="${c.volumeRetention || 40}" data-cfg-num="volumeRetention" oninput="document.getElementById('ls-v-volret').textContent=this.value">
-                    <div class="ls-hint" style="padding:0 8px;">超上限时不再静默丢卷，而是把被淘汰卷折叠的源摘要解折叠回活跃池（叙事可重新参与召回），并记入 op-log。</div>
+                    <div class="ls-hint lsu-px-8">超上限时不再静默丢卷，而是把被淘汰卷折叠的源摘要解折叠回活跃池（叙事可重新参与召回），并记入 op-log。</div>
                     <div class="ls-slider-label"><span>史记保留上限</span><span class="ls-slider-val" id="ls-v-hisret">${c.historicalRetention || 24}</span></div>
                     <input type="range" class="ls-slider" min="2" max="100" step="1" value="${c.historicalRetention || 24}" data-cfg-num="historicalRetention" oninput="document.getElementById('ls-v-hisret').textContent=this.value">
-                    <div class="ls-hint" style="padding:0 8px;">最高层纪史上限；淘汰同样显式记日志，不再静默 shift。</div>
+                    <div class="ls-hint lsu-px-8">最高层纪史上限；淘汰同样显式记日志，不再静默 shift。</div>
                     ${ck('bm25Enabled', 'BM25 关键词检索', '词频×逆文档频率稀疏检索，比纯包含匹配更准')}
                     ${ck('sessionLeaseGuardEnabled', '会话租约校验', '异步提取/补提取/STM 巩固跨 await 后若已切换聊天，旧任务结果作废，防跨聊天记忆污染')}
                     ${ck('atomicRestoreEnabled', '恢复原子提交', '导入/嵌入恢复部分失败时自动回滚到恢复前状态，不留半套记忆（快照仅对用户发起的恢复抓取）')}
@@ -3474,7 +3474,7 @@
                     ${ck('bridgeEnabled', '公开快照桥', '开放只读状态快照（主角/NPC账本/大纲/世界推进），供外部扩展联动读取')}
                     <div class="ls-slider-label"><span>折叠阈值（条）</span><span class="ls-slider-val" id="ls-v-fold">${c.summaryFoldThreshold || 30}</span></div>
                     <input type="range" class="ls-slider" min="15" max="80" step="5" value="${c.summaryFoldThreshold || 30}" data-cfg-num="summaryFoldThreshold">
-                    <div class="ls-hint" style="padding:0 8px;">摘要超过阈值后，最早的一批会用 LLM 合并成"卷摘要"（早前剧情概括），旧的单条摘要不再参与召回。</div>
+                    <div class="ls-hint lsu-px-8">摘要超过阈值后，最早的一批会用 LLM 合并成"卷摘要"（早前剧情概括），旧的单条摘要不再参与召回。</div>
                 </div>
 <div class="ls-group">
                     <div class="ls-group-title"><i class="ls-ico" data-i="bag" aria-hidden="true"></i>随身物品与钱财记录</div>
@@ -3497,18 +3497,18 @@
                     ${ck('coreadRecommendEnabled', '证据共读推荐', '在记忆控制中心点开某条详情后，按你过去的查看次序提示「接着常查哪几条」。只学你自己点开的动作（渲染/自动召回不算），推荐只出现在提示条里，不改事实可信度也不改召回权重')}
                     <div class="ls-slider-label"><span><i class="ls-ico" data-i="wallet" aria-hidden="true"></i>钱财改值幅度上限（0=关）</span><span class="ls-slider-val" id="ls-v-mmd">${c.maxMoneyDelta || 0}</span></div>
                     <input type="range" class="ls-slider" min="0" max="100000" step="1000" value="${c.maxMoneyDelta || 0}" data-cfg-num="maxMoneyDelta" oninput="document.getElementById('ls-v-mmd').textContent=this.value">
-                    <div class="ls-hint" style="padding:0 8px;">覆盖式改值与旧金额差超过该上限时按 旧值±上限 clamp（防数值异常突变）；delta 式增减不受限。</div>
+                    <div class="ls-hint lsu-px-8">覆盖式改值与旧金额差超过该上限时按 旧值±上限 clamp（防数值异常突变）；delta 式增减不受限。</div>
                     <div class="ls-hint" style="padding:0 8px; margin-top:6px;"><i class="ls-ico" data-i="film" aria-hidden="true"></i>番外楼：控制台执行 <code>SillyTavern.getContext().chat[N].extra.lonsha_omit = true</code> 可将该楼排除出记忆系统（小剧场/玩梗楼用）。</div>
                     <div class="ls-hint" style="padding:0 8px; margin-top:6px;"><i class="ls-ico" data-i="box" aria-hidden="true"></i>记忆优化：每 ${c.optimizeEveryFloors || 50} 楼自动去重+淘汰最旧（向量上限 ${c.vectorMaxCount || 500} / 摘要上限 ${c.summaryMaxCount || 400}）；<i class="ls-ico" data-i="archive" aria-hidden="true"></i>每 ${c.snapshotEveryFloors || 50} 楼自动快照（保留最近5份，IndexedDB）。</div>
                     ${ck('maintenancePipelineEnabled', '维护流水线', '把归档休眠->优化去重->节奏分诊编排为一次可诊断流水线：单步失败可重试，长期未维护自动跳回优化补做。默认关（关时走既有逐条维护路径，行为不变）')}
                     <div class="ls-slider-label"><span>维护超期提醒（天）</span><span class="ls-slider-val" id="ls-v-mntd">${c.maintenanceOverdueWarnDays || 45}</span></div>
                     <input type="range" class="ls-slider" min="7" max="120" step="1" value="${c.maintenanceOverdueWarnDays || 45}" data-cfg-num="maintenanceOverdueWarnDays">
-                    <div class="ls-hint" style="padding:0 8px;">距上次维护超过该天数<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>流水线跳回优化步骤补做一次（防长篇长时间挂机后记忆长期未整理）。</div>
+                    <div class="ls-hint lsu-px-8">距上次维护超过该天数<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>流水线跳回优化步骤补做一次（防长篇长时间挂机后记忆长期未整理）。</div>
                     ${ck('pristineFetchEnabled', '绕包装取数', '宿主预设脚本（如 Kemini 伴生面板）会 patch 页面 fetch 并改写内部请求的请求体/响应流，轻则混入外来注入文本、重则工具调用被剥且静默发生。打开后内部取数改走「剥离已知包装 -> 专用隐藏同源 iframe 原生 fetch」，拿回未改写的原始响应。默认开：纯传输层防御，不改请求/响应语义，拿不到原生 fetch 时逐字回退全局 fetch')}
                      ${ck('nativeToolExtractEnabled', '原生函数调用协议', '内部模型调用改带 tools 请求，回包里的 tool_calls 被真执行（search_memory 关键词检索 / write_memory 写显式摘要 / vector_search 语义检索）并以 role=tool 回灌，最多 nativeToolMaxRounds 轮后取最终正文。关闭时逐字节走旧文本路径。默认关（实验）')}
                     <div class="ls-slider-label"><span>工具回合上限（1~5）</span><span class="ls-slider-val" id="ls-v-ntmr">${c.nativeToolMaxRounds ?? 3}</span></div>
                     <input type="range" class="ls-slider" min="1" max="5" step="1" value="${c.nativeToolMaxRounds ?? 3}" data-cfg-num="nativeToolMaxRounds" oninput="document.getElementById('ls-v-ntmr').textContent=this.value">
-                    <div class="ls-hint" style="padding:0 8px;">模型在一轮内最多连续调用几次工具（检索<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>精读<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>作答 三轮够用）。引擎侧另夹一道 Math.min(5, …)，此处填超过 5 也不会被采纳。</div>
+                    <div class="ls-hint lsu-px-8">模型在一轮内最多连续调用几次工具（检索<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>精读<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="至"></i>作答 三轮够用）。引擎侧另夹一道 Math.min(5, …)，此处填超过 5 也不会被采纳。</div>
                      ${ck('llmEventChainEnabled', 'LLM 调用事件链审计', '为每次模型调用记录事件链并校验迁移不变量（run_started->model_requested->assistant_message/run_failed）。违反只在控制台告警、不中断主链路。默认关')}
                     ${ck('recallArtifactEnabled', '召回产物持久化', '把每轮召回结果存成带「历史指纹」的产物：重开对话可直接复用注入，且上游楼层被编辑/删楼时指纹变化 -> 自动拒绝复用陈旧注入。默认关')}
                     ${ck('smartTriggerEnabled', '事件性门控', '先判断本楼有没有事件性（关键词/自定义正则/多轮往返/情绪波动/疑似新实体），达不到阈值就跳过 LLM 提取、降级为本地廉价摘要——省下大量平淡楼的 API 调用，绝不丢楼层。默认关')}
@@ -3516,7 +3516,7 @@
                     ${ck('coverageLedgerEnabled', '覆盖账本重算', '归档隐藏改为「由当前有效覆盖者推导」：卷摘要/折叠被撤销或删除时，被它覆盖的楼层自动恢复可见，不再留下没人认领的孤儿隐藏楼；用户手动隐藏的楼层绝不接管。默认关')}
                     <div class="ls-slider-label"><span>门控阈值</span><span class="ls-slider-val" id="ls-v-stg">${c.smartTriggerThreshold ?? 2}</span></div>
                     <input type="range" class="ls-slider" min="1" max="10" step="1" value="${c.smartTriggerThreshold ?? 2}" data-cfg-num="smartTriggerThreshold">
-                    <div class="ls-hint" style="padding:0 8px;">达到该分才判为值得抽取 LLM；bionic 缺省 2。调低更容易触发（省得少），调高更省（可能漏事件）。</div>
+                    <div class="ls-hint lsu-px-8">达到该分才判为值得抽取 LLM；bionic 缺省 2。调低更容易触发（省得少），调高更省（可能漏事件）。</div>
                     <textarea class="ls-textarea" data-cfg-text="smartTriggerPatterns" placeholder="自定义触发规则（每行一条正则，命中即加权 2 分）">${c.smartTriggerPatterns || ''}</textarea>
                     <!-- [v3.487.0] 规则 DSL 的输入面：v4-panel-bridge 的 compileRules 读 config.lonshaRules，
                          此前只有读点没有控件（「读得到、设不了」）。留空 = not-configured，与默认值同义。 -->
@@ -3527,7 +3527,7 @@
                         <option value="balanced" ${(c.extractionProfile || 'balanced') === 'balanced' ? 'selected' : ''}>balanced（每 3 楼攒批一次，默认）</option>
                         <option value="low-cost" ${(c.extractionProfile || 'balanced') === 'low-cost' ? 'selected' : ''}>low-cost（每 5 楼攒批，且只抽核心类型）</option>
                     </select>
-                    <div class="ls-hint" style="padding:0 8px;">档位只决定**平淡楼**攒批的周期与条数；身份/承诺/物品/关系/事件这五类结构性信号**任何档位都当场抽**（关键事件不因省调用被推到周期楼外）。诊断面「抽取节奏」一行会如实报即时/攒批/错过的楼。</div>
+                    <div class="ls-hint lsu-px-8">档位只决定**平淡楼**攒批的周期与条数；身份/承诺/物品/关系/事件这五类结构性信号**任何档位都当场抽**（关键事件不因省调用被推到周期楼外）。诊断面「抽取节奏」一行会如实报即时/攒批/错过的楼。</div>
                 </div>
 <div class="ls-group">
                     <div class="ls-group-title"><i class="ls-ico" data-i="tag" aria-hidden="true"></i>剧情领域与分类记录</div>
@@ -3712,7 +3712,7 @@
                     <textarea class="ls-textarea" data-cfg-text="worldlineReaders" style="min-height:56px;" placeholder="例：主角名，配角名">${esc(c.worldlineReaders || '')}</textarea>
                     <div class="ls-slider-label"><span>收束事件登记（每行一条：事件键=all 或 事件键=域A,域B）</span></div>
                     <textarea class="ls-textarea" data-cfg-text="worldlineConvergences" style="min-height:72px;" placeholder="例：某人之死=all&#10;某事件=高位">${esc(c.worldlineConvergences || '')}</textarea>
-                    <div class="ls-hint" style="padding:0 8px;"><i class="ls-ico" data-i="star" aria-hidden="true"></i>未登记 ≠ 不会发生：没登记的事件一律报「判不了」，不会被静默当成「不收束」。只登记了键不给域的行，等于「登记过但本域不收束」。</div>
+                    <div class="ls-hint lsu-px-8"><i class="ls-ico" data-i="star" aria-hidden="true"></i>未登记 ≠ 不会发生：没登记的事件一律报「判不了」，不会被静默当成「不收束」。只登记了键不给域的行，等于「登记过但本域不收束」。</div>
                 </div>
 <div class="ls-group">
                     <details id="ls-advanced" style="padding:0 8px;">
@@ -3792,13 +3792,13 @@
             ck('snapshotPrecheckEnabled', '快照恢复前预检', '从快照恢复前先做一次只读预检：快照无可恢复内容时直接拦住、不落盘，避免把「恢复了个空」写进存档（默认开）。'),
                      <div class="ls-slider-label"><span>条目关联停用词</span></div>
                      <textarea class="ls-textarea" data-cfg-text="crosslinkStopwords" placeholder="逗号分隔，如：主角,系统,旁白">${c.crosslinkStopwords || ''}</textarea>
-                     <div class="ls-hint" style="padding:0 8px;">条目关联（Aho-Corasick）扫正文找共享关键词时忽略这些通用词——否则「主角」「系统」这类词会把所有条目串成一团（v3.183）。</div>
+                     <div class="ls-hint lsu-px-8">条目关联（Aho-Corasick）扫正文找共享关键词时忽略这些通用词——否则「主角」「系统」这类词会把所有条目串成一团（v3.183）。</div>
                      ${ck('crosslinkRecallBoost', '条目关联·召回提权', '根据当前话题相关词条，为直接命中的过往经历适当提升召回优先级。默认关')}
                      ${ck('emotionOppositeRecall', '情绪反向召回', '角色难过时更容易回忆起温柔时刻，恐惧时想起坚强后盾，为情绪注入细腻反差。默认关')}
                      ${ck('graphRollupEnabled', '图谱语义汇总', '长线故事中自动将相似零散线索聚纳整理，保持记忆结构紧凑有序')}
                      <div class="ls-slider-label"><span>汇总每层节点数</span><span class="ls-slider-val" id="ls-v-grmc">${c.graphRollupMinChildren ?? 4}</span></div>
                      <input type="range" class="ls-slider" min="2" max="12" step="1" value="${c.graphRollupMinChildren ?? 4}" data-cfg-num="graphRollupMinChildren">
-                     <div class="ls-hint" style="padding:0 8px;">每几个散节点压成一层（默认 4）。调小压得更狠、层更多；调大则只压大簇。</div>
+                     <div class="ls-hint lsu-px-8">每几个散节点压成一层（默认 4）。调小压得更狠、层更多；调大则只压大簇。</div>
                      ${ck('relationDisclosureEnabled', '关系披露条件', '允许角色关系附带暴露条件（如特定表白或定情事件后才公开），未到时机时保持暗中维系')}
                     ${ck('fuzzyPatchEnabled', '提示词宽容填充', '手改提示词时不小心敲错括号或多打空格也能智能容错识别，保护配置不失效')}
                     ${ck('floorRecallLedgerEnabled', '楼层召回账本', '记录哪一楼的经历被哪一轮唤醒过，持续保持重要剧情的高活跃度')}
@@ -5435,12 +5435,12 @@
             const render = (plan) => {
                 last = plan;
                 if (!plan || plan.ok !== true) {
-                    out.innerHTML = '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>'
+                    out.innerHTML = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>'
                         + esc2('提案不可用：' + ((plan && plan.reason) || 'unknown')) + '</div>';
                     return;
                 }
                 if (plan.scoped !== true) {
-                    out.innerHTML = '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>范围未圈定（'
+                    out.innerHTML = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>范围未圈定（'
                         + esc2(plan.scope && plan.scope.reason) + '）<i class="ls-ico ls-ico-inline" data-i="arrow-right" role="img" aria-label="因此"></i>**不产全量提案**：'
                         + esc2(plan.why) + '</div>';
                     return;
@@ -5477,7 +5477,7 @@
                 const src = (typeof s.correctionSourceFacts === 'function') ? s.correctionSourceFacts(rng) : { ok: false, reason: 'host-absent', facts: [] };
                 const nf = (typeof s.correctionReextractFacts === 'function') ? s.correctionReextractFacts({ range: rng, newFacts: sd.newFacts }) : { ok: false, reason: 'host-absent', facts: [] };
                 if (nf.ok !== true) {
-                    out.innerHTML = '<div class="ls-hint" style="color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>取不到新提取结果（'
+                    out.innerHTML = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>取不到新提取结果（'
                         + esc2(nf.reason) + '）—— **不拿旧账冒充新结果**。夹具可经 newFacts 直给。</div>';
                     return;
                 }

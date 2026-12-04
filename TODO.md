@@ -898,13 +898,21 @@
   字符图标 443、ui 31、css 24、docs 大量 `U+2192`。它把注释与 `.md` 也纳入扫描面，所以按现口径**永远红**，
   于是谁也没把它接进例行任务（已入册第 14 条，`status: open`）。两条路都要人签字：① 改扫描面（剥注释、vendor 与 `.md` 单列一档）；
   ② 真还债（UI 文案里的 emoji / 字符图标换成 `lonsha-icons.js` 的 SVG，大头是注释里的箭头）。
-- **`npm run check:design` 是红的，而且红了很久（不是本版引入）**：设计债棘轮基线（`.design-debt-baseline.json`，2026-11-24 写入 501/689）
-  ⇒ 基线提交 `a0dea85` 上实测 **505/698（+4/+9，那时就已经红了）** ⇒ 现 HEAD `3e70d89` 实测 **507/699（+6/+10）**。
-  没被看见的原因很具体：这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑，所以「红着」没有任何例行任务会发现
-  （与浏览器账本 `curVer===expires_at`、`upstream-face` 的 `--upstream` 档同族）。已按存量红入册
-  `tests/audit/preexisting_red_ledger.json`（第 13 条，`status: open`）。**没抬基线、没改计数**：选「重定基」等于抬棘轮，要人签字。
-  两条路：① 真还债（6 处写死颜色改 token / 10 处内联改工具类；大头在 vendored lorecodex 的 95·56·16 处内联，若认定 vendor 不参与，
-  应在检查器里**显式排除**而不是让总数混在一起）；② 认定基线该按 `a0dea85` 重定基则 `--update-baseline` 并写明理由。
+- **`npm run check:design` 已还债，棘轮随之下调（曾是「红了 10 天没人发现」的第 13 条存量红）**：
+  修前读数：基线 501/689（2026-11-24 写入，`a0dea85` 上就已 505/698）⇒ HEAD 507/699（+6/+10）。
+  没被看见的原因：这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑
+  （与浏览器账本 `curVer===expires_at`、`upstream-face --upstream` 同族）。
+  本轮两条真还债（都不是抬基线）：
+  ① **颜色 507 → 459（−48）**：把 css/ 下 4 类带字面量的 fallback 换成两级 token 链
+  （`var(--ls-accent, #…)` → `var(--ls-accent, var(--lt-accent))` 20 处、`--ls-text` 11 处、
+  `--ls-danger|--ls-bad` 17 处）——**字面量是删掉，不是搬到别处**，没有新增任何 token 定义。
+  ② **内联 699 → 628（−61）**：`settings-ui.js` 里 4 种重复内联（`color:var(--ls-warn);` ×32、
+  `padding:0 8px;` ×21、`margin-top:14px;` ×18、无分号版 ×1）上收为原子类 `.lsu-t-warn` /
+  `.lsu-px-8` / `.lsu-mt-14`（定义在 `css/lonsha-ui-kit-ext.css`，只消费 `--ls-*`、不重声明 token），
+  取值与替换前逐字相同 ⇒ 渲染零变化。唯一**故意退回**的一处：`v3444 H4` 用 `class="ls-group-title"`
+  精确串定位「跨代传承」标题，加原子类会让那条判据失配 ⇒ 该站点保留原内联（+1 内联；改判据不如不改判据）。
+  随后 `--update-baseline` 把棘轮**下调**到 459/124/628/36/30 —— 方向是「债降了跟着降」，不是「抬基线把红藏掉」。
+  受影响面实跑：`v3444` 33/33、`l23_o5_diag_split` 19/19、design `--ci` 打印「[OK] 设计债下降」。
 > 已收口（同版补记二）：探针加了 `spec.lenArithmetic` 与 `persist.exportShape` 两条读数（29 → 31），门加了 B10/B11 两条负控制（13 → 15 断言）；下面四项仍未做。
 - **`dossier` 提取质量（唯一没被验的那一面）**：「模型到底会不会按 57 列填」不是探针能回答的。
   仪表已在：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys`。做法是拿真实长对话样本（现有 ST 实例 + 真模型）

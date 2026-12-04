@@ -33,7 +33,7 @@
     min-height: 0;
     height: 100%;
     background: var(--ls-bg-0, #0b0e14);
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     font-family: var(--ls-font, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif);
     font-size: var(--ls-fs-body, 15px);
     line-height: 1.55;
@@ -182,7 +182,7 @@
 .ls-set-label {
     font-size: var(--ls-fs-body, 15px);
     font-weight: 500;
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     display: flex;
     align-items: center;
     gap: var(--ls-sp-1, 4px);
@@ -286,7 +286,7 @@
 }
 
 .ls-switch[data-on="1"] {
-    background: var(--ls-accent, #7c8cff);
+    background: var(--ls-accent, var(--lt-accent));
     border-color: var(--ls-accent-strong, #6d7cf0);
 }
 
@@ -297,7 +297,7 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--ls-text, #e6edf7);
+    background: var(--ls-text, var(--lt-text-1));
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
     transition: transform var(--ls-t-fast, 140ms) var(--ls-ease-out, cubic-bezier(.2,.8,.2,1));
     pointer-events: none;
@@ -362,8 +362,8 @@
     border-radius: var(--ls-r-pill, 999px);
     background: linear-gradient(
         to right,
-        var(--ls-accent, #7c8cff) 0%,
-        var(--ls-accent, #7c8cff) var(--p, 50%),
+        var(--ls-accent, var(--lt-accent)) 0%,
+        var(--ls-accent, var(--lt-accent)) var(--p, 50%),
         var(--ls-bg-3, #1d2330) var(--p, 50%),
         var(--ls-bg-3, #1d2330) 100%
     );
@@ -380,8 +380,8 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--ls-text, #e6edf7);
-    border: 2px solid var(--ls-accent, #7c8cff);
+    background: var(--ls-text, var(--lt-text-1));
+    border: 2px solid var(--ls-accent, var(--lt-accent));
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     cursor: grab;
     transition: transform var(--ls-t-fast, 140ms) var(--ls-ease-out, cubic-bezier(.2,.8,.2,1));
@@ -396,8 +396,8 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--ls-text, #e6edf7);
-    border: 2px solid var(--ls-accent, #7c8cff);
+    background: var(--ls-text, var(--lt-text-1));
+    border: 2px solid var(--ls-accent, var(--lt-accent));
     cursor: grab;
 }
 
@@ -429,7 +429,7 @@
 }
 
 .ls-slider-val[data-editing="1"] {
-    border-color: var(--ls-accent, #7c8cff);
+    border-color: var(--ls-accent, var(--lt-accent));
     background: var(--ls-bg-3, #1d2330);
     outline: none;
 }
@@ -527,7 +527,7 @@
 }
 
 .ls-seg-item[data-active="1"] {
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     font-weight: 600;
 }
 
@@ -580,7 +580,7 @@
 
 .ls-stepper-btn:hover:not([disabled]) {
     background: var(--ls-bg-3, #1d2330);
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
 }
 
 .ls-stepper-btn:active:not([disabled]) {
@@ -605,7 +605,7 @@
     font-size: var(--ls-fs-footnote, 13px);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
 }
 
 .ls-stepper-unit {
@@ -635,7 +635,7 @@
     border-radius: var(--ls-r-md, 10px);
     border: 1px solid var(--ls-line, rgba(255, 255, 255, 0.09));
     background: var(--ls-bg-2, #171c27);
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     font-size: 16px; /* 不许降：见上方 iOS 缩放说明 */
     font-family: inherit;
     outline: none;
@@ -653,14 +653,14 @@
 }
 
 .ls-input2:focus {
-    border-color: var(--ls-accent, #7c8cff);
+    border-color: var(--ls-accent, var(--lt-accent));
     background: var(--ls-bg-3, #1d2330);
     box-shadow: 0 0 0 3px var(--ls-accent-softer, rgba(124, 140, 255, 0.10));
 }
 
 /* 错误态：边框变色 + 有文字说明。只变色等于没提示。 */
 .ls-input2[data-invalid="1"] {
-    border-color: var(--ls-danger, #f87171);
+    border-color: var(--ls-danger, var(--lt-danger));
     background: var(--ls-danger-soft, rgba(248, 113, 113, 0.08));
 }
 
@@ -698,7 +698,7 @@
 }
 
 .ls-input-affix:focus-within {
-    border-color: var(--ls-accent, #7c8cff);
+    border-color: var(--ls-accent, var(--lt-accent));
     box-shadow: 0 0 0 3px var(--ls-accent-softer, rgba(124, 140, 255, 0.10));
 }
 
@@ -734,7 +734,7 @@
 }
 
 .ls-input-count[data-over="1"] {
-    color: var(--ls-danger, #f87171);
+    color: var(--ls-danger, var(--lt-danger));
     font-weight: 600;
 }
 
@@ -775,7 +775,7 @@
 
 /* 选中态：边框 + 底 + 前置勾。三重表达，灰度下靠勾仍可辨。 */
 .ls-chip2[data-on="1"] {
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     border-color: var(--ls-accent-line, rgba(124, 140, 255, 0.34));
     background: var(--ls-accent-soft, rgba(124, 140, 255, 0.16));
 }
@@ -783,7 +783,7 @@
 .ls-chip2[data-on="1"]::before {
     content: "✓";
     font-size: 11px;
-    color: var(--ls-accent, #7c8cff);
+    color: var(--ls-accent, var(--lt-accent));
 }
 
 /* 颜色：色块 + hex 文本，两者都能读 */
@@ -811,7 +811,7 @@
 }
 
 .ls-danger-zone .ls-set-label {
-    color: var(--ls-danger, #f87171);
+    color: var(--ls-danger, var(--lt-danger));
 }
 
 .ls-btn-danger {
@@ -820,7 +820,7 @@
     border-radius: var(--ls-r-md, 10px);
     border: 1px solid rgba(248, 113, 113, 0.42);
     background: transparent;
-    color: var(--ls-danger, #f87171);
+    color: var(--ls-danger, var(--lt-danger));
     font-size: var(--ls-fs-footnote, 13px);
     font-weight: 600;
     font-family: inherit;
@@ -836,9 +836,9 @@
 /* 需要二次确认时，按钮进入 armed 态：实心红底 + 文字变成追问。
  * 只淡出/闪烁是不够的 —— 用户会以为点失败了，反复点。 */
 .ls-btn-danger[data-armed="1"] {
-    background: var(--ls-danger, #f87171);
+    background: var(--ls-danger, var(--lt-danger));
     color: #1a0e0e;
-    border-color: var(--ls-danger, #f87171);
+    border-color: var(--ls-danger, var(--lt-danger));
     animation: ls-set-armed 1.2s var(--ls-ease, ease) infinite;
 }
 
@@ -1111,7 +1111,7 @@
 
 .ls-notice[data-kind="danger"] {
     border-left-width: 3px;
-    border-left-color: var(--ls-danger, #f87171);
+    border-left-color: var(--ls-danger, var(--lt-danger));
     background: var(--ls-danger-soft, rgba(248, 113, 113, 0.08));
 }
 
@@ -1121,7 +1121,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: var(--ls-danger, #f87171);
+    background: var(--ls-danger, var(--lt-danger));
     color: #1a0e0e;
     font-weight: 700;
     font-size: 10px;
@@ -1138,7 +1138,7 @@
 
 .ls-notice-title {
     font-weight: 600;
-    color: var(--ls-text, #e6edf7);
+    color: var(--ls-text, var(--lt-text-1));
     margin-bottom: 2px;
 }
 
@@ -1154,7 +1154,7 @@
 }
 
 .ls-set-footnote a {
-    color: var(--ls-accent, #7c8cff);
+    color: var(--ls-accent, var(--lt-accent));
     text-decoration: none;
     border-bottom: 1px dashed var(--ls-accent-line, rgba(124, 140, 255, 0.34));
 }

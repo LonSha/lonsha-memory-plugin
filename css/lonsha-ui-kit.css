@@ -164,7 +164,7 @@
 /* 卡片左缘色条：用来表达「这一块的性质」，不是装饰 */
 .lsu-card.is-ok { border-left: 3px solid var(--ls-ok, #34d399); }
 .lsu-card.is-warn { border-left: 3px solid var(--ls-gold, #fbbf24); }
-.lsu-card.is-bad { border-left: 3px solid var(--ls-bad, #f87171); }
+.lsu-card.is-bad { border-left: 3px solid var(--ls-bad, var(--lt-danger)); }
 .lsu-card.is-mute { border-left: 3px solid var(--ls-bg-4, #27334a); }
 
 /* ----------------------------------------------------------------
@@ -210,7 +210,7 @@
 }
 .lsu-foldbar:hover,
 .lsu-foldbar:focus-visible {
-    color: var(--ls-accent, #38bdf8);
+    color: var(--ls-accent, var(--lt-accent));
     background: var(--ls-accent-softer, rgba(56, 189, 248, 0.05));
     outline: none;
 }
@@ -249,12 +249,12 @@
     border-color: rgba(251, 191, 36, 0.30);
 }
 .lsu-badge.is-bad {
-    color: var(--ls-bad, #f87171);
+    color: var(--ls-bad, var(--lt-danger));
     background: rgba(248, 113, 113, 0.10);
     border-color: rgba(248, 113, 113, 0.30);
 }
 .lsu-badge.is-info {
-    color: var(--ls-accent, #38bdf8);
+    color: var(--ls-accent, var(--lt-accent));
     background: var(--ls-accent-soft, rgba(56, 189, 248, 0.10));
     border-color: var(--ls-accent-line, rgba(56, 189, 248, 0.28));
 }
@@ -269,7 +269,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--ls-bad, #f87171);
+    background: var(--ls-bad, var(--lt-danger));
     box-shadow: 0 0 0 2px var(--ls-bg-2, #111827);
 }
 
@@ -306,14 +306,14 @@
     cursor: not-allowed;
 }
 .lsu-btn.is-primary {
-    background: var(--ls-accent, #38bdf8);
+    background: var(--ls-accent, var(--lt-accent));
     border-color: var(--ls-accent-strong, #0284c7);
     color: var(--ls-on-accent, #04121e);
     font-weight: 600;
 }
 .lsu-btn.is-primary:hover { background: var(--ls-accent-hover, #7dd3fc); }
 .lsu-btn.is-danger {
-    color: var(--ls-bad, #f87171);
+    color: var(--ls-bad, var(--lt-danger));
     border-color: rgba(248, 113, 113, 0.32);
     background: rgba(248, 113, 113, 0.08);
 }
@@ -323,13 +323,13 @@
     border: 0;
     background: transparent;
     padding: 0;
-    color: var(--ls-accent, #38bdf8);
+    color: var(--ls-accent, var(--lt-accent));
     font-size: 11.5px;
     cursor: pointer;
     text-decoration: none;
 }
 .lsu-link:hover { text-decoration: underline; }
-.lsu-link.is-danger { color: var(--ls-bad, #f87171); }
+.lsu-link.is-danger { color: var(--ls-bad, var(--lt-danger)); }
 
 /* ----------------------------------------------------------------
  * 6. 工具条与批量条（toolbar / bulkbar）
@@ -524,7 +524,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.5px;
 }
-.lsu-kv dd.is-num { color: var(--ls-accent, #38bdf8); }
+.lsu-kv dd.is-num { color: var(--ls-accent, var(--lt-accent)); }
 .lsu-kv dd.is-null { color: var(--ls-fg-3, #8b98ab); font-style: italic; }
 
 /* ----------------------------------------------------------------
@@ -559,7 +559,7 @@
 .lsu-floor.is-missing {
     border-color: rgba(248, 113, 113, 0.34);
     background: rgba(248, 113, 113, 0.10);
-    color: var(--ls-bad, #f87171);
+    color: var(--ls-bad, var(--lt-danger));
 }
 .lsu-floor.is-omit {
     border-style: dashed;
@@ -567,7 +567,7 @@
 }
 .lsu-floor.is-user {
     border-color: var(--ls-accent-line, rgba(56, 189, 248, 0.28));
-    color: var(--ls-accent, #38bdf8);
+    color: var(--ls-accent, var(--lt-accent));
 }
 .lsu-floor.is-pending {
     border-style: dotted;
@@ -575,7 +575,7 @@
     cursor: default;
 }
 .lsu-floor.is-cur {
-    outline: 2px solid var(--ls-accent, #38bdf8);
+    outline: 2px solid var(--ls-accent, var(--lt-accent));
     outline-offset: 1px;
 }
 .lsu-floor-legend {
@@ -632,7 +632,7 @@
 }
 .lsu-input.is-bad,
 .lsu-textarea.is-bad { border-color: rgba(248, 113, 113, 0.45); }
-.lsu-field-err { font-size: 10.5px; color: var(--ls-bad, #f87171); }
+.lsu-field-err { font-size: 10.5px; color: var(--ls-bad, var(--lt-danger)); }
 
 /* 开关：label 包住 input，命中区域是整行 */
 .lsu-switch {
@@ -670,10 +670,10 @@
 }
 .lsu-switch input:checked + .lsu-switch-track::after {
     transform: translateX(15px);
-    background: var(--ls-accent, #38bdf8);
+    background: var(--ls-accent, var(--lt-accent));
 }
 .lsu-switch input:focus-visible + .lsu-switch-track {
-    outline: 2px solid var(--ls-accent, #38bdf8);
+    outline: 2px solid var(--ls-accent, var(--lt-accent));
     outline-offset: 2px;
 }
 
@@ -726,7 +726,7 @@
 
 /* 确认框的危险动作：主按钮换成红色，且默认焦点不给它 */
 .lsu-modal.is-danger .lsu-btn.is-primary {
-    background: var(--ls-bad, #f87171);
+    background: var(--ls-bad, var(--lt-danger));
     border-color: #ef4444;
     color: #1b0505;
 }
@@ -758,7 +758,7 @@
 }
 .lsu-toast.is-ok { border-color: rgba(52, 211, 153, 0.34); color: var(--ls-ok, #34d399); }
 .lsu-toast.is-warn { border-color: rgba(251, 191, 36, 0.34); color: var(--ls-gold, #fbbf24); }
-.lsu-toast.is-bad { border-color: rgba(248, 113, 113, 0.34); color: var(--ls-bad, #f87171); }
+.lsu-toast.is-bad { border-color: rgba(248, 113, 113, 0.34); color: var(--ls-bad, var(--lt-danger)); }
 @keyframes lsu-toast-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
@@ -797,7 +797,7 @@
     cursor: pointer;
 }
 .lsu-chip.is-on {
-    color: var(--ls-accent, #38bdf8);
+    color: var(--ls-accent, var(--lt-accent));
     border-color: var(--ls-accent-line, rgba(56, 189, 248, 0.28));
     background: var(--ls-accent-softer, rgba(56, 189, 248, 0.05));
 }

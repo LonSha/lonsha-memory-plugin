@@ -422,7 +422,9 @@
           "tests/l23_o5_diag_split.test.mjs"
         ],
         "npm": 0,
-        "docs": [],
+        "docs": [
+          "TODO.md"
+        ],
         "other": []
       }
     },
@@ -616,7 +618,9 @@
           "tests/audit/preexisting_red_ledger.json"
         ],
         "npm": 0,
-        "docs": [],
+        "docs": [
+          "TODO.md"
+        ],
         "other": []
       }
     },
