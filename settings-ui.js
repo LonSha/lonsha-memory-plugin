@@ -931,6 +931,64 @@
                             html += '<div class="ls-hint" data-dossier-map="0">地点之间还没有上下级或相通关系 —— 这是「地图没有边」，不是「没有地点」（地点在上面那一栏）。</div>';
                         }
                     }
+                    /* [P1-7] 缺口工作台：schema 声明了、但这一行**没有值**的列 —— 逐行点名、按档分层。
+                     *   为什么分核心/扩展两档：核心列（rank 1）空着说明抽取漏了；
+                     *     扩展列（rank 2）空着本来就是常态。混成一个数会让人把常态当事故。
+                     *   诚实边界：只报「空着」，不猜「该不该有」—— 哪些列必填是 schema 的事，不是面板的事。 */
+                    {
+                        const S7 = (window.LonShaDossierSchema && typeof window.LonShaDossierSchema.columns === 'function')
+                            ? window.LonShaDossierSchema : null;
+                        let core7 = 0, ext7 = 0, rows7 = 0;
+                        const gap7 = [];
+                        for (let i7 = 0; i7 < D_KINDS.length; i7++) {
+                            const k7 = D_KINDS[i7];
+                            const b7 = (dState.rows[k7] && typeof dState.rows[k7] === 'object') ? dState.rows[k7] : {};
+                            const ids7 = Object.keys(b7);
+                            const cols7 = S7 ? S7.columns(k7) : [];
+                            for (let a7 = 0; a7 < ids7.length; a7++) {
+                                const id7 = ids7[a7];
+                                const row7 = b7[id7] || {};
+                                const f7 = (row7.fields && typeof row7.fields === 'object') ? row7.fields : {};
+                                rows7 += 1;
+                                for (let c7 = 0; c7 < cols7.length; c7++) {
+                                    const v7 = f7[cols7[c7].key];
+                                    if (v7 !== undefined && v7 !== null && String(v7).trim() !== '') continue;
+                                    const isCore7 = (cols7[c7].rank === undefined) ? true : (cols7[c7].rank === 1);
+                                    if (isCore7) core7 += 1; else ext7 += 1;
+                                    gap7.push({
+                                        kind: k7, id: id7,
+                                        label: String(cols7[c7].label || cols7[c7].key),
+                                        core: isCore7
+                                    });
+                                }
+                            }
+                        }
+                        const GAP_SHOW = 40;
+                        html += '<details class="ls-group" data-dossier-gaps="' + escAttr(String(core7) + ':' + String(ext7))
+                            + '" data-dossier-gap-rows="' + escAttr(String(rows7)) + '">'
+                            + '<summary>缺口工作台（核心空 ' + esc(String(core7)) + ' 处 / 扩展空 ' + esc(String(ext7)) + ' 处）</summary>';
+                        if (!rows7) {
+                            html += '<div class="ls-hint">还没有任何一行可以检查 —— 这是「没有行」，不是「没有缺口」。</div>';
+                        } else if (!gap7.length) {
+                            html += '<div class="ls-hint">没有空列 —— ' + esc(String(rows7)) + ' 行都填满了。'
+                                + '（这只说明列都填了，不说明填得对。）</div>';
+                        } else {
+                            if (core7) {
+                                html += '<div class="ls-hint">核心列空着 = 抽取漏了（schema 的 rank 1 列）；扩展列空着是常态。</div>';
+                            }
+                            for (let i8 = 0; i8 < gap7.length && i8 < GAP_SHOW; i8++) {
+                                html += '<div class="ls-item" data-gap-core="' + escAttr(gap7[i8].core ? '1' : '0') + '">'
+                                    + '<div class="ls-item-meta">' + esc(D_LABEL[gap7[i8].kind] || String(gap7[i8].kind))
+                                    + ' · ' + esc(gap7[i8].id) + '</div>'
+                                    + '<div class="ls-item-text">' + esc(gap7[i8].label) + ' 空着</div></div>';
+                            }
+                            if (gap7.length > GAP_SHOW) {
+                                html += '<div class="ls-hint">另有 ' + esc(String(gap7.length - GAP_SHOW))
+                                    + ' 处没显示（只列前 ' + esc(String(GAP_SHOW)) + ' 处）。</div>';
+                            }
+                        }
+                        html += '</details>';
+                    }
                     const missing = dRead.kinds.filter((x) => x.count === 0).map((x) => x.label);
                     if (missing.length) {
                         html += '<div class="ls-hint">还没有：' + esc(missing.join('、')) + '（不是「不支持」，是这几类暂时没抽到）。</div>';

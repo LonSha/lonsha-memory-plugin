@@ -552,3 +552,77 @@ test('E9 同源：导出的类计数与面板 data-dossier-count 逐类一致', 
         assert.ok(md.indexOf('## ' + label + '（' + m[1] + '）') >= 0, '导出与面板 ' + k + ' 计数不一致（两套口径）');
     }
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-7 缺口工作台（[P1-7] 块）
+ * ────────────────────────────────────────────────────────── */
+const SCHEMA_RANK = {
+    columns(kind) {
+        if (kind === 'character') {
+            return [{ key: 'name', label: '姓名', rank: 1 }, { key: 'note', label: '备注', rank: 2 }];
+        }
+        return [{ key: 'name', label: '名称', rank: 1 }];
+    },
+    idField() { return 'name'; }
+};
+const WIN_RANK = { LonShaDossierSchema: SCHEMA_RANK };
+
+test('F1 结构面：缺口块恰一处', () => {
+    assert.equal(UI.split('data-dossier-gaps').length - 1, 1, '缺口块恰一处');
+});
+
+test('F2 有缺口：逐行点名「哪一行的哪一列空着」', () => {
+    const r = run({ _dossierState: mkStateQ() }, WIN, '');
+    assert.ok(r.body.indexOf('data-dossier-gaps="1:0"') >= 0, '核心 1 / 扩展 0（测试 schema 无 rank，一律按核心）');
+    assert.ok(r.body.indexOf('性别年龄 空着') >= 0, '必须点名具体列（用 schema 标签，不吐 key）');
+    assert.ok(r.body.indexOf('阿绣') >= 0, '必须点名具体行');
+});
+
+test('F3 分层：rank 2 空着算扩展，不算核心', () => {
+    const st = { rows: { character: { '阿绣': { id: '阿绣', fields: { name: '阿绣' } } }, location: {}, faction: {}, item: {}, event: {}, chronicle: {} } };
+    const r = run({ _dossierState: st }, WIN_RANK, '');
+    assert.ok(r.body.indexOf('data-dossier-gaps="0:1"') >= 0, 'rank 2 空列必须记在扩展侧');
+    assert.ok(r.body.indexOf('备注 空着') >= 0, '扩展列的缺口也要点名');
+});
+
+test('F4 无缺口：说「列都填了」，不夸成「档案没问题」', () => {
+    const st = { rows: { character: { '阿绣': { id: '阿绣', fields: { name: '阿绣', note: '绣娘' } } }, location: {}, faction: {}, item: {}, event: {}, chronicle: {} } };
+    const r = run({ _dossierState: st }, WIN_RANK, '');
+    assert.ok(r.body.indexOf('data-dossier-gaps="0:0"') >= 0, '无缺口须机读为 0:0');
+    assert.ok(r.body.indexOf('没有空列') >= 0, '缺无缺口文案');
+    assert.ok(r.body.indexOf('不说明填得对') >= 0, '不得把「填满了」说成「填对了」');
+});
+
+test('F5 空档案：不出现缺口块（空档案由「真的没有」那一栏交代，不在这里伪造 0 缺口）', () => {
+    const r = run({ _dossierState: mkState() }, WIN, '');
+    assert.ok(r.body.indexOf('data-dossier-gaps') < 0, '空档案不得渲染缺口工作台');
+    assert.ok(r.body.indexOf('真的没有') >= 0, '空档案仍须由既有空态文案交代');
+});
+
+test('F6 只读：缺口检查不改动 state', () => {
+    const st = mkStateQ();
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '缺口检查不得回写 state');
+});
+
+test('F7 负控制：把 rank 2 一律当核心，F3 必须真翻红', () => {
+    const broken = DOS_CODE.replace(
+        "const isCore7 = (cols7[c7].rank === undefined) ? true : (cols7[c7].rank === 1);",
+        'const isCore7 = true;');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const st = { rows: { character: { '阿绣': { id: '阿绣', fields: { name: '阿绣' } } }, location: {}, faction: {}, item: {}, event: {}, chronicle: {} } };
+    const r = makeRunner(broken)({ _dossierState: st }, WIN_RANK, '');
+    assert.ok(r.body.indexOf('data-dossier-gaps="0:1"') < 0, '拆掉分层后仍是 0:1 -> F3 判据没在守');
+});
+
+test('F8 超上限：只列 40 处并报「另有 N 处没显示」', () => {
+    const rows = {};
+    for (let i = 0; i < 30; i++) rows['角色' + i] = { id: '角色' + i, fields: {} };
+    const st = { rows: { character: rows, location: {}, faction: {}, item: {}, event: {}, chronicle: {} } };
+    const r = run({ _dossierState: st }, WIN_RANK, '');
+    // 30 行 × 2 列全空 = 60 处
+    assert.ok(r.body.indexOf('data-dossier-gaps="30:30"') >= 0, '应数出 30 核心 + 30 扩展共 60 处');
+    assert.ok(r.body.indexOf('另有 20 处没显示') >= 0, '截断必须报数');
+    assert.equal(r.body.split('data-gap-core=').length - 1, 40, '只列前 40 处');
+});

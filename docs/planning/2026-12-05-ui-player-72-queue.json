@@ -53,7 +53,9 @@
    "id": "P1-7",
    "repo": "mem",
    "title": "档案缺口工作台",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-7 commit / tests/v3491_dossier_board.test.mjs F1-F8",
+   "note": "核心/扩展两档分离；空档案不伪造0缺口；超40处如实报数"
   },
   {
    "id": "P1-8",
