@@ -774,24 +774,95 @@
         }
         return out.join('');
     }
+    /** 单行渲染（[P2-1] 抽出共用：分组面与任何未来的平铺面必须是同一份，避免两处漂移）。 */
+    function rowHtml(r, face) {
+        const meta = [r.ledgerLabel || r.ledger, '楼层 ' + (r.floor == null ? '—' : r.floor), r.status || '']
+            .filter(Boolean).join(' · ');
+        const masked = r.masked === true ? '<span class="ls-mc-masked"><i class="ls-ico" data-i="lock" aria-hidden="true"></i>正文已遮蔽（' + esc(r.scope || '判不了') + '）</span>' : '';
+        const picked = face.selection && face.selection.indexOf(r.ref) >= 0;
+        return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">'
+            + '<label class="ls-mc-pickbox"><input type="checkbox" data-mc="select" data-ref="' + escAttr(r.ref) + '"'
+            + (picked ? ' checked' : '') + '> 选中</label>'
+            + '<div class="ls-item-meta">' + esc(meta) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
+            + '<div class="ls-item-text">' + esc(r.title) + (r.detail ? ' — ' + esc(r.detail) : '') + '</div>'
+            + masked
+            + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true) + '</div>'
+            + '</div>';
+    }
+
+    /**
+     * [P2-1] 跨账汇总：四档分开报，绝不压成一格。
+     *   · 有命中 N 本        —— 有事可看；
+     *   · 在账没命中 M 本    —— 账在、里面有条目，但这次没匹配上（不是「没有这本账」）；
+     *   · 空账 E 本          —— 账在、里面一条都没有（真读数）；
+     *   · 取不到 A 本        —— 模块没装或这本从没写过（与「空账」处置相反）。
+     *   为什么必须分开：玩家看到「9 本账 / 0 条」时，若不说是哪一档，只能自己猜是没装还是没内容。
+     */
+    /**
+     * [P2-1] 扫描面四档分开报，绝不压成一格。
+     *   口径取自内核 `coverage.ledgers` 的 state，**不是面板自己数命中**：
+     *     有内容 ok / 空账 empty / 取不到 absent / 本次没扫 skipped。
+     *   为什么不能拿「本页有没有这一账的行」当「这本账有没有命中」：
+     *     本页只是分页的当前页，拿页内行数反推账级命中，等于把「这页没翻到」读成「没有」。
+     */
+    function groupedSummary(face, groupCount) {
+        const q = (face && face.query) || {};
+        const cov = q.coverage || {};
+        const led = (cov.ledgers && typeof cov.ledgers === 'object') ? cov.ledgers : {};
+        const counts = cov.counts || {};
+        const rows = Array.isArray(face && face.rows) ? face.rows : [];
+        const ok = Number(counts.ok) || 0;
+        const empty = Number(counts.empty) || 0;
+        const absent = Number(counts.absent) || 0;
+        const skipped = Number(counts.skipped) || 0;
+        const parts = ['<div class="ls-hint ls-mc-ledgertally" data-ledger-ok="' + escAttr(String(ok)) + '"'
+            + ' data-ledger-empty="' + escAttr(String(empty)) + '"'
+            + ' data-ledger-absent="' + escAttr(String(absent)) + '"'
+            + ' data-ledger-skipped="' + escAttr(String(skipped)) + '"'
+            + ' data-ledger-groups="' + escAttr(String(groupCount)) + '">'];
+        parts.push('扫描面：有内容 ' + ok + ' 本 / 空账 ' + empty + ' 本 / 取不到 ' + absent + ' 本'
+            + (skipped ? ' / 本次没扫 ' + skipped + ' 本（按条件排除）' : '') + '。');
+        parts.push('<br>本页 ' + rows.length + ' 条，分布在 ' + groupCount + ' 本账。'
+            + '本页没出现的账**不等于**没命中 —— 分页只看得到当前这一页。');
+        if (empty) parts.push('<br>空账 ' + empty + ' 本：账在，里面一条都没有（真读数）。');
+        if (absent) parts.push('<br>取不到 ' + absent + ' 本：模块没装，或这本从没写过 —— 与「空账」相反，连账都没读到。');
+        const rtKeys = [];
+        for (const k of Object.keys(led)) {
+            const r = led[k];
+            if (r && r.truncated === true) rtKeys.push(k);
+        }
+        if (rtKeys.length) parts.push('<br>扫描触顶 ' + rtKeys.length + ' 本（每本只扫了最后一段）：' + esc(rtKeys.join('、')) + '。');
+        parts.push('</div>');
+        return parts.join('');
+    }
+
+    /**
+     * [P2-1] 一次查九本账的结果面：**按账分组、每行带来源键**。
+     *   组序 = 命中首次出现的次序（内核已按 score 排过）。
+     *   面板**不**按账名、也不按条数再排一次 —— 那等于另立一套相关性，
+     *   「分数最高的三条」会被摊到三个组的末尾，玩家读到的次序就不再是内核的次序。
+     */
     function rowsHtml(face) {
         const rows = Array.isArray(face.rows) ? face.rows : [];
-        if (!rows.length) return '<div class="ls-hint">本页无条目。</div>';
-        return rows.map((r) => {
-            const meta = [r.ledgerLabel || r.ledger, '楼层 ' + (r.floor == null ? '—' : r.floor), r.status || '']
-                .filter(Boolean).join(' · ');
-            const masked = r.masked === true ? '<span class="ls-mc-masked"><i class="ls-ico" data-i="lock" aria-hidden="true"></i>正文已遮蔽（' + esc(r.scope || '判不了') + '）</span>' : '';
-            const picked = face.selection && face.selection.indexOf(r.ref) >= 0;
-            return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '">'
-                + '<label class="ls-mc-pickbox"><input type="checkbox" data-mc="select" data-ref="' + escAttr(r.ref) + '"'
-                + (picked ? ' checked' : '') + '> 选中</label>'
-                + '<div class="ls-item-meta">' + esc(meta) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
-                + '<div class="ls-item-text">' + esc(r.title) + (r.detail ? ' — ' + esc(r.detail) : '') + '</div>'
-                + masked
-                + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true) + '</div>'
-                + '</div>';
-        }).join('');
+        if (!rows.length) return '<div class="ls-hint">本页无条目。</div>' + groupedSummary(face, 0);
+        const order = [];
+        const by = {};
+        for (const r of rows) {
+            const k = text(r && r.ledger, 40) || 'unknown';
+            if (!by[k]) { by[k] = { label: text(r && r.ledgerLabel, 40) || k, items: [] }; order.push(k); }
+            by[k].items.push(r);
+        }
+        const out = [];
+        for (const k of order) {
+            const g = by[k];
+            out.push('<div class="ls-group ls-mc-ledgergroup" data-ledger="' + escAttr(k) + '" data-ledger-count="' + escAttr(String(g.items.length)) + '">'
+                + '<div class="ls-group-title">' + esc(g.label) + ' · ' + esc(k) + ' · ' + g.items.length + ' 条</div>'
+                + g.items.map((r) => rowHtml(r, face)).join('')
+                + '</div>');
+        }
+        return out.join('') + groupedSummary(face, order.length);
     }
+
     function memoryRowsHtml(face) {
         const rows = Array.isArray(face && face.memoryRows) ? face.memoryRows : [];
         if (!rows.length) return '';
