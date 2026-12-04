@@ -61,7 +61,9 @@
    "id": "P1-8",
    "repo": "mem",
    "title": "事件双轴时间轴",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-8 commit / tests/v3491_dossier_board.test.mjs G1-G8",
+   "note": "楼层为硬轴；日期串原样照抄不排先后；缺日期单列计数"
   },
   {
    "id": "P1-9",

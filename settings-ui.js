@@ -931,6 +931,47 @@
                             html += '<div class="ls-hint" data-dossier-map="0">地点之间还没有上下级或相通关系 —— 这是「地图没有边」，不是「没有地点」（地点在上面那一栏）。</div>';
                         }
                     }
+                    /* [P1-8] 事件双轴：楼层轴（唯一的硬轴）+ 剧情时间轴（原文写了才有）。
+                     *   为什么不按剧情时间排序：中文纪年与「三年后」这类相对时间**没有可比较的序**，
+                     *     强行排序会假装知道先后 —— 那是编造，不是渲染。所以日期轴只做「原样照抄 + 按楼层序陈列」，
+                     *     先后一律以楼层为准。
+                     *   缺日期的事件单列计数，不当成「没有事件」。 */
+                    {
+                        const ev8 = (dState.rows.event && typeof dState.rows.event === 'object') ? dState.rows.event : {};
+                        const ids8 = Object.keys(ev8);
+                        if (ids8.length) {
+                            const list8 = [];
+                            for (let i9 = 0; i9 < ids8.length; i9++) {
+                                const row8 = ev8[ids8[i9]] || {};
+                                const f8 = (row8.fields && typeof row8.fields === 'object') ? row8.fields : {};
+                                const fld8 = Number(f8.floor);
+                                list8.push({
+                                    id: String(ids8[i9]),
+                                    title: String(f8.title || ids8[i9]),
+                                    date: String(f8.story_date || '').trim(),
+                                    floor: Number.isFinite(fld8) && fld8 > 0 ? fld8 : (Number(row8.firstFloor) || 0)
+                                });
+                            }
+                            const byFloor8 = list8.slice().sort((x8, y8) => x8.floor - y8.floor);
+                            const dated8 = byFloor8.filter((x8) => !!x8.date);
+                            html += '<details class="ls-group" data-event-axis="' + escAttr(String(byFloor8.length) + ':' + String(dated8.length))
+                                + '"><summary>事件双轴（共 ' + esc(String(byFloor8.length)) + ' 条 · 有剧情时间 '
+                                + esc(String(dated8.length)) + ' 条）</summary>';
+                            html += '<div class="ls-hint">楼层是硬轴：先后一律按楼层。剧情时间只按原文照抄，本面板不替你排先后'
+                                + '（中文纪年与「三年后」没有可比较的序，硬排就是编造）。</div>';
+                            for (let i10 = 0; i10 < byFloor8.length; i10++) {
+                                html += '<div class="ls-item" data-event-floor="' + escAttr(String(byFloor8[i10].floor)) + '">'
+                                    + '<div class="ls-item-meta">第 ' + esc(String(byFloor8[i10].floor || 0)) + ' 楼'
+                                    + (byFloor8[i10].date ? (' · 剧情时间：' + esc(byFloor8[i10].date)) : ' · 没有写剧情时间')
+                                    + '</div><div class="ls-item-text">' + esc(byFloor8[i10].title) + '</div></div>';
+                            }
+                            if (byFloor8.length > dated8.length) {
+                                html += '<div class="ls-hint">其中 ' + esc(String(byFloor8.length - dated8.length))
+                                    + ' 条只有楼层、没有剧情时间 —— 不是「没有发生时间」，是原文没写。</div>';
+                            }
+                            html += '</details>';
+                        }
+                    }
                     /* [P1-7] 缺口工作台：schema 声明了、但这一行**没有值**的列 —— 逐行点名、按档分层。
                      *   为什么分核心/扩展两档：核心列（rank 1）空着说明抽取漏了；
                      *     扩展列（rank 2）空着本来就是常态。混成一个数会让人把常态当事故。

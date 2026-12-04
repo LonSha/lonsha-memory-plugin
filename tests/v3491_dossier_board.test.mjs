@@ -626,3 +626,90 @@ test('F8 超上限：只列 40 处并报「另有 N 处没显示」', () => {
     assert.ok(r.body.indexOf('另有 20 处没显示') >= 0, '截断必须报数');
     assert.equal(r.body.split('data-gap-core=').length - 1, 40, '只列前 40 处');
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-8 事件双轴（[P1-8] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkEvents(arr) {
+    const ev = {};
+    for (let i = 0; i < arr.length; i++) {
+        ev[arr[i].title] = {
+            id: arr[i].title,
+            fields: { title: arr[i].title, story_date: arr[i].date || '', floor: String(arr[i].floor) },
+            firstFloor: arr[i].floor,
+            lastFloor: arr[i].floor,
+            updates: 1
+        };
+    }
+    return { rows: { character: {}, location: {}, faction: {}, item: {}, event: ev, chronicle: {} }, history: [] };
+}
+
+function axisSeg(body) {
+    const i = body.indexOf('data-event-axis');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('G1 结构面：双轴块恰一处', () => {
+    assert.equal(UI.split('data-event-axis').length - 1, 1, '双轴块恰一处');
+});
+
+test('G2 楼层是硬轴：乱序输入必须按楼层升序输出', () => {
+    const st = mkEvents([
+        { title: '丙事', floor: 9, date: '三年后' },
+        { title: '甲事', floor: 2, date: '景和二年' },
+        { title: '乙事', floor: 5 }
+    ]);
+    const seg = axisSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-event-axis="3:2"') >= 0, '共 3 条 / 有日期 2 条');
+    assert.ok(seg.indexOf('甲事') < seg.indexOf('乙事'), '第 2 楼必须在第 5 楼之前');
+    assert.ok(seg.indexOf('乙事') < seg.indexOf('丙事'), '第 5 楼必须在第 9 楼之前');
+});
+
+test('G3 不替玩家排剧情时间先后：日期串原样照抄，顺序仍按楼层', () => {
+    const st = mkEvents([
+        { title: '后发生但日期更早', floor: 9, date: '景和二年' },
+        { title: '先发生但日期更晚', floor: 2, date: '三年后' }
+    ]);
+    const seg = axisSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('先发生但日期更晚') < seg.indexOf('后发生但日期更早'), '不得按日期字典序重排');
+    assert.ok(seg.indexOf('不替你排先后') >= 0, '必须声明这条边界');
+});
+
+test('G4 缺日期如实：只有楼层的条目要说「原文没写」', () => {
+    const st = mkEvents([{ title: '无日期事', floor: 3 }]);
+    const seg = axisSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-event-axis="1:0"') >= 0, '共 1 条 / 有日期 0 条');
+    assert.ok(seg.indexOf('没有写剧情时间') >= 0, '缺日期必须明说');
+    assert.ok(seg.indexOf('原文没写') >= 0, '缺日期不得读成「没有发生时间」');
+});
+
+test('G5 没事件：不渲染双轴块（由「还没有：事件」兜底）', () => {
+    const r = run({ _dossierState: mkStateQ() }, WIN, '');
+    assert.ok(r.body.indexOf('data-event-axis') < 0, '无事件时不得渲染双轴块');
+});
+
+test('G6 楼层缺失时退回首次出现楼层，不伪造 0', () => {
+    const st = { rows: { character: {}, location: {}, faction: {}, item: {}, event: { '某事': { id: '某事', fields: { title: '某事' }, firstFloor: 12 } }, chronicle: {} } };
+    const seg = axisSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('第 12 楼') >= 0, '应退回 firstFloor=12');
+});
+
+test('G7 负控制：把排序改成不排，G2 必须真翻红', () => {
+    const broken = DOS_CODE.replace(
+        'const byFloor8 = list8.slice().sort((x8, y8) => x8.floor - y8.floor);',
+        'const byFloor8 = list8.slice();');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const st = mkEvents([
+        { title: '丙事', floor: 9, date: '三年后' },
+        { title: '甲事', floor: 2, date: '景和二年' }
+    ]);
+    const r = makeRunner(broken)({ _dossierState: st }, WIN, '');
+    assert.ok(r.body.indexOf('丙事') < r.body.indexOf('甲事'), '拆掉排序后仍升序 -> G2 判据没在守');
+});
+
+test('G8 只读：双轴不改动 state', () => {
+    const st = mkEvents([{ title: '甲事', floor: 2, date: '景和二年' }]);
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '双轴不得回写 state');
+});
