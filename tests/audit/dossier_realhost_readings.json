@@ -1,6 +1,6 @@
 {
   "schema": "dossier-realhost@1",
-  "generatedAt": "2026-12-03T22:44:34.830Z",
+  "generatedAt": "2026-12-04T01:17:32.507Z",
   "version": "3.490.0",
   "blocks": {
     "mount": true,
@@ -132,7 +132,7 @@
       "block": "spec",
       "key": "keyCount",
       "value": 57,
-      "source": "真页面 kindKeys()×columnsOf() 的列键总数"
+      "source": "真页面 kindKeys()×columns() 的列键总数"
     },
     {
       "block": "spec",
@@ -160,6 +160,19 @@
         }
       },
       "source": "★ 真机 extractionPrompt 模板里 {{DOSSIER_SPEC}} 的个数 + 按真源 fuzzy-patch 填进去后的读数"
+    },
+    {
+      "block": "spec",
+      "key": "lenArithmetic",
+      "value": {
+        "tplLen": 8945,
+        "phLenSum": 16,
+        "compactLen": 989,
+        "expectFilledLen": 9918,
+        "actualFilledLen": 9918,
+        "delta": 0
+      },
+      "source": "★ 填进去的长度是否等于「模板长 - 占位符长 + 紧凑档长」（纯替换，不许顺手 trim）"
     },
     {
       "block": "write",
@@ -267,6 +280,50 @@
       "key": "carried",
       "value": true,
       "source": "★ engine.collectExport() 里是否真带 extensions.lonshaDossierState"
+    },
+    {
+      "block": "persist",
+      "key": "exportShape",
+      "value": {
+        "hasPayload": true,
+        "hasExtensions": true,
+        "extKeys": [
+          "lonshaResonanceState",
+          "lonshaPyramidEvolutionState",
+          "lonshaSymphonyState",
+          "lonshaAntiConfusionState",
+          "lonshaPsychologicalDefenseState",
+          "lonshaHypergraphCausalState",
+          "lonshaMemoryHealingImmunityState",
+          "lonshaCounterfactualFirewallState",
+          "lonshaEpistemicParallaxState",
+          "lonshaMacroEpochState",
+          "lonshaCovertEspionageState",
+          "lonshaObsessiveTraumaState",
+          "lonshaDynamicCovenantState",
+          "lonshaDreamMetaphorState",
+          "lonshaSomaticReflexState",
+          "lonshaGameTheoryState",
+          "lonshaDeepMemoryAtlasState",
+          "lonshaFactionTerritoryState",
+          "lonshaLongTailFlashbackState",
+          "lonshaReputationSocialGraphState",
+          "lonshaSoulBrandReincarnationState",
+          "lonshaFateClimaxLoomState",
+          "lonshaRippleBusState",
+          "lonshaCausalityLockState",
+          "lonshaTabooDefenseState",
+          "lonshaParallaxIsolationState",
+          "lonshaSoulBrandSynthesisState",
+          "lonshaEmotionalAnchorState",
+          "lonshaAmnesiaPuzzleState",
+          "lonshaExposureRiskState",
+          "lonshaBurnoutDecayState",
+          "lonshaDossierState",
+          "lonshaArchiveOrigin"
+        ]
+      },
+      "source": "★ collectExport 返回体形状（extensions 缺失 与 键缺失 是两条路，必须分开记）"
     },
     {
       "block": "persist",

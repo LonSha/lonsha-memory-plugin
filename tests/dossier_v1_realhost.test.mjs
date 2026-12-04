@@ -172,6 +172,29 @@ test('B9 负控制：真页面有未捕获异常 ⇒ 红', () => {
     expectRed(bad, /未捕获异常/, 'pageErrors 非空');
 });
 
+test('B10 负控制：填进去的 prompt 长度与「纯替换」不一致 ⇒ 红（顺手 trim / 多一个占位符没计入）', () => {
+    const base = clone(DOC);
+    const r0 = base.readings.find((x) => x.block === 'spec' && x.key === 'lenArithmetic');
+    assert.ok(r0, '夹具前提：缺 spec.lenArithmetic');
+    r0.value = JSON.parse(JSON.stringify(r0.value));
+    r0.value.delta = 1;
+    expectRed(base, /长度不自洽/, 'lenArithmetic.delta=1');
+});
+
+test('B11 负控制：collectExport 返回体没有 extensions ⇒ 红（存档面没挂上）', () => {
+    const base = clone(DOC);
+    const r0 = base.readings.find((x) => x.block === 'persist' && x.key === 'exportShape');
+    assert.ok(r0, '夹具前提：缺 persist.exportShape');
+    r0.value = JSON.parse(JSON.stringify(r0.value));
+    r0.value.hasExtensions = false;
+    r0.value.extKeys = [];
+    /* 两条 problem 都必须能独立点名：形状缺失（hasExtensions=false）与键缺失（extKeys 里没有）。 */
+    expectRed(base, /exportShape\.hasExtensions/, 'hasExtensions=false');
+    const r = judgeDossierReadings(base);
+    assert.ok(r.problems.some((p) => /没有 lonshaDossierState/.test(p)),
+        '键缺失必须单点点名（problems=' + r.problems.join(' | ') + '）');
+});
+
 test('C1 只改值不改旗标 ⇒ 也必须红（证明判据真在读值）', () => {
     const bad = clone(DOC);
     bad.blocks = { mount: true, spec: true, write: true, persist: true, inject: true };

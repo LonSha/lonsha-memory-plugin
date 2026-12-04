@@ -234,7 +234,12 @@ const spec = await js(`(() => {
     const p = window.LonShaMemory;
     const cfg = (p && p.engine && p.engine.config && p.engine.config.config) || null;
     const tpl = cfg ? String(cfg.extractionPrompt || '') : '';
-    const phCount = (tpl.match(/\{\{\s*DOSSIER_SPEC\s*\}\}/g) || []).length;
+    const phTokens = tpl.match(/\{\{\s*DOSSIER_SPEC\s*\}\}/g) || [];
+    const phCount = phTokens.length;
+    /* 填进去的文本长度应当是**纯替换**的结果：模板长 - 占位符总长 + 填进去的档长。
+     *   能照出两类静默失效：① patchTokens 顺手做了 trim / normalize（长度对不上）；
+     *   ② 模板里有第二个占位符写法没被计入（phCount 与 phLenSum 会不同步）。 */
+    const phLenSum = phTokens.reduce((a, x) => a + x.length, 0);
     const FP = window.LonShaFuzzyPatch;
     let fill = null;
     if (tpl && FP && typeof FP.patchTokens === 'function') {
@@ -253,21 +258,32 @@ const spec = await js(`(() => {
         fullLen: full.length, compactLen: compact.length,
         keyCount: keys.length, missing,
         tplLen: tpl.length, phCount, fill,
+        phLenSum, expectFilledLen: tpl.length - phLenSum + compact.length,
     };
 })()`);
 note('spec', 'fullLen', spec.fullLen, '真页面 S.specText() 长度（满档）');
 note('spec', 'compactLen', spec.compactLen, '真页面 S.specText(null,{mode:"compact"}) 长度');
-note('spec', 'keyCount', spec.keyCount, '真页面 kindKeys()×columnsOf() 的列键总数');
+note('spec', 'keyCount', spec.keyCount, '真页面 kindKeys()×columns() 的列键总数');
 note('spec', 'missingInCompact', spec.missing, '紧凑档里缺的列键（期望空：少一个键那一列就永远填不进来）');
 note('spec', 'promptWiring', {
     tplLen: spec.tplLen, placeholderCount: spec.phCount, fill: spec.fill,
 }, '★ 真机 extractionPrompt 模板里 {{DOSSIER_SPEC}} 的个数 + 按真源 fuzzy-patch 填进去后的读数');
+note('spec', 'lenArithmetic', {
+    tplLen: spec.tplLen, phLenSum: spec.phLenSum, compactLen: spec.compactLen,
+    expectFilledLen: spec.expectFilledLen,
+    actualFilledLen: spec.fill ? spec.fill.len : null,
+    delta: spec.fill ? spec.fill.len - spec.expectFilledLen : null,
+}, '★ 填进去的长度是否等于「模板长 - 占位符长 + 紧凑档长」（纯替换，不许顺手 trim）');
 if (spec.compactLen > 1400) flag('spec', '紧凑档超过 1400 字：' + spec.compactLen);
 if (spec.missing.length) flag('spec', '紧凑档缺列键：' + spec.missing.join(','));
 if (!spec.tplLen) flag('spec', '真页面取不到 engine.config.config.extractionPrompt（模板面不可读）');
 if (!spec.phCount) flag('spec', '真机 extractionPrompt 模板里没有 {{DOSSIER_SPEC}} 占位符（列规格到不了模型）');
 else if (!spec.fill) flag('spec', '真页面取不到 LonShaFuzzyPatch.patchTokens（占位符填不进去）');
 else {
+    if (spec.fill.len !== spec.expectFilledLen) {
+        flag('spec', '填进去的 prompt 长度不自洽：实际 ' + spec.fill.len + ' ≠ 期望 ' + spec.expectFilledLen
+            + '（模板 ' + spec.tplLen + ' - 占位符 ' + spec.phLenSum + ' + 紧凑档 ' + spec.compactLen + '）');
+    }
     if (!spec.fill.hasKeys) flag('spec', '填进去的 prompt 文本里找不到档案列键（appearance/secret）');
     if (spec.fill.hasPlaceholder) flag('spec', '填进去的 prompt 里仍是「档案列规格未加载」占位文案');
     if (spec.fill.stillHasToken) flag('spec', '填完仍残留 {{DOSSIER_SPEC}}');
@@ -406,12 +422,16 @@ const persist = await js(`(() => {
     eng._dossierState = prev === undefined ? undefined : prev;
     return {
         carried, before, after,
+        /* collectExport 返回体形状单记一份：'extensions 缺失' 与 'extensions 在但没这个键'
+         * 是两条不同的路（前者=存档面没挂上，后者=档案没挂到存档面），不分开记就归因不了。 */
+        exportShape: { hasPayload: !!payload, hasExtensions: !!ext, extKeys: ext ? Object.keys(ext) : [] },
         restoredKeys: (res && res.restored) || [],
         appearance: row && row.fields ? row.fields.appearance : null,
         identical: JSON.stringify(before) === JSON.stringify(after),
     };
 })()`);
 note('persist', 'carried', persist.carried, '★ engine.collectExport() 里是否真带 extensions.lonshaDossierState');
+note('persist', 'exportShape', persist.exportShape, '★ collectExport 返回体形状（extensions 缺失 与 键缺失 是两条路，必须分开记）');
 note('persist', 'roundTrip', {
     before: persist.before, after: persist.after, identical: persist.identical,
     restored: persist.restoredKeys, appearance: persist.appearance,
@@ -419,7 +439,11 @@ note('persist', 'roundTrip', {
 if (persist.skipped) {
     flag('persist', persist.skipped);
 } else {
-    if (!persist.carried) flag('persist', 'collectExport 没带 lonshaDossierState（存档面没接上）');
+    if (!persist.carried) {
+        const sh = persist.exportShape || {};
+        flag('persist', 'collectExport 没带 lonshaDossierState（'
+            + (sh.hasExtensions ? 'extensions 在但键缺失' : '返回体里连 extensions 都没有') + '）');
+    }
     if (!persist.identical) flag('persist', '恢复后计数不一致：' + JSON.stringify([persist.before, persist.after]));
     if (persist.appearance !== '左眉一道旧疤') flag('persist', '恢复后列值丢失：' + String(persist.appearance));
     if (!(persist.restoredKeys || []).includes('extensions.lonshaDossierState')) {

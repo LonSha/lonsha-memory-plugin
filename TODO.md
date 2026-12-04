@@ -889,6 +889,7 @@
   （已在 CHANGELOG 留痕），不是本仓缺陷；验收走受控分批即可绕开。
 
 ## 待办（v3.490.0 真宿主验证之后，2026-12-04）
+> 已收口（同版补记二）：探针加了 `spec.lenArithmetic` 与 `persist.exportShape` 两条读数（29 → 31），门加了 B10/B11 两条负控制（13 → 15 断言）；下面四项仍未做。
 - **`dossier` 提取质量（唯一没被验的那一面）**：「模型到底会不会按 57 列填」不是探针能回答的。
   仪表已在：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys`。做法是拿真实长对话样本（现有 ST 实例 + 真模型）
   跑 N 楼，回看这三个读数：`parseFail` 高 = prompt 与模型脱节；`coerced` 高 = 输出形态不稳；

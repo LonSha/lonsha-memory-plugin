@@ -80,6 +80,15 @@ v3.490.0 的 28 条判据全跑在 Node 沙箱里（四份 IIFE 依次塞进同�
 - `tests/dossier_v1_realhost.test.mjs`（**13 断言**）：A1 真读数过判据且 `version` 必须等于 `index.js` 现行 `VERSION`（抬版不重跑探针即红）；A2 落盘者唯一；B1~B9 九条负控制（面未成立 / 列数缩水 / 模板无 `{{DOSSIER_SPEC}}` / 填进去仍是占位文案 / 六类有一类没接通 / 存档往返不一致 / 静默截断 / `success` 却带 `defects` / 页面未捕获异常）；C1 **只改值不改旗标也必须红**（证明判据读的是值）；C2 读数缺来源即红。
 - 两份台账同步：`dossier_realhost_readings.json` 登记进 `_freshness_judge.FROZEN_READINGS`（`producer_verified:true`，实测连跑两次都重写了本文件）、`dossier_v1_realhost.test.mjs` 登记进 `catalog_reference_consumers.tsv`；`l23_o9` 的覆盖率份数 10→11。
 
+### 同版补记（二）：两条「算术自洽」读数 + 两条负控制（29 → 31 条读数，13 → 15 断言）
+上一节的门已能把「填进去里有列键」变成读数，但它仍留了两个缺口，本次补上：
+- **`spec.lenArithmetic`**：填进去的 prompt 长度必须等于「模板长 - 占位符总长 + 紧凑档长」。实测 `tplLen=8945 / phLenSum=16 / compactLen=989 / expect=9918 / actual=9918 / delta=0`。
+  这一条比「有列键」细一层：能照出 `patchTokens` 顺手做了 trim / normalize（长度对不上），以及「模板里还有第二个占位符写法没被计入」—— 这两种失效都会让列规格**部分**到达模型，而「有列键」那条判据照样绿。
+  另外它就地纠正了一个手抄常数：`{{DOSSIER_SPEC}}` 原文是 **16** 字，不是 17。故判据侧一律从读数取 `phLenSum`，**不写常数**（写死就是第二个真源）。
+- **`persist.exportShape`**：`{hasPayload, hasExtensions, extKeys}`。原来只有一个 `carried` 布尔，而 `carried=false` 其实是两条完全不同的路 —— `extensions` 缺失（存档面没挂上）vs `extensions` 在但没这个键（档案没挂到存档面），不分开记就归因不了（这与 v3.300.0「宿主不加载 extra_js」同型：症状相同、病位不同）。
+- 判据侧同步（**改门不改产品**，产品一行未动）：`_dossier_realhost_judge.mjs` 加两段数值判据（`lenArithmetic` 的 expect 自己重算一遍 + `delta` 必须 0；`exportShape` 的 `hasPayload` / `hasExtensions` 必 true 且 `extKeys` 必含 `lonshaDossierState`）；`dossier_v1_realhost.test.mjs` 加 **B10**（`delta=1` ⇒ 必红）与 **B11**（`hasExtensions=false` ⇒ 必红，且「键缺失」必须单点点名）。
+- 接门后的真读数：探针五面全成立 · 31 条读数 · `node --test tests/dossier_v1_realhost.test.mjs` **15/15 绿**；连带回归 `dossier_v1`(28) / `l23_o4`(11) / `l23_o9`(11) / `v21_o7`(5) / `v3475`(10) / `v3213`(7) 六道门全绿。
+
 ### 未做
 **不证明**模型真会按 57 列填满（那是 prompt 工程质量，只能靠真实长对话样本回看读数：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys` 就是给这件事留的仪表）；**不证明**注入之后模型的写法变了（需真宿主人工回看）；**不证明** 57 列就是「够细」的上限（列集可扩，扩了要抬 `SPEC_VERSION` 并同步紧凑档与判据）。档案面板（人读面）本版未做 —— 数据在状态里、注入已生效，但界面上还看不到。
 ## v3.489.0

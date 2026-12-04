@@ -40,7 +40,7 @@ export const MIN_COLUMNS = 57;
 /** 紧凑档上界：它是**每楼都发**的那一份，超了就是每楼都在烧上下文。 */
 export const MAX_COMPACT = 1400;
 
-/** 至少这么多条读数：防「只落两三条就算跑过」。当前实测 29 条，留余量取 25。 */
+/** 至少这么多条读数：防「只落两三条就算跑过」。当前实测 31 条（v3.490.0 补了 lenArithmetic / exportShape 两条），故余量取 25。 */
 export const MIN_READINGS = 25;
 
 /** 首轮六类各应落几条 —— 与探针喂进去的样本**同一份真源**（character 喂了两个人）。 */
@@ -191,6 +191,24 @@ export function judgeDossierReadings(doc) {
         if (f.hasPlaceholder !== false) problems.push('填进去的 prompt 里仍是「档案列规格未加载」占位文案');
         if (f.stillHasToken !== false) problems.push('填完仍残留 {{DOSSIER_SPEC}}');
     }
+    if (need('spec', 'lenArithmetic')) {
+        const a = val('spec', 'lenArithmetic') || {};
+        /* 纯替换自洽：填进去的长度 == 模板长 - 占位符总长 + 紧凑档长。
+         *   比「填进去里有列键」更细一层：能照出 patchTokens 顺手 trim / normalize（长度对不上），
+         *   以及「模板里还有第二个占位符写法没被计入」。注意占位符原文长 16 字（不是 17），
+         *   故这里一律从读数里取 phLenSum，**不在判据里手抄常数**。 */
+        if (!(a.tplLen > 0) || !(a.compactLen > 0)) {
+            problems.push('spec.lenArithmetic 缺模板长或档长：' + JSON.stringify(a).slice(0, 200));
+        } else {
+            const expect = a.tplLen - a.phLenSum + a.compactLen;
+            if (a.expectFilledLen !== expect) {
+                problems.push('spec.lenArithmetic.expectFilledLen 算错：' + a.expectFilledLen + ' ≠ ' + expect);
+            }
+            if (a.delta !== 0) {
+                problems.push('填进去的 prompt 长度不自洽：delta=' + JSON.stringify(a.delta) + '，读数=' + JSON.stringify(a).slice(0, 220));
+            }
+        }
+    }
     /* write：六类接通条数 / 空串不覆盖 / "-" 真清空 / 归并不分叉 / 未知列被丢 */
     if (need('write', 'afterCreate')) {
         const c = val('write', 'afterCreate') || {};
@@ -243,6 +261,17 @@ export function judgeDossierReadings(doc) {
         const rs = r.restored;
         if (!Array.isArray(rs) || rs.indexOf('extensions.lonshaDossierState') < 0) {
             problems.push('restoreFromPayload 的 restored 里没有 lonshaDossierState：' + JSON.stringify(rs).slice(0, 200));
+        }
+    }
+    if (need('persist', 'exportShape')) {
+        const sh = val('persist', 'exportShape') || {};
+        /* 形状比 carried 更细：`extensions 缺失`（存档面没挂上）与
+         *   `extensions 在但没这个键`（档案没挂到存档面）是两条不同的路，判据必须能分开点名。 */
+        isTrue(problems, 'persist.exportShape.hasPayload', sh.hasPayload);
+        isTrue(problems, 'persist.exportShape.hasExtensions', sh.hasExtensions);
+        const ks = sh.extKeys;
+        if (!Array.isArray(ks) || ks.indexOf('lonshaDossierState') < 0) {
+            problems.push('collectExport 的 extensions 里没有 lonshaDossierState：' + JSON.stringify(ks || null).slice(0, 200));
         }
     }
     /* inject：紧预算如实交代 / 焦点优先 / 松预算不省 / 空档空块 */
