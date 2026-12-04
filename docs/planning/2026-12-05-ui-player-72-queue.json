@@ -1,0 +1,443 @@
+{
+ "created": "2026-12-05",
+ "theme": "ui-player-surfaces",
+ "total": 72,
+ "items": [
+  {
+   "id": "P1-1",
+   "repo": "mem",
+   "title": "档案人读面板",
+   "state": "done",
+   "evidence": "6ac0e48 / tests/v3491_dossier_board.test.mjs"
+  },
+  {
+   "id": "P1-2",
+   "repo": "mem",
+   "title": "人物地图画边",
+   "state": "todo"
+  },
+  {
+   "id": "P1-3",
+   "repo": "mem",
+   "title": "秘密边界玩家视图",
+   "state": "todo"
+  },
+  {
+   "id": "P1-4",
+   "repo": "mem",
+   "title": "档案变更史",
+   "state": "todo"
+  },
+  {
+   "id": "P1-5",
+   "repo": "mem",
+   "title": "档案检索",
+   "state": "todo"
+  },
+  {
+   "id": "P1-6",
+   "repo": "mem",
+   "title": "档案导出",
+   "state": "todo"
+  },
+  {
+   "id": "P1-7",
+   "repo": "mem",
+   "title": "档案缺口工作台",
+   "state": "todo"
+  },
+  {
+   "id": "P1-8",
+   "repo": "mem",
+   "title": "事件双轴时间轴",
+   "state": "todo"
+  },
+  {
+   "id": "P1-9",
+   "repo": "mem",
+   "title": "势力关系网",
+   "state": "todo"
+  },
+  {
+   "id": "P1-10",
+   "repo": "mem",
+   "title": "物品流转图",
+   "state": "todo"
+  },
+  {
+   "id": "P1-11",
+   "repo": "mem",
+   "title": "编年史视图",
+   "state": "todo"
+  },
+  {
+   "id": "P1-12",
+   "repo": "mem",
+   "title": "省略如实交代",
+   "state": "todo"
+  },
+  {
+   "id": "P1-13",
+   "repo": "mem",
+   "title": "注入回执深链",
+   "state": "todo"
+  },
+  {
+   "id": "P1-14",
+   "repo": "mem",
+   "title": "空态文案治理",
+   "state": "todo"
+  },
+  {
+   "id": "P1-15",
+   "repo": "mem",
+   "title": "面板五态机读",
+   "state": "done",
+   "evidence": "6ac0e48 / data-face-state + data-dossier-bad"
+  },
+  {
+   "id": "P1-16",
+   "repo": "mem",
+   "title": "可达性门",
+   "state": "done",
+   "evidence": "scan_ui_view_reach 29/29 自动纳管"
+  },
+  {
+   "id": "P1-17",
+   "repo": "mem",
+   "title": "交互驱动门",
+   "state": "done",
+   "evidence": "scan_ui_panel_drive 0 静默无反应"
+  },
+  {
+   "id": "P1-18",
+   "repo": "mem",
+   "title": "窄屏",
+   "state": "todo"
+  },
+  {
+   "id": "P2-1",
+   "repo": "mem",
+   "title": "跨账全局搜索",
+   "state": "todo"
+  },
+  {
+   "id": "P2-2",
+   "repo": "mem",
+   "title": "结果跳转",
+   "state": "todo"
+  },
+  {
+   "id": "P2-3",
+   "repo": "mem",
+   "title": "行内编辑不截断",
+   "state": "todo"
+  },
+  {
+   "id": "P2-4",
+   "repo": "mem",
+   "title": "撤销栈可视化",
+   "state": "todo"
+  },
+  {
+   "id": "P2-5",
+   "repo": "mem",
+   "title": "批量选择",
+   "state": "todo"
+  },
+  {
+   "id": "P2-6",
+   "repo": "mem",
+   "title": "条件保存复用",
+   "state": "todo"
+  },
+  {
+   "id": "P2-7",
+   "repo": "mem",
+   "title": "大账分页",
+   "state": "todo"
+  },
+  {
+   "id": "P2-8",
+   "repo": "mem",
+   "title": "键盘全路径",
+   "state": "todo"
+  },
+  {
+   "id": "P2-9",
+   "repo": "mem",
+   "title": "焦点归还",
+   "state": "todo"
+  },
+  {
+   "id": "P2-10",
+   "repo": "mem",
+   "title": "三态分离",
+   "state": "todo"
+  },
+  {
+   "id": "P2-11",
+   "repo": "mem",
+   "title": "只读与可写可辨",
+   "state": "todo"
+  },
+  {
+   "id": "P2-12",
+   "repo": "mem",
+   "title": "二次确认",
+   "state": "todo"
+  },
+  {
+   "id": "P2-13",
+   "repo": "mem",
+   "title": "动作回执",
+   "state": "todo"
+  },
+  {
+   "id": "P2-14",
+   "repo": "mem",
+   "title": "渲染性能读数",
+   "state": "todo"
+  },
+  {
+   "id": "P2-15",
+   "repo": "mem",
+   "title": "i18n 键表",
+   "state": "todo"
+  },
+  {
+   "id": "P2-16",
+   "repo": "mem",
+   "title": "深色模式",
+   "state": "todo"
+  },
+  {
+   "id": "P2-17",
+   "repo": "mem",
+   "title": "面板自证",
+   "state": "todo"
+  },
+  {
+   "id": "P2-18",
+   "repo": "mem",
+   "title": "结构快照回归",
+   "state": "todo"
+  },
+  {
+   "id": "P3-1",
+   "repo": "phone",
+   "title": "主屏小组件层",
+   "state": "todo"
+  },
+  {
+   "id": "P3-2",
+   "repo": "phone",
+   "title": "通知中心统一收件箱",
+   "state": "todo"
+  },
+  {
+   "id": "P3-3",
+   "repo": "phone",
+   "title": "控制中心可配置",
+   "state": "todo"
+  },
+  {
+   "id": "P3-4",
+   "repo": "phone",
+   "title": "锁屏今天卡",
+   "state": "todo"
+  },
+  {
+   "id": "P3-5",
+   "repo": "phone",
+   "title": "动态岛扩展",
+   "state": "todo"
+  },
+  {
+   "id": "P3-6",
+   "repo": "phone",
+   "title": "多任务视图",
+   "state": "todo"
+  },
+  {
+   "id": "P3-7",
+   "repo": "phone",
+   "title": "全局搜索",
+   "state": "todo"
+  },
+  {
+   "id": "P3-8",
+   "repo": "phone",
+   "title": "主题令牌与双模",
+   "state": "todo"
+  },
+  {
+   "id": "P3-9",
+   "repo": "phone",
+   "title": "字体缩放一致",
+   "state": "todo"
+  },
+  {
+   "id": "P3-10",
+   "repo": "phone",
+   "title": "无障碍读屏",
+   "state": "todo"
+  },
+  {
+   "id": "P3-11",
+   "repo": "phone",
+   "title": "手势返回一致",
+   "state": "todo"
+  },
+  {
+   "id": "P3-12",
+   "repo": "phone",
+   "title": "启动预算",
+   "state": "todo"
+  },
+  {
+   "id": "P3-13",
+   "repo": "phone",
+   "title": "悬浮入口可关",
+   "state": "todo"
+  },
+  {
+   "id": "P3-14",
+   "repo": "phone",
+   "title": "屏幕隐私遮罩",
+   "state": "todo"
+  },
+  {
+   "id": "P3-15",
+   "repo": "phone",
+   "title": "主屏分页",
+   "state": "todo"
+  },
+  {
+   "id": "P3-16",
+   "repo": "phone",
+   "title": "图标角标",
+   "state": "todo"
+  },
+  {
+   "id": "P3-17",
+   "repo": "phone",
+   "title": "电池与性能面板",
+   "state": "todo"
+  },
+  {
+   "id": "P3-18",
+   "repo": "phone",
+   "title": "外壳整体回归",
+   "state": "todo"
+  },
+  {
+   "id": "P4-1",
+   "repo": "phone",
+   "title": "记忆 App 接插件档案",
+   "state": "todo"
+  },
+  {
+   "id": "P4-2",
+   "repo": "phone",
+   "title": "回忆墙时间轴",
+   "state": "todo"
+  },
+  {
+   "id": "P4-3",
+   "repo": "phone",
+   "title": "角色档案卡",
+   "state": "todo"
+  },
+  {
+   "id": "P4-4",
+   "repo": "phone",
+   "title": "关系图",
+   "state": "todo"
+  },
+  {
+   "id": "P4-5",
+   "repo": "phone",
+   "title": "秘密提示",
+   "state": "todo"
+  },
+  {
+   "id": "P4-6",
+   "repo": "phone",
+   "title": "日记与心情趋势",
+   "state": "todo"
+  },
+  {
+   "id": "P4-7",
+   "repo": "phone",
+   "title": "通知与提醒统一",
+   "state": "todo"
+  },
+  {
+   "id": "P4-8",
+   "repo": "phone",
+   "title": "钱包玩家报表",
+   "state": "todo"
+  },
+  {
+   "id": "P4-9",
+   "repo": "phone",
+   "title": "相册时间线",
+   "state": "todo"
+  },
+  {
+   "id": "P4-10",
+   "repo": "phone",
+   "title": "音乐常驻播放条",
+   "state": "todo"
+  },
+  {
+   "id": "P4-11",
+   "repo": "phone",
+   "title": "天气与日程卡",
+   "state": "todo"
+  },
+  {
+   "id": "P4-12",
+   "repo": "phone",
+   "title": "待办与任务",
+   "state": "todo"
+  },
+  {
+   "id": "P4-13",
+   "repo": "phone",
+   "title": "成就与图鉴",
+   "state": "todo"
+  },
+  {
+   "id": "P4-14",
+   "repo": "phone",
+   "title": "设置信息架构",
+   "state": "todo"
+  },
+  {
+   "id": "P4-15",
+   "repo": "phone",
+   "title": "数据体检",
+   "state": "todo"
+  },
+  {
+   "id": "P4-16",
+   "repo": "phone",
+   "title": "备份导出导入",
+   "state": "todo"
+  },
+  {
+   "id": "P4-17",
+   "repo": "phone",
+   "title": "离线演示",
+   "state": "todo"
+  },
+  {
+   "id": "P4-18",
+   "repo": "phone",
+   "title": "帮助与边界",
+   "state": "todo"
+  }
+ ]
+}
