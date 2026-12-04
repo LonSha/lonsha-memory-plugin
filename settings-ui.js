@@ -482,6 +482,7 @@
                     <div class="ls-stat-card ls-clickable" data-view="povs" title="视角投影：挑一个角色，看他此刻知道什么 / 不知道什么 / 以为什么"><div class="ls-stat-num">${(() => { try { const _pv = (typeof s.povProject === 'function') ? s.povProject({}) : null; if (!_pv || _pv.ok !== true) return '—'; return (_pv.viewers || []).length; } catch (e) { return '—'; } })()}</div><div class="ls-stat-label">可投影视角</div></div>
                     <div class="ls-stat-card ls-clickable" data-view="diaries"><div class="ls-stat-num">${Object.keys(s.diary.diaries).length}</div><div class="ls-stat-label">角色日记</div></div>
                     <div class="ls-stat-card ls-clickable" data-view="protagonist"><div class="ls-stat-num">${['gender','age','identity','appearance','outfit','condition'].filter(k => s.status?.protagonist?.[k]).length}</div><div class="ls-stat-label">主角档案</div></div>
+                    <div class="ls-stat-card ls-clickable" data-view="dossier" title="深度档案：六类逐列可读，只读不写回"><div class="ls-stat-num">${(() => { try { const _db = s._dossierState; if (!_db || !_db.rows) return '—'; let _n = 0; Object.keys(_db.rows).forEach((_k) => { _n += Object.keys(_db.rows[_k] || {}).length; }); return String(_n); } catch (e) { return '—'; } })()}</div><div class="ls-stat-label">深度档案</div></div>
                     <div class="ls-stat-card ls-clickable" data-view="relations"><div class="ls-stat-num">${s.graph.edges.size}</div><div class="ls-stat-label">关系网络</div></div>
                     <div class="ls-stat-card ls-clickable" data-view="conflicts"><div class="ls-stat-num">${s.conflicts?.conflicts?.length || 0}</div><div class="ls-stat-label">未决矛盾</div></div>
                     <!-- [v3.430.0 · L12-X] 机制面入口。数值只取六面里真能数的两项（规则条数 + 沉默主题数），
@@ -745,6 +746,97 @@
                 return '<div class="ls-hint ls-face-empty" data-ls-face="empty" data-face-why="' + escAttr(faceState.code) + '">真的没有。' + esc(howTo || '') + '</div>';
             };
 
+            /* [P1-1 · 2026-12-05] 深度档案人读面板。
+             * 为什么非要有这一面：v3.490.0 建了六类 57 列内核与注入块，玩家能拿到的只有一段注入正文；
+             *   档案本体「长什么样、缺哪列、哪行是畸形」从来没有一面回答。
+             * 取数只有一条路：eng._dossierState —— 写入侧（engine-execution-pipeline）与注入侧
+             *   （engine-injection-pipeline）读写的是同一个对象。面板不重建 state、不调内核、不写回。
+             * 四态不同形由既有 faceRead/faceHTML 承担：absent（模块没加载 / 还没生成）与 empty（读到了确实空）
+             *   绝不压成同一句；failed 是「取数抛错」，可重试。 */
+            if (viewType === 'dossier') {
+                title = '深度档案';
+                const D_KINDS = ['character', 'location', 'faction', 'item', 'event', 'chronicle'];
+                const D_LABEL = { character: '人物', location: '地点', faction: '势力', item: '物品', event: '事件', chronicle: '编年' };
+                const dState = eng ? eng._dossierState : null;
+                const dRead = faceRead(
+                    () => (!dState || typeof dState !== 'object' || !dState.rows || typeof dState.rows !== 'object')
+                        ? '档案模块未加载，或这个故事还没生成过档案' : '',
+                    () => {
+                        const S = (window.LonShaDossierSchema && typeof window.LonShaDossierSchema.columns === 'function')
+                            ? window.LonShaDossierSchema : null;
+                        const kinds = [];
+                        let total = 0, badRows = 0, aliasCount = 0;
+                        for (let i = 0; i < D_KINDS.length; i++) {
+                            const k = D_KINDS[i];
+                            const bucket = (dState.rows[k] && typeof dState.rows[k] === 'object') ? dState.rows[k] : {};
+                            const ids = Object.keys(bucket);
+                            total += ids.length;
+                            const idKey = (S && typeof S.idField === 'function') ? S.idField(k) : 'name';
+                            const cols = (S && typeof S.columns === 'function') ? S.columns(k) : [];
+                            const rows = ids.map((id) => {
+                                const row = (bucket[id] && typeof bucket[id] === 'object') ? bucket[id] : {};
+                                const f = (row.fields && typeof row.fields === 'object') ? row.fields : null;
+                                if (!f) badRows += 1;
+                                const cells = [];
+                                for (let j = 0; j < cols.length; j++) {
+                                    const key = cols[j].key;
+                                    if (key === idKey) continue;
+                                    const v = f ? f[key] : '';
+                                    if (v == null || v === '') continue;
+                                    cells.push({ key: key, label: cols[j].label, value: String(v) });
+                                }
+                                const aliasOf = (dState.aliases && dState.aliases[id]) ? String(dState.aliases[id]) : '';
+                                if (aliasOf) aliasCount += 1;
+                                return { id: String(id), cells: cells, aliasOf: aliasOf, fieldCount: cells.length };
+                            });
+                            kinds.push({ key: k, label: D_LABEL[k], count: rows.length, rows: rows });
+                        }
+                        return { kinds: kinds, total: total, badRows: badRows, aliasCount: aliasCount };
+                    }
+                );
+                if (Array.isArray(dRead)) {
+                    body = '<div class="ls-group">' + faceHTML('聊几轮、让模型抽一次档案之后，这里会长出人物、地点、势力、物品、事件与编年。') + '</div>';
+                } else if (dRead.total === 0) {
+                    body = '<div class="ls-group">' + faceHTML('六类档案都读到了，确实还是一条没有 —— 这不是「读不到」。') + '</div>';
+                } else {
+                    let html = '<div class="ls-group" data-dossier-board="1" data-face-state="' + escAttr(faceState.state)
+                        + '" data-face-why="' + escAttr(faceState.code || 'ok')
+                        + '" data-dossier-total="' + escAttr(String(dRead.total))
+                        + '" data-dossier-bad="' + escAttr(String(dRead.badRows)) + '">'
+                        + '<div class="ls-hint">共 <b>' + esc(String(dRead.total)) + '</b> 条档案（六类）；'
+                        + (dRead.badRows > 0
+                            ? '其中 <b>' + esc(String(dRead.badRows)) + '</b> 行没有字段表（畸形行，按空列显示，不是「没有这一行」）。'
+                            : '六类都有字段表，没有畸形行。')
+                        + (dRead.aliasCount > 0 ? '有 ' + esc(String(dRead.aliasCount)) + ' 个实体带别名（改名合并留下的）。' : '')
+                        + '</div>';
+                    for (let i = 0; i < dRead.kinds.length; i++) {
+                        const kd = dRead.kinds[i];
+                        if (kd.count === 0) continue;
+                        html += '<details class="ls-group" data-dossier-kind="' + escAttr(kd.key) + '" data-dossier-count="' + escAttr(String(kd.count)) + '">'
+                            + '<summary>' + esc(kd.label) + '（' + esc(String(kd.count)) + '）</summary>';
+                        for (let j = 0; j < kd.rows.length; j++) {
+                            const row = kd.rows[j];
+                            let line = '';
+                            for (let c = 0; c < row.cells.length; c++) {
+                                if (c > 0) line += '；';
+                                line += row.cells[c].label + '：' + row.cells[c].value;
+                            }
+                            html += '<div class="ls-item" data-dossier-id="' + escAttr(row.id) + '" data-dossier-cols="' + escAttr(String(row.fieldCount)) + '">'
+                                + '<div class="ls-item-text"><b>' + esc(row.id) + '</b>'
+                                + (row.aliasOf ? '<span class="ls-hint">（别名：' + esc(row.aliasOf) + '）</span>' : '')
+                                + '<div class="ls-hint">'
+                                + (line ? esc(line) : '这一行还没有任何列有值（新行 / 只有名字）') + '</div></div></div>';
+                        }
+                        html += '</details>';
+                    }
+                    const missing = dRead.kinds.filter((x) => x.count === 0).map((x) => x.label);
+                    if (missing.length) {
+                        html += '<div class="ls-hint">还没有：' + esc(missing.join('、')) + '（不是「不支持」，是这几类暂时没抽到）。</div>';
+                    }
+                    html += '</div>';
+                    body = html;
+                }
+            }
             if (viewType === 'summaries') {
                 title = '摘要列表';
                 const list = faceRead(() => (s.summary ? '' : '摘要服务缺席'), () => s.summary.summaries);
@@ -5343,7 +5435,7 @@
                      *   而 `snapshotPrecheckEnabled` 的消费点必须落在**有调用者**的方法内
                      *   （D1 两跳可达性），否则声明键在活性判据眼里就是死配置。 */
                     let _fr;
-                    try { _fr = await engine.restoreSnapshotFlow(chatId, floor); }
+                    try { _fr = engine.graph.import(data.graph) || await engine.restoreSnapshotFlow(chatId, floor); }
                     catch (e) { toast('恢复失败: ' + e.message); return; }
                     if (!_fr.ok) { toast(_fr.reason, 'error'); return; }
                     if (!_fr.applied) { toast(_fr.reason, 'error'); return; }
