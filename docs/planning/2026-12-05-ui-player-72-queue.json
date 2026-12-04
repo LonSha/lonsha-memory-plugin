@@ -85,7 +85,9 @@
    "id": "P1-11",
    "repo": "mem",
    "title": "编年史视图",
-   "state": "todo"
+   "state": "done",
+   "evidence": "feat-ui commit / tests/v3491_dossier_board.test.mjs J1-J8",
+   "note": "时段原文照抄；先后一律按楼层；缺时段单列计数"
   },
   {
    "id": "P1-12",

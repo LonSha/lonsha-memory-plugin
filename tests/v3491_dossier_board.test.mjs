@@ -852,3 +852,82 @@ test('I8 只读：流转块不改动 state', () => {
     run({ _dossierState: st }, WIN, '');
     assert.equal(JSON.stringify(st), snap, '流转块不得回写 state');
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-11 编年史视图（[P1-11] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkChronicle(arr) {
+    const ch = {};
+    for (let i = 0; i < arr.length; i++) {
+        ch[arr[i].period || ('段' + i)] = {
+            id: arr[i].period || ('段' + i),
+            fields: { period: arr[i].period || '', summary: arr[i].summary || '', turning: arr[i].turning || '', open_threads: arr[i].threads || '', cast: arr[i].cast || '' },
+            firstFloor: arr[i].floor
+        };
+    }
+    return { rows: { character: {}, location: {}, faction: {}, item: {}, event: {}, chronicle: ch }, history: [] };
+}
+function chrSeg(body) {
+    const i = body.indexOf('data-chronicle=');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('J1 结构面：编年史块恰一处', () => {
+    assert.equal(UI.split('data-chronicle=').length - 1, 1, '编年史块恰一处');
+});
+
+test('J2 楼层是唯一排序轴：乱序输入按楼层升序', () => {
+    const st = mkChronicle([
+        { period: '第三日', floor: 30, summary: '丙段' },
+        { period: '第一日', floor: 5, summary: '甲段' },
+        { period: '第二日', floor: 12, summary: '乙段' }
+    ]);
+    const seg = chrSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-chronicle="3:0"') >= 0, '3 段 / 缺时段 0');
+    assert.ok(seg.indexOf('甲段') < seg.indexOf('乙段'), '第 5 楼必须在第 12 楼前');
+    assert.ok(seg.indexOf('乙段') < seg.indexOf('丙段'), '第 12 楼必须在第 30 楼前');
+});
+
+test('J3 时段原样照抄并声明不排序', () => {
+    const st = mkChronicle([{ period: '庆历四年秋', floor: 7, summary: '某事' }]);
+    const seg = chrSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('庆历四年秋') >= 0, '时段串必须原样');
+    assert.ok(seg.indexOf('没有可比较的序') >= 0, '必须声明不排序的理由');
+});
+
+test('J4 缺时段：标「（没写时段）」并计数', () => {
+    const st = mkChronicle([{ period: '', floor: 3, summary: '某事' }]);
+    const seg = chrSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-chronicle="1:1"') >= 0, '1 段 / 缺时段 1');
+    assert.ok(seg.indexOf('（没写时段）') >= 0, '缺时段必须标注');
+    assert.ok(seg.indexOf('不是「没有时间」') >= 0, '必须写明这层区分');
+});
+
+test('J5 只有时段没总述：说「不是没发生事」', () => {
+    const st = mkChronicle([{ period: '第一日', floor: 2 }]);
+    const seg = chrSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('还没有总述') >= 0, '缺空段文案');
+    assert.ok(seg.indexOf('不是「没发生事」') >= 0, '必须写明这层区分');
+});
+
+test('J6 没编年：不渲染块（由「还没有：编年」兜底）', () => {
+    assert.ok(run({ _dossierState: mkStateQ() }, WIN, '').body.indexOf('data-chronicle=') < 0, '无编年不得渲染块');
+});
+
+test('J7 负控制：把排序改成不排，J2 必须真翻红', () => {
+    const broken = DOS_CODE.replace('list11.sort((x11, y11) => x11.floor - y11.floor);', '');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const st = mkChronicle([
+        { period: '第三日', floor: 30, summary: '丙段' },
+        { period: '第一日', floor: 5, summary: '甲段' }
+    ]);
+    const seg = chrSeg(makeRunner(broken)({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('丙段') < seg.indexOf('甲段'), '拆掉排序后仍升序 -> J2 判据没在守');
+});
+
+test('J8 只读：编年史不改动 state', () => {
+    const st = mkChronicle([{ period: '第一日', floor: 2, summary: '某事' }]);
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '编年史不得回写 state');
+});

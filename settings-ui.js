@@ -931,6 +931,58 @@
                             html += '<div class="ls-hint" data-dossier-map="0">地点之间还没有上下级或相通关系 —— 这是「地图没有边」，不是「没有地点」（地点在上面那一栏）。</div>';
                         }
                     }
+                    /* [P1-11] 编年史视图：按时段陈列（时段原文照抄，先后一律按楼层）。
+                     *   为什么不按时段字符串排序：与 P1-8 同一条理由 —— 「第3日」「庆历四年秋」之间没有可比较的序，
+                     *     排序会假装知道哪段在前。楼层是唯一可用且可核对的轴。
+                     *   缺时段的行单列计数，不当成「没有编年」。 */
+                    {
+                        const ch11 = (dState.rows.chronicle && typeof dState.rows.chronicle === 'object') ? dState.rows.chronicle : {};
+                        const ids11 = Object.keys(ch11);
+                        if (ids11.length) {
+                            const list11 = [];
+                            let noPeriod11 = 0;
+                            for (let i15 = 0; i15 < ids11.length; i15++) {
+                                const row11 = ch11[ids11[i15]] || {};
+                                const f11 = (row11.fields && typeof row11.fields === 'object') ? row11.fields : {};
+                                const period11 = String(f11.period || '').trim();
+                                if (!period11) noPeriod11 += 1;
+                                list11.push({
+                                    id: String(ids11[i15]),
+                                    period: period11,
+                                    floor: Number(row11.firstFloor) || 0,
+                                    summary: String(f11.summary || '').trim(),
+                                    turning: String(f11.turning || '').trim(),
+                                    threads: String(f11.open_threads || '').trim(),
+                                    cast: String(f11.cast || '').trim()
+                                });
+                            }
+                            list11.sort((x11, y11) => x11.floor - y11.floor);
+                            html += '<details class="ls-group" data-chronicle="' + escAttr(String(list11.length) + ':' + String(noPeriod11))
+                                + '"><summary>编年史（' + esc(String(list11.length)) + ' 段 · 缺时段 '
+                                + esc(String(noPeriod11)) + ' 段）</summary>';
+                            html += '<div class="ls-hint">按时段陈列，但**先后一律按楼层**：时段串原样照抄，本面板不替你排'
+                                + '（「第3日」与「庆历四年秋」之间没有可比较的序）。</div>';
+                            for (let i16 = 0; i16 < list11.length; i16++) {
+                                const c11 = list11[i16];
+                                html += '<div class="ls-item" data-chronicle-floor="' + escAttr(String(c11.floor)) + '">'
+                                    + '<div class="ls-item-meta">' + (c11.period ? esc(c11.period) : '（没写时段）')
+                                    + ' · 第 ' + esc(String(c11.floor || 0)) + ' 楼起</div>';
+                                if (c11.summary) html += '<div class="ls-item-text">' + esc(c11.summary) + '</div>';
+                                if (c11.turning) html += '<div class="ls-item-text">转折：' + esc(c11.turning) + '</div>';
+                                if (c11.threads) html += '<div class="ls-item-text">遗留伏笔：' + esc(c11.threads) + '</div>';
+                                if (c11.cast) html += '<div class="ls-item-text">登场：' + esc(c11.cast) + '</div>';
+                                if (!c11.summary && !c11.turning && !c11.threads && !c11.cast) {
+                                    html += '<div class="ls-item-text">这一段只有时段，还没有总述 —— 不是「没发生事」。</div>';
+                                }
+                                html += '</div>';
+                            }
+                            if (noPeriod11) {
+                                html += '<div class="ls-hint">其中 ' + esc(String(noPeriod11))
+                                    + ' 段没有写时段（按首次出现楼层排在这里）—— 不是「没有时间」。 </div>';
+                            }
+                            html += '</details>';
+                        }
+                    }
                     /* [P1-10] 物品流转：当前在谁手里 + 「流转旧事」原文。
                      *   为什么不画成箭头链：`history` 是一串累积的句子，没有楼层也没有先后字段，
                      *     把它拆成「A -> B -> C」等于**编造时序**。所以只陈列：当前持有者 + 原文旧事。
