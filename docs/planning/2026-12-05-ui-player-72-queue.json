@@ -101,7 +101,9 @@
    "id": "P1-13",
    "repo": "mem",
    "title": "注入回执深链",
-   "state": "todo"
+   "state": "done",
+   "evidence": "feat-ui commit / tests/v3491_dossier_board.test.mjs L1-L9",
+   "note": "回执单一真源 _dossierInjectRead；深链按钮真滚动展开；判不了读懂与否如实声明"
   },
   {
    "id": "P1-14",

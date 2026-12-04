@@ -1006,3 +1006,91 @@ test('K8 只读：台账不改动 state', () => {
     run({ _dossierState: st }, WIN, '');
     assert.equal(JSON.stringify(st), snap, '台账不得回写 state');
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-13 注入回执（[P1-13] 块）
+ * ────────────────────────────────────────────────────────── */
+function withInject(state, read) {
+    return { _dossierState: state, _dossierInjectRead: read };
+}
+function injSeg(body) {
+    const i = body.indexOf('data-dossier-inject');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('L1 结构面：回执块恰一处，深链选择器恰一处', () => {
+    assert.equal(UI.split('data-dossier-inject=').length - 1, 1, '回执块恰一处');
+    assert.equal(UI.split("ov.querySelectorAll('[data-dossier-jump]')").length - 1, 1, '深链绑定恰一处');
+    assert.equal(UI.split('[data-dossier-kind="').length - 1, 1, '深链目标选择器恰一处');
+});
+
+test('L2 有回执：楼层 / 字数 / 预算 / 收录 / 裁掉 都落 DOM', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), {
+        floor: 42, chars: 640, budget: 800, included: 3, dropped: 1,
+        byKind: { character: 2, item: 1 }, droppedByKind: { event: 1 }, focus: ['阿绣']
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('data-dossier-inject="1"') >= 0, '机读态应为 1');
+    assert.ok(seg.indexOf('楼层 42') >= 0, '缺楼层');
+    assert.ok(seg.indexOf('640/800 字') >= 0, '缺字数/预算');
+    assert.ok(seg.indexOf('收录 3 条') >= 0, '缺收录条数');
+    assert.ok(seg.indexOf('因预算裁掉 1 条') >= 0, '缺裁掉条数');
+    assert.ok(seg.indexOf('本轮焦点（排序优先）：阿绣') >= 0, '缺焦点');
+});
+
+test('L3 无回执：说「还没注入过」，不是「没有档案」', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), null), WIN, '').body);
+    assert.ok(seg.indexOf('data-dossier-inject="0"') >= 0, '机读态应为 0');
+    assert.ok(seg.indexOf('还没有注入过档案块') >= 0, '缺未注入交代');
+    assert.ok(seg.indexOf('这**不是**「没有档案」') >= 0, '必须写明这层区分');
+});
+
+test('L4 深链键按 byKind 生成，且只对非空类出键', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), {
+        floor: 1, chars: 100, budget: 800, included: 2, dropped: 0,
+        byKind: { character: 2 }, droppedByKind: {}, focus: []
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('data-dossier-jump="character"') >= 0, '有内容的类必须给深链键');
+    assert.ok(seg.indexOf('data-dossier-jump="item"') < 0, '没内容的类不得给空键');
+});
+
+test('L5 没裁掉：明说「收录的是全量」', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), {
+        floor: 1, chars: 100, budget: 800, included: 2, dropped: 0, byKind: { character: 2 }, droppedByKind: {}, focus: []
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('没有因为预算裁掉条目') >= 0, '必须明说没裁');
+});
+
+test('L6 不越界承诺：明说「不说明它有没有读懂」', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), {
+        floor: 1, chars: 100, budget: 800, included: 1, dropped: 0, byKind: { character: 1 }, droppedByKind: {}, focus: []
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('不说明「它有没有读懂」') >= 0, '必须声明判不了理解力');
+});
+
+test('L7 负控制：把回执分支关掉，L2 必须真翻红', () => {
+    const broken = DOS_CODE.replace('if (!ir13) {', 'if (true) {');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const seg = injSeg(makeRunner(broken)(withInject(mkStateQ(), {
+        floor: 42, chars: 640, budget: 800, included: 3, dropped: 1, byKind: { character: 2 }, droppedByKind: {}, focus: []
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('楼层 42') < 0, '关掉回执分支后仍显示回执 -> L2 判据没在守');
+});
+
+test('L8 深链键必须落在 D_KINDS 内（不吐 schema 之外的键）', () => {
+    const seg = injSeg(run(withInject(mkStateQ(), {
+        floor: 1, chars: 10, budget: 800, included: 1, dropped: 0,
+        byKind: { character: 1, bogus: 9 }, droppedByKind: {}, focus: []
+    }), WIN, '').body);
+    assert.ok(seg.indexOf('data-dossier-jump="character"') >= 0, '已知类要有键');
+    assert.ok(seg.indexOf('data-dossier-jump="bogus"') < 0, '未知类不得造键');
+});
+
+test('L9 只读：回执不改动 state 与回执对象', () => {
+    const st = mkStateQ();
+    const read = { floor: 1, chars: 10, budget: 800, included: 1, dropped: 0, byKind: { character: 1 }, droppedByKind: {}, focus: ['阿绣'] };
+    const snapS = JSON.stringify(st);
+    const snapR = JSON.stringify(read);
+    run({ _dossierState: st, _dossierInjectRead: read }, WIN, '');
+    assert.equal(JSON.stringify(st), snapS, '回执不得回写 state');
+    assert.equal(JSON.stringify(read), snapR, '回执不得被改写');
+});

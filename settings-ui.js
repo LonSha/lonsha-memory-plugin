@@ -1198,6 +1198,49 @@
                         }
                         html += '</details>';
                     }
+                    /* [P1-13] 注入回执：模型**上一次实际看到**的档案块（不是「档案里有什么」）。
+                     *   为什么这一面最值得做：v3.490 之前的档案整条链对玩家是黑箱 ——
+                     *     内核算得再准，玩家看不见「模型到底吃到了几条、被预算裁了几条」，
+                     *     就只能凭猜判断「它为什么忘了我」。回执把这一格照亮。
+                     *   数据源单一：eng._dossierInjectRead（注入面自己写的回执），本面板不重算、不推测。
+                     *   深链：每一类给一个跳转键，点了要能滚到并展开对应分栏（不是一个装饰按钮）。 */
+                    {
+                        const ir13 = (eng && eng._dossierInjectRead && typeof eng._dossierInjectRead === 'object')
+                            ? eng._dossierInjectRead : null;
+                        html += '<details class="ls-group" data-dossier-inject="' + escAttr(ir13 ? '1' : '0')
+                            + '"><summary>注入回执（模型上一次看到什么）</summary>';
+                        if (!ir13) {
+                            html += '<div class="ls-hint">这本书还没有注入过档案块 —— 这**不是**「没有档案」：'
+                                + '可能档案此刻是空的，也可能注入链还没走到这一步。</div>';
+                        } else {
+                            html += '<div class="ls-hint">楼层 ' + esc(String(ir13.floor === null || ir13.floor === undefined ? '?' : ir13.floor))
+                                + ' · ' + esc(String(ir13.chars || 0)) + '/' + esc(String(ir13.budget || 0)) + ' 字'
+                                + ' · 收录 ' + esc(String(ir13.included || 0)) + ' 条'
+                                + ' · 因预算裁掉 ' + esc(String(ir13.dropped || 0)) + ' 条</div>';
+                            const bk13 = (ir13.byKind && typeof ir13.byKind === 'object') ? ir13.byKind : {};
+                            const dk13 = (ir13.droppedByKind && typeof ir13.droppedByKind === 'object') ? ir13.droppedByKind : {};
+                            for (let i18 = 0; i18 < D_KINDS.length; i18++) {
+                                const k18 = D_KINDS[i18];
+                                const n18 = Number(bk13[k18]) || 0;
+                                const d18 = Number(dk13[k18]) || 0;
+                                if (!n18 && !d18) continue;
+                                html += '<div class="ls-item" data-inject-kind="' + escAttr(k18) + '">'
+                                    + '<div class="ls-item-meta">' + esc(D_LABEL[k18] || k18) + ' · 收录 ' + esc(String(n18))
+                                    + ' 条' + (d18 ? (' · 裁掉 ' + esc(String(d18)) + ' 条') : '')
+                                    + '</div><div class="ls-item-text">'
+                                    + '<button class="ls-btn ls-btn-sm" type="button" data-dossier-jump="' + escAttr(k18) + '">'
+                                    + '跳到这一栏</button></div></div>';
+                            }
+                            if (!ir13.dropped) {
+                                html += '<div class="ls-hint">这一轮没有因为预算裁掉条目（收录的是全量）。</div>';
+                            }
+                            if (Array.isArray(ir13.focus) && ir13.focus.length) {
+                                html += '<div class="ls-hint">本轮焦点（排序优先）：' + esc(ir13.focus.join('、')) + '</div>';
+                            }
+                            html += '<div class="ls-hint">回执只说明「模型吃到了什么」，不说明「它有没有读懂」—— 后者本面板判不了。</div>';
+                        }
+                        html += '</details>';
+                    }
                     const missing = dRead.kinds.filter((x) => x.count === 0).map((x) => x.label);
                     if (missing.length) {
                         html += '<div class="ls-hint">还没有：' + esc(missing.join('、')) + '（不是「不支持」，是这几类暂时没抽到）。</div>';
@@ -3209,6 +3252,28 @@
                             } catch (e) { reportUiError(e, 'dossier-search'); }
                         }, 200);
                     });
+                }
+            }
+
+            /* [P1-13] 注入回执深链：点了要真的滚到并展开那一栏，不是装饰按钮。
+             *   找不到目标时**必须提示**（「这一类还没有条目可跳」），否则就是本仓点名的
+             *   「按钮渲染了、点了没反应」。 */
+            {
+                const jumps = ov.querySelectorAll('[data-dossier-jump]');
+                if (jumps && jumps.length) {
+                    for (let ji = 0; ji < jumps.length; ji++) {
+                        (function (btn) {
+                            btn.addEventListener('click', () => {
+                                const k = String(btn.dataset.dossierJump || '');
+                                const target = ov.querySelector('[data-dossier-kind="' + k + '"]');
+                                if (!target) { toast('这一类还没有条目可跳', 'warn'); return; }
+                                try {
+                                    target.open = true;
+                                    if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
+                                } catch (e) { reportUiError(e, 'dossier-jump'); }
+                            });
+                        })(jumps[ji]);
+                    }
                 }
             }
 
