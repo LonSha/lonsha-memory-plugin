@@ -1,4 +1,9 @@
 ## v3.490.0
+### 同版补丁：字符图标门的判据面重建（`check:glyph`）
+`tools/glyph-check.mjs` 的旧口径是「扫描到的任一类码点大于 0 就退 1」。现场实测：扫 1498 个文件，968 个文件命中，17657 个命中行，emoji 1533 个 + 字符图标 23999 个，大头是 `CHANGELOG.md` 的 U+2605 与散文里的 U+2192（箭头当标点用）。这道门因此全仓天然红，既没接 npm script 也没进 `node --test`，只能躺在 `tools/gate-reach-map.mjs` 的 ALLOW 里 —— 与 `check:design` 红了 10 天同族：门写了，但没有任何例行任务会跑到它。
+重建后的口径分三层：其一，全仓逐文件读数冻结进 `tests/audit/glyph_baseline.json`，`--ci` 只在**读数上升**或**出现带码点的新文件**时退 1，下降只提示下调基线；其二，另报一条**出货面剥注释读数**（`index.js` / `ui/` / `css/` 这类会进包的文件，先剥注释）—— 实测 emoji 274 / 字符图标 724 / 108 个文件，注释里写箭头不算用量，这条才是「真的会渲染成图标」的数；其三，`--strict` 保留旧语义，给「新目录零容忍」用。
+接线：`package.json` 增 `check:glyph`（带 `--ci`），ALLOW 里那条豁免随之删除（有例行任务跑到的门不需要豁免）。判据 `tests/glyph_gate.test.mjs` 6 条，其中两条是负控制：新目录里放一条带码点的代码必须被点名（退 1），同一段码点放进注释后出货面读数必须仍为 0（否则口径会退回「注释里提一提就红」，那正是修前的病）。`tests/l23_o5_diag_split.test.mjs` 的 H4 也从「豁免必须指回台账」改成「必须已接线、且不得再躺在 ALLOW 里，同时台账第 14 条必须已关闭」。
+**没做的**：这 274 个出货面 emoji 与 724 个字符图标**没有还**，只是冻结成棘轮（不许再往上加）。真还债要逐条判断「这个符号是文案还是图标」，读数已如实写进基线，谁要还谁读得出来。
 **「深度档案」v1：人物/地点/势力/物品/事件/编年六类共 57 列的结构化档案，四个纯函数内核 + 五个接线点全部接通。**
 用户的原话是「记忆的东西太少了，人物地图还有其他的，全部都不够细」。修前的实况（读码，不是猜）：提取 prompt 在 `memory-config.js` 里已经有 20 多个字段，而 `engine-execution-pipeline.js` 的落库只用了其中很少一部分 —— characters 只 `addNode({type:'character', name, data:{source}})`、scenes 只存 `path`+`desc`、items 只有 name/holder/state，**势力与编年史在规格里根本不存在**。结论是「记忆里有这个角色，但说不上他长什么样、说话什么调、图什么、和谁有旧账、身上带着什么」—— 召回时能命中的只有名字，注入时无话可写。本版处理的就是这条：**不是加召回权重，是让每一类实体真的有列可填**。
 参考 `/home/user/memory-plugin-research/shujuku` 的 8 张表模型（`src/shared/table-defaults/important-chars.js` 的 7 列 + `deleteNode:"禁止删除"` + `updateNode` 要求增量更新 + `note` 逐列行内说明），**只搬结构、不搬实现**：本仓没有 SQL、没有表 UI、状态是一份随存档走的 JSON，照抄实现必然打架。这条纪律写在 `dossier-schema.js` 文件头。

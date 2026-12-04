@@ -1,0 +1,4322 @@
+{
+  "schema": "glyph-baseline@1",
+  "note": "字符图标/emoji 棘轮基线。门（tools/glyph-check.mjs --ci）只在读数**上升**或**出现带码点的新文件**时退出码 1；下降只打印提示，跑 --update-baseline 下调。files 是全仓 raw 读数（判据面），shipped_code 是出货面剥注释读数（人读）。改判据面前请先读 tools/glyph-check.mjs 文件头的「口径重建」一段。",
+  "updated_at": "2026-12-04",
+  "files_scanned": 1498,
+  "totals": {
+    "emoji": 1533,
+    "glyph": 23999
+  },
+  "shipped_code": {
+    "emoji": 274,
+    "glyph": 724
+  },
+  "files": {
+    ".agents/notes/feature/2026-10-17-m4x7-return-gate.md": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    ".agents/notes/implemented/architecture/2026-10-31-product-optimization-v13.md": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    ".agents/notes/implemented/architecture/2026-11-09-player-panel-simplification.md": {
+      "emoji": 1,
+      "glyph": 0
+    },
+    ".agents/notes/implemented/architecture/2026-11-14-st-persistent-memory-three-increments.md": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    ".agents/notes/implemented/architecture/2026-12-01-v3489-ledger-write-gate-and-coread.md": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    ".agents/notes/implemented/architecture/2026-12-04-v3490-dossier-v1.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    ".agents/notes/proposed/architecture/2026-10-04-optimization-plan.md": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    ".agents/notes/proposed/architecture/2026-10-06-doc-truthfulness-split.md": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    ".agents/notes/proposed/architecture/2026-10-08-optimization-plan-v2.md": {
+      "emoji": 8,
+      "glyph": 22
+    },
+    ".agents/notes/proposed/architecture/2026-10-12-product-optimization-v3.md": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    ".agents/notes/proposed/architecture/2026-10-15-product-optimization-v4.md": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    ".agents/notes/proposed/architecture/2026-10-20-product-optimization-v5.md": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    ".agents/notes/proposed/architecture/2026-10-22-product-optimization-v6.md": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    ".agents/notes/proposed/architecture/2026-10-24-product-optimization-v7.md": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    ".agents/notes/proposed/architecture/2026-10-29-product-optimization-v12.md": {
+      "emoji": 0,
+      "glyph": 32
+    },
+    ".agents/notes/proposed/architecture/2026-11-03-product-optimization-v14.md": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    ".agents/notes/proposed/architecture/2026-11-06-product-optimization-v15.md": {
+      "emoji": 1,
+      "glyph": 2
+    },
+    ".agents/notes/proposed/architecture/2026-11-08-product-optimization-v17.md": {
+      "emoji": 9,
+      "glyph": 0
+    },
+    ".agents/notes/proposed/architecture/2026-11-11-product-optimization-v21.md": {
+      "emoji": 1,
+      "glyph": 36
+    },
+    ".agents/notes/proposed/architecture/2026-11-16-product-optimization-v22.md": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    ".agents/notes/proposed/architecture/2026-11-17-product-optimization-v23.md": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    ".agents/notes/proposed/architecture/2026-11-18-product-optimization-v24.md": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    ".agents/notes/proposed/architecture/2026-11-18-product-optimization-v25.md": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    ".agents/notes/proposed/architecture/2026-11-18-product-optimization-v26.md": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    ".agents/notes/proposed/feature/2026-10-04-expansion-plan.md": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    ".agents/notes/proposed/feature/2026-10-08-expansion-plan-v2.md": {
+      "emoji": 1,
+      "glyph": 25
+    },
+    ".agents/notes/proposed/feature/2026-10-12-product-expansion-v3.md": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    ".agents/notes/proposed/feature/2026-10-15-product-expansion-v4.md": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    ".agents/notes/proposed/feature/2026-10-20-product-expansion-v5.md": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    ".agents/notes/proposed/feature/2026-10-22-product-expansion-v6.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    ".agents/notes/proposed/feature/2026-10-24-product-expansion-v7.md": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    ".agents/notes/proposed/feature/2026-10-29-product-expansion-v12.md": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    ".agents/notes/proposed/feature/2026-10-31-product-expansion-v13.md": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    ".agents/notes/proposed/feature/2026-11-03-product-expansion-v14.md": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    ".agents/notes/proposed/feature/2026-11-06-product-expansion-v15.md": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    ".agents/notes/proposed/feature/2026-11-08-product-expansion-v17.md": {
+      "emoji": 11,
+      "glyph": 0
+    },
+    ".agents/notes/proposed/feature/2026-11-11-product-expansion-v21.md": {
+      "emoji": 18,
+      "glyph": 17
+    },
+    ".agents/notes/proposed/feature/2026-11-18-product-expansion-v24.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    ".agents/notes/proposed/feature/2026-11-18-product-expansion-v25.md": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    ".agents/notes/proposed/feature/2026-11-18-product-expansion-v26.md": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "CHANGELOG.md": {
+      "emoji": 318,
+      "glyph": 3103
+    },
+    "PLAN.md": {
+      "emoji": 2,
+      "glyph": 208
+    },
+    "TODO.md": {
+      "emoji": 21,
+      "glyph": 812
+    },
+    "age-anchor.js": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "ai-select.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "api-channels.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "archive-audit.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "archive-shift.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "autobiographical-memory.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "branch-canon.js": {
+      "emoji": 0,
+      "glyph": 80
+    },
+    "branch-guard.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "branch-semantics.js": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "cache-identity.js": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "cache-safe-injection-segments.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "cache-workload.js": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "canonical-stringify.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "cascading-belief-self-healing-dag.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "causal-chain.js": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "causality-invariant-fuse-lock.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "changeset.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "character-habit-growth-evidence.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "cognitive-horizon-bucket-filter.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "commitment-ledger.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "condition-patch.js": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "correction-plan.js": {
+      "emoji": 0,
+      "glyph": 32
+    },
+    "cost-forecast.js": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "cost-ledger.js": {
+      "emoji": 2,
+      "glyph": 26
+    },
+    "counterfactual-butterfly-sandbox.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "counterfactual-multiverse-sandbox.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "coverage-ledger.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "crosslink.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "cse-engine.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "css/lonsha-design.css": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "css/lonsha-settings.css": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "css/lonsha-ui-kit-ext.css": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "css/lonsha-ui-kit.css": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "css/memory-panel.css": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "dashboard-shell.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "data-migration-matrix.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "defense-narrative-consistency-guard.js": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "dependency-closure.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "dissociative-amnesia-puzzle-workbench.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "doc-readings-generator.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "docs/archive/DELIVERY_CHECKLIST.md": {
+      "emoji": 71,
+      "glyph": 3
+    },
+    "docs/archive/FOUR_RELEASE_PLAN.md": {
+      "emoji": 2,
+      "glyph": 104
+    },
+    "docs/archive/ITERATION_LOG.md": {
+      "emoji": 6,
+      "glyph": 168
+    },
+    "docs/archive/OPTIMIZATION_REPORT.md": {
+      "emoji": 11,
+      "glyph": 8
+    },
+    "docs/archive/OPTIMIZATION_SUMMARY.md": {
+      "emoji": 41,
+      "glyph": 10
+    },
+    "docs/archive/PHASE5_REPORT.md": {
+      "emoji": 48,
+      "glyph": 15
+    },
+    "docs/archive/PHASE6_COMPLETE.md": {
+      "emoji": 40,
+      "glyph": 9
+    },
+    "docs/archive/PHASE6_GUIDE.md": {
+      "emoji": 28,
+      "glyph": 6
+    },
+    "docs/archive/PHASE6_REPORT.md": {
+      "emoji": 49,
+      "glyph": 15
+    },
+    "docs/archive/PHASE7_GUIDE.md": {
+      "emoji": 17,
+      "glyph": 4
+    },
+    "docs/archive/PHASE7_REPORT.md": {
+      "emoji": 48,
+      "glyph": 11
+    },
+    "docs/archive/PHASE8_GUIDE.md": {
+      "emoji": 17,
+      "glyph": 24
+    },
+    "docs/archive/PHASE8_REPORT.md": {
+      "emoji": 39,
+      "glyph": 10
+    },
+    "docs/archive/PHASE9_REPORT.md": {
+      "emoji": 89,
+      "glyph": 21
+    },
+    "docs/archive/PLAN.md": {
+      "emoji": 0,
+      "glyph": 67
+    },
+    "docs/archive/PROJECT_SUMMARY.md": {
+      "emoji": 61,
+      "glyph": 31
+    },
+    "docs/archive/defect-index.json": {
+      "emoji": 2,
+      "glyph": 108
+    },
+    "docs/archive/defect-index.md": {
+      "emoji": 2,
+      "glyph": 130
+    },
+    "docs/archive/research/BAIBAI_EXPLORATION_SUMMARY.md": {
+      "emoji": 6,
+      "glyph": 17
+    },
+    "docs/archive/research/FABLE_AUDIT_GAP_ANALYSIS.md": {
+      "emoji": 17,
+      "glyph": 29
+    },
+    "docs/archive/research/SHUJUKU_EXPLORATION_SUMMARY.md": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "docs/archive/research/STBME_ANIMA_EXPLORATION_SUMMARY.md": {
+      "emoji": 5,
+      "glyph": 18
+    },
+    "docs/archive/research/V15_RESEARCH_NOTES.md": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "docs/archive/research/YUZUKI_HCDIARY_TRIVIUMDB_EXPLORATION_SUMMARY.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "docs/hud-integration-plan.md": {
+      "emoji": 1,
+      "glyph": 14
+    },
+    "docs/lorecodex-workbench-adoption.md": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "docs/panel-v5-selector-mapping.md": {
+      "emoji": 10,
+      "glyph": 27
+    },
+    "docs/planning/2026-10-12-product-evidence.md": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "docs/planning/2026-10-20-product-evidence-v5.md": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "docs/planning/2026-10-22-plan-delivery-v6.md": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "docs/planning/2026-10-22-product-evidence-v6.md": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "docs/planning/2026-10-29-product-evidence-v12.md": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "docs/planning/2026-10-31-product-evidence-v13.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "docs/planning/2026-11-06-product-evidence-v17.md": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "docs/planning/2026-11-06-product-evidence-v18.md": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "docs/planning/2026-11-06-product-evidence-v19.md": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "docs/planning/2026-11-11-product-evidence-v21.md": {
+      "emoji": 3,
+      "glyph": 27
+    },
+    "docs/planning/2026-11-17-product-evidence-v23.md": {
+      "emoji": 0,
+      "glyph": 34
+    },
+    "docs/planning/2026-11-17-v22-reconcile.md": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "docs/planning/2026-11-18-product-evidence-v24.md": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "docs/planning/2026-11-18-product-roadmap-v25.md": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "docs/planning/2026-11-18-product-roadmap-v26.md": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "docs/planning/2026-11-18-recall-perf-v24.md": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "docs/planning/X_SERIES_LEDGER.md": {
+      "emoji": 19,
+      "glyph": 62
+    },
+    "docs/worldline-authoring.md": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "dossier-inject.js": {
+      "emoji": 6,
+      "glyph": 4
+    },
+    "dossier-parse.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "dossier-schema.js": {
+      "emoji": 1,
+      "glyph": 5
+    },
+    "dossier-store.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "dual-identity-exposure-risk-matrix.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "dual-time.js": {
+      "emoji": 1,
+      "glyph": 22
+    },
+    "echo-ledger.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "emotional-anchor-binding-resonance-hub.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "engine-diagnostic-lines-part-a.js": {
+      "emoji": 1,
+      "glyph": 79
+    },
+    "engine-diagnostic-lines-part-b.js": {
+      "emoji": 2,
+      "glyph": 81
+    },
+    "engine-diagnostic-lines-part-c.js": {
+      "emoji": 1,
+      "glyph": 43
+    },
+    "engine-diagnostic-lines.js": {
+      "emoji": 1,
+      "glyph": 17
+    },
+    "engine-evidence-center.js": {
+      "emoji": 13,
+      "glyph": 44
+    },
+    "engine-execution-pipeline.js": {
+      "emoji": 22,
+      "glyph": 27
+    },
+    "engine-injection-pipeline.js": {
+      "emoji": 3,
+      "glyph": 115
+    },
+    "engine-orchestration-ripple-bus.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "engine-persistence-ops.js": {
+      "emoji": 0,
+      "glyph": 56
+    },
+    "engine-qa-tools.js": {
+      "emoji": 2,
+      "glyph": 18
+    },
+    "engine-recall.js": {
+      "emoji": 2,
+      "glyph": 20
+    },
+    "engine-repair-ops.js": {
+      "emoji": 0,
+      "glyph": 33
+    },
+    "engine-report.js": {
+      "emoji": 27,
+      "glyph": 8
+    },
+    "engine-self-check.js": {
+      "emoji": 99,
+      "glyph": 124
+    },
+    "engine-story-annual.js": {
+      "emoji": 9,
+      "glyph": 72
+    },
+    "entity-disambiguation-affinity-graph.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "entity-semantic.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "era-continuation-inheritance-tree.js": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "era-handoff-draft.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "era-inheritance.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "event-chain.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "event-completeness.js": {
+      "emoji": 2,
+      "glyph": 27
+    },
+    "evidence-coread-recommend.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "evidence-query.js": {
+      "emoji": 0,
+      "glyph": 69
+    },
+    "evidence-solver.js": {
+      "emoji": 0,
+      "glyph": 42
+    },
+    "evidence-workbench.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "experience-rebuild.js": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "extra-js-retirement.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "extract-feedback.js": {
+      "emoji": 1,
+      "glyph": 62
+    },
+    "extraction-cadence.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "extraction-driver.js": {
+      "emoji": 0,
+      "glyph": 23
+    },
+    "fact-correction-transaction.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "fact-lifecycle.js": {
+      "emoji": 0,
+      "glyph": 39
+    },
+    "fact-state.js": {
+      "emoji": 4,
+      "glyph": 20
+    },
+    "fact-version.js": {
+      "emoji": 2,
+      "glyph": 34
+    },
+    "failure-class-cooldown.js": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "fated-recall.js": {
+      "emoji": 0,
+      "glyph": 44
+    },
+    "floor-identity.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "floor-ledger.js": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "floor-range.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "frozen-archive-blocks.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "fuzzy-patch.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "gameplay-preset.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "goal-tracker.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "hierarchical-pyramid-attention-elastic.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "host-compatibility-matrix.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "host-refusal-gate.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "index-helpers.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "index.js": {
+      "emoji": 55,
+      "glyph": 443
+    },
+    "injection-panel.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "injection-receipt.js": {
+      "emoji": 1,
+      "glyph": 26
+    },
+    "injection-router.js": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "intersubjective-parallax-isolation.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "knowledge-network.js": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "knowledge-preview.js": {
+      "emoji": 4,
+      "glyph": 49
+    },
+    "knowledge-trace.js": {
+      "emoji": 0,
+      "glyph": 28
+    },
+    "ledger-entity.js": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "ledger-replay.js": {
+      "emoji": 2,
+      "glyph": 10
+    },
+    "local-ngram-vectorizer.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "loose-json.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "lore-crosscheck.js": {
+      "emoji": 0,
+      "glyph": 55
+    },
+    "lore-import.js": {
+      "emoji": 1,
+      "glyph": 52
+    },
+    "maintenance-schedule.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "material-pack.js": {
+      "emoji": 0,
+      "glyph": 31
+    },
+    "memory-archaeology-gap-bench.js": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "memory-aux.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "memory-books.js": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "memory-center.js": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "memory-checkup-page.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-config.js": {
+      "emoji": 0,
+      "glyph": 42
+    },
+    "memory-conflict-bench.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-core.js": {
+      "emoji": 1,
+      "glyph": 57
+    },
+    "memory-gc.js": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "memory-health-board.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-ledgers.js": {
+      "emoji": 3,
+      "glyph": 3
+    },
+    "memory-organs.js": {
+      "emoji": 2,
+      "glyph": 87
+    },
+    "memory-package.js": {
+      "emoji": 1,
+      "glyph": 59
+    },
+    "memory-resonance-consolidation.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "memory-supersede.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "memory-symphony-orchestrator.js": {
+      "emoji": 4,
+      "glyph": 15
+    },
+    "memory-text-mirror.js": {
+      "emoji": 1,
+      "glyph": 0
+    },
+    "memory-time-machine.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "memory-tools-api.js": {
+      "emoji": 0,
+      "glyph": 82
+    },
+    "memory-trace-surface.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-type.js": {
+      "emoji": 1,
+      "glyph": 7
+    },
+    "memory-visual-panel.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-write-idempotent.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "mind-barometer-dashboard-snapshot.js": {
+      "emoji": 4,
+      "glyph": 3
+    },
+    "model-response.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "module-registry.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "modules_combined.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "money-ledger-write-gate.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "narrative-generators.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "narrative-layer.js": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "narrative-pulse.js": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "native-fact-admission.js": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "native-tools.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "node-rollup.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "npc-ties.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "oath-fracture-repercussion-engine.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "obsessive-taboo-multi-tier-defense.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "operation-echo-report.js": {
+      "emoji": 8,
+      "glyph": 12
+    },
+    "optional-engine-registry.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "past-event-narration-compare.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "perspective-card.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "perspective-memory.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "phone-fact-bridge.js": {
+      "emoji": 0,
+      "glyph": 64
+    },
+    "player-continuity-ui.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "pov-projection.js": {
+      "emoji": 1,
+      "glyph": 29
+    },
+    "privacy-forgetting-proof.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "project-registry.js": {
+      "emoji": 0,
+      "glyph": 96
+    },
+    "projection-pipeline.js": {
+      "emoji": 1,
+      "glyph": 24
+    },
+    "psychological-burnout-resilience-decay.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "public-interface.js": {
+      "emoji": 1,
+      "glyph": 11
+    },
+    "qa-thread.js": {
+      "emoji": 0,
+      "glyph": 34
+    },
+    "recall-artifact.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "recall-dryrun-lens.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "recall-echo.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "recall-explain.js": {
+      "emoji": 2,
+      "glyph": 48
+    },
+    "recall-explainer.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "recall-final-score.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "recall-grain-merge.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "recall-inverted-index.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "recall-kernel-v3.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "recall-progress-gate.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "recall-provenance-ledger.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "recall-quality-gate.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "recall-regression-guard.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "relation-disclosure.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "relation-history.js": {
+      "emoji": 1,
+      "glyph": 11
+    },
+    "relation-mutual.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "relationship-repair-response.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "repair-loop.js": {
+      "emoji": 3,
+      "glyph": 24
+    },
+    "repair-settle.js": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "resolution-ladder.js": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "retrieval-audit.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "return-gate.js": {
+      "emoji": 0,
+      "glyph": 36
+    },
+    "round-entry-snapshot.js": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "ruby-phone-bidirectional-bridge.js": {
+      "emoji": 2,
+      "glyph": 0
+    },
+    "rules-compile.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "rumor-trace-back.js": {
+      "emoji": 2,
+      "glyph": 1
+    },
+    "scene-book.js": {
+      "emoji": 0,
+      "glyph": 35
+    },
+    "scene-orchestrator.js": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "schema-migration.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "secret-ledger.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "seed-ledger.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "selection-reuse.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "sentence-edits.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "settings-ui.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "shared-event-memory.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "shared-routine-evidence.js": {
+      "emoji": 6,
+      "glyph": 1
+    },
+    "sleep-awaken.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "sleep-consolidation-graph-pruner.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "snapshot-checkpoint.js": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "spatial-whisper-eavesdropping-guard.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "spatiotemporal-causality-lock.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "stale-guard.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "step-pipeline.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "stm-close-quota.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "stm-ltm.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "storage-codec.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "story-annual.js": {
+      "emoji": 4,
+      "glyph": 71
+    },
+    "strength-policy.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "strength-proposal.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "summary-provenance.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tacit-code-legibility.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "task-inbox.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "testimony-board.js": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/_audit_lib.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/_consumption_lib.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/_exit_codes.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/_fakegreen_hygiene.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/_fixture_sync.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/_index_loader.cjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/_module_sources.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/_root_js_inventory.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/archived/full_audit_forward.test.mjs": {
+      "emoji": 4,
+      "glyph": 4
+    },
+    "tests/archived/v3116_bloom.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/archived/v348_director_bridge.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/archived/v349_pair_diary_bridge.test.mjs": {
+      "emoji": 1,
+      "glyph": 4
+    },
+    "tests/archived/v350_adaptive_tuning.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/archived/v352_incremental_stats.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/archived/v354_oplog_health.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/archived/v359_pair_backfill_diff.test.mjs": {
+      "emoji": 2,
+      "glyph": 4
+    },
+    "tests/archived/v360_phone_stats.test.mjs": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "tests/archived/v363_locked_facts_ui.test.mjs": {
+      "emoji": 1,
+      "glyph": 0
+    },
+    "tests/archived/v364_severity_report.test.mjs": {
+      "emoji": 4,
+      "glyph": 0
+    },
+    "tests/archived/v365_oplog_lockfact.test.mjs": {
+      "emoji": 4,
+      "glyph": 1
+    },
+    "tests/archived/v368_delta_ui_backfill_audit.test.mjs": {
+      "emoji": 4,
+      "glyph": 3
+    },
+    "tests/archived/v369_report_delta_oplog.test.mjs": {
+      "emoji": 5,
+      "glyph": 0
+    },
+    "tests/archived/v375_summary_sync.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/archived/v376_batch_complete.test.mjs": {
+      "emoji": 1,
+      "glyph": 0
+    },
+    "tests/archived/v381_bridge_protagonist.test.mjs": {
+      "emoji": 3,
+      "glyph": 0
+    },
+    "tests/audit/_assembly_receipt_judge.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/_dossier_realhost_judge.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/_dossier_realhost_probe.mjs": {
+      "emoji": 0,
+      "glyph": 23
+    },
+    "tests/audit/_freshness_judge.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/_lib_handle_judge.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/audit/_loading_surface_judge.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/_m_o4_probe.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/_mo1_realhost_probe.mjs": {
+      "emoji": 0,
+      "glyph": 31
+    },
+    "tests/audit/_mo2_realbrowser_probe.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/_mo8_branch_probe.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/_p3_snapshot_probe.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/_persistence_field_judge.mjs": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "tests/audit/_probe_init_reach.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/_probe_v3199_r2shift.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/_realhost_judge.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/audit/_realhost_readings_shape.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/_realhost_suite.mjs": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    "tests/audit/_umd_reload_judge.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/audit/_volatile_container_judge.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/dead_code_budget.json": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/audit/dead_code_budget.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/audit/doc_readings.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/dossier_realhost_readings.json": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/audit/gate_timing_baseline.json": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/host_beast_baseline.json": {
+      "emoji": 2,
+      "glyph": 167
+    },
+    "tests/audit/host_beast_probe.cjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/audit/index_exports.json": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/index_helpers_baseline.json": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/audit/index_split_ledger.json": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/audit/l21_o1_triage.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/loading_surface_proof.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/module_disposition_ledger.json": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "tests/audit/module_split_ledger.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/open_items_reconcile.md": {
+      "emoji": 1,
+      "glyph": 74
+    },
+    "tests/audit/p3_snapshot_probe.md": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/p6_lifecycle_feasibility.md": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/audit/perf_baseline.json": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/perf_probe.cjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/preexisting_red_ledger.json": {
+      "emoji": 0,
+      "glyph": 35
+    },
+    "tests/audit/realhost_readings.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scale_archive_baseline.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scan_audit_lib_consolidation.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scan_break_kit.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/audit/scan_break_kit_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/audit/scan_bridge_reader.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/audit/scan_claim_truthfulness.mjs": {
+      "emoji": 6,
+      "glyph": 14
+    },
+    "tests/audit/scan_config_liveness.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/audit/scan_cost_truthfulness.mjs": {
+      "emoji": 0,
+      "glyph": 27
+    },
+    "tests/audit/scan_cross_repo_binding.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/scan_event_lifecycle.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scan_evidence_binding.mjs": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "tests/audit/scan_evidence_binding_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "tests/audit/scan_exit_codes.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/audit/scan_exit_codes_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_extra_js_seam.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/scan_extra_js_seam_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/audit/scan_fakegreen_hygiene.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/audit/scan_fixture_sync.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_inbound_faces.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/scan_index_split.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/scan_ledger_contract.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/audit/scan_ledger_contract_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/audit/scan_live_wiring_dataflow.mjs": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "tests/audit/scan_module_consumption.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_module_consumption_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/audit/scan_module_wiring.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/audit/scan_open_faces.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_plan_currency.mjs": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "tests/audit/scan_process_reaping.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/scan_resilience.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scan_slider_coherence.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/scan_syntax.mjs": {
+      "emoji": 1,
+      "glyph": 11
+    },
+    "tests/audit/scan_test_budget.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/audit/scan_test_budget_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/audit/scan_ui_binding.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/scan_ui_interaction.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/audit/scan_ui_narrow_layout.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/audit/scan_ui_panel_drive.mjs": {
+      "emoji": 1,
+      "glyph": 37
+    },
+    "tests/audit/scan_ui_runtime.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/audit/scan_ui_view_reach.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/scan_ui_worldline_editor.mjs": {
+      "emoji": 1,
+      "glyph": 35
+    },
+    "tests/audit/scan_undefined_css_tokens.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/audit/scan_v3180_three_faces.mjs": {
+      "emoji": 0,
+      "glyph": 34
+    },
+    "tests/audit/scan_v3180_three_faces_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "tests/audit/scan_v3181_spatial_grounding.mjs": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "tests/audit/scan_v3181_spatial_grounding_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/audit/scan_v3182_ledger_replay.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/audit/scan_v3182_ledger_replay_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/audit/scan_v3183_branch_consistency_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/scan_v3184_final_four.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_v3184_final_four_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/audit/scan_v3185_xref_consumer.mjs": {
+      "emoji": 5,
+      "glyph": 11
+    },
+    "tests/audit/scan_v3185_xref_consumer_negctl.mjs": {
+      "emoji": 2,
+      "glyph": 26
+    },
+    "tests/audit/scan_v3186_emotion_recall.mjs": {
+      "emoji": 3,
+      "glyph": 13
+    },
+    "tests/audit/scan_v3186_emotion_recall_negctl.mjs": {
+      "emoji": 2,
+      "glyph": 31
+    },
+    "tests/audit/scan_v3190_lifecycle_collapse_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/scan_v3193_host_matrix.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/audit/scan_v3193_host_matrix_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "tests/audit/scan_v3193_lexicon_drift.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/audit/scan_v3193_lexicon_drift_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/audit/scan_v3202_carryover_archive_diff.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/audit/scan_v3202_carryover_archive_diff_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/scan_v3254_cache_identity.mjs": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    "tests/audit/scan_vendored_css_drift.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/audit/scan_version_guard.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/audit/scan_wiring.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/audit/scan_world_clock_reader.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/audit/scan_world_clock_reader_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/audit/scan_world_ledger_reader.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/scan_world_ledger_reader_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/audit/snapshot_baseline.json": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/audit/snapshot_probe.cjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/test_cost_readings.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/ui_ratio.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/view_drive_ledger.json": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/audit/write_only_ledger.json": {
+      "emoji": 0,
+      "glyph": 72
+    },
+    "tests/chaos_resilience.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/cse-engine.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/df5_inject_slot.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/dossier_v1.test.mjs": {
+      "emoji": 12,
+      "glyph": 5
+    },
+    "tests/dossier_v1_realhost.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/fixtures/eval-corpus.js": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/fixtures/story-eval-corpus.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/fixtures/story-eval-holdout.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/fixtures/story-eval-runner.js": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/l17_memory_resonance.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/l17_mind_leap.test.mjs": {
+      "emoji": 2,
+      "glyph": 0
+    },
+    "tests/l18_e2e_mind_symphony_fusion.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/l18_evolution_36_symphony.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/l22_o1_index_split.test.mjs": {
+      "emoji": 0,
+      "glyph": 27
+    },
+    "tests/l22_o4_evidence_binding.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/l22_o7_declared_dormant.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/l23_o1_index_layer_blocker.test.mjs": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "tests/l23_o2_load_surface_zero.test.mjs": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    "tests/l23_o3_zero_consumption.test.mjs": {
+      "emoji": 0,
+      "glyph": 31
+    },
+    "tests/l23_o4_realhost_two_shapes.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/l23_o5_diag_split.test.mjs": {
+      "emoji": 0,
+      "glyph": 65
+    },
+    "tests/l23_o6_write_only_key_level.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/l23_o7_receipt_all_paths.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/l23_o8_view_drive_all.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/l23_o9_frozen_freshness_all.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/l23_x1_causal_chain.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/l23_x2_bias_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/l23_x3_commitment.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/l23_x4_forgetting.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/l23_x5_conflict_bench.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/l23_x7_revision_history.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/l23_x8_capacity.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/l23_x9_cross_session.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/l23_x_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/l26_o3_recall_regression.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/l26_o5_data_migration.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/l26_x7_health_board.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/narrative-pulse.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/panel-v5-wiring.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/run.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/story-clock-parse.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/stress_bench.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/supersede-integration.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/supersede.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/ui-workbench-adapter.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v202611_audit_fix.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v20_optional_engine_registry.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v21_o1_zero_consumption_triage.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v21_o2_ledger_coverage.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v21_o3_loading_surface_proof.test.mjs": {
+      "emoji": 0,
+      "glyph": 51
+    },
+    "tests/v21_o4_persistence_enrollment.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v21_o4b_volatile_container_chain.test.mjs": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "tests/v21_o4c_umd_reload_idempotent.test.mjs": {
+      "emoji": 0,
+      "glyph": 37
+    },
+    "tests/v21_o5_assembly_receipt_parity.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v21_o6_view_drive_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v21_o7_frozen_cache_freshness.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v21_o8_write_only_scan.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v21_o9_lib_handle_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "tests/v21_x1_defense_consistency.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v21_x2_foreshadow_timing.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v21_x3_tacit_legibility.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v21_x4_trauma_depth.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v21_x5_rumor_traceback.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v21_x6_routine_evidence.test.mjs": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "tests/v21_x7_worldline_draft_audit.test.mjs": {
+      "emoji": 2,
+      "glyph": 6
+    },
+    "tests/v21_x8_operation_echo.test.mjs": {
+      "emoji": 11,
+      "glyph": 9
+    },
+    "tests/v21_x9_topic_absence.test.mjs": {
+      "emoji": 4,
+      "glyph": 5
+    },
+    "tests/v3100_canonical_stringify.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3101_loose_json.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3102_model_response.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3103_dependency_closure.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v3104_stale_guard.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3105_turn_reconciler.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3106_step_pipeline.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v3107_task_inbox.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v3108_event_chain.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v3109_recall_artifact.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v310_generation_state.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v3110_smart_trigger.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3111_retrieval_audit.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3112_coverage_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3113_config_coverage.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3114_injection_router.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3115_archive_shift.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v3116_dead_code.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3117_diagnostics.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v311_save_blocks.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3120_diary_injection.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3121_time_anchor_change.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3128_defense_pack.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3129_card_config_merge.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v312_load_preserve.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3130_control_plane.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3131_ground_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v3139_identity_contract.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v313_thinking_split.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3140_control_plane_fixes.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3141_session_lease.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3142_atomic_restore.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3144_budget_observability.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3145_restore_lock.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v3146_atomic_commit.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3148_retrieval_pipeline.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3149_volume_integrity.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v314_extract_roles.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3150_recall_audit.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3151_recall_audit_bridge.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3152_entity_lexicon.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3153_swipe_ledger_aware.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3154_ledger_validation_and_tier_gc.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v3155_ledger_write_depth_and_floor_ledger_eviction.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3156_zero_value_semantics_and_live_configs.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3159_audit_failclosed_and_fallback_parity.test.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/v315_graph_snapshot.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3160_config_declaration_gap.test.mjs": {
+      "emoji": 6,
+      "glyph": 1
+    },
+    "tests/v3161_config_reachability.test.mjs": {
+      "emoji": 5,
+      "glyph": 1
+    },
+    "tests/v3162_ui_binding_hygiene.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3163_module_wiring.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3164_event_lifecycle.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v3165_claim_truthfulness.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3166_config_migration_write_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3167_cse_capacity_identity.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3168_silent_degradation.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3169_ledger_selfreport.test.mjs": {
+      "emoji": 1,
+      "glyph": 23
+    },
+    "tests/v316_three_core.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3170_consolidation_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v3171_trigger_read_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v3172_recall_funnel_read_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3173_module_wiring_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/v3174_bridge_reader_contract.test.mjs": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/v3175_world_clock_reader.test.mjs": {
+      "emoji": 0,
+      "glyph": 43
+    },
+    "tests/v3176_world_ledger_reader.test.mjs": {
+      "emoji": 0,
+      "glyph": 51
+    },
+    "tests/v3177_syntax_gate_perf.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3178_promises_closure.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v3179_suspense_unique_resolve.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v317_defense_sync.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3180_floor_ledger_age_anchor_public_interface.test.mjs": {
+      "emoji": 1,
+      "glyph": 124
+    },
+    "tests/v3181_spatial_grounding.test.mjs": {
+      "emoji": 3,
+      "glyph": 101
+    },
+    "tests/v3182_ledger_replay.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3183_branch_guard.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3183_crosslink.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v3183_summary_provenance.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3184_changeset.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v3184_fuzzy_patch.test.mjs": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "tests/v3184_node_rollup.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3184_relation_disclosure.test.mjs": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/v3185_querytext_and_xref_consumer.test.mjs": {
+      "emoji": 2,
+      "glyph": 4
+    },
+    "tests/v3186_emotion_opposite_recall.test.mjs": {
+      "emoji": 4,
+      "glyph": 14
+    },
+    "tests/v318_defense_arch.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v3193_recall_quality_and_cost.test.mjs": {
+      "emoji": 3,
+      "glyph": 23
+    },
+    "tests/v3194_time_and_fact_version.test.mjs": {
+      "emoji": 0,
+      "glyph": 39
+    },
+    "tests/v3196_parallel_secret_ledgers.test.mjs": {
+      "emoji": 4,
+      "glyph": 8
+    },
+    "tests/v3197_recall_echo_ledgers.test.mjs": {
+      "emoji": 2,
+      "glyph": 5
+    },
+    "tests/v3198_ledger_replay_r2_behavioral.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3199_ledger_replay_r2_shift_behavioral.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v319_ruby_sync.test.mjs": {
+      "emoji": 0,
+      "glyph": 23
+    },
+    "tests/v3200_cost_ledger_snippet_match.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3201_summary_reltime_and_diag_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v3202_carryover_rollback_breadth.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3203_version_guard_handover.test.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/v3204_no_cross_repo_binding.test.mjs": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    "tests/v3205_infrastructure_truthfulness.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3206_process_reaping.test.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/v3207_ledger_entity_contract.test.mjs": {
+      "emoji": 1,
+      "glyph": 33
+    },
+    "tests/v3208_projection_forecast.test.mjs": {
+      "emoji": 0,
+      "glyph": 50
+    },
+    "tests/v3209_migration_registry.test.mjs": {
+      "emoji": 0,
+      "glyph": 125
+    },
+    "tests/v320_defense.test.mjs": {
+      "emoji": 2,
+      "glyph": 9
+    },
+    "tests/v320_ebbinghaus.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3210_memory_type.test.mjs": {
+      "emoji": 1,
+      "glyph": 126
+    },
+    "tests/v3211_type_to_injection.test.mjs": {
+      "emoji": 2,
+      "glyph": 116
+    },
+    "tests/v3212_projection_contract.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v3213_projection_cache_freshness.test.mjs": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "tests/v3214_evidence_workbench.test.mjs": {
+      "emoji": 0,
+      "glyph": 60
+    },
+    "tests/v3215_repair_write_channel.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v3216_injection_reading_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 33
+    },
+    "tests/v3217_stale_isolation.test.mjs": {
+      "emoji": 0,
+      "glyph": 23
+    },
+    "tests/v3218_cross_path_staging.test.mjs": {
+      "emoji": 0,
+      "glyph": 30
+    },
+    "tests/v3219_outcome_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "tests/v321_worldprog_fix.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3220_relation_mutual_knowledge.test.mjs": {
+      "emoji": 0,
+      "glyph": 35
+    },
+    "tests/v3221_scene_face_migration.test.mjs": {
+      "emoji": 0,
+      "glyph": 48
+    },
+    "tests/v3222_scene_rollback_closure.test.mjs": {
+      "emoji": 0,
+      "glyph": 121
+    },
+    "tests/v3223_stm_ltm_shift_refs.test.mjs": {
+      "emoji": 0,
+      "glyph": 107
+    },
+    "tests/v3224_floor_null_vs_zero.test.mjs": {
+      "emoji": 0,
+      "glyph": 161
+    },
+    "tests/v3225_replay_floor_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 116
+    },
+    "tests/v3226_audit_sensitivity.test.mjs": {
+      "emoji": 0,
+      "glyph": 41
+    },
+    "tests/v3227_gate_isolation_and_timing.test.mjs": {
+      "emoji": 0,
+      "glyph": 27
+    },
+    "tests/v3228_dead_methods_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3229_perf_evidence.test.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/v322_rollback_clean.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3230_dead_method_disposal.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3231_snapshot_scale_evidence.test.mjs": {
+      "emoji": 0,
+      "glyph": 48
+    },
+    "tests/v3232_host_beast_triage.test.mjs": {
+      "emoji": 0,
+      "glyph": 82
+    },
+    "tests/v3233_co_presence_and_notes.test.mjs": {
+      "emoji": 0,
+      "glyph": 64
+    },
+    "tests/v3234_event_platform_composition.test.mjs": {
+      "emoji": 0,
+      "glyph": 116
+    },
+    "tests/v3235_rollback_preview.test.mjs": {
+      "emoji": 0,
+      "glyph": 94
+    },
+    "tests/v3235_sleep_awaken.test.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/v3236_snapshot_restore_and_clear.test.mjs": {
+      "emoji": 0,
+      "glyph": 89
+    },
+    "tests/v3237_checkpoint_and_branch_diff.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v3238_checkpoint_product_face.test.mjs": {
+      "emoji": 0,
+      "glyph": 65
+    },
+    "tests/v3239_null_is_not_zero.test.mjs": {
+      "emoji": 0,
+      "glyph": 58
+    },
+    "tests/v323_ne_memory.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3240_ledger_null_is_not_zero.test.mjs": {
+      "emoji": 0,
+      "glyph": 113
+    },
+    "tests/v3241_four_source_and_summary_table.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v3242_contract_domain_table.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3243_numornull_semantics.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v3244_budget_suggestion.test.mjs": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/v3245_fixture_sync.test.mjs": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "tests/v3246_roster_single_source.test.mjs": {
+      "emoji": 0,
+      "glyph": 63
+    },
+    "tests/v3247_break_kit_consolidation.test.mjs": {
+      "emoji": 0,
+      "glyph": 102
+    },
+    "tests/v3248_evidence_contract.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v3249_recall_finalize_and_candidate_scope.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v324_dedup_reset.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3250_story_eval.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3251_injection_trace_and_source_attribution.test.mjs": {
+      "emoji": 0,
+      "glyph": 48
+    },
+    "tests/v3252_content_level_checkpoint_diff.test.mjs": {
+      "emoji": 0,
+      "glyph": 71
+    },
+    "tests/v3253_open_face_registry.test.mjs": {
+      "emoji": 0,
+      "glyph": 57
+    },
+    "tests/v3254_cache_identity_and_workload.test.mjs": {
+      "emoji": 0,
+      "glyph": 101
+    },
+    "tests/v3255_cache_identity_source.test.mjs": {
+      "emoji": 0,
+      "glyph": 32
+    },
+    "tests/v3256_probe_coverage.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3257_a1_memory_ledgers.test.mjs": {
+      "emoji": 2,
+      "glyph": 10
+    },
+    "tests/v3258_inbound_face_registry.test.mjs": {
+      "emoji": 0,
+      "glyph": 78
+    },
+    "tests/v3259_a1_memory_aux.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v325_recall_tier.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3260_a1_narrative_generators.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3261_a1_memory_books.test.mjs": {
+      "emoji": 0,
+      "glyph": 22
+    },
+    "tests/v3262_native_tools_pristine_fetch.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v3263_floor_identity_archive_audit.test.mjs": {
+      "emoji": 0,
+      "glyph": 31
+    },
+    "tests/v3264_a1_memory_organs.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3266_a1_memory_core.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3267_fakegreen_hygiene.test.mjs": {
+      "emoji": 0,
+      "glyph": 49
+    },
+    "tests/v3268_cache_same_input.test.mjs": {
+      "emoji": 0,
+      "glyph": 83
+    },
+    "tests/v3269_b1_injection_relevance.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v326_archive_reset.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3270_b2_injection_preview.test.mjs": {
+      "emoji": 0,
+      "glyph": 39
+    },
+    "tests/v3271_ls_settings_panel_ui_runtime.test.mjs": {
+      "emoji": 1,
+      "glyph": 19
+    },
+    "tests/v3272_o1_session_identity.test.mjs": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "tests/v3273_o3_budget_cut_contract.test.mjs": {
+      "emoji": 0,
+      "glyph": 20
+    },
+    "tests/v3274_o4_receipt_consumption.test.mjs": {
+      "emoji": 0,
+      "glyph": 74
+    },
+    "tests/v3275_o5_scale_and_archive.test.mjs": {
+      "emoji": 0,
+      "glyph": 69
+    },
+    "tests/v3276_o6_holdout_and_turns.test.mjs": {
+      "emoji": 0,
+      "glyph": 71
+    },
+    "tests/v3277_o7_dep_injection.test.mjs": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "tests/v3278_o7_extraction_to_real_load.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3279_o7_scanner_decl_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 52
+    },
+    "tests/v327_trail_synopsis_trigger.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3280_o7_verbatim_copy_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 52
+    },
+    "tests/v3281_o7_module_copy_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 116
+    },
+    "tests/v3282_o7_alias_copy_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 69
+    },
+    "tests/v3283_o7_const_table_copy_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 53
+    },
+    "tests/v3284_o7_audit_copy_ledger.test.mjs": {
+      "emoji": 0,
+      "glyph": 78
+    },
+    "tests/v3286_cost_truthfulness.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3286_plan_currency.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3287_ui_interaction.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3288_plan_currency_xface.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v3289_x3_strategy_compare.test.mjs": {
+      "emoji": 0,
+      "glyph": 28
+    },
+    "tests/v328_pyramid_tree.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3290_x4_fact_admission.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3291_x5_knowledge_trace.test.mjs": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/v3292_x6_branch_semantics.test.mjs": {
+      "emoji": 1,
+      "glyph": 74
+    },
+    "tests/v3293_x7_volume_continuation.test.mjs": {
+      "emoji": 0,
+      "glyph": 144
+    },
+    "tests/v3294_x8_recall_explain.test.mjs": {
+      "emoji": 0,
+      "glyph": 18
+    },
+    "tests/v3295_x2_repair_flow.test.mjs": {
+      "emoji": 0,
+      "glyph": 60
+    },
+    "tests/v3296_x1_evidence_query.test.mjs": {
+      "emoji": 0,
+      "glyph": 21
+    },
+    "tests/v3297_state_report.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v3298_mo3_receipt_single_source.test.mjs": {
+      "emoji": 0,
+      "glyph": 91
+    },
+    "tests/v3299_mo6_fact_state_single_source.test.mjs": {
+      "emoji": 0,
+      "glyph": 61
+    },
+    "tests/v329_audit_fixes.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3300_mo2_host_loader.test.mjs": {
+      "emoji": 0,
+      "glyph": 93
+    },
+    "tests/v3301_mo2_component_rebuild.test.mjs": {
+      "emoji": 1,
+      "glyph": 101
+    },
+    "tests/v3302_mo1_write_closure.test.mjs": {
+      "emoji": 0,
+      "glyph": 102
+    },
+    "tests/v3303_ui_panel_drive_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 39
+    },
+    "tests/v3304_head_defect_sweep.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3305_memory_tools_api.test.mjs": {
+      "emoji": 0,
+      "glyph": 84
+    },
+    "tests/v3306_secret_knowledge_scope.test.mjs": {
+      "emoji": 0,
+      "glyph": 66
+    },
+    "tests/v3307_secret_scope_surface.test.mjs": {
+      "emoji": 1,
+      "glyph": 105
+    },
+    "tests/v3308_secret_scope_crossbranch.test.mjs": {
+      "emoji": 0,
+      "glyph": 103
+    },
+    "tests/v3309_wp_branch_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v330_ledger_replay.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3310_memory_center.test.mjs": {
+      "emoji": 0,
+      "glyph": 87
+    },
+    "tests/v3311_repair_settle.test.mjs": {
+      "emoji": 0,
+      "glyph": 105
+    },
+    "tests/v3312_fact_lifecycle.test.mjs": {
+      "emoji": 0,
+      "glyph": 111
+    },
+    "tests/v3313_memory_package.test.mjs": {
+      "emoji": 0,
+      "glyph": 108
+    },
+    "tests/v3314_phone_fact_bridge.test.mjs": {
+      "emoji": 0,
+      "glyph": 99
+    },
+    "tests/v3315_knowledge_preview.test.mjs": {
+      "emoji": 0,
+      "glyph": 103
+    },
+    "tests/v3316_extract_feedback.test.mjs": {
+      "emoji": 0,
+      "glyph": 129
+    },
+    "tests/v3317_project_registry.test.mjs": {
+      "emoji": 0,
+      "glyph": 137
+    },
+    "tests/v3318_ui_narrow_layout_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 28
+    },
+    "tests/v331_heat_concern.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3320_a_pack_identity_memory_time.test.mjs": {
+      "emoji": 0,
+      "glyph": 48
+    },
+    "tests/v3321_b_pack_long_memory_time.test.mjs": {
+      "emoji": 0,
+      "glyph": 95
+    },
+    "tests/v3322_qa_host_exit.test.mjs": {
+      "emoji": 0,
+      "glyph": 35
+    },
+    "tests/v3323_c_pack_group_relation.test.mjs": {
+      "emoji": 0,
+      "glyph": 132
+    },
+    "tests/v3324_d_pack_extraction_driver.test.mjs": {
+      "emoji": 3,
+      "glyph": 161
+    },
+    "tests/v3325_d_pack_memory_center_pages.test.mjs": {
+      "emoji": 0,
+      "glyph": 87
+    },
+    "tests/v3326_a1_memory_gc_split.test.mjs": {
+      "emoji": 0,
+      "glyph": 118
+    },
+    "tests/v3327_e_pack_lore_annual.test.mjs": {
+      "emoji": 0,
+      "glyph": 117
+    },
+    "tests/v3328_f_pack_canon_fated.test.mjs": {
+      "emoji": 0,
+      "glyph": 107
+    },
+    "tests/v3329_m4o1_gc_scope.test.mjs": {
+      "emoji": 0,
+      "glyph": 170
+    },
+    "tests/v332_importance_timeline.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3330_m4o2_qa_topic_actors.test.mjs": {
+      "emoji": 0,
+      "glyph": 151
+    },
+    "tests/v3331_m4o3_event_explanation.test.mjs": {
+      "emoji": 0,
+      "glyph": 133
+    },
+    "tests/v3332_m4o4_async_query.test.mjs": {
+      "emoji": 0,
+      "glyph": 38
+    },
+    "tests/v3334_m4o5_long_source_read.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v333_ai_recall_ops.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v334_visual_editor.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3350_m4o6_real_supply.test.mjs": {
+      "emoji": 0,
+      "glyph": 128
+    },
+    "tests/v335_runtime_slimming.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3360_m4o9_knowledge_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 125
+    },
+    "tests/v336_deterministic_items_error_hints.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3370_engine_evidence_center_split.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3370_m4o7_evidence_protect.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v337_industrial_pillars.test.mjs": {
+      "emoji": 1,
+      "glyph": 5
+    },
+    "tests/v3380_m4o8_center_actions.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v338_e2e_integration.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3390_m4x1_lore_manual.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3400_m4x4_qa_thread.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v340_content_db.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v340_database_evolution.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3410_m4x2_chapter_compose.test.mjs": {
+      "emoji": 0,
+      "glyph": 73
+    },
+    "tests/v341_stitches_mechanics.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3420_m4x3_canon_adoption.test.mjs": {
+      "emoji": 0,
+      "glyph": 65
+    },
+    "tests/v34210_m4x10_strength_governance.test.mjs": {
+      "emoji": 0,
+      "glyph": 161
+    },
+    "tests/v34230_player_home_refactor.test.mjs": {
+      "emoji": 9,
+      "glyph": 10
+    },
+    "tests/v34240_worldline_memory.test.mjs": {
+      "emoji": 0,
+      "glyph": 92
+    },
+    "tests/v34270_module_consumption_binding.test.mjs": {
+      "emoji": 2,
+      "glyph": 6
+    },
+    "tests/v34271_plan_baseline.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3427_l11_audit_face_repair.test.mjs": {
+      "emoji": 0,
+      "glyph": 29
+    },
+    "tests/v3428_l12_o1_kernel_wiring.test.mjs": {
+      "emoji": 0,
+      "glyph": 60
+    },
+    "tests/v3428_l12_o4_face_three_states.test.mjs": {
+      "emoji": 0,
+      "glyph": 40
+    },
+    "tests/v3428_l12_o5_realhost_suite.test.mjs": {
+      "emoji": 0,
+      "glyph": 125
+    },
+    "tests/v3429_l12_o8_worldline_editor.test.mjs": {
+      "emoji": 0,
+      "glyph": 82
+    },
+    "tests/v342_caikis_mechanics.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3430_l12_x1_x9_extensions.test.mjs": {
+      "emoji": 0,
+      "glyph": 64
+    },
+    "tests/v3430_l12_x6_unload_drill.test.mjs": {
+      "emoji": 0,
+      "glyph": 83
+    },
+    "tests/v3430_m4x5_testimony_board.test.mjs": {
+      "emoji": 0,
+      "glyph": 55
+    },
+    "tests/v3431_tmpdir_not_on_ramdisk.test.mjs": {
+      "emoji": 0,
+      "glyph": 19
+    },
+    "tests/v3433_l13_o1_realhost.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3433_l13_x2_whatif.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3436_l13_o4_view_reach.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3437_l13_o5_worldline_plain.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3438_l13_o6_injection_receipt_face.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v3439_l13_x3_pov_projection.test.mjs": {
+      "emoji": 0,
+      "glyph": 45
+    },
+    "tests/v343_baibai_mechanics.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3440_l13_x7_habit_growth.test.mjs": {
+      "emoji": 1,
+      "glyph": 22
+    },
+    "tests/v3440_m4x6_narrative_layer.test.mjs": {
+      "emoji": 0,
+      "glyph": 66
+    },
+    "tests/v3441_l13_x4_evidence_gap.test.mjs": {
+      "emoji": 0,
+      "glyph": 41
+    },
+    "tests/v3442_l13_x6_silence_list.test.mjs": {
+      "emoji": 1,
+      "glyph": 28
+    },
+    "tests/v3443_l13_x8_round_snapshot.test.mjs": {
+      "emoji": 0,
+      "glyph": 44
+    },
+    "tests/v3444_l13_x9_inheritance_roster.test.mjs": {
+      "emoji": 0,
+      "glyph": 24
+    },
+    "tests/v3445_l13_x5_migrate_pack.test.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tests/v3445_m4x7_return_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 125
+    },
+    "tests/v3446_l14_x8_handoff_draft.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v3447_l14_x7_repair_response.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v3448_l14_o2_correction_transaction.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3448_l14_x4_commitment_instance.test.mjs": {
+      "emoji": 3,
+      "glyph": 3
+    },
+    "tests/v344_ultimate_bastion.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3455_m4x8_material_pack.test.mjs": {
+      "emoji": 0,
+      "glyph": 93
+    },
+    "tests/v3459_settings_ui_simplify.test.mjs": {
+      "emoji": 3,
+      "glyph": 7
+    },
+    "tests/v345_deep_bastion.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3461_r18_wiring_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3467_gameplay_preset.test.mjs": {
+      "emoji": 0,
+      "glyph": 41
+    },
+    "tests/v3467_local_vector_fallback.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v346_fortress_pyramid.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v3470_m4x9_lore_crosscheck.test.mjs": {
+      "emoji": 0,
+      "glyph": 98
+    },
+    "tests/v3471_model_fetch_degrade.test.mjs": {
+      "emoji": 1,
+      "glyph": 6
+    },
+    "tests/v3472_l22_lab_search.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3472_l22_ui_panel.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3475_l26_delivery.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3476_v4_six_mechanisms.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v3478_ui_panels.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3479_data_panels.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v347_hc_mechanics.test.mjs": {
+      "emoji": 2,
+      "glyph": 8
+    },
+    "tests/v3480_closeout_fourth_phase.test.mjs": {
+      "emoji": 0,
+      "glyph": 84
+    },
+    "tests/v3480_ui_density.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3483_recall_progress_and_provenance.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3484_fused_attachments.test.mjs": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "tests/v3486_wiring_surface_truth.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3487_archive_identity_and_unique_hit.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v3488_failure_ladder_final_score_frozen.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v3488_vector_backend_ladder.test.mjs": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "tests/v3489_ledger_gate_and_coread.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v3489_ledger_gate_pipeline_e2e.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3490_condition_patch.test.mjs": {
+      "emoji": 0,
+      "glyph": 126
+    },
+    "tests/v3500_m5_batch.test.mjs": {
+      "emoji": 0,
+      "glyph": 154
+    },
+    "tests/v350_backfill.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v3510_m5_o4.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v351_compress.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3520_m5_x_batch.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v3530_m5_x_batch.test.mjs": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "tests/v353_panel_ethics_fix.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v3550_m6_o1_o5.test.mjs": {
+      "emoji": 0,
+      "glyph": 12
+    },
+    "tests/v355_oplog_browser.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3560_m6_o2_o3_o6.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v356_outline_autoplan.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v3570_m6_batch_c.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v357_injection_preview.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v358_full_instrumentation.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v3590_m6_batch_e.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v3600_m6_batch_f.test.mjs": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "tests/v360_graph_dedup.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v361_report.test.mjs": {
+      "emoji": 13,
+      "glyph": 4
+    },
+    "tests/v362_locked_facts.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v366_delta_book.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v367_delta_lifecycle.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v370_edit_heal.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v370_pyramid_retry.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v371_time_prefix.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v372_time_tag_production.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v373_time_range_display.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v378_life_details.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v380_swipe_heal.test.mjs": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "tests/v382_life_details_lifecycle.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v383_protagonist_lifecycle_ui.test.mjs": {
+      "emoji": 9,
+      "glyph": 1
+    },
+    "tests/v384_floor_lifecycle_complete.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v385_worldprogress_pipeline.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v386_bm25_branches.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v387_prequel.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v388_bridge.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v389_swipe_guard.test.mjs": {
+      "emoji": 0,
+      "glyph": 32
+    },
+    "tests/v390_alias.test.mjs": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "tests/v391_audit_fixes.test.mjs": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "tests/v392_syntax_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v393_facade.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v396_fusion_modules.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v397_floor_range.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v398_extraction_cadence.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v399_npc_ties.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v39_shift_floors.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v4158_assembly_layering.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_checkup_page.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_forget_cascade.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_forgetting_proof.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4158_host_compat.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v4158_perspective.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_recall_index.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_recall_kernel_v3.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v4158_shared_events.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4158_tiered_plane.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4158_write_idempotent.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4160_atround_views.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4160_index_persistence.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4160_injection_budget.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4160_recall_quality_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4161_ask_why.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4161_branch_compare.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4161_consensus_review.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4161_cross_modal_lookup.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4161_graph_compare.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4161_migration_pack.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v4161_time_point_browse.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4161_voice_timeline.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4161_weekly_health.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4162_consensus_votes.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4162_describe_closed_loop.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4162_grouped_gate.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4162_import_preview.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4162_project_cache.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4162_time_point_bookmark.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4163_advice_action.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4163_branch_merge.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v4163_correction_audit_pack.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v4163_forget_migration_guard.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4163_graph_diff_export.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4163_image_provenance.test.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tests/v4163_index_storage.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4163_injection_adaptive_budget.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4163_oldhost_regression.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tests/v4163_pack_delta_sync.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tests/v4163_voice_language_tags.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4163_weekly_correction_sources.test.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tiered-memory-plane.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/audit-wiring.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tools/drill_unload.mjs": {
+      "emoji": 0,
+      "glyph": 26
+    },
+    "tools/fix-empty-catch.mjs": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "tools/gen-recall-gate-baseline.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "tools/gen_extra_js_seam_ledger.mjs": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "tools/gen_freshness_report.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tools/gen_module_consumption_ledger.mjs": {
+      "emoji": 0,
+      "glyph": 15
+    },
+    "tools/gen_state_report.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tools/gen_write_only_disposal.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tools/rebind_host_beast_l26.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_host_beast_r25.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tools/rebind_host_beast_v3482.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_host_beast_v3483.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tools/rebind_host_beast_v3484.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tools/rebind_host_beast_v3485.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "tools/rebind_host_beast_v3487.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_host_beast_v3488.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_host_beast_v3489.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_host_beast_v3490.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/rebind_probe_baselines.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tools/scan_write_only_fields.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tools/v3324_host_probe.mjs": {
+      "emoji": 2,
+      "glyph": 4
+    },
+    "tools/v3326_probe.mjs": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "topic-absence-explain.js": {
+      "emoji": 5,
+      "glyph": 6
+    },
+    "transgenerational-soul-brand-synthesis.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "trauma-defense-depth-read.js": {
+      "emoji": 4,
+      "glyph": 2
+    },
+    "turn-reconciler.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "ui/mem-workbench-api.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "ui/vendor/lorecodex/js/modals.js": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "ui/vendor/lorecodex/js/reader.js": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "ui/vendor/lorecodex/js/toc.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "ui/vendor/lorecodex/js/trace.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "ui-data-panels.js": {
+      "emoji": 0,
+      "glyph": 16
+    },
+    "ui-floor-panel.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "ui-form-controls.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "ui-json-tree.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "ui-kit-core.js": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "ui-panel-seam.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "ui-settings-panel.js": {
+      "emoji": 0,
+      "glyph": 25
+    },
+    "ui-summary-tree.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "ui-table.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "unified-recall.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "v4-panel-bridge.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "v4-panel-ui.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "vector-backend-ladder.js": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "volume-continuation.js": {
+      "emoji": 0,
+      "glyph": 41
+    },
+    "volume-sealing-engine.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "window-plan.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "world-clock-reader.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "world-ledger-reader.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "worldline-draft-audit.js": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "worldline-memory.js": {
+      "emoji": 0,
+      "glyph": 104
+    }
+  },
+  "shipped_code_files": {
+    "autobiographical-memory.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "branch-canon.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "cache-identity.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "cache-workload.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "changeset.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "commitment-ledger.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "condition-patch.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "correction-plan.js": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "cost-forecast.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "cost-ledger.js": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "cse-engine.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "css/lonsha-settings.css": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "css/lonsha-ui-kit-ext.css": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "dashboard-shell.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "data-migration-matrix.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "defense-narrative-consistency-guard.js": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "dossier-inject.js": {
+      "emoji": 6,
+      "glyph": 0
+    },
+    "dossier-parse.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "dossier-schema.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "dual-time.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "engine-diagnostic-lines-part-a.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "engine-diagnostic-lines-part-b.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "engine-diagnostic-lines-part-c.js": {
+      "emoji": 1,
+      "glyph": 3
+    },
+    "engine-diagnostic-lines.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "engine-evidence-center.js": {
+      "emoji": 13,
+      "glyph": 17
+    },
+    "engine-execution-pipeline.js": {
+      "emoji": 21,
+      "glyph": 6
+    },
+    "engine-injection-pipeline.js": {
+      "emoji": 3,
+      "glyph": 17
+    },
+    "engine-persistence-ops.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "engine-qa-tools.js": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "engine-recall.js": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "engine-report.js": {
+      "emoji": 27,
+      "glyph": 7
+    },
+    "engine-self-check.js": {
+      "emoji": 71,
+      "glyph": 77
+    },
+    "engine-story-annual.js": {
+      "emoji": 9,
+      "glyph": 10
+    },
+    "event-completeness.js": {
+      "emoji": 2,
+      "glyph": 3
+    },
+    "evidence-query.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "extract-feedback.js": {
+      "emoji": 1,
+      "glyph": 22
+    },
+    "extraction-driver.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "fact-lifecycle.js": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "fact-state.js": {
+      "emoji": 3,
+      "glyph": 3
+    },
+    "fact-version.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "fated-recall.js": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "frozen-archive-blocks.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "gameplay-preset.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "host-compatibility-matrix.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "index-helpers.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "index.js": {
+      "emoji": 51,
+      "glyph": 104
+    },
+    "injection-receipt.js": {
+      "emoji": 1,
+      "glyph": 13
+    },
+    "knowledge-preview.js": {
+      "emoji": 4,
+      "glyph": 17
+    },
+    "ledger-replay.js": {
+      "emoji": 2,
+      "glyph": 2
+    },
+    "lore-crosscheck.js": {
+      "emoji": 0,
+      "glyph": 14
+    },
+    "lore-import.js": {
+      "emoji": 1,
+      "glyph": 7
+    },
+    "maintenance-schedule.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "material-pack.js": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "memory-books.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "memory-config.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "memory-core.js": {
+      "emoji": 1,
+      "glyph": 4
+    },
+    "memory-ledgers.js": {
+      "emoji": 3,
+      "glyph": 2
+    },
+    "memory-organs.js": {
+      "emoji": 2,
+      "glyph": 7
+    },
+    "memory-package.js": {
+      "emoji": 1,
+      "glyph": 5
+    },
+    "memory-symphony-orchestrator.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "memory-tools-api.js": {
+      "emoji": 0,
+      "glyph": 40
+    },
+    "memory-type.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "mind-barometer-dashboard-snapshot.js": {
+      "emoji": 4,
+      "glyph": 2
+    },
+    "module-registry.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "money-ledger-write-gate.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "narrative-generators.js": {
+      "emoji": 1,
+      "glyph": 1
+    },
+    "narrative-pulse.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "native-fact-admission.js": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "npc-ties.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "operation-echo-report.js": {
+      "emoji": 4,
+      "glyph": 2
+    },
+    "phone-fact-bridge.js": {
+      "emoji": 0,
+      "glyph": 17
+    },
+    "player-continuity-ui.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "pov-projection.js": {
+      "emoji": 1,
+      "glyph": 2
+    },
+    "project-registry.js": {
+      "emoji": 0,
+      "glyph": 31
+    },
+    "projection-pipeline.js": {
+      "emoji": 1,
+      "glyph": 10
+    },
+    "public-interface.js": {
+      "emoji": 1,
+      "glyph": 2
+    },
+    "qa-thread.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "recall-explain.js": {
+      "emoji": 2,
+      "glyph": 28
+    },
+    "recall-grain-merge.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "recall-regression-guard.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "relation-history.js": {
+      "emoji": 1,
+      "glyph": 5
+    },
+    "repair-loop.js": {
+      "emoji": 3,
+      "glyph": 3
+    },
+    "return-gate.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "ruby-phone-bidirectional-bridge.js": {
+      "emoji": 2,
+      "glyph": 0
+    },
+    "rumor-trace-back.js": {
+      "emoji": 2,
+      "glyph": 0
+    },
+    "schema-migration.js": {
+      "emoji": 0,
+      "glyph": 6
+    },
+    "settings-ui.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "shared-routine-evidence.js": {
+      "emoji": 5,
+      "glyph": 1
+    },
+    "step-pipeline.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "stm-close-quota.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "stm-ltm.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "storage-codec.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "story-annual.js": {
+      "emoji": 4,
+      "glyph": 11
+    },
+    "topic-absence-explain.js": {
+      "emoji": 5,
+      "glyph": 1
+    },
+    "trauma-defense-depth-read.js": {
+      "emoji": 2,
+      "glyph": 0
+    },
+    "ui/vendor/lorecodex/js/modals.js": {
+      "emoji": 0,
+      "glyph": 11
+    },
+    "ui/vendor/lorecodex/js/reader.js": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "ui/vendor/lorecodex/js/toc.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "ui/vendor/lorecodex/js/trace.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "ui-data-panels.js": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "ui-floor-panel.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "ui-json-tree.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "ui-kit-core.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
+    "ui-settings-panel.js": {
+      "emoji": 0,
+      "glyph": 9
+    },
+    "ui-summary-tree.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "volume-sealing-engine.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "window-plan.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
+    "worldline-draft-audit.js": {
+      "emoji": 2,
+      "glyph": 1
+    }
+  }
+}

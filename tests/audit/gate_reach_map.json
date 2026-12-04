@@ -3,18 +3,12 @@
   "generated_by": "tools/gate-reach-map.mjs",
   "tools_total": 83,
   "summary": {
-    "NO_REF": 46,
-    "REACHABLE_BY_TEST": 19,
-    "ONLY_CODE_OTHER": 1,
-    "ONLY_DOC": 16,
+    "NO_REF": 35,
+    "REACHABLE_BY_TEST": 34,
+    "ONLY_DOC": 13,
     "REACHABLE_BY_NPM": 1
   },
   "allow": [
-    {
-      "file": "glyph-check.mjs",
-      "kind": "red_unwired_ledgered",
-      "why": "门自身扫描面含注释与 .md（实测 index.js 55 emoji + 443 字符图标码点、ui 31、css 24、docs 大量箭头），按现口径天然红；接进任何例行任务都会立刻把全量跑变红。已按存量红入册（preexisting_red_ledger 第 14 条），两条路（改扫描面 / 真还债）都要人签字。"
-    },
     {
       "file": "full_engine_audit.py",
       "kind": "one_off_dead_path",
@@ -162,11 +156,13 @@
     },
     {
       "file": "audit-wiring.mjs",
-      "class": "ONLY_CODE_OTHER",
-      "explained_by": "allow-list",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "人工诊断器（A1 死全局 / A2 死槽位 / A3 槽位错位 / A4 未登记 extra_js / A5 清单冗余 / A6 状态谎报 / A7 空订阅）。2026-12-04 实测：A1/A2/A3/A5/A6/A7 全 0，A4=12（全是 bench/dev 模块，按设计不装），--strict 只对 A5 退出 1。结论：它现在是绿的，但没有例行任务会跑它 —— 若哪天 A5 真出问题，同样是「红了没人知道」的形态。暂列人工按需。",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": [
@@ -378,6 +374,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/audit/preexisting_red_ledger.json",
           "tests/v3430_l12_x6_unload_drill.test.mjs"
         ],
@@ -390,11 +387,13 @@
     },
     {
       "file": "fix-empty-catch.mjs",
-      "class": "NO_REF",
-      "explained_by": "allow-list",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性改写器，当时批量补 catch 体的注释；再跑一次会重复改写。",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -448,6 +447,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/v4160_recall_quality_gate.test.mjs"
         ],
         "npm": 0,
@@ -491,6 +491,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/v21_o1_zero_consumption_triage.test.mjs"
         ],
         "npm": 0,
@@ -508,6 +509,7 @@
       "refs": {
         "tests": [
           "tests/audit/freshness_ledger.json",
+          "tests/audit/glyph_baseline.json",
           "tests/l23_o9_frozen_freshness_all.test.mjs"
         ],
         "npm": 0,
@@ -523,6 +525,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/audit/index_split_ledger.json",
           "tests/audit/l21_o1_triage.json",
           "tests/v21_o1_zero_consumption_triage.test.mjs"
@@ -559,11 +562,11 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/audit/preexisting_red_ledger.json",
           "tests/audit/state-report.json",
           "tests/v3297_state_report.test.mjs",
-          "tests/v3427_l11_audit_face_repair.test.mjs",
-          "tests/v3431_tmpdir_not_on_ramdisk.test.mjs"
+          "tests/v3427_l11_audit_face_repair.test.mjs"
         ],
         "npm": 0,
         "docs": [
@@ -597,6 +600,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/audit/write_only_ledger.json",
           "tests/l23_o6_write_only_key_level.test.mjs"
         ],
@@ -612,12 +616,13 @@
       "file": "glyph-check.mjs",
       "class": "REACHABLE_BY_TEST",
       "explained_by": "test",
-      "why": "门自身扫描面含注释与 .md（实测 index.js 55 emoji + 443 字符图标码点、ui 31、css 24、docs 大量箭头），按现口径天然红；接进任何例行任务都会立刻把全量跑变红。已按存量红入册（preexisting_red_ledger 第 14 条），两条路（改扫描面 / 真还债）都要人签字。",
       "refs": {
         "tests": [
-          "tests/audit/preexisting_red_ledger.json"
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/preexisting_red_ledger.json",
+          "tests/glyph_gate.test.mjs"
         ],
-        "npm": 0,
+        "npm": 1,
         "docs": [
           "TODO.md"
         ],
@@ -669,11 +674,13 @@
     },
     {
       "file": "rebind_host_beast_l26.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -681,11 +688,13 @@
     },
     {
       "file": "rebind_host_beast_r25.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -960,11 +969,13 @@
     },
     {
       "file": "rebind_host_beast_v3482.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -972,11 +983,13 @@
     },
     {
       "file": "rebind_host_beast_v3483.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -984,11 +997,13 @@
     },
     {
       "file": "rebind_host_beast_v3484.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -996,11 +1011,13 @@
     },
     {
       "file": "rebind_host_beast_v3485.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -1008,11 +1025,13 @@
     },
     {
       "file": "rebind_host_beast_v3487.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -1020,11 +1039,13 @@
     },
     {
       "file": "rebind_host_beast_v3488.mjs",
-      "class": "ONLY_DOC",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [
           "CHANGELOG.md"
@@ -1034,11 +1055,13 @@
     },
     {
       "file": "rebind_host_beast_v3489.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -1046,11 +1069,13 @@
     },
     {
       "file": "rebind_host_beast_v3490.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -1058,11 +1083,13 @@
     },
     {
       "file": "rebind_probe_baselines.mjs",
-      "class": "NO_REF",
-      "explained_by": "one-off-prefix",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [],
         "other": []
@@ -1086,6 +1113,7 @@
       "explained_by": "test",
       "refs": {
         "tests": [
+          "tests/audit/glyph_baseline.json",
           "tests/l23_o6_write_only_key_level.test.mjs",
           "tests/v21_o8_write_only_scan.test.mjs"
         ],
@@ -1126,11 +1154,13 @@
     },
     {
       "file": "v3324_host_probe.mjs",
-      "class": "ONLY_DOC",
-      "explained_by": "allow-list",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "版本专用取证探针：期望值已固化进 tests/audit/*.json 与 v33xx 测试，探针本身只在当时现场跑一次，没有红/绿语义，不进例行任务。保留是为了让「这条期望值当初怎么来的」可复算。",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [
           "CHANGELOG.md",
@@ -1171,11 +1201,13 @@
     },
     {
       "file": "v3326_probe.mjs",
-      "class": "ONLY_DOC",
-      "explained_by": "allow-list",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
       "why": "版本专用取证探针：期望值已固化进 tests/audit/*.json 与 v33xx 测试，探针本身只在当时现场跑一次，没有红/绿语义，不进例行任务。保留是为了让「这条期望值当初怎么来的」可复算。",
       "refs": {
-        "tests": [],
+        "tests": [
+          "tests/audit/glyph_baseline.json"
+        ],
         "npm": 0,
         "docs": [
           "CHANGELOG.md"

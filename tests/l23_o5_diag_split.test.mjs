@@ -439,9 +439,22 @@ test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任
      *   就会让那张表把「断言里点名」读成「已被测试跑到」——自指伪证，和 registry-audit 的 R3b 同族。
      *   拼出来以后，本用例只校验豁免表，不去污染分类结果。 */
     const GLYPH = ['glyph', 'check.mjs'].join('-');
+    /* v3.491.0 判据面更新（owner 签字）：这道门此前**天然红**（旧口径「任意码点 > 0 即 rc=1」，
+     * 全仓 23999 个字符图标码点，大头是 CHANGELOG 的 U+2605 与散文里的 U+2192），因此它只能躺在 ALLOW 里。
+     * 判据面已重建为「逐文件棘轮 + 出货面剥注释读数」（见 tools/glyph-check.mjs 文件头），
+     * 并接进 npm script `check:glyph` —— 于是它**不该再出现在豁免表**里：有例行任务跑到的门不需要豁免。
+     * 这一条因此两头都钉：既钉「它真的接线了」，也钉「它没有靠躺在 ALLOW 里冒充被解释」。 */
     const g = map.allow.find((a) => a.file === GLYPH);
-    assert.ok(g, GLYPH + ' 的豁免必须写在 ALLOW 里（不许因为红了就从表里消失）');
-    assert.match(String(g.why), /preexisting_red_ledger/, '理由必须指回存量红台账条目（否则就是一句「以后再说」）');
+    assert.equal(g, undefined, GLYPH + ' 已经接进 npm script，不该再躺在 ALLOW 里（豁免是给「没人跑到」的门用的）');
+    const pkg = JSON.parse(read('package.json'));
+    const script = pkg.scripts && pkg.scripts['check:glyph'];
+    assert.ok(script && String(script).includes(GLYPH), 'npm script check:glyph 必须真跑到 ' + GLYPH);
+    assert.match(String(script), /--ci/, 'check:glyph 必须带 --ci（只打印不判红等于没接线）');
+    /* 与台账的链不许断：第 14 条若又变回 open（即这道门重新变成「天然红且没人跑到」），本组必须红。 */
+    const L = JSON.parse(read('tests/audit/preexisting_red_ledger.json'));
+    const ent = L.preexisting_red.find((e) => e.id === 'glyph-check-natural-red');
+    assert.ok(ent, '存量红台账里必须有字符图标门那一条（id=glyph-check-natural-red）');
+    assert.notEqual(String(ent.status).trim(), 'open', '台账里那条必须已关闭；仍写 open 说明它又回到「天然红」状态');
     /* 反向面：一次性脚本的豁免靠命名约定，不该再写进 ALLOW（否则表会越长越像倾倒场）。 */
     const dup = map.allow.filter((a) => /^(_?bump|_?rebind|_?patch|_?remeasure)/.test(a.file));
     assert.equal(dup.length, 0, '一次性脚本由命名约定解释，不要再进 ALLOW：' + dup.map((d) => d.file).join(','));

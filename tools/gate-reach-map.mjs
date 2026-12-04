@@ -40,13 +40,9 @@ const ONE_OFF_PREFIX = /^(_?bump|_?rebind|_?patch|_?remeasure)/;
 /* 显式豁免表：每条必须写清「为什么不接例行任务」与「谁来盯它」。
  * 这里不许写「以后再说」——没有盯法的条目等于把门扔进黑洞。 */
 const ALLOW = [
-  {
-    file: 'glyph-check.mjs',
-    kind: 'red_unwired_ledgered',
-    why: '门自身扫描面含注释与 .md（实测 index.js 55 emoji + 443 字符图标码点、ui 31、css 24、docs 大量箭头），' +
-         '按现口径天然红；接进任何例行任务都会立刻把全量跑变红。已按存量红入册（preexisting_red_ledger 第 14 条），' +
-         '两条路（改扫描面 / 真还债）都要人签字。',
-  },
+  /* 2026-12-04：glyph-check.mjs 已从本表移除 —— 它的判据面重建为棘轮并接进 npm script `check:glyph`，
+   *   有例行任务跑到的门不需要豁免。改动前的条目（kind: red_unwired_ledgered，理由「按现口径天然红」）
+   *   连同样本红台账第 14 条一起关闭，历史留在 tests/audit/preexisting_red_ledger.json 里。 */
   {
     file: 'full_engine_audit.py',
     kind: 'one_off_dead_path',
