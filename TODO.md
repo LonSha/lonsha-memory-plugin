@@ -889,6 +889,13 @@
   （已在 CHANGELOG 留痕），不是本仓缺陷；验收走受控分批即可绕开。
 
 ## 待办（v3.490.0 真宿主验证之后，2026-12-04）
+- **`npm run check:design` 是红的，而且红了很久（不是本版引入）**：设计债棘轮基线（`.design-debt-baseline.json`，2026-11-24 写入 501/689）
+  ⇒ 基线提交 `a0dea85` 上实测 **505/698（+4/+9，那时就已经红了）** ⇒ 现 HEAD `3e70d89` 实测 **507/699（+6/+10）**。
+  没被看见的原因很具体：这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑，所以「红着」没有任何例行任务会发现
+  （与浏览器账本 `curVer===expires_at`、`upstream-face` 的 `--upstream` 档同族）。已按存量红入册
+  `tests/audit/preexisting_red_ledger.json`（第 13 条，`status: open`）。**没抬基线、没改计数**：选「重定基」等于抬棘轮，要人签字。
+  两条路：① 真还债（6 处写死颜色改 token / 10 处内联改工具类；大头在 vendored lorecodex 的 95·56·16 处内联，若认定 vendor 不参与，
+  应在检查器里**显式排除**而不是让总数混在一起）；② 认定基线该按 `a0dea85` 重定基则 `--update-baseline` 并写明理由。
 > 已收口（同版补记二）：探针加了 `spec.lenArithmetic` 与 `persist.exportShape` 两条读数（29 → 31），门加了 B10/B11 两条负控制（13 → 15 断言）；下面四项仍未做。
 - **`dossier` 提取质量（唯一没被验的那一面）**：「模型到底会不会按 57 列填」不是探针能回答的。
   仪表已在：`_dossierRead` 的 `parseFail` / `coerced` / `droppedKeys`。做法是拿真实长对话样本（现有 ST 实例 + 真模型）

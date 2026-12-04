@@ -174,6 +174,19 @@
         "full_run_log": "/home/user/_full_memory.log",
         "same_message_ratio": "39/44"
       }
+    },
+{
+        "files": [
+            "tools/design-debt-check.mjs"
+        ],
+        "gate": "npm run check:design（不在 npm run check 的 22 道门里，也不在 node --test 里）",
+        "symptom": "设计债棘轮红：写死颜色与内联样式高于 .design-debt-baseline.json（该基线 2026-11-24 写入，501 / 689）",
+        "reading": "三处读数（同一检查器、同一口径）：2026-11-24 基线 501/689 ⇒ 基线提交 a0dea85 上实测 **505/698（+4/+9，就已经红了）** ⇒ 现 HEAD 3e70d89 实测 **507/699（+6/+10）**。故这笔债**不是 dossier-v1 引入**：a0dea85 时已红。a0dea85 → HEAD 只多 +2 颜色 / +1 内联（其中 settings-ui.js 内联 437→438），其余来自更早的提交。",
+        "why_unnoticed": "这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑 `npm run check:design` ⇒ 「红着」不会被任何例行任务看到（与浏览器账本 curVer===expires_at、upstream-face 的 --upstream 档同族：门写了但没人跑）。",
+        "status": "open",
+        "owner": "人工决定二选一",
+        "fix_direction": "① 真还债：6 处写死颜色改 token、10 处内联样式改工具类（大头在 vendored lorecodex 的 95/56/16 处内联，若判定 vendor 不参与则应在检查器里显式排除而不是让总数混在一起）；② 若认定基线本来就该按 a0dea85 重定基，则用 --update-baseline 并写明理由。**两条都不许由助手代办**：选 ② 等于抬棘轮，需人签字。",
+        "note": "本条目只登记事实与读数，不改 .design-debt-baseline.json（不抬棘轮、不抹平）。"
     }
   ],
   "regression_found_and_fixed": [
