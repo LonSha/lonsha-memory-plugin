@@ -69,13 +69,17 @@
    "id": "P1-9",
    "repo": "mem",
    "title": "势力关系网",
-   "state": "todo"
+   "state": "done",
+   "evidence": "feat-ui commit / tests/v3491_dossier_board.test.mjs H1-H8",
+   "note": "只画写到过的线；不判敌友；字面子串误连已登记；孤立势力单列"
   },
   {
    "id": "P1-10",
    "repo": "mem",
    "title": "物品流转图",
-   "state": "todo"
+   "state": "done",
+   "evidence": "feat-ui commit / tests/v3491_dossier_board.test.mjs I1-I8",
+   "note": "只陈列持有者+旧事原文；不拆先后箭头；没持有者标明没写"
   },
   {
    "id": "P1-11",

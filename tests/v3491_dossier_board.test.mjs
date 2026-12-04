@@ -44,7 +44,7 @@ const FACE_CODE = UI.slice(FACE_SRC_START, FACE_END + '\n            };'.length)
 
 // dossier 分支原文
 const DOS_END = "            if (viewType === 'summaries') {";
-const DOS_CODE = sliceOnce(UI, '/* [P1-1', DOS_END, 'dossier 分支');
+const DOS_CODE = sliceOnce(UI, '/* [P1-1 · 2026-12-05]', DOS_END, 'dossier 分支');
 
 function makeRunner(dosCode) {
     const body = [
@@ -712,4 +712,143 @@ test('G8 只读：双轴不改动 state', () => {
     const snap = JSON.stringify(st);
     run({ _dossierState: st }, WIN, '');
     assert.equal(JSON.stringify(st), snap, '双轴不得回写 state');
+});
+
+/* ──────────────────────────────────────────────────────────
+ * P1-9 势力关系网（[P1-9] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkFactions(map) {
+    const fa = {};
+    const keys = Object.keys(map);
+    for (let i = 0; i < keys.length; i++) {
+        fa[keys[i]] = { id: keys[i], fields: { name: keys[i], relations: map[keys[i]] || '' } };
+    }
+    return { rows: { character: {}, location: {}, faction: fa, item: {}, event: {}, chronicle: {} }, history: [] };
+}
+function netSeg(body) {
+    const i = body.indexOf('data-faction-net');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('H1 结构面：关系网块恰一处', () => {
+    assert.equal(UI.split('data-faction-net').length - 1, 1, '关系网块恰一处');
+});
+
+test('H2 有边：互相提到的两家各出一条边，原句必须附上', () => {
+    const st = mkFactions({ '盐帮': '与漕帮结盟', '漕帮': '依附盐帮' });
+    const seg = netSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-faction-net="2:2"') >= 0, '2 家 / 2 条边');
+    assert.ok(seg.indexOf('与漕帮结盟') >= 0, '原句必须落 DOM（不转述）');
+    assert.ok(seg.indexOf('依附盐帮') >= 0, '原句必须落 DOM（不转述）');
+});
+
+test('H3 不自连：只提到自己不算边', () => {
+    const st = mkFactions({ '盐帮': '盐帮内部清洗', '漕帮': '' });
+    const seg = netSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-faction-net="2:0"') >= 0, '自指不得算边');
+});
+
+test('H4 无边：说「没有可画的边」，不是「没有势力」', () => {
+    const st = mkFactions({ '盐帮': '', '漕帮': '' });
+    const seg = netSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-faction-net="2:0"') >= 0, '2 家 / 0 条边');
+    assert.ok(seg.indexOf('没有可画的边') >= 0, '必须区分「没有边」与「没有势力」');
+    assert.ok(seg.indexOf('不是「没有势力」') >= 0, '必须写明这层区分');
+});
+
+test('H5 孤立势力单列：说「这一列还空着」，不说「没有关系」', () => {
+    const st = mkFactions({ '盐帮': '与漕帮结盟', '漕帮': '依附盐帮', '独行会': '' });
+    const seg = netSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('没有任何连线被写到的势力：独行会') >= 0, '孤立势力必须点名');
+    assert.ok(seg.indexOf('不是「没有关系」') >= 0, '必须写明这层区分');
+});
+
+test('H6 不判敌友：只陈列原句，不替你定性', () => {
+    const st = mkFactions({ '盐帮': '与漕帮结盟', '漕帮': '依附盐帮' });
+    const seg = netSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('不判敌友') >= 0, '必须声明不判正负');
+});
+
+test('H7 负控制：去掉自指守卫，H3 必须真翻红', () => {
+    const broken = DOS_CODE.replace('if (to9 === id9) continue;', 'if (false) continue;');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const st = mkFactions({ '盐帮': '盐帮内部清洗', '漕帮': '' });
+    const seg = netSeg(makeRunner(broken)({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-faction-net="2:0"') < 0, '拆掉自指守卫后仍是 0 边 -> H3 判据没在守');
+});
+
+test('H8 只读：关系网不改动 state', () => {
+    const st = mkFactions({ '盐帮': '与漕帮结盟', '漕帮': '依附盐帮' });
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '关系网不得回写 state');
+});
+
+/* ──────────────────────────────────────────────────────────
+ * P1-10 物品流转（[P1-10] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkItems(map) {
+    const it = {};
+    const keys = Object.keys(map);
+    for (let i = 0; i < keys.length; i++) {
+        it[keys[i]] = { id: keys[i], fields: { name: keys[i], holder: map[keys[i]].holder || '', history: map[keys[i]].history || '', state: map[keys[i]].state || '' } };
+    }
+    return { rows: { character: {}, location: {}, faction: {}, item: it, event: {}, chronicle: {} }, history: [] };
+}
+function flowSeg(body) {
+    const i = body.indexOf('data-item-flow');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('I1 结构面：流转块恰一处', () => {
+    assert.equal(UI.split('data-item-flow=').length - 1, 1, '流转块恰一处');
+});
+
+test('I2 持有者与旧事都落 DOM', () => {
+    const st = mkItems({ '青锋剑': { holder: '阿绣', history: '原为镖师所有，后赠阿绣', state: '完好' } });
+    const seg = flowSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-item-flow="1:1"') >= 0, '1 件 / 有持有者 1 件');
+    assert.ok(seg.indexOf('当前在 ') >= 0 && seg.indexOf('阿绣') >= 0, '缺当前持有者');
+    assert.ok(seg.indexOf('原为镖师所有，后赠阿绣') >= 0, '缺流转旧事原文');
+    assert.ok(seg.indexOf('状态：完好') >= 0, '缺状态');
+});
+
+test('I3 不编时序：不出现箭头拼接（旧事原样一句给出）', () => {
+    const st = mkItems({ '青锋剑': { holder: '阿绣', history: '镖师所有；转赠阿绣' } });
+    const seg = flowSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('硬拆就是编造时序') >= 0, '必须声明不拆时序');
+    assert.ok(seg.indexOf('镖师所有；转赠阿绣') >= 0, '旧事必须整句保留');
+});
+
+test('I4 没持有者：说「不是没人拿，是没写」', () => {
+    const st = mkItems({ '青锋剑': { holder: '', history: '' } });
+    const seg = flowSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-item-flow="1:0"') >= 0, '1 件 / 有持有者 0 件');
+    assert.ok(seg.indexOf('当前持有：没写') >= 0, '缺「没写」标注');
+    assert.ok(seg.indexOf('不是「没人拿」') >= 0, '必须写明这层区分');
+});
+
+test('I5 没旧事：说「还没有写过流转旧事」', () => {
+    const st = mkItems({ '青锋剑': { holder: '阿绣', history: '' } });
+    const seg = flowSeg(run({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('还没有写过流转旧事') >= 0, '缺空旧事文案');
+});
+
+test('I6 没物品：不渲染流转块（由「还没有：物品」兜底）', () => {
+    assert.ok(run({ _dossierState: mkStateQ() }, WIN, '').body.indexOf('data-item-flow=') < 0, '无物品不得渲染流转块');
+});
+
+test('I7 负控制：把持有者判空改成恒真，I4 必须真翻红', () => {
+    const broken = DOS_CODE.replace('if (holder10) held10 += 1; else noHolder10.push(String(ids10[i13]));', 'held10 += 1;');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const st = mkItems({ '青锋剑': { holder: '', history: '' } });
+    const seg = flowSeg(makeRunner(broken)({ _dossierState: st }, WIN, '').body);
+    assert.ok(seg.indexOf('data-item-flow="1:0"') < 0, '拆掉持有者判空后仍是 1:0 -> I4 判据没在守');
+});
+
+test('I8 只读：流转块不改动 state', () => {
+    const st = mkItems({ '青锋剑': { holder: '阿绣', history: 'x' } });
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '流转块不得回写 state');
 });

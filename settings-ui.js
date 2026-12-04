@@ -931,6 +931,116 @@
                             html += '<div class="ls-hint" data-dossier-map="0">地点之间还没有上下级或相通关系 —— 这是「地图没有边」，不是「没有地点」（地点在上面那一栏）。</div>';
                         }
                     }
+                    /* [P1-10] 物品流转：当前在谁手里 + 「流转旧事」原文。
+                     *   为什么不画成箭头链：`history` 是一串累积的句子，没有楼层也没有先后字段，
+                     *     把它拆成「A -> B -> C」等于**编造时序**。所以只陈列：当前持有者 + 原文旧事。
+                     *   没有持有者的物品单列，不当成「没有物品」。 */
+                    {
+                        const it10 = (dState.rows.item && typeof dState.rows.item === 'object') ? dState.rows.item : {};
+                        const ids10 = Object.keys(it10);
+                        if (ids10.length) {
+                            let held10 = 0;
+                            const noHolder10 = [];
+                            const rows10 = [];
+                            for (let i13 = 0; i13 < ids10.length; i13++) {
+                                const row10 = it10[ids10[i13]] || {};
+                                const f10 = (row10.fields && typeof row10.fields === 'object') ? row10.fields : {};
+                                const holder10 = String(f10.holder || '').trim();
+                                if (holder10) held10 += 1; else noHolder10.push(String(ids10[i13]));
+                                rows10.push({
+                                    id: String(ids10[i13]),
+                                    holder: holder10,
+                                    state: String(f10.state || '').trim(),
+                                    history: String(f10.history || '').trim()
+                                });
+                            }
+                            html += '<details class="ls-group" data-item-flow="' + escAttr(String(ids10.length) + ':' + String(held10))
+                                + '"><summary>物品流转（' + esc(String(ids10.length)) + ' 件 · 有持有者 '
+                                + esc(String(held10)) + ' 件）</summary>';
+                            html += '<div class="ls-hint">只陈列「当前持有」与「流转旧事」原文；不把旧事拆成先后箭头 —— '
+                                + '那一列没有楼层也没有次序字段，硬拆就是编造时序。</div>';
+                            for (let i14 = 0; i14 < rows10.length; i14++) {
+                                html += '<div class="ls-item" data-item-flow-row="' + escAttr(rows10[i14].id) + '">'
+                                    + '<div class="ls-item-meta">' + esc(rows10[i14].id)
+                                    + ' · ' + (rows10[i14].holder ? ('当前在 ' + esc(rows10[i14].holder)) : '当前持有：没写')
+                                    + (rows10[i14].state ? (' · 状态：' + esc(rows10[i14].state)) : '')
+                                    + '</div>'
+                                    + (rows10[i14].history
+                                        ? ('<div class="ls-item-text">流转旧事：' + esc(rows10[i14].history) + '</div>')
+                                        : '<div class="ls-item-text">还没有写过流转旧事。</div>')
+                                    + '</div>';
+                            }
+                            if (noHolder10.length) {
+                                html += '<div class="ls-hint">当前持有那列还空着的有：' + esc(noHolder10.join('、'))
+                                    + '（不是「没人拿」，是没写）。</div>';
+                            }
+                            html += '</details>';
+                        }
+                    }
+                    /* [P1-9] 势力关系网：只画**关系文本里真的写到**的势力之间那条线。
+                     *   三条口径：
+                     *     (1) 不判敌友：本面板不替你从「结盟 / 对立 / 联姻」里读正负 —— 那要理解语义，
+                     *         面板做的是**陈列**，所以只把原句附在边上；
+                     *     (2) 匹配是**字面子串**：名字互为子串（盐帮 / 盐帮行）会误连，这条边界必须写出来；
+                     *     (3) 一条都没有时说「没有可画的边」，不是「没有势力」。
+                     *   只读：不回写 relations。 */
+                    {
+                        const fa9 = (dState.rows.faction && typeof dState.rows.faction === 'object') ? dState.rows.faction : {};
+                        const names9 = Object.keys(fa9);
+                        if (names9.length) {
+                            const edges9 = [];
+                            const seen9 = {};
+                            for (let i11 = 0; i11 < names9.length; i11++) {
+                                const id9 = names9[i11];
+                                const row9 = fa9[id9] || {};
+                                const f9 = (row9.fields && typeof row9.fields === 'object') ? row9.fields : {};
+                                const txt9 = String(f9.relations || '');
+                                if (!txt9.trim()) continue;
+                                const parts9 = txt9.split(/[;\n\uFF1B]+/);
+                                for (let p9 = 0; p9 < parts9.length; p9++) {
+                                    const sen9 = String(parts9[p9] || '').trim();
+                                    if (!sen9) continue;
+                                    for (let j11 = 0; j11 < names9.length; j11++) {
+                                        const to9 = names9[j11];
+                                        if (to9 === id9) continue;
+                                        if (sen9.indexOf(to9) < 0) continue;
+                                        const key9 = id9 + '\u0001' + to9;
+                                        if (seen9[key9]) continue;
+                                        seen9[key9] = 1;
+                                        edges9.push({ from: id9, to: to9, why: sen9 });
+                                    }
+                                }
+                            }
+                            const linked9 = {};
+                            for (let e9 = 0; e9 < edges9.length; e9++) {
+                                linked9[edges9[e9].from] = 1;
+                                linked9[edges9[e9].to] = 1;
+                            }
+                            const lonely9 = [];
+                            for (let i12 = 0; i12 < names9.length; i12++) {
+                                if (!linked9[names9[i12]]) lonely9.push(names9[i12]);
+                            }
+                            html += '<details class="ls-group" data-faction-net="' + escAttr(String(names9.length) + ':' + String(edges9.length))
+                                + '"><summary>势力关系网（' + esc(String(names9.length)) + ' 家 · ' + esc(String(edges9.length)) + ' 条连线）</summary>';
+                            html += '<div class="ls-hint">只画关系文本里**真的写到**的连线；不判敌友（面板只陈列，原句附在边上）。'
+                                + '匹配是字面子串，名字互为子串时会误连 —— 这是已知边界。</div>';
+                            if (!edges9.length) {
+                                html += '<div class="ls-hint">没有可画的边 —— 不是「没有势力」（上面那一栏有 '
+                                    + esc(String(names9.length)) + ' 家），是这些势力的「对外关系」列还没写。 </div>';
+                            } else {
+                                for (let e10 = 0; e10 < edges9.length; e10++) {
+                                    html += '<div class="ls-item" data-faction-edge="' + escAttr(edges9[e10].from) + '>' + escAttr(edges9[e10].to) + '">'
+                                        + '<div class="ls-item-meta">' + esc(edges9[e10].from) + ' 提到 ' + esc(edges9[e10].to) + '</div>'
+                                        + '<div class="ls-item-text">' + esc(edges9[e10].why) + '</div></div>';
+                                }
+                            }
+                            if (lonely9.length) {
+                                html += '<div class="ls-hint">没有任何连线被写到的势力：' + esc(lonely9.join('、'))
+                                    + '（不是「没有关系」，是这一列还空着）。</div>';
+                            }
+                            html += '</details>';
+                        }
+                    }
                     /* [P1-8] 事件双轴：楼层轴（唯一的硬轴）+ 剧情时间轴（原文写了才有）。
                      *   为什么不按剧情时间排序：中文纪年与「三年后」这类相对时间**没有可比较的序**，
                      *     强行排序会假装知道先后 —— 那是编造，不是渲染。所以日期轴只做「原样照抄 + 按楼层序陈列」，
