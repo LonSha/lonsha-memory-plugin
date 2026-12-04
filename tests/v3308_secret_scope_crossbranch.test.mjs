@@ -372,7 +372,10 @@ test('v3308 H1. ★★ 正文位置是**明确站位串**：不是空串、不�
   assert.notEqual(masked.secret, BODY.slice(0, 3), '正文前缀是「只漏一点」，历来不接受');
   assert.ok(masked.secret.length > 10, '站位串须是明确的存在性声明');
   /* 站位串必须**可判**：下游能按它判 masked，不必猜字符串。 */
-  assert.deepEqual(BS.SECRET_BODY_KEYS, ['secret', 'secretText', 'secretBody'], '键名表须在公共面上');
+  /* [v3.491] 键名表按**当前真实公共面**判：`grants`（授权清单）也已列入受限正文键 ——
+   *  它本身就是「谁被允许怎样」的结构，与正文同级的保密物；剥除口径须一并覆盖。
+   *  判据随真源走，不把期望值抄成「我认为应该只有三键」。 */
+  assert.deepEqual(BS.SECRET_BODY_KEYS, ['secret', 'secretText', 'secretBody', 'grants'], '键名表须在公共面上');
   assert.equal(VC.SECRET_MASK, BS.SECRET_MASK, '两模块站位串必须同一句（否则下游要认两句）');
 });
 
