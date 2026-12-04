@@ -931,3 +931,78 @@ test('J8 只读：编年史不改动 state', () => {
     run({ _dossierState: st }, WIN, '');
     assert.equal(JSON.stringify(st), snap, '编年史不得回写 state');
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-12 本页省略台账（[P1-12] 块）
+ * ────────────────────────────────────────────────────────── */
+function omSeg(body) {
+    const i = body.indexOf('data-dossier-omission');
+    return i < 0 ? '' : body.slice(i);
+}
+
+test('K1 结构面：省略台账声明与汇总块各恰一处', () => {
+    assert.equal(UI.split('const OMIT12 = {};').length - 1, 1, '台账对象恰一处');
+    assert.equal(UI.split('data-dossier-omission').length - 1, 1, '汇总块恰一处');
+    assert.equal(UI.split('OMIT12.history = ').length - 1, 1, '变更史记账恰一处');
+    assert.equal(UI.split('OMIT12.hits = ').length - 1, 1, '命中记账恰一处');
+    assert.equal(UI.split('OMIT12.gaps = ').length - 1, 1, '缺口记账恰一处');
+});
+
+test('K2 没有省略：说「本页没有省略」', () => {
+    const seg = omSeg(run({ _dossierState: mkStateQ() }, WIN, '').body);
+    assert.ok(seg.indexOf('data-dossier-omission="0"') >= 0, '省略数应为 0');
+    assert.ok(seg.indexOf('本页没有省略') >= 0, '必须明说没有省略');
+});
+
+test('K3 命中截断记账：45 处命中只显示 40，台账报 5', () => {
+    const st = { rows: { character: {}, location: {}, faction: {}, item: {}, event: {}, chronicle: {} }, history: [] };
+    const ch = {};
+    for (let i = 0; i < 45; i++) {
+        ch['人' + i] = { id: '人' + i, fields: { name: '人' + i, note: '暗号' } };
+    }
+    st.rows.character = ch;
+    const seg = omSeg(run({ _dossierState: st }, WIN, '暗号').body);
+    assert.ok(seg.indexOf('检索命中：5') >= 0, '台账必须报 5 处命中未显示');
+    assert.ok(seg.indexOf('不是数据缺失') >= 0, '必须区分「上限省略」与「数据缺失」');
+});
+
+test('K4 缺口截断记账：60 处缺口只列 40，台账报 20', () => {
+    const rows = {};
+    for (let i = 0; i < 30; i++) rows['角色' + i] = { id: '角色' + i, fields: {} };
+    const st = { rows: { character: rows, location: {}, faction: {}, item: {}, event: {}, chronicle: {} }, history: [] };
+    const seg = omSeg(run({ _dossierState: st }, WIN_RANK, '').body);
+    assert.ok(seg.indexOf('缺口：20') >= 0, '台账必须报 20 处缺口未显示');
+});
+
+test('K5 变更史截断记账：25 条只列 20，台账报 5', () => {
+    const h = [];
+    for (let i = 1; i <= 25; i++) h.push({ kind: 'event', id: 'E' + i, key: 'k', from: 'a', to: 'b', floor: i, op: 'set' });
+    const seg = omSeg(run(histEng(h), WIN, '').body);
+    assert.ok(seg.indexOf('变更史：5') >= 0, '台账必须报 5 条变更史未显示');
+});
+
+test('K6 多路同时省略：三条都列出来，不合并成一个数', () => {
+    const ch = {};
+    for (let i = 0; i < 45; i++) ch['人' + i] = { id: '人' + i, fields: { name: '人' + i, note: '暗号' } };
+    const h = [];
+    for (let i = 1; i <= 25; i++) h.push({ kind: 'event', id: 'E' + i, key: 'k', from: 'a', to: 'b', floor: i, op: 'set' });
+    const st = { rows: { character: ch, location: {}, faction: {}, item: {}, event: {}, chronicle: {} }, history: h };
+    const seg = omSeg(run({ _dossierState: st }, WIN, '暗号').body);
+    assert.ok(seg.indexOf('data-dossier-omission="3"') >= 0, '三路省略：变更史 + 命中 + 缺口（SCHEMA 的 character 有两列空）');
+    assert.ok(seg.indexOf('变更史：5') >= 0, '变更史一条');
+    assert.ok(seg.indexOf('检索命中：5') >= 0, '命中一条');
+});
+
+test('K7 负控制：把「没有省略」分支删掉，K2 必须真翻红', () => {
+    const broken = DOS_CODE.replace('if (!keys12.length) {', 'if (false) {');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const seg = omSeg(makeRunner(broken)({ _dossierState: mkStateQ() }, WIN, '').body);
+    assert.ok(seg.indexOf('本页没有省略') < 0, '删掉无省略分支后仍显示 -> K2 判据没在守');
+});
+
+test('K8 只读：台账不改动 state', () => {
+    const st = mkStateQ();
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st }, WIN, '');
+    assert.equal(JSON.stringify(st), snap, '台账不得回写 state');
+});

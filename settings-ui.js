@@ -813,6 +813,11 @@
              *   （engine-injection-pipeline）读写的是同一个对象。面板不重建 state、不调内核、不写回。
              * 四态不同形由既有 faceRead/faceHTML 承担：absent（模块没加载 / 还没生成）与 empty（读到了确实空）
              *   绝不压成同一句；failed 是「取数抛错」，可重试。 */
+            /* [P1-12] 本页省略台账：每块各有自己的显示上限，省略必须**集中记账**。
+             *   为什么不让每块各喊一句：各喊各的，玩家看到三处「另有 N 条」，却不知道这是同一页的
+             *   三条上限还是同一份数据被截了三次。集中一处，一眼能读完「本页少了多少、为什么少」。
+             *   声明放在视图分支**之前**：分支内的块与分支外的块（变更史）都要能记账。 */
+            const OMIT12 = {};
             if (viewType === 'dossier') {
                 title = '深度档案';
                 const D_KINDS = ['character', 'location', 'faction', 'item', 'event', 'chronicle'];
@@ -1186,6 +1191,7 @@
                                     + '<div class="ls-item-text">' + esc(gap7[i8].label) + ' 空着</div></div>';
                             }
                             if (gap7.length > GAP_SHOW) {
+                                OMIT12.gaps = gap7.length - GAP_SHOW;
                                 html += '<div class="ls-hint">另有 ' + esc(String(gap7.length - GAP_SHOW))
                                     + ' 处没显示（只列前 ' + esc(String(GAP_SHOW)) + ' 处）。</div>';
                             }
@@ -1257,6 +1263,7 @@
                                     + esc(hits[h5].val) + '</div></div>';
                             }
                             if (hits.length > HIT_SHOW) {
+                                OMIT12.hits = hits.length - HIT_SHOW;
                                 body += '<div class="ls-hint">另有 ' + esc(String(hits.length - HIT_SHOW))
                                     + ' 处没显示（只列前 ' + esc(String(HIT_SHOW)) + ' 处）。</div>';
                             }
@@ -1297,6 +1304,7 @@
                                         + esc(String(h.from || '（空）')) + ' -> ' + esc(String(h.to || '（空）')) + '</div></div>';
                                 }
                                 if (hisTotal > hisList.length) {
+                                    OMIT12.history = hisTotal - hisList.length;
                                     body += '<div class="ls-hint">另有 ' + esc(String(hisTotal - hisList.length))
                                         + ' 条更早的没显示（这里只列最近 ' + esc(String(HIS_SHOW)) + ' 条）。</div>';
                                 }
@@ -1307,6 +1315,29 @@
                             body += '<details class="ls-group" data-dossier-history="absent"><summary>档案变更史（没记录）</summary>'
                                 + '<div class="ls-hint">这份存档没有变更史字段（老档，或还没被抽取器写过）—— 「没记」不等于「从没改过」。</div></details>';
                         }
+                    }
+                    /* [P1-12] 本页省略台账（集中一处）：把各块的显示上限汇总成一段可读完的话。
+                     *   三条口径：
+                     *     (1) 省略是**上限**造成的，不是数据缺失 —— 两件事必须分开说；
+                     *     (2) 一处都没有时说「本页没有省略」，否则「没看到台账」会被读成「省略了但没说」；
+                     *     (3) 只读：不改 state、不改各块自己的文案（各块继续如实报自己的数）。 */
+                    {
+                        const keys12 = Object.keys(OMIT12);
+                        const LBL12 = { history: '变更史', hits: '检索命中', gaps: '缺口' };
+                        body += '<details class="ls-group" data-dossier-omission="' + escAttr(String(keys12.length)) + '">'
+                            + '<summary>本页省略台账（' + esc(String(keys12.length)) + ' 处）</summary>';
+                        if (!keys12.length) {
+                            body += '<div class="ls-hint">本页没有省略 —— 每一块列的都是全量。</div>';
+                        } else {
+                            for (let i17 = 0; i17 < keys12.length; i17++) {
+                                body += '<div class="ls-item">'
+                                    + '<div class="ls-item-text">' + esc(LBL12[keys12[i17]] || keys12[i17]) + '：'
+                                    + esc(String(OMIT12[keys12[i17]])) + ' 条/处没显示</div></div>';
+                            }
+                            body += '<div class="ls-hint">这些是**显示上限**造成的省略，不是数据缺失。'
+                                + '想看全量请用「导出 Markdown」（导出不受面板上限影响）。</div>';
+                        }
+                        body += '</details>';
                     }
                     /* [P1-3] 秘密边界：只回答「谁知道 / 谁不知道」。
                      *   红线：不知情的那一侧**一个字符都不带**（连标题都不给，标题往往就是秘密本身）。

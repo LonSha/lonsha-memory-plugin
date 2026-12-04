@@ -93,7 +93,9 @@
    "id": "P1-12",
    "repo": "mem",
    "title": "省略如实交代",
-   "state": "todo"
+   "state": "done",
+   "evidence": "feat-ui commit / tests/v3491_dossier_board.test.mjs K1-K8",
+   "note": "省略集中记账；上限省略≠数据缺失；无省略明说"
   },
   {
    "id": "P1-13",
