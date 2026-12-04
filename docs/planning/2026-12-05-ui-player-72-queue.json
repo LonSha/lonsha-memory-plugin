@@ -14,7 +14,8 @@
    "id": "P1-2",
    "repo": "mem",
    "title": "人物地图画边",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-2 commit / tests/v3491_dossier_board.test.mjs B9-B11"
   },
   {
    "id": "P1-3",

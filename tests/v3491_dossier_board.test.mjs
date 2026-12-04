@@ -69,6 +69,13 @@ const SCHEMA = {
                 { key: 'identity', label: '身份职业' }
             ];
         }
+        if (kind === 'location') {
+            return [
+                { key: 'name', label: '名称' },
+                { key: 'parent', label: '上级地点' },
+                { key: 'links', label: '可达地点' }
+            ];
+        }
         return [{ key: 'name', label: '名称' }];
     },
     idField() { return 'name'; }
@@ -164,4 +171,33 @@ test('B8 面板不写回：渲染对 state 零副作用，两次读数一致', (
 
 test('C 当版锚：分支注释带项号，便于回滚与追溯', () => {
     assert.ok(DOS_CODE.indexOf('[P1-1') >= 0, '缺项号锚');
+});
+
+test('B9 人物地图：parent 与 links 真画成边，只画写下来的连接', () => {
+    const st = mkState();
+    st.rows.location['祠堂'] = { fields: { name: '祠堂', parent: '阿家村', links: '药铺、祠堂广场' } };
+    st.rows.location['药铺'] = { fields: { name: '药铺', parent: '阿家村' } };
+    const r = run({ _dossierState: st });
+    assert.ok(r.body.indexOf('data-dossier-map="1"') >= 0, '地图块没出现');
+    assert.ok(r.body.indexOf('祠堂 --上级--> 阿家村') >= 0, '归属边没画出来');
+    assert.ok(r.body.indexOf('祠堂 --相连--> 药铺') >= 0, '邻接边没画出来');
+    assert.ok(r.body.indexOf('data-dossier-edges="4"') >= 0, '边数不对（两条 parent + 两条 link），实得：' + (r.body.match(/data-dossier-edges="(\d+)"/) || [])[1]);
+});
+
+test('B10 人物地图：没有 parent/links 时明说「地图没有边」，不猜位置', () => {
+    const st = mkState();
+    st.rows.location['祠堂'] = { fields: { name: '祠堂', desc: '村口的老屋' } };
+    const r = run({ _dossierState: st });
+    assert.ok(r.body.indexOf('data-dossier-map="0"') >= 0, '该报「没有边」');
+    assert.ok(r.body.indexOf('-->') < 0, '无连接却画了边');
+});
+
+test('B11 负控制：把 parent 读取拆掉，边数必须掉到 2（只剩 links）', () => {
+    const broken = DOS_CODE.replace('if (up) edges.push(', 'if (false) edges.push(');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中');
+    const st = mkState();
+    st.rows.location['祠堂'] = { fields: { name: '祠堂', parent: '阿家村', links: '药铺、祠堂广场' } };
+    const r = makeRunner(broken)({ _dossierState: st }, WIN);
+    assert.ok(r.body.indexOf('data-dossier-edges="2"') >= 0, '破坏后边数没变 -> 归属边判据没被测到');
+    assert.ok(r.body.indexOf('祠堂 --上级--> 阿家村') < 0, '破坏后仍画出归属边');
 });

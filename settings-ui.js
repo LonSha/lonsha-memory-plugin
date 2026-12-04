@@ -829,6 +829,41 @@
                         }
                         html += '</details>';
                     }
+                    /* [P1-2] 人物地图：只画档案里**写下来的**连接（location.parent / location.links）。
+                     *   没有坐标就不猜位置 —— 这一面回答的是「谁和谁归属/相通」，不是「谁在画面哪一格」。 */
+                    const locKind = dRead.kinds.filter((x) => x.key === 'location')[0];
+                    if (locKind && locKind.rows.length) {
+                        const edges = [];
+                        for (let i = 0; i < locKind.rows.length; i++) {
+                            const row = locKind.rows[i];
+                            const cellOf = (key) => {
+                                for (let c = 0; c < row.cells.length; c++) if (row.cells[c].key === key) return row.cells[c].value;
+                                return '';
+                            };
+                            const up = cellOf('parent');
+                            if (up) edges.push({ from: row.id, to: up, kind: 'parent' });
+                            const linked = cellOf('links');
+                            if (linked) {
+                                const parts = String(linked).split(/[\s,;\u3001\uff0c\uff1b]+/).filter(Boolean);
+                                for (let n = 0; n < parts.length; n++) {
+                                    if (parts[n] === row.id) continue;
+                                    edges.push({ from: row.id, to: parts[n], kind: 'link' });
+                                }
+                            }
+                        }
+                        if (edges.length) {
+                            html += '<details class="ls-group" data-dossier-map="1" data-dossier-edges="' + escAttr(String(edges.length)) + '">'
+                                + '<summary>人物地图（' + esc(String(edges.length)) + ' 条连接）</summary>';
+                            for (let i = 0; i < edges.length; i++) {
+                                html += '<div class="ls-item" data-dossier-edge="' + escAttr(edges[i].kind) + '">'
+                                    + '<div class="ls-item-text">' + esc(edges[i].from) + ' --'
+                                    + (edges[i].kind === 'parent' ? '上级' : '相连') + '--> ' + esc(edges[i].to) + '</div></div>';
+                            }
+                            html += '<div class="ls-hint">只画档案里写下来的连接（上级地点 / 可达地点）；没有坐标不猜位置。</div></details>';
+                        } else {
+                            html += '<div class="ls-hint" data-dossier-map="0">地点之间还没有上下级或相通关系 —— 这是「地图没有边」，不是「没有地点」（地点在上面那一栏）。</div>';
+                        }
+                    }
                     const missing = dRead.kinds.filter((x) => x.count === 0).map((x) => x.label);
                     if (missing.length) {
                         html += '<div class="ls-hint">还没有：' + esc(missing.join('、')) + '（不是「不支持」，是这几类暂时没抽到）。</div>';
