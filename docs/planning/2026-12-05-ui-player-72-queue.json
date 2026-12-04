@@ -29,7 +29,9 @@
    "id": "P1-4",
    "repo": "mem",
    "title": "档案变更史",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-4 commit / tests/v3491_dossier_board.test.mjs C1-C9",
+   "note": "只读变更史；超 20 条如实报数；老档「没记」不等于「从没改过」"
   },
   {
    "id": "P1-5",

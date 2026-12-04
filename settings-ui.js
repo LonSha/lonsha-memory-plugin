@@ -872,6 +872,48 @@
                     body = html;
                 }
             }
+                    /* [P1-4] 档案变更史：抽取器**怎么改过**这份档案（不是剧情史）。
+                     *   诚实边界 1：history 有上限，滚出去的条数**不可知** —— 不猜，只报「已达上限」。
+                     *   诚实边界 2：老档 / 未写过没有 history 字段就报「这份存档没记变更」，
+                     *              绝不当成「从没改过」（那是把「没记录」读成「没发生」）。
+                     *   只读：本面板不回放、不改写、不按这条链重算任何事实。
+                     *   取数：本块与秘密块一样站在 dossier 分支**之外**（档案空也要能看历史），
+                     *        所以自己取一次 state，不借用分支内的 dState。 */
+                    const P4_ST = eng ? eng._dossierState : null;
+                    if (P4_ST) {
+                        const HIS = Array.isArray(P4_ST.history) ? P4_ST.history : null;
+                        if (HIS) {
+                            const HIS_SHOW = 20;
+                            const hisTotal = HIS.length;
+                            const hisList = HIS.slice(Math.max(0, hisTotal - HIS_SHOW)).reverse();
+                            const KIND_LABEL = { character: '人物', location: '地点', faction: '势力', item: '物品', event: '事件', chronicle: '编年' };
+                            body += '<details class="ls-group" data-dossier-history="' + escAttr(String(hisTotal)) + '">'
+                                + '<summary>档案变更史（' + esc(String(hisTotal)) + ' 条）</summary>';
+                            if (!hisTotal) {
+                                body += '<div class="ls-hint">还没有变更记录 —— 这套档案是一次写成的，或改写都发生在记录上限之前。</div>';
+                            } else {
+                                for (let i = 0; i < hisList.length; i++) {
+                                    const h = hisList[i] || {};
+                                    const opLabel = h.op === 'clear' ? '清空' : (h.op === 'merge' ? '两行合一' : (h.op === 'remove' ? '整行删除' : '改写'));
+                                    const colLabel = h.op === 'merge' ? '（合并去向）' : (h.op === 'remove' ? '（删除理由）' : String(h.key || '?'));
+                                    const kindLabel = KIND_LABEL[h.kind] || String(h.kind || '?');
+                                    body += '<div class="ls-item" data-his-op="' + escAttr(String(h.op || '')) + '">'
+                                        + '<div class="ls-item-meta">楼层 ' + esc(String(h.floor || 0)) + ' · ' + esc(kindLabel) + ' · ' + esc(opLabel) + ' · ' + esc(colLabel) + '</div>'
+                                        + '<div class="ls-item-text">' + esc(String(h.id || '?')) + '：'
+                                        + esc(String(h.from || '（空）')) + ' -> ' + esc(String(h.to || '（空）')) + '</div></div>';
+                                }
+                                if (hisTotal > hisList.length) {
+                                    body += '<div class="ls-hint">另有 ' + esc(String(hisTotal - hisList.length))
+                                        + ' 条更早的没显示（这里只列最近 ' + esc(String(HIS_SHOW)) + ' 条）。</div>';
+                                }
+                                body += '<div class="ls-hint">这是「抽取器怎么改过这份档案」，不是剧情史；超出记录上限滚出去的条数不可知，不猜。</div>';
+                            }
+                            body += '</details>';
+                        } else {
+                            body += '<details class="ls-group" data-dossier-history="absent"><summary>档案变更史（没记录）</summary>'
+                                + '<div class="ls-hint">这份存档没有变更史字段（老档，或还没被抽取器写过）—— 「没记」不等于「从没改过」。</div></details>';
+                        }
+                    }
                     /* [P1-3] 秘密边界：只回答「谁知道 / 谁不知道」。
                      *   红线：不知情的那一侧**一个字符都不带**（连标题都不给，标题往往就是秘密本身）。
                      *   判定一律调 secret-ledger 的 knowledgeOf（三态单一真源），面板不另写一套「该不该给他看」。

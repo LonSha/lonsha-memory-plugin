@@ -201,3 +201,163 @@ test('B11 负控制：把 parent 读取拆掉，边数必须掉到 2（只剩 li
     assert.ok(r.body.indexOf('data-dossier-edges="2"') >= 0, '破坏后边数没变 -> 归属边判据没被测到');
     assert.ok(r.body.indexOf('祠堂 --上级--> 阿家村') < 0, '破坏后仍画出归属边');
 });
+
+// 秘密账：三态单一真源（与 secret-ledger.js 同口径的最小实现）
+const SEC_API = {
+    knowledgeOf(item, who) {
+        const knowers = Array.isArray(item && item.knowers) ? item.knowers : [];
+        if (!knowers.length) return 'unlisted';
+        return knowers.indexOf(String(who || '').trim()) >= 0 ? 'knower' : 'listed';
+    }
+};
+function winWithSecrets() {
+    return { LonShaDossierSchema: SCHEMA, LonShaSecretLedger: SEC_API };
+}
+function stWithSecrets(items) {
+    const st = mkState();
+    st.rows.character['阿绣'] = { fields: { name: '阿绣' } };
+    return Object.assign(st, { items: items });
+}
+
+test('B12 秘密边界：知情者看得到，不知情者一个字符都不带', () => {
+    const items = [
+        { id: 'sec_1', secret: '养女实为仇家之后', knowers: ['阿绣'] },
+        { id: 'sec_2', secret: '账房私吞过三百两', knowers: ['沈砚'] }
+    ];
+    const eng = { _currentSpeaker: '阿绣', worldProg: { secretLedger: { items: items } } };
+    const r = makeRunner(DOS_CODE)(eng, winWithSecrets());
+    assert.ok(r.body.indexOf('data-secret-knower="1"') >= 0, '知情条数不对');
+    assert.ok(r.body.indexOf('养女实为仇家之后') >= 0, '知情者该看得到自己知道的那条');
+    assert.ok(r.body.indexOf('账房私吞过三百两') < 0, '不知情者的秘密正文泄漏了');
+    assert.ok(r.body.indexOf('data-secret-withheld-line="1"') >= 0, '被挡下的条数没报出来');
+});
+
+test('B13 秘密边界：没有当前说话人时，一条正文都不展开（fail-closed）', () => {
+    const items = [{ id: 'sec_1', secret: '养女实为仇家之后', knowers: ['阿绣'] }];
+    const eng = { _currentSpeaker: '', worldProg: { secretLedger: { items: items } } };
+    const r = makeRunner(DOS_CODE)(eng, winWithSecrets());
+    assert.ok(r.body.indexOf('养女实为仇家之后') < 0, '无说话人却展开了秘密正文');
+    assert.ok(r.body.indexOf('data-secret-knower="0"') >= 0, '无说话人时知情计数应为 0');
+    assert.ok(r.body.indexOf('没有一条正文') >= 0 || r.body.indexOf('一条秘密正文都不展开') >= 0, '缺 fail-closed 说明');
+});
+
+test('B14 秘密边界：模块缺席时全判「判不了」，不展开也不冒充「都不知道」', () => {
+    const items = [{ id: 'sec_1', secret: '养女实为仇家之后', knowers: ['阿绣'] }];
+    const eng = { _currentSpeaker: '阿绣', worldProg: { secretLedger: { items: items } } };
+    const r = makeRunner(DOS_CODE)(eng, { LonShaDossierSchema: SCHEMA });
+    assert.ok(r.body.indexOf('养女实为仇家之后') < 0, '模块缺席仍展开了正文');
+    assert.ok(r.body.indexOf('data-secret-undecided="1"') >= 0, '缺席应记「判不了」一档');
+});
+
+test('B15 负控制：守卫三层互补 —— 单拆一道不漏，拆到内核判定必漏', () => {
+    const items = [{ id: 'sec_1', secret: '养女实为仇家之后', knowers: ['阿绣'] }];
+    const eng = { _currentSpeaker: '', worldProg: { secretLedger: { items: items } } };
+    const BODY = '养女实为仇家之后';
+
+    // 甲：去掉计数层的 viewer 守卫（面板自己那一道）
+    const a = DOS_CODE.replace("if (k === 'knower' && secViewer) {", "if (k === 'knower') {");
+    assert.notEqual(a, DOS_CODE, '破坏甲没打中');
+    assert.ok(makeRunner(a)(eng, winWithSecrets()).body.indexOf(BODY) < 0,
+        '只拆甲就漏了 -> 内核 knowledgeOf 对空 viewer 的兜底没在守');
+
+    // 乙：再拆渲染分支的 no-viewer 早退（第二道）
+    const b = a.replace('if (!secViewer) {', 'if (false) {');
+    assert.notEqual(b, a, '破坏乙没打中');
+    assert.ok(makeRunner(b)(eng, winWithSecrets()).body.indexOf(BODY) < 0,
+        '甲乙全拆就漏了 -> 内核兜底没在守');
+
+    // 丙：最后把内核判定换成「无条件知情」的桩 —— 此时必须漏；
+    //     否则上面两条「不漏」只是判据失灵，不是防线在承重。
+    const stub = { knowledgeOf: function () { return 'knower'; } };
+    const r3 = makeRunner(b)(eng, { LonShaDossierSchema: SCHEMA, LonShaSecretLedger: stub });
+    assert.ok(r3.body.indexOf(BODY) >= 0, '连内核判定都拆了仍不漏 -> 本判据根本没测到正文');
+});
+
+/* ──────────────────────────────────────────────────────────
+ * P1-4 档案变更史（[P1-4] 块）
+ * ────────────────────────────────────────────────────────── */
+function mkStateH(history) {
+    const st = mkState();
+    if (history !== undefined) st.history = history;
+    return st;
+}
+function histEng(history) {
+    return { _dossierState: mkStateH(history) };
+}
+
+test('C1 结构面：变更史两种态各恰一处，取数点唯一', () => {
+    assert.equal(UI.split('data-dossier-history').length - 1, 2, '有记录 / 没记录 两态各一处');
+    assert.equal(UI.split('const HIS = Array.isArray(P4_ST.history)').length - 1, 1, '取数点必须唯一');
+    assert.equal(UI.split('const P4_ST = eng ? eng._dossierState : null').length - 1, 1, 'state 取数点唯一（与写入侧同一对象）');
+});
+
+test('C2 有历史：楼层 / 类型 / 列 / 旧->新 都落 DOM', () => {
+    const r = run(histEng([
+        { kind: 'item', id: '青锋剑', key: 'sharpness', from: '钝', to: '利', floor: 12, op: 'set' }
+    ]));
+    assert.ok(r.body.indexOf('data-his-op="set"') >= 0, '缺 op 机读位');
+    assert.ok(r.body.indexOf('楼层 12') >= 0, '缺楼层');
+    assert.ok(r.body.indexOf('物品') >= 0, '缺类型中文名');
+    assert.ok(r.body.indexOf('青锋剑') >= 0, '缺条目名');
+    assert.ok(r.body.indexOf('sharpness') >= 0, '缺列名');
+    assert.ok(r.body.indexOf('钝') >= 0 && r.body.indexOf('利') >= 0, '缺旧值 / 新值');
+});
+
+test('C3 最近的在前：倒序显示，不是正序', () => {
+    const r = run(histEng([
+        { kind: 'item', id: 'A', key: 'k', from: '1', to: '2', floor: 1, op: 'set' },
+        { kind: 'item', id: 'B', key: 'k', from: '3', to: '4', floor: 2, op: 'set' }
+    ]));
+    assert.ok(r.body.indexOf('楼层 2') < r.body.indexOf('楼层 1'), '最新一条必须排在最前');
+});
+
+test('C4 超上限如实交代：只列最近 20 条，并报「另有 N 条更早的没显示」', () => {
+    const arr = [];
+    for (let i = 1; i <= 25; i++) arr.push({ kind: 'event', id: 'E' + i, key: 'k', from: 'x', to: 'y', floor: i, op: 'set' });
+    const r = run(histEng(arr));
+    assert.equal(r.body.split('data-his-op=').length - 1, 20, '显示条数必须正好 20');
+    assert.ok(r.body.indexOf('另有 5 条更早的没显示') >= 0, '截断必须报数');
+    assert.ok(r.body.indexOf('E25') >= 0, '最近的一条必须在');
+    assert.ok(r.body.indexOf('E5') < 0, '第 5 条已在截断外');
+});
+
+test('C5 没记录：说「没记变更」，不说「从没改过」', () => {
+    const r = run(histEng(undefined));
+    assert.ok(r.body.indexOf('data-dossier-history="absent"') >= 0, '缺缺席机读位');
+    assert.ok(r.body.indexOf('这份存档没有变更史字段') >= 0, '缺解释');
+    assert.ok(r.body.indexOf('「没记」不等于「从没改过」') >= 0, '缺诚实边界');
+});
+
+test('C6 空数组与「没记录」不同形：报「还没有变更记录」', () => {
+    const r = run(histEng([]));
+    assert.ok(r.body.indexOf('data-dossier-history="0"') >= 0, '空历史仍是「有字段」，机读值为 0');
+    assert.ok(r.body.indexOf('还没有变更记录') >= 0, '缺空态文案');
+    assert.ok(r.body.indexOf('data-dossier-history="absent"') < 0, '空数组不得与缺席同形');
+});
+
+test('C7 负控制：去掉倒序，C3 的判据必须真翻红', () => {
+    const broken = DOS_CODE.replace(
+        'HIS.slice(Math.max(0, hisTotal - HIS_SHOW)).reverse()',
+        'HIS.slice(Math.max(0, hisTotal - HIS_SHOW))');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const r = makeRunner(broken)(histEng([
+        { kind: 'item', id: 'A', key: 'k', from: '1', to: '2', floor: 1, op: 'set' },
+        { kind: 'item', id: 'B', key: 'k', from: '3', to: '4', floor: 2, op: 'set' }
+    ]), WIN);
+    assert.ok(r.body.indexOf('楼层 2') > r.body.indexOf('楼层 1'), '去掉倒序后仍最新在前 -> C3 没在守');
+});
+
+test('C8 负控制：把「没记」写成「从没改过」，C5 必须真翻红', () => {
+    const broken = DOS_CODE.replace('「没记」不等于「从没改过」', '从没改过');
+    assert.notEqual(broken, DOS_CODE, '破坏没打中（锚点变了）');
+    const r = makeRunner(broken)(histEng(undefined), WIN);
+    assert.ok(r.body.indexOf('从没改过') >= 0, '破坏未生效');
+    assert.ok(r.body.indexOf('「没记」不等于') < 0, 'C5 的诚实边界判据没在守');
+});
+
+test('C9 只读：渲染不改动 state（快照一致）', () => {
+    const st = mkStateH([{ kind: 'item', id: 'X', key: 'k', from: 'a', to: 'b', floor: 3, op: 'set' }]);
+    const snap = JSON.stringify(st);
+    run({ _dossierState: st });
+    assert.equal(JSON.stringify(st), snap, '面板不得回写 state');
+});
