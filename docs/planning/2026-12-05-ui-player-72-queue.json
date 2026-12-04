@@ -45,7 +45,9 @@
    "id": "P1-6",
    "repo": "mem",
    "title": "档案导出",
-   "state": "todo"
+   "state": "done",
+   "evidence": "P1-6 commit / tests/v3491_dossier_board.test.mjs E1-E9",
+   "note": "导出与面板同源（同一 state / 同一 schema 标签）；空类明说；秘密不入导出；换行压平"
   },
   {
    "id": "P1-7",

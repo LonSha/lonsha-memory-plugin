@@ -454,3 +454,101 @@ test('D10 负控制：把零命中说成「档案是空的」，D4 必须真翻�
     assert.ok(r.body.indexOf('档案是空的') >= 0, '破坏未生效');
     assert.ok(r.body.indexOf('档案里没有出现这个词') < 0, 'D4 的诚实边界没在守');
 });
+
+/* ──────────────────────────────────────────────────────────
+ * P1-6 档案导出（[P1-6] buildDossierMd）
+ * ────────────────────────────────────────────────────────── */
+const MD_START = 'const buildDossierMd = (st, schema) => {';
+const MD_A = UI.indexOf(MD_START);
+assert.ok(MD_A > 0, '找不到导出函数 buildDossierMd');
+const MD_B = UI.indexOf('\n        };\n', MD_A);
+assert.ok(MD_B > MD_A, '导出函数没有结尾锚');
+const MD_CODE = UI.slice(MD_A, MD_B + '\n        };'.length);
+
+function mdOf(st, win) {
+    // eslint-disable-next-line no-new-func
+    const make = new Function('return (function () {\n' + MD_CODE + '\n return buildDossierMd; })();');
+    const fn = make();
+    return fn(st, (win && win.LonShaDossierSchema) || SCHEMA);
+}
+
+test('E1 结构面：导出函数 / 按钮 / 绑定选择器各恰一处', () => {
+    assert.equal(UI.split(MD_START).length - 1, 1, '导出函数恰一处');
+    assert.equal(UI.split('id="ls-dossier-export"').length - 1, 1, '导出按钮恰一处');
+    assert.equal(UI.split("ov.querySelector('#ls-dossier-export')").length - 1, 1, '绑定选择器恰一处');
+});
+
+test('E2 内容：类标题 / 条目 / schema 列标签 / 合计 都在', () => {
+    const md = mdOf(mkStateQ(), WIN);
+    assert.ok(md.indexOf('## 人物（1）') >= 0, '缺类标题与计数');
+    assert.ok(md.indexOf('### 阿绣') >= 0, '缺条目');
+    assert.ok(md.indexOf('- 身份职业：绣娘') >= 0, '缺 schema 列标签（导出不得吐 key）');
+    assert.ok(md.indexOf('合计 1 条 / 1 类有内容') >= 0, '缺合计行');
+});
+
+test('E3 空类明说「暂时没抽到」，并汇总空类', () => {
+    const md = mdOf(mkStateQ(), WIN);
+    assert.ok(md.indexOf('> 这一类还没有条目') >= 0, '空类必须明说');
+    assert.ok(md.indexOf('空类：地点、势力、物品、事件、编年') >= 0, '空类必须逐项点名');
+    assert.ok(md.indexOf('## 地点（0）') >= 0, '空类仍要出现在目录里（不是删掉）');
+});
+
+test('E4 没有档案：说「不可导出」而不是「空档案」', () => {
+    const md = mdOf(null, WIN);
+    assert.ok(md.indexOf('没有档案可导出') >= 0, '缺缺席交代');
+    assert.ok(md.indexOf('这**不是**空档案') >= 0, '必须区分「没有档案」与「空档案」');
+    assert.ok(md.indexOf('## 人物') < 0, '缺席时不得伪造空类目录');
+});
+
+test('E5 秘密正文不入导出（本函数只读 rows）', () => {
+    const st = mkStateQ();
+    st.worldProg = { secretLedger: { items: [{ id: 's1', secret: '养女实为仇家之后', knowers: ['阿绣'] }] } };
+    const md = mdOf(st, WIN);
+    assert.ok(md.indexOf('养女实为仇家之后') < 0, '导出不得带秘密正文');
+    assert.ok(md.indexOf('secretLedger') < 0, '导出不得带秘密结构键');
+});
+
+test('E6 换行压平：字段值里的换行不得破坏 Markdown 结构', () => {
+    const st = mkStateQ();
+    st.rows.character['阿绣'].fields.identity = '绣娘\n# 假标题\n第二行';
+    const md = mdOf(st, WIN);
+    assert.ok(md.indexOf('\n# 假标题') < 0, '换行必须压平（否则值会变成标题）');
+    assert.ok(md.indexOf('绣娘 # 假标题 第二行') >= 0, '压平后仍需可读');
+});
+
+test('E7 负控制：拆掉压平，E6 必须真翻红', () => {
+    const brokenCode = MD_CODE.replace("replace(/\\s+/g, ' ')", "replace(/\\u0000/g, ' ')");
+    assert.notEqual(brokenCode, MD_CODE, '破坏没打中（锚点变了）');
+    // eslint-disable-next-line no-new-func
+    const make = new Function('return (function () {\n' + brokenCode + '\n return buildDossierMd; })();');
+    const st = mkStateQ();
+    st.rows.character['阿绣'].fields.identity = '绣娘\n# 假标题\n第二行';
+    const md = make()(st, SCHEMA);
+    assert.ok(md.indexOf('\n# 假标题') >= 0, '拆掉压平后仍无换行 -> E6 判据没在守');
+});
+
+test('E8 只读：导出不改动 state（快照一致）', () => {
+    const st = mkStateQ();
+    const snap = JSON.stringify(st);
+    mdOf(st, WIN);
+    assert.equal(JSON.stringify(st), snap, '导出不得回写 state');
+});
+
+test('E9 同源：导出的类计数与面板 data-dossier-count 逐类一致', () => {
+    const st = mkStateQ();
+    st.rows.item = { '青锋剑': { id: '青锋剑', fields: { name: '青锋剑' }, firstFloor: 2, lastFloor: 6, updates: 3 } };
+    const r = run({ _dossierState: st }, WIN, '');
+    const md = mdOf(st, WIN);
+    const kinds = ['character', 'location', 'faction', 'item', 'event', 'chronicle'];
+    for (let i = 0; i < kinds.length; i++) {
+        const k = kinds[i];
+        const m = r.body.match(new RegExp('data-dossier-kind="' + k + '" data-dossier-count="(\\d+)"'));
+        const label = ({ character: '人物', location: '地点', faction: '势力', item: '物品', event: '事件', chronicle: '编年' })[k];
+        if (!m) {
+            /* 面板对空类不渲染明细块（没有可展开的行），所以「没有标记」只允许对应导出侧 0 条。 */
+            assert.ok(md.indexOf('## ' + label + '（0）') >= 0, '面板没有 ' + k + ' 的标记，导出却非 0（两套口径）');
+            continue;
+        }
+        assert.ok(md.indexOf('## ' + label + '（' + m[1] + '）') >= 0, '导出与面板 ' + k + ' 计数不一致（两套口径）');
+    }
+});

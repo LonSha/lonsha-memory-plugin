@@ -14,6 +14,62 @@
          *   为什么放内存而不是 state：检索是**看的方式**，不是档案事实；
          *   写进存档会让「搜过什么」变成可被别人读到的东西。 */
         let LS_DOSSIER_Q = '';
+        /* [P1-6] 档案导出：把「玩家在面板上看到的那一面」导出成 Markdown。
+         *   三条口径：
+         *     (1) 与面板**同源**：同一份 eng._dossierState、同一份 schema 列标签 ——
+         *         不另写第二套渲染，否则会出现「看到 A、导出 B」；
+         *     (2) 空类必须明说「暂时没抽到」，不能写成「没有这一类」；
+         *     (3) 秘密正文**不在此列**：秘密边界由 P1-3 的 knowledgeOf 决定，是另一条路；
+         *         本函数只读 rows，不读 secretLedger，也不做「顺手带一点」的补充。
+         */
+        const buildDossierMd = (st, schema) => {
+            const KINDS = [['character', '人物'], ['location', '地点'], ['faction', '势力'],
+                ['item', '物品'], ['event', '事件'], ['chronicle', '编年']];
+            const flat = (v) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+            if (!st || typeof st !== 'object' || !st.rows || typeof st.rows !== 'object') {
+                return '# 深度档案\n\n> 没有档案可导出 —— 这**不是**空档案，是这份存档里还没有档案状态。\n';
+            }
+            const out = [];
+            const stat = { total: 0, kinds: 0, missing: [] };
+            out.push('# 深度档案', '');
+            out.push('> 只含档案本体（schema 列 + 已抽到的扩展列）。秘密正文不在此列 —— 秘密边界是另一条路。');
+            out.push('');
+            for (let i = 0; i < KINDS.length; i++) {
+                const k = KINDS[i][0];
+                const label = KINDS[i][1];
+                const bucket = (st.rows[k] && typeof st.rows[k] === 'object') ? st.rows[k] : {};
+                const ids = Object.keys(bucket);
+                out.push('## ' + label + '（' + ids.length + '）', '');
+                if (!ids.length) {
+                    out.push('> 这一类还没有条目 —— 不是「没有这一类」，是暂时没抽到。', '');
+                    stat.missing.push(label);
+                    continue;
+                }
+                stat.kinds += 1;
+                stat.total += ids.length;
+                const cols = (schema && typeof schema.columns === 'function') ? schema.columns(k) : [];
+                for (let a = 0; a < ids.length; a++) {
+                    const id = ids[a];
+                    const row = bucket[id] || {};
+                    const f = (row.fields && typeof row.fields === 'object') ? row.fields : {};
+                    out.push('### ' + flat(id));
+                    for (let c = 0; c < cols.length; c++) {
+                        const cv = f[cols[c].key];
+                        if (cv === undefined || cv === null || flat(cv) === '') continue;
+                        out.push('- ' + flat(cols[c].label || cols[c].key) + '：' + flat(cv));
+                    }
+                    const meta = [];
+                    if (Number.isFinite(row.firstFloor)) meta.push('首次出现：第 ' + row.firstFloor + ' 楼');
+                    if (Number.isFinite(row.lastFloor)) meta.push('最近更新：第 ' + row.lastFloor + ' 楼');
+                    if (Number.isFinite(row.updates)) meta.push('更新 ' + row.updates + ' 次');
+                    if (meta.length) out.push('> ' + meta.join(' · '));
+                    out.push('');
+                }
+            }
+            out.push('---', '', '合计 ' + stat.total + ' 条 / ' + stat.kinds + ' 类有内容'
+                + (stat.missing.length ? ('；空类：' + stat.missing.join('、')) : '') + '。');
+            return out.join('\n') + '\n';
+        };
         const reportUiError = (error, tag = 'nonfatal') => {
             try {
                 const logger = window.LonShaMemory?.reportError;
@@ -767,6 +823,7 @@
                     + '<input class="ls-input ls-input-sm" id="ls-dossier-q" type="text"'
                     + ' value="' + escAttr(Q5) + '"'
                     + ' placeholder="在档案里搜：人名 / 地名 / 列值（只搜这一份档案）" />'
+                    + '<button class="ls-btn" id="ls-dossier-export" type="button">导出 Markdown</button>'
                     + '</div>';
                 const dRead = faceRead(
                     () => (!dState || typeof dState !== 'object' || !dState.rows || typeof dState.rows !== 'object')
@@ -2859,6 +2916,30 @@
                                 }, 0);
                             } catch (e) { reportUiError(e, 'dossier-search'); }
                         }, 200);
+                    });
+                }
+            }
+
+            /* [P1-6] 档案导出：走 buildDossierMd（面板同源），失败必须报原因，不许静默。
+             *   为什么不在渲染时就把 md 拼好塞进 data 属性：那会把整份档案塞进 DOM，
+             *   面板一展开就多一份全文副本 —— 导出是按需动作，不是常驻载荷。 */
+            {
+                const xb = ov.querySelector('#ls-dossier-export');
+                if (xb) {
+                    xb.addEventListener('click', () => {
+                        try {
+                            const st6 = plugin.engine ? plugin.engine._dossierState : null;
+                            const md6 = buildDossierMd(st6, window.LonShaDossierSchema || null);
+                            const blob6 = new Blob([md6], { type: 'text/markdown;charset=utf-8' });
+                            const a6 = document.createElement('a');
+                            a6.href = URL.createObjectURL(blob6);
+                            a6.download = 'lonsha-dossier-' + Date.now() + '.md';
+                            a6.click();
+                            toast('档案已导出（不含秘密正文）', 'doc');
+                        } catch (e6) {
+                            reportUiError(e6, 'dossier-export');
+                            toast('导出失败：' + ((e6 && e6.message) || e6), 'warn');
+                        }
                     });
                 }
             }
