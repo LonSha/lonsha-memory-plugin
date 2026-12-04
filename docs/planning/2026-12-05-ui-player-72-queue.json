@@ -282,7 +282,9 @@
    "id": "P3-10",
    "repo": "phone",
    "title": "无障碍读屏",
-   "state": "todo"
+   "state": "done",
+   "note": "existing-coverage：a11y 门实测：310 个纯图标按钮全覆盖，aria-label 435（基线 350）",
+   "evidence": "tests/audit/a11y_icon_buttons.mjs / phone/lock-screen.js"
   },
   {
    "id": "P3-11",
@@ -306,7 +308,9 @@
    "id": "P3-14",
    "repo": "phone",
    "title": "屏幕隐私遮罩",
-   "state": "todo"
+   "state": "done",
+   "note": "existing-coverage：锁屏 lock() + lifecycle-engines-mount 真调 activateCloak/deactivateCloak",
+   "evidence": "tests/audit/a11y_icon_buttons.mjs / phone/lock-screen.js"
   },
   {
    "id": "P3-15",
