@@ -175,18 +175,38 @@
         "same_message_ratio": "39/44"
       }
     },
-{
-        "files": [
-            "tools/design-debt-check.mjs"
-        ],
-        "gate": "npm run check:design（不在 npm run check 的 22 道门里，也不在 node --test 里）",
-        "symptom": "设计债棘轮红：写死颜色与内联样式高于 .design-debt-baseline.json（该基线 2026-11-24 写入，501 / 689）",
-        "reading": "三处读数（同一检查器、同一口径）：2026-11-24 基线 501/689 ⇒ 基线提交 a0dea85 上实测 **505/698（+4/+9，就已经红了）** ⇒ 现 HEAD 3e70d89 实测 **507/699（+6/+10）**。故这笔债**不是 dossier-v1 引入**：a0dea85 时已红。a0dea85 → HEAD 只多 +2 颜色 / +1 内联（其中 settings-ui.js 内联 437→438），其余来自更早的提交。",
-        "why_unnoticed": "这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑 `npm run check:design` ⇒ 「红着」不会被任何例行任务看到（与浏览器账本 curVer===expires_at、upstream-face 的 --upstream 档同族：门写了但没人跑）。",
-        "status": "open",
-        "owner": "人工决定二选一",
-        "fix_direction": "① 真还债：6 处写死颜色改 token、10 处内联样式改工具类（大头在 vendored lorecodex 的 95/56/16 处内联，若判定 vendor 不参与则应在检查器里显式排除而不是让总数混在一起）；② 若认定基线本来就该按 a0dea85 重定基，则用 --update-baseline 并写明理由。**两条都不许由助手代办**：选 ② 等于抬棘轮，需人签字。",
-        "note": "本条目只登记事实与读数，不改 .design-debt-baseline.json（不抬棘轮、不抹平）。"
+    {
+      "files": [
+        "tools/design-debt-check.mjs"
+      ],
+      "gate": "npm run check:design（不在 npm run check 的 22 道门里，也不在 node --test 里）",
+      "symptom": "设计债棘轮红：写死颜色与内联样式高于 .design-debt-baseline.json（该基线 2026-11-24 写入，501 / 689）",
+      "reading": "三处读数（同一检查器、同一口径）：2026-11-24 基线 501/689 ⇒ 基线提交 a0dea85 上实测 **505/698（+4/+9，就已经红了）** ⇒ 现 HEAD 3e70d89 实测 **507/699（+6/+10）**。故这笔债**不是 dossier-v1 引入**：a0dea85 时已红。a0dea85 → HEAD 只多 +2 颜色 / +1 内联（其中 settings-ui.js 内联 437→438），其余来自更早的提交。",
+      "why_unnoticed": "这道门既不在 `node --test` 里、也不在 `npm run check` 的 22 道门里，只能手跑 `npm run check:design` ⇒ 「红着」不会被任何例行任务看到（与浏览器账本 curVer===expires_at、upstream-face 的 --upstream 档同族：门写了但没人跑）。",
+      "status": "open",
+      "owner": "人工决定二选一",
+      "fix_direction": "① 真还债：6 处写死颜色改 token、10 处内联样式改工具类（大头在 vendored lorecodex 的 95/56/16 处内联，若判定 vendor 不参与则应在检查器里显式排除而不是让总数混在一起）；② 若认定基线本来就该按 a0dea85 重定基，则用 --update-baseline 并写明理由。**两条都不许由助手代办**：选 ② 等于抬棘轮，需人签字。",
+      "note": "本条目只登记事实与读数，不改 .design-debt-baseline.json（不抬棘轮、不抹平）。"
+    },
+    {
+      "id": "glyph-check-natural-red",
+      "files": [
+        "tools/glyph-check.mjs"
+      ],
+      "gate": "node tools/glyph-check.mjs .（没有任何 npm script / 测试会调它）",
+      "symptom": "字符图标 / emoji 门禁全仓 rc=1：门自身把注释与 .md 也纳入扫描面，按现口径天然红。",
+      "reading": {
+        "full_repo": "rc=1；扫描到的码点分布在 index.js / ui / css / docs（见下三条）",
+        "index_js": "扫描 1 个文件：emoji 码点 55 个，字符图标码点 443 个",
+        "ui": "扫描 11 个文件：emoji 0，字符图标 31（其中 ui/vendor/lorecodex 若干）",
+        "css": "扫描 18 个文件：emoji 0，字符图标 24（如 lonsha-settings.css:5-8 的 U+2190）",
+        "docs": ".agents/notes/ 下大量 U+2192 箭头（散文里的箭头）",
+        "scope_probe": "shared/ 目录 rc=0（0 命中），说明命中不是全仓均匀，而是集中在注释/文案/vendor"
+      },
+      "why_unnoticed": "这道门既不在 `node --test` 里（面板 v5 测试只 import 了它的 measure() 去打 v5 层，没跑全仓判定），也不在 `npm run check` 的 22 道门里；只能手跑。与 `check:design` 红了 10 天同族：门写了，但没有任何例行任务会跑到它。",
+      "status": "open",
+      "fix_direction": "① 改扫描面（剥注释、把 .md 与 ui/vendor 排除或单列一档）—— 这是改判据边界，要人签字；② 真还债（把 UI 文案里的 emoji / 字符图标换成 shared/icons 的 SVG）—— 大头在注释里的箭头，需人工判定哪些是真图标、哪些只是散文。两条都没做，本条目只登记读数。",
+      "note": "已在 tools/gate-reach-map.mjs 的 ALLOW 表里写明「不接例行任务」的理由，并被 tests/l23_o5_diag_split.test.mjs H4 钉住（理由必须指回本条目）。"
     }
   ],
   "regression_found_and_fixed": [
@@ -276,6 +296,18 @@
       "symptom": "破坏 B（「面板抛错」）打在 settings-ui.js:3214 那份 plugin.showSettingsPanel 上，而运行时真正生效的是 dashboard-shell.js:634 的 wrapped（:672 挂上 plugin）。wrapped 在「非 diag 且 window.LonShaPanel.open 可用」时直接 return true、不调 original，于是改坏 settings-ui 那份零承重 ⇒ selftest 恒报 breakB_panelThrows.turnedRed=false，连带 C2（真源码破坏不点名）与 E1/E2（工具两向自证）三条红。",
       "fix": "锚点同源改到真身：工具 selftest 与 C2 都改用 dashboard-shell.js:634 的 `const wrapped = function () {`（全仓恰 1 次），注释里刻意不写锚点字面量以免撞 F3 纯度计次。逐层证伪留痕：分别/同时改坏 settings-ui:3214 与 dashboard-shell:2028，演练仍报 opened（exit 0）。修后 `node --test tests/v3430_l12_x6_unload_drill.test.mjs` 18/18 全绿、`node tools/drill_unload.mjs --selftest` 两条负控制均 turnedRed。",
       "reading": "基线同红取证：git archive HEAD（v3.486.0）干净快照上 18 条 15 pass / 3 fail，与当前树同红同名 ⇒ 存量红；修后当前树 18/18。"
+    },
+    {
+      "id": "gen-icon-css-dead-default-path",
+      "files": [
+        "tools/gen-icon-css.mjs",
+        "tests/l23_o5_diag_split.test.mjs"
+      ],
+      "symptom": "图标 CSS 生成器不带参数就崩：createRequire 被指向两个都不存在的默认路径，于是它自述的「--check 给 CI 用」从来没有跑起来过。",
+      "reading_before": "`node tools/gen-icon-css.mjs --check` ⇒ Error: Cannot find module（MODULE_NOT_FOUND，崩在 tools/gen-icon-css.mjs:71）；默认候选 shared/icons.js 与 ui/lonsha-icons.js 都不存在，真文件是仓库根的 lonsha-icons.js。css/ls-icons.css 停留在 2026-11-28，无人能确认是否同步。",
+      "reading_after": "`node tools/gen-icon-css.mjs --check` ⇒ [gen-icon-css] [OK] css/ls-icons.css 与图标表一致（rc=0）",
+      "fix": "把默认候选改成「逐个探测第一个存在的」（lonsha-icons.js → shared/icons.js → ui/lonsha-icons.js），并保留 --icons= 显式覆盖；同时在 tests/l23_o5_diag_split.test.mjs 新增 H3，真跑子进程断言 rc=0 且播报 [OK]（不是读 JSON 自证），让这个生成器从「无人跑」变成「每次全量都跑」。",
+      "why_missed": "它不在任何 npm script / 测试里；又因为崩在 require，跑起来也只会看起来像「环境问题」，不会看起来像「门坏了」。属于同一族：门写了，但到不了。"
     }
   ]
 }

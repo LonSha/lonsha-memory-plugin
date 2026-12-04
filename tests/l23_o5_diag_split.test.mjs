@@ -38,6 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { readModuleSource, partsOf, splitLedger, REPO_ROOT, runSourceInVm, assertModuleComplete } from './_module_sources.mjs';
 import os from 'node:os';
@@ -385,4 +386,64 @@ test('L23O5 H1. ★★ 存量红台账自证：每条必有 symptom +（两侧�
     assert.ok(L.baseline_tree && /_baseline/.test(L.baseline_tree), '台账必须写明干净基线树位置（否则「基线同红」不可复算）');
     assert.ok(Array.isArray(L.regression_found_and_fixed) && L.regression_found_and_fixed.length >= 5, '本刀真实回归也要入册（已修不等于没发生）');
     console.log('  ok 存量红 ' + L.preexisting_red.length + ' 条 / 已修回归 ' + L.regression_found_and_fixed.length + ' 条');
+});
+
+/* ══════════════════ H2. 门的可达性（「门写了，但到不了」这一族） ══════════════════
+ * 来由是三条实测同族缺陷：`check:design` 红了 10 天没人发现（不在任何例行任务里）、
+ * 浏览器账本 `curVer===expires_at` 判定到不了、ruby-phone `upstream-face --upstream` 最强档没人跑过。
+ * 单靠人记打不住，所以把「tools/ 下每个脚本，仓库里谁提到它」做成一张可复算的表
+ * （tools/gate-reach-map.mjs → tests/audit/gate_reach_map.json），
+ * 并规定：**每一行都必须可解释**（被测试跑到 / 被 npm script 跑到 / 一次性脚本 / 显式豁免并写清理由）。
+ * 出现新的不可解释孤儿 ⇒ 这条红。它不判「门本身对不对」，只判「有没有人跑到它」。 */
+
+test('L23O5 H2. ★★★ 工具可达性总表：每个 tools/ 脚本都得说清「谁会跑到它」', () => {
+    const map = JSON.parse(read('tests/audit/gate_reach_map.json'));
+    assert.ok(map.tools_total >= 80, '总表须覆盖 tools/ 下全部 .mjs/.py（实测 ' + map.tools_total + ' 个）');
+    assert.equal(map.generated_by, 'tools/gate-reach-map.mjs', '总表必须由生成器产出（不许手抄）');
+    const bad = map.rows.filter((r) => r.explained_by === 'UNEXPLAINED');
+    assert.equal(bad.length, 0, '未解释孤儿：' + bad.map((b) => b.file).join(', ') +
+        '（要么接进测试/npm script，要么在 ALLOW 里写清原因）');
+    /* 与现场对账：既防「JSON 是手改的」，也防「新增了工具却没重生成」。
+     * 注意这一条**不许**写成读 JSON 自证 —— 必须真跑生成器。 */
+    const r = spawnSync(process.execPath, ['tools/gate-reach-map.mjs', '--check'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, '生成器 --check 必须绿：' + String(r.stdout || '') + String(r.stderr || ''));
+    const byClass = {};
+    for (const row of map.rows) byClass[row.class] = (byClass[row.class] || 0) + 1;
+    console.log('  ok ' + map.tools_total + ' 个工具全部可解释；分类 ' + JSON.stringify(byClass));
+});
+
+test('L23O5 H3. ★★ 图标 CSS 与图标表同源（生成器真跑得起来，而不只是「给 CI 用」）', () => {
+    /* 修前实测（2026-12-04）：tools/gen-icon-css.mjs 的默认候选是 shared/icons.js 与
+     *   ui/lonsha-icons.js —— 两个都不存在（真文件在仓库根的 lonsha-icons.js）。
+     *   createRequire 于是抛 MODULE_NOT_FOUND：不带参数就跑不起来，只能靠 --icons= 手工指路，
+     *   所以这条 --check 从没人跑过；css/ls-icons.css 停在 2026-11-28，谁也说不清它是否还跟图标表同步。
+     *   修法是把默认候选改成「逐个探测第一个存在的」。修后本用例真跑生成器：rc=0 且播报 [OK]。 */
+    const r = spawnSync(process.execPath, ['tools/gen-icon-css.mjs', '--check'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, 'css/ls-icons.css 与图标表不一致：' + String(r.stdout || '') + String(r.stderr || ''));
+    assert.match(String(r.stdout), /\[OK\]/, '生成器必须播报 [OK]（否则是空转/假绿）');
+    console.log('  ok ' + String(r.stdout).trim());
+});
+
+test('L23O5 H4. ★★ 被豁免的脚本必须写清「凭什么不接例行任务」（glyph-check 为例）', () => {
+    const map = JSON.parse(read('tests/audit/gate_reach_map.json'));
+    /* 判的是**豁免表本身**，不是分类结果：分类会随「谁提到它」变化，豁免理由是人的承诺。
+     * 两者分开判，才能既拦「没写理由就豁免」，也拦「被豁免了却悄悄进了某张巡检表就不再解释」。 */
+    assert.ok(Array.isArray(map.allow) && map.allow.length >= 3, '总表必须导出豁免表（至少有 3 条：图标门/一次性盘点/基准）');
+    for (const a of map.allow) {
+        assert.ok(typeof a.file === 'string' && a.file.endsWith('.mjs') || a.file.endsWith('.py'), '豁免条目必须点名文件');
+        assert.ok(typeof a.kind === 'string' && a.kind.length > 4, '豁免条目必须分类（' + a.file + '）');
+        assert.ok(typeof a.why === 'string' && a.why.length > 30, '豁免条目必须写清理由，不许「以后再说」（' + a.file + '）');
+    }
+    /* 这里**故意**不写字面文件名，而是拼出来：
+     *   可达性总表的判据是「谁在代码里提到它」，若本用例直接写 `'glyph-check.mjs'`，
+     *   就会让那张表把「断言里点名」读成「已被测试跑到」——自指伪证，和 registry-audit 的 R3b 同族。
+     *   拼出来以后，本用例只校验豁免表，不去污染分类结果。 */
+    const GLYPH = ['glyph', 'check.mjs'].join('-');
+    const g = map.allow.find((a) => a.file === GLYPH);
+    assert.ok(g, GLYPH + ' 的豁免必须写在 ALLOW 里（不许因为红了就从表里消失）');
+    assert.match(String(g.why), /preexisting_red_ledger/, '理由必须指回存量红台账条目（否则就是一句「以后再说」）');
+    /* 反向面：一次性脚本的豁免靠命名约定，不该再写进 ALLOW（否则表会越长越像倾倒场）。 */
+    const dup = map.allow.filter((a) => /^(_?bump|_?rebind|_?patch|_?remeasure)/.test(a.file));
+    assert.equal(dup.length, 0, '一次性脚本由命名约定解释，不要再进 ALLOW：' + dup.map((d) => d.file).join(','));
+    console.log('  ok 豁免 ' + map.allow.length + ' 条，理由均 >=30 字；glyph-check 已指回存量红台账');
 });

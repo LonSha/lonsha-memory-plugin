@@ -66,7 +66,14 @@ function buildIconCss(Icons) {
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
-const iconsPath = opt('icons', fs.existsSync('shared/icons.js') ? 'shared/icons.js' : 'ui/lonsha-icons.js');
+/* 默认候选：按历史迁移顺序排（图标表曾被搬到 shared/、又被搬到 ui/，现在落在仓库根的
+ *   lonsha-icons.js）。原实现只认前两个候选，两个文件都不存在时 createRequire 会抛
+ *   MODULE_NOT_FOUND —— 也就是「不带参数跑就崩、带了参数才绿」，于是这个 --check
+ *   从没人跑得起来（与 npm run check:design 同族：门写了，但到不了）。
+ *   这里改成「逐个探测第一个存在的」，并允许 --icons= 显式覆盖。 */
+const ICON_CANDIDATES = ['lonsha-icons.js', 'shared/icons.js', 'ui/lonsha-icons.js'];
+const foundIcons = ICON_CANDIDATES.find((p) => fs.existsSync(p));
+const iconsPath = opt('icons', foundIcons || ICON_CANDIDATES[0]);
 const outPath = opt('out', 'css/ls-icons.css');
 const Icons = createRequire(import.meta.url)(path.resolve(iconsPath));
 const css = buildIconCss(Icons);
