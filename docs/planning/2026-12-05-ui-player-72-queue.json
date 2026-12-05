@@ -538,7 +538,9 @@
    "id": "P4-14",
    "repo": "phone",
    "title": "设置信息架构",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/settings：信息架构已做过一轮（v4.157.0·R25-O5 的 settings-ia-panel：组目录 / 跨 tab 搜索可见 / 统一恢复默认），仍剩一处最易假绿的缺口 ——「我改过哪几项」清单**只在点「恢复默认」时才出现**（iaResetPlan 的差异预览），不点就永远不知道自己的设置偏了多少；且它能对账的只有 IA_RESET_ENTRIES 这 10 项（有默认值可比的项），而设置页真实有数百项（buildIaIndex().total），面板从不说明覆盖面 ⇒「都是默认值」会被读成「我什么都没改过」。② 新增 config/settings-drift.js（127 行，纯判据）：settingsDrift({entries,read,indexTotal}) 产出 state 四态（no-entries / unknown / clean / drifted）、changed[]（id/label/group/from/to/fromSet）、changedTotal、unreadable、coverage{tracked,total,percent,untracked}、hidden 截断；settingsDriftLine() 一行总述。**差异判定不重算**：直接调 settings-ia.js#iaResetPlan(entries,read,{kind:'all'}) 取 items/changed/skipped，本模块不写第二个 sameValue（避免第二份口径漂移）。③ 接线：settings-ia-panel 新增常驻 drift 段（#r25-ia-drift，插在 results 之后 foot 之前）、refreshDrift() 在挂载后调一次、恢复默认 applyReset 成功后重算；样式走该文件既有的内联 injectStyle 表（.r25-ia-drift / -head / -list / -row / -more / -unknown）；诊断读数 window.VirtualPhone._r25O5 增 drift。④ 判据 tests/settings-drift.test.mjs A1-A8 全绿：四态四句互不相同；read 抛错**或根本没给 read**都判 unknown（不塌成 clean）；部分项读不到时 state 仍按 changed 判且 line 带「另有 N 项读不到」；coverage.untracked 必须进总述、设置页项数未知时 percent 为 null（不写 0%）、项数比登记数还少时不写负数；「没设过 / 空串」不算改过、0 与默认不同算改过（0 是真实读数）、布尔默认值也判得动；改过多项时只列 DRIFT_LIMITS.rows 条并报「另 N 项未列出」；真实 10 项登记表默认 clean 且覆盖面按真实项数算；源码级：判据不读时钟不碰 DOM 不读存储、不定义第二个 sameValue、面板段真插进 panel 且挂载后真调 refreshDrift。⑤ 门禁 22/23 全绿（仅 doc-path-claim 长期红 9 处）、新增死方法 0、dead-exports 0、keys 0；定向 22/22（settings-drift + r25_o5_settings_ia + r24_o6_settings_registry）；file-size 417813；提交 8ef07853 已推送。",
+   "note": "边界：只读不写 —— 不写任何 storage 键、不改默认值、不解锁、不读时钟；差异判定复用 settings-ia.js#iaResetPlan 一份实现；读不到（read 抛错或没给 read）一律 unknown，绝不塌成「都是默认值」；没登记 ≠ 没改过（untracked 必进总述）；设置页项数未知时 percent 为 null 而非 0%；截断只影响显示并报「另 N 项未列出」。"
   },
   {
    "id": "P4-15",
