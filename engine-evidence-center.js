@@ -649,6 +649,21 @@ function errLog(e, tag) {
         }
     },
     /**
+     * [P2-9] 焦点归还判定：纯委托到 memory-center.focusReturnFace。
+     *   报告由宿主（settings-ui 的骨架）真读 DOM 得出（inDoc / focusable / called / restored），
+     *   这里只负责判与具名 —— 「还了没有」不许由归还方自己声明。
+     */
+    memoryCenterFocusReturn(report) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.focusReturnFace !== 'function') {
+            return { kind: 'memory-center-focus-return', ok: false, reason: 'module-absent', restored: false, lost: false, who: '', writesNothing: true, note: '焦点归还判定不在场（memory-center.focusReturnFace 未加载）' };
+        }
+        try { return C.focusReturnFace(report); }
+        catch (e) {
+            return { kind: 'memory-center-focus-return', ok: false, reason: 'thrown', restored: false, lost: false, who: '', writesNothing: true, note: '归还判定抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /**
      * [v3.325.0 · M3-O8] 「看**原文**」的唯一取数口（宿主侧）。
      *   【为什么必须有它】控制中心的投影面（工作台 / 查询行）本身**只带摘要**：
      *     实测 workbench 行键里没有全文列，evidence-query 行的 text 也是

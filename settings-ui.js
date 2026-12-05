@@ -508,15 +508,65 @@
                 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); try { last.focus(); } catch (_e3) { } }
                 else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); try { first.focus(); } catch (_e4) { } }
             });
-            /* 开场把焦点放进弹层（关闭键），关窗时归还给触发它的那个元素。 */
+            /* 开场把焦点放进弹层（关闭键），并记下「关窗该还给它」的那一个。
+             * [P2-9 焦点归还] 同时记一份**可辨识的现场**（标签 + aria-label/文本前 16 字）：
+             *   只留元素引用的话，元素一旦被重绘替换，关窗时既还不了、也说不清还不了的是谁。 */
             try {
-                overlay._lsPrevFocus = document.activeElement;
+                const _prev = document.activeElement;
+                overlay._lsPrevFocus = _prev;
+                overlay._lsPrevDesc = (function (el) {
+                    try {
+                        if (!el || el === document.body || el === document.documentElement) return '页面根（打开前没有具体入口）';
+                        const lbl = (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title'))) || '';
+                        const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+                        const tg = String(el.tagName || '').toLowerCase();
+                        return tg + (lbl ? '「' + lbl + '」' : (txt ? '「' + txt.slice(0, 16) + '」' : ''));
+                    } catch (_e0) { return ''; }
+                })(_prev);
                 const _f0 = overlay.querySelector('.lonsha-sheet-close');
                 if (_f0 && _f0.focus) _f0.focus();
             } catch (_e5) { /* 非致命 */ }
+            /* [P2-9 焦点归还] 归还**结果**要能判、能具名，不许「试一下就完事」。
+             *   修前是 `if (back && back.focus) back.focus()` —— 元素已被重绘替换、或 focus 被拒时，
+             *   这一句什么都不做也不说；玩家只感到「Tab 从页面开头重来」，且无从归因。
+             *   现在：真调 focus，真读 document.activeElement，把现场交给内核 `focusReturnFace` 判，
+             *   失败时具名（previous-removed / not-focusable / focus-threw / focus-refused）并当场说出来。 */
             overlay._lsRestoreFocus = () => {
-                const back = overlay._lsPrevFocus;
-                if (back && back.focus) { try { back.focus(); } catch (_e6) { /* 非致命 */ } }
+                const back = overlay._lsPrevFocus || null;
+                const doc = (typeof document !== 'undefined') ? document : null;
+                let inDoc = false;
+                try {
+                    if (back && doc) {
+                        inDoc = (typeof doc.contains === 'function') ? doc.contains(back) : (back.isConnected !== false);
+                    }
+                } catch (_e1) { inDoc = false; }
+                const focusable = !!(back && typeof back.focus === 'function');
+                let called = false;
+                if (focusable && inDoc) { try { back.focus(); called = true; } catch (_e2) { called = false; } }
+                let restored = false;
+                try { restored = !!(back && doc && doc.activeElement === back); } catch (_e3) { restored = false; }
+                const report = {
+                    had: !!(back && back !== (doc && doc.body) && back !== (doc && doc.documentElement)),
+                    inDoc: inDoc, focusable: focusable, called: called, restored: restored,
+                    desc: overlay._lsPrevDesc || ''
+                };
+                let face = null;
+                try {
+                    const eng = plugin && plugin.engine;
+                    face = (eng && typeof eng.memoryCenterFocusReturn === 'function') ? eng.memoryCenterFocusReturn(report) : null;
+                } catch (_e4) { face = null; }
+                if (plugin) plugin._lastFocusReturn = face;
+                if (!face) {
+                    /* 宿主没接判据：不静默 —— 至少把现场说出来，并明确这是「判不了」。 */
+                    if (!restored && typeof console !== 'undefined') {
+                        console.warn('[P2-9] 焦点未归还，且宿主未接判定出口（memoryCenterFocusReturn）：' + report.desc);
+                    }
+                    return;
+                }
+                if (!face.ok) {
+                    if (typeof console !== 'undefined') console.warn('[P2-9] 焦点未归还：' + face.reason + ' · ' + face.note);
+                    if (typeof toast === 'function') { try { toast('焦点未归还：' + face.note); } catch (_e6) { } }
+                }
             };
             document.body.appendChild(overlay);
             /* 分层交接：玩家面由 dashboard-shell 包装。这里只记录外壳版本（不重复包装，

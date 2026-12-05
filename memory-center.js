@@ -1503,12 +1503,51 @@
         return out;
     }
 
+    /* [P2-9 焦点归还] 归还判定（纯函数）：吃宿主递来的**现场报告**，折成一面可判的结果。
+     *
+     *   为什么必须有它：修前的归还是 `if (back && back.focus) back.focus()` ——
+     *   元素在关窗期间被重绘替换、或者 focus() 被拒时，这一句什么都不做也**什么都不说**。
+     *   玩家只感到「Tab 从页面开头重来」，而且无从归因：是原入口没了？还是压根没还？
+     *
+     *   现场报告（宿主真读得到的那几项，不猜）：
+     *     had        打开弹层前是否真有焦点落点（body/documentElement 不算）
+     *     inDoc      那个落点现在还在文档里吗（document.contains）
+     *     focusable  它有 focus 方法吗
+     *     called     focus() 是否真的调用成功（抛错即 false）
+     *     restored   focus() 之后 document.activeElement 是否真的就是它
+     *     desc       落点的可辨识描述（标签 + aria-label/文本前若干字）
+     *
+     *   判定次序即处置次序：还回去了 > 本来就没有落点 > 落点没了 > 落点不可聚焦 >
+     *     focus() 抛错 > 调了但没落上。后四种一律 lost=true 并具名。
+     *   `no-previous` 记 ok=true：打开前焦点在页面根，没有任何东西可丢，不算丢失。
+     */
+    function focusReturnFace(report) {
+        const out = {
+            kind: 'memory-center-focus-return', ok: false, reason: '', restored: false, lost: false,
+            who: '', note: '', writesNothing: true
+        };
+        const r = (report && typeof report === 'object') ? report : null;
+        if (!r) { out.reason = 'no-report'; out.note = '没有归还现场（宿主没递报告，判不了）'; return out; }
+        out.who = String(r.desc == null ? '' : r.desc);
+        out.restored = r.restored === true;
+        const who = out.who || '未记名的入口';
+        if (out.restored) { out.ok = true; out.reason = 'restored'; out.note = '焦点已还给' + who; return out; }
+        if (r.had !== true) { out.ok = true; out.reason = 'no-previous'; out.note = '打开弹层前焦点在页面根，没有可归还的入口（不算丢失）'; return out; }
+        out.lost = true;
+        if (r.inDoc === false) { out.reason = 'previous-removed'; out.note = '原入口已不在文档里（关窗期间被重绘或移除）：' + who; return out; }
+        if (r.focusable === false) { out.reason = 'not-focusable'; out.note = '原入口没有 focus 方法，还不了焦点：' + who; return out; }
+        if (r.called === false) { out.reason = 'focus-threw'; out.note = '调 focus() 抛错，焦点没动：' + who; return out; }
+        out.reason = 'focus-refused';
+        out.note = '已调 focus 但焦点没落在原入口（被别的元素抢走或它不接受焦点）：' + who;
+        return out;
+    }
+
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
-        auditStackFace, AUDIT_CAP, keyboardCoverage,
+        auditStackFace, AUDIT_CAP, keyboardCoverage, focusReturnFace,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, selectionFace, SELECTION_CAP, navigate,

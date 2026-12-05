@@ -210,7 +210,9 @@
    "id": "P2-9",
    "repo": "mem",
    "title": "焦点归还",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3501_p2_focus_return.test.mjs A1-A7 + B1-B3 全绿 10/10；v3310 16/16、v3325 15/15、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11 回归通过（97/97）",
+   "note": "真实实现：① 内核判定 focusReturnFace(report) —— 吃宿主真读到的现场（had / inDoc / focusable / called / restored / desc），六档判定次序固定：restored > no-previous > previous-removed > not-focusable > focus-threw > focus-refused；后四档一律 lost=true 并具名到「还给谁」（who 带标签与 aria-label/文本前 16 字）；no-previous 记 ok=true（打开前焦点在页面根，没有可丢的东西）；没有报告记 no-report，不冒充已归还。② 宿主侧归还改成真复验：先 document.contains(back) 判原入口是否还在文档，再真调 focus() 并记录是否抛错，最后真读 document.activeElement === back 才算出结论 —— 「还了没有」不许由归还方自己声明。③ 失败不静默：console.warn 具名 reason + toast「焦点未归还：<note>」，并留在 plugin._lastFocusReturn 可查；宿主未接判定出口时也把现场说出来（明确「判不了」）。④ 开窗时同时记 overlay._lsPrevDesc（可辨识描述）：只留元素引用的话，元素被重绘替换后连「该还给谁」都说不清。⑤ engine 委托 memoryCenterFocusReturn + index 宿主方法表转发（P2-2 教训：不转发则真宿主 typeof 恒 undefined）。边界：只判「一次关闭」的归还，多级弹层叠加的逐层归还仍未做（骨架是单层 overlay）；真浏览器里「元素仍在文档但被 display:none 隐藏」这种 focus 不了的情况未纳入判定；报告与判定之间的链路在 Node 侧可测，真机焦点行为仍待人工过一遍；glyph 门禁仍红（远端历史债，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-10",
