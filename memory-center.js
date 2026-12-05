@@ -860,12 +860,34 @@
     }
     function pagerHtml(p) {
         if (!p) return '';
+        /* [P2-7 大账分页] 三个真读数：本页区间（第 x - y 条 / 共 M 条）、跳页、每页条数。
+         *   修前只有「上一页 / 下一页」：900 条的账 = 30 页，用户只能一页页点到目标附近。
+         *   跳页**只在真的多页时出现**（单页给「跳到第 1 页」是假控件）；
+         *   每页条数单页也给 —— 那是「一次多看几条」的真需求，不是假的。 */
+        const pageSize = Math.max(1, Math.floor(Number(p.pageSize) || 30));
+        const total = Math.max(0, Math.floor(Number(p.total) || 0));
+        const pages = Math.max(1, Math.floor(Number(p.pages) || 1));
+        const cur = Math.max(1, Math.floor(Number(p.page) || 1));
+        const from = total === 0 ? 0 : ((cur - 1) * pageSize + 1);
+        const to = total === 0 ? 0 : Math.min(total, from + pageSize - 1);
+        const multi = pages > 1;
         const parts = [];
-        parts.push('<div class="ls-mc-pager">');
-        parts.push('<span class="ls-mc-pageno">第 ' + esc(p.page) + ' / ' + esc(p.pages || 1) + ' 页</span>');
-        parts.push('<span class="ls-mc-total">命中 ' + esc(p.total) + ' 条</span>');
+        parts.push('<div class="ls-mc-pager" data-mc-range="' + escAttr(from + '-' + to + '/' + total) + '">');
+        parts.push('<span class="ls-mc-pageno">第 ' + esc(cur) + ' / ' + esc(pages) + ' 页</span>');
+        parts.push('<span class="ls-mc-total">命中 ' + esc(total) + ' 条</span>');
+        parts.push('<span class="ls-mc-range">本页第 ' + esc(from) + ' - ' + esc(to) + ' 条</span>');
         if (p.page > 1) parts.push('<button class="ls-btn" data-mc="page" data-page="' + escAttr(p.page - 1) + '">上一页</button>');
-        if (p.pages && p.page < p.pages) parts.push('<button class="ls-btn" data-mc="page" data-page="' + escAttr(p.page + 1) + '">下一页</button>');
+        if (multi && cur < pages) parts.push('<button class="ls-btn" data-mc="page" data-page="' + escAttr(cur + 1) + '">下一页</button>');
+        if (multi) {
+            parts.push('<input class="ls-input ls-mc-jump" data-mc-page-input type="number" min="1" max="' + escAttr(String(pages)) + '" placeholder="页码 1-' + esc(pages) + '">');
+            parts.push('<button class="ls-btn" data-mc="page-ctl" data-role="jump">跳转</button>');
+            parts.push('<button class="ls-btn" data-mc="page-ctl" data-role="last" data-page="' + escAttr(String(pages)) + '">末页</button>');
+        }
+        parts.push('<select class="ls-input ls-mc-pagesize" data-mc="page-ctl" data-role="size">');
+        for (const n of [30, 50, 100, 200]) {
+            parts.push('<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>' + n + ' 条/页</option>');
+        }
+        parts.push('</select>');
         if (p.outOfRange) parts.push('<span class="ls-mc-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>翻过头（不回落第一页）</span>');
         parts.push('</div>');
         return parts.join('');
@@ -1139,8 +1161,13 @@
         const a = text(action, 60);
         const act = { state: st, handled: false, ignored: '' };
         if (a === 'page') {
+            /* [P2-7 大账分页] 同一动作带两种意图：翻到第 N 页 / 换每页条数。
+             *   换条数必须把页码回 1：留在旧页会「看着像查不到」（同一批数据、页号意义变了）。 */
+            const ps = numOrNull(p.pageSize);
             const n = numOrNull(p.page);
-            st.page = (n === null || n < 1) ? 1 : Math.floor(n);
+            if (ps !== null) st.pageSize = ps < 1 ? 30 : Math.min(200, Math.floor(ps));
+            /* 换页大小 则 回第 1 页（留在旧页会「看着像查不到」）；纯翻页则按 n 落页。 */
+            st.page = (ps !== null || n === null || n < 1) ? 1 : Math.floor(n);
             act.handled = true;
         } else if (a === 'filter') {
             const k = text(p.key, 40);

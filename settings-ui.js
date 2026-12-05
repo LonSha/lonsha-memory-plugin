@@ -3904,12 +3904,28 @@
                     });
                     rerender();
                 }));
-                ov.querySelectorAll('[data-mc="page"]').forEach((b2) => b2.addEventListener('click', () => {
+                /* [P2-7 大账分页] 翻页与「跳页 / 末页 / 每页条数」走**同一个内核动作 `page`**：
+                 *   一个回写点（面板不自己算页码），差别只在 payload（page 或 pageSize）。
+                 *   修前只有上一页/下一页：900 条的账 30 页只能一页页点。 */
+                const applyPageStep = (payload) => {
                     if (typeof s.memoryCenterStep !== 'function') return;
-                    const face = s.memoryCenterStep(mcState(), 'page', { page: Number(b2.dataset.page) });
+                    const face = s.memoryCenterStep(mcState(), 'page', payload);
                     plugin._memoryCenterState = face.state || plugin._memoryCenterState;
                     rerender();
+                };
+                ov.querySelectorAll('[data-mc="page"]').forEach((b2) => b2.addEventListener('click', () => {
+                    applyPageStep({ page: Number(b2.dataset.page) });
                 }));
+                ov.querySelectorAll('[data-mc="page-ctl"]').forEach((el) => {
+                    const fire = () => {
+                        const role = el.dataset.role;
+                        if (role === 'size') { applyPageStep({ pageSize: Number(el.value) }); return; }
+                        const input = ov.querySelector('[data-mc-page-input]');
+                        applyPageStep({ page: Number(role === 'last' ? el.dataset.page : (input ? input.value : 1)) });
+                    };
+                    el.addEventListener('click', fire);
+                    if (el.tagName === 'SELECT') el.addEventListener('change', fire);
+                });
                 /* [v3.325.0 · M3-O8] 组织层交互（资料页 / 详情进出 / 选区 / 批量档位）。
                  *   三条纪律与上面同：① 事件 -> 内核动作名，不在面板里算；② 状态只从 face.state 回写
                  *   （面板不得自己拼一份）；③ 每次交互都重跑一次 dispatch，界面显示的**永远是这一次**的真结果。
