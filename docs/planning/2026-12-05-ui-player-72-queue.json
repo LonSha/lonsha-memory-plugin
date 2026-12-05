@@ -226,7 +226,9 @@
    "id": "P2-11",
    "repo": "mem",
    "title": "只读与可写可辨",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3504_p2_row_access.test.mjs A1-A7 + B1-B3 全绿 10/10；v3310 16/16、v3325 15/15、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11、v3501 10/10、v3502 10/10 回归通过（127/127）",
+   "note": "真实实现：① 可写性不是布尔而是三档 —— editable（在 memoryRows 且带 memoryItem，正文可改）/ disposition（无 owner 槽位但带着写类动作，能处置、改不了正文）/ readonly（都没有，遮蔽行也算这档）；判据 accessFace(face) 逐行判档并具名来源（role-memory / ledger-disposition / ledger-row / masked），byLevel 三档计数 + hiddenWrites 读数可复算；② 违规口径只留一条 editable-without-entry（说可编辑却没有可用 row.edit 入口）—— 早先把「只读行拿到写动作」算违规是错的，账本投影行本来就带着 row.revoke / row.dispute 两个真实写动作，那不是洞，是「可处置」这一档；③ 硬规矩「遮蔽行不发放写动作」落在动作单一真源 rowActionsFor(actions, scope, memory, masked) 上，遮写不遮读（撤销/争议被挡，沿革/定位照给），第 4 参缺省按不遮蔽处理；夹具实测遮蔽行 writeActions 为空、hiddenWrites 2；④ 渲染侧四档徽标各自成形：只读·正文遮蔽（虚线）/ 可处置·改不了正文（实线）/ 只读·查询结果（点线）/ 可编辑（accent），文案两两不同，另有 data-mc-writable 机读属性；⑤ 面板 CSS：只读行 cursor: default 且 hover 无高亮（不给可点暗示），可写行给 hover 反馈。边界：判档依据是「行数据来源 + 真给出去的动作」，不探测 owner 槽位是否真可写，槽位级写入能力仍由 editMemory 的 too-long / slot-missing 等真实回报负责；自动化只到渲染串这层，真机光标形状与 hover 观感未实测；只覆盖记忆控制中心这一面，档案列表等其它视图的行未纳入；glyph 门禁仍红（远端历史债，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-12",

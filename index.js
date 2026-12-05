@@ -8581,6 +8581,7 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
          *   真宿主里的 typeof 恒 undefined，面板会以为「出口未接」，判断整段静默跳过。 */
         memoryCenterKeyboardCoverage(html) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterKeyboardCoverage(html) : this._evidenceCenterAbsent("memoryCenterKeyboardCoverage"); }
         memoryCenterFocusReturn(report) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterFocusReturn(report) : this._evidenceCenterAbsent("memoryCenterFocusReturn"); }
+        memoryCenterAccess(face) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterAccess(face) : this._evidenceCenterAbsent("memoryCenterAccess"); }
         /* [v3.489.0] 钱财账本写入门禁 / 证据共读推荐 的宿主出口。两个内核都是纯函数，**状态由宿主拿着**
          *   （`_moneyWriteGateState` / `_coreadState`）；刻意不新增存档顶层键：`ARCHIVE_TOP_LEVEL_KEYS` 是
          *   冻结契约（v3139 强制键集相等），而这两件产物的价值都在**本次会话的可追溯性**上，落盘收益远小于

@@ -664,6 +664,20 @@ function errLog(e, tag) {
         }
     },
     /**
+     * [P2-11] 只读/可写逐行判据：纯委托到 memory-center.accessFace。
+     *   「这一行能不能写」不由渲染方自己声明，而由判据按行来源算出来（角色记忆 / 账本投影 / 遮蔽）。
+     */
+    memoryCenterAccess(face) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.accessFace !== 'function') {
+            return { kind: 'memory-center-row-access', ok: false, total: 0, writableCount: 0, readonlyCount: 0, violations: [], items: [], writesNothing: true, note: '只读/可写判据不在场（memory-center.accessFace 未加载）' };
+        }
+        try { return C.accessFace(face); }
+        catch (e) {
+            return { kind: 'memory-center-row-access', ok: false, total: 0, writableCount: 0, readonlyCount: 0, violations: [], items: [], writesNothing: true, note: '只读/可写判据抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /**
      * [v3.325.0 · M3-O8] 「看**原文**」的唯一取数口（宿主侧）。
      *   【为什么必须有它】控制中心的投影面（工作台 / 查询行）本身**只带摘要**：
      *     实测 workbench 行键里没有全文列，evidence-query 行的 text 也是

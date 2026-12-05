@@ -913,12 +913,26 @@
         parts.push('</div>');
         return parts.join('');
     }
-    function actionButtons(actions, scope, ref, memory) {
+    /* [P2-11 只读与可写可辨] 「这一行能拿哪些动作」抽成单一真源：
+     *   渲染（actionButtons）与判据（accessFace）必须读同一份口径 ——
+     *   两处各写一份过滤，迟早会出现「渲染说只读、判据说可写」。 */
+    // 单一真源：某一行能拿到哪些动作。第 4 参 masked 是硬规矩 —— 正文被遮蔽的行
+    // 一律不发放写类动作（不靠「按钮点下去再报错」，而是根本不给这个入口）。
+    function rowActionsFor(actions, scope, memory, masked) {
+        const list = Array.isArray(actions) ? actions : [];
         const out = [];
-        for (const a of actions) {
-            if (a.scope !== scope) continue;
+        for (const a of list) {
+            if (!a || a.scope !== scope) continue;
             const memoryAction = a.id === 'row.edit' || a.id === 'row.pin' || a.id === 'row.forget';
             if (memory ? !memoryAction : memoryAction) continue;
+            if (masked === true && (a.declaredKind || a.kind) === 'write') continue;
+            out.push(a);
+        }
+        return out;
+    }
+    function actionButtons(actions, scope, ref, memory, masked) {
+        const out = [];
+        for (const a of rowActionsFor(actions, scope, memory, masked)) {
             const dis = a.unavailable ? ' disabled aria-disabled="true"' : '';
             out.push('<button class="ls-btn' + (a.kind === 'write' ? ' ls-btn-danger' : '') + '"'
                 + dis + ' data-action="' + escAttr(a.handlerId) + '"'
@@ -935,13 +949,27 @@
         const masked = r.masked === true ? '<span class="ls-mc-masked"><i class="ls-ico" data-i="lock" aria-hidden="true"></i>正文已遮蔽（' + esc(r.scope || '判不了') + '）</span>' : '';
         const picked = face.selection && face.selection.indexOf(r.ref) >= 0;
         const jumpLabel = '定位 ' + (r.ledgerLabel || r.ledger || '所属账');
-        return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">'
+        /* [P2-11 只读与可写可辨] 查询行是**只读**的（它是账本投影，不是可写槽位）：
+         *   修前它长着和可编辑行一模一样的外壳，行上还有「沿革 / 定位」按钮 ——
+         *   玩家会以为整行能改。现在显式标 `data-mc-writable="false"` 与「只读」徽标；
+         *   正文被遮蔽的行再说清是「遮蔽」而不是「可编辑」。 */
+        /* 查询行不是「纯只读」：带着 row.revoke / row.dispute 这类真实写动作时是**可处置**档 ——
+         *   能处置但改不了正文。三档分开说，别把「能撤销」说成「能编辑」。 */
+        const _roWrites = rowActionsFor(face.actions, 'row', r.memory === true, r.masked === true)
+            .filter((a) => a && (a.declaredKind || a.kind) === 'write');
+        const roTag = r.masked === true
+            ? '<span class="ls-mc-access" data-mc-access="readonly-masked">只读 · 正文遮蔽</span>'
+            : (_roWrites.length
+                ? '<span class="ls-mc-access" data-mc-access="disposition">可处置 · 改不了正文</span>'
+                : '<span class="ls-mc-access" data-mc-access="readonly">只读 · 查询结果</span>');
+        return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '" data-mc-writable="false">'
+            + roTag
             + '<label class="ls-mc-pickbox"><input type="checkbox" data-mc="select" data-ref="' + escAttr(r.ref) + '"'
             + (picked ? ' checked' : '') + '> 选中</label>'
             + '<div class="ls-item-meta">' + esc(meta) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
             + '<div class="ls-item-text">' + esc(r.title) + (r.detail ? ' — ' + esc(r.detail) : '') + '</div>'
             + masked
-            + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true) + '<button class="ls-btn ls-btn-sm ls-mc-jump-btn" data-action="row.jump" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">' + esc(jumpLabel) + '</button></div>'
+            + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true, r.masked === true) + '<button class="ls-btn ls-btn-sm ls-mc-jump-btn" data-action="row.jump" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">' + esc(jumpLabel) + '</button></div>'
             + '</div>';
     }
 
@@ -1024,10 +1052,13 @@
         return '<div class="ls-group ls-mc-memory-bank"><div class="ls-group-title"><i class="ls-ico" data-i="brain" aria-hidden="true"></i>角色记忆银行（单条编辑）</div>' + rows.map((r) => {
             const meta = ['角色记忆', r.detail || '', '楼层 ' + (r.floor == null ? '—' : r.floor), r.status || ''].filter(Boolean).join(' · ');
             const pinned = r.memoryItem && r.memoryItem.pinned === true ? ' · 已置顶' : '';
-            return '<div class="ls-item ls-mc-row" data-ref="' + escAttr(r.ref) + '" data-memory="true">'
+            /* [P2-11] 角色记忆银行里的行是**可写**的（有 owner 槽位）：显式标出来，
+             *   别让玩家靠「有没有编辑按钮」去猜（按钮缺 handler 时是 disabled，看着又像只读）。 */
+            return '<div class="ls-item ls-mc-row" data-ref="' + escAttr(r.ref) + '" data-memory="true" data-mc-writable="true">'
+                + '<span class="ls-mc-access" data-mc-access="writable">可编辑</span>'
                 + '<div class="ls-item-meta">' + esc(meta + pinned) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
                 + '<div class="ls-item-text">' + esc(r.title) + '</div>'
-                + '<div class="ls-mc-actions">' + actionButtons(face.actions, 'row', r.ref, true) + '</div>'
+                + '<div class="ls-mc-actions">' + actionButtons(face.actions, 'row', r.ref, true, false) + '</div>'
                 + '</div>';
         }).join('') + '</div>';
     }
@@ -1611,13 +1642,88 @@
         };
     }
 
+    /* [P2-11 只读与可写可辨] 逐行可达性判据（纯函数：只读入参，不写任何东西）。
+     *
+     *   落笔前先修正一个假设：账本投影行**不是**「纯只读」—— 它们带着 row.revoke / row.dispute
+     *   这类真实写动作（能处置，但改不了正文）。所以可写性不是一个布尔，而是三档：
+     *     · editable    有 owner 槽位（在 memoryRows 且带 memoryItem）= 正文可改；
+     *     · disposition 没有 owner 槽位但有写类动作 = 能处置、改不了正文；
+     *     · readonly    两者都没有 = 真只读（遮蔽行也算这档，它连正文都不给看）。
+     *   修前的病灶正是把三档压成一档：行上没有任何标记，只能靠「有没有编辑按钮」猜。
+     *
+     *   遮蔽行另有一条硬规矩：**不发放写动作**（看都看不到正文却允许撤销/争议它，
+     *   等于把不可见的对象交给不可逆的处置）。被挡下的写动作数单独报 `hiddenWrites`。
+     *
+     *   违规（点了真会出事，不是观感问题）：
+     *     `editable-without-entry`：行说可编辑，却没有可用的 row.edit 入口
+     *     （宿主没接 handler 时按钮是 disabled —— 徽标承诺了「可编辑」，按钮却点不动）。
+     */
+    function accessFace(face) {
+        const f = face || {};
+        const rows = Array.isArray(f.rows) ? f.rows : [];
+        const mem = Array.isArray(f.memoryRows) ? f.memoryRows : [];
+        const memRef = {};
+        for (const m of mem) { if (m && m.ref) memRef[String(m.ref)] = m; }
+        const acts = Array.isArray(f.actions) ? f.actions : [];
+        const items = rows.concat(mem).map((r) => {
+            const ref = String((r && r.ref) || '');
+            const memHit = memRef[ref] || null;
+            const isMem = !!(memHit && memHit.memoryItem);
+            const masked = !!(r && r.masked === true);
+            /* 真给出去的动作（遮蔽行已过写类过滤）与「被遮蔽挡下的写动作」分开算：
+             *   前者决定界面档位，后者只作读数。 */
+            const got = rowActionsFor(acts, 'row', isMem, masked);
+            const gotRaw = rowActionsFor(acts, 'row', isMem, false);
+            const writes = got.filter((a) => a && (a.declaredKind || a.kind) === 'write').map((a) => String(a.id || a.handlerId || ''));
+            const hidden = masked
+                ? gotRaw.filter((a) => a && (a.declaredKind || a.kind) === 'write' && writes.indexOf(String(a.id || a.handlerId || '')) < 0).length
+                : 0;
+            const edit = got.filter((a) => a && a.id === 'row.edit')[0] || null;
+            const level = masked ? 'readonly' : (isMem ? 'editable' : (writes.length ? 'disposition' : 'readonly'));
+            const out = {
+                ref: ref,
+                ledger: String((r && r.ledger) || ''),
+                level: level,
+                writable: level === 'editable',
+                why: masked ? 'masked' : (isMem ? 'role-memory' : (writes.length ? 'ledger-disposition' : 'ledger-row')),
+                writeActions: writes,
+                hiddenWrites: hidden,
+                editAvailable: !!(edit && edit.unavailable !== true),
+                violation: ''
+            };
+            if (level === 'editable' && !out.editAvailable) out.violation = 'editable-without-entry';
+            return out;
+        });
+        const byLevel = { editable: 0, disposition: 0, readonly: 0 };
+        for (const x of items) byLevel[x.level] = (byLevel[x.level] || 0) + 1;
+        const violations = items.filter((x) => x.violation).map((x) => ({ ref: x.ref, reason: x.violation, actions: x.writeActions }));
+        const hiddenTotal = items.reduce((n, x) => n + (x.hiddenWrites || 0), 0);
+        return {
+            kind: 'memory-center-row-access',
+            total: items.length,
+            writableCount: byLevel.editable,
+            dispositionCount: byLevel.disposition,
+            readonlyCount: byLevel.readonly,
+            byLevel: byLevel,
+            hiddenWrites: hiddenTotal,
+            violations: violations,
+            items: items,
+            ok: violations.length === 0,
+            writesNothing: true,
+            note: violations.length
+                ? (violations.length + ' 行可达性自相矛盾（' + violations.map((v) => v.ref + ':' + v.reason).join('；') + '）')
+                : ('可改正文 ' + byLevel.editable + ' 行 · 可处置 ' + byLevel.disposition + ' 行 · 只读 ' + byLevel.readonly
+                    + ' 行（三档均已显式标注；遮蔽行另挡下 ' + hiddenTotal + ' 个写动作）')
+        };
+    }
+
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
         auditStackFace, AUDIT_CAP, keyboardCoverage, focusReturnFace,
-        STATE_TONES, stateToneFace,
+        STATE_TONES, stateToneFace, accessFace, rowActionsFor,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, selectionFace, SELECTION_CAP, navigate,

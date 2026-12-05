@@ -353,6 +353,17 @@
             .lonsha-overlay .ls-mc-state--unknown { border-color: var(--ls-warn); background: transparent; color: var(--ls-warn); }
             .lonsha-overlay .ls-mc-state--ok { border-color: var(--ls-line-strong); background: var(--ls-bg-2); color: var(--ls-text); }
             .lonsha-overlay .ls-mc-state-hint { display: block; flex-basis: 100%; font-size: 11px; color: var(--ls-text-3); margin-top: 2px; }
+            /* [P2-11 只读与可写可辨] 只读行**不给可点暗示**：去掉手型光标与 hover 高亮
+             *   （行本身不是可点目标，行内按钮才是）。可写行给一点 hover 反馈 + 编辑徽标，
+             *   让「这一行能改」是看得见的，而不是靠有没有编辑按钮去猜。 */
+            .lonsha-overlay .ls-mc-row[data-mc-writable="false"] { cursor: default; }
+            .lonsha-overlay .ls-mc-row[data-mc-writable="false"]:hover { background: transparent; }
+            .lonsha-overlay .ls-mc-row[data-mc-writable="true"]:hover { background: var(--ls-bg-2); }
+            .lonsha-overlay .ls-mc-access { display: inline-block; font-size: 10px; line-height: 1.5; padding: 0 6px; margin-right: 6px; border-radius: var(--ls-r-pill, 999px); border: 1px solid var(--ls-line); color: var(--ls-text-3); }
+            .lonsha-overlay .ls-mc-access[data-mc-access="writable"] { border-color: var(--ls-accent-line); color: var(--ls-accent); }
+            .lonsha-overlay .ls-mc-access[data-mc-access="readonly-masked"] { border-style: dashed; color: var(--ls-warn); }
+            .lonsha-overlay .ls-mc-access[data-mc-access="disposition"] { border-style: solid; color: var(--ls-text-2); }
+            .lonsha-overlay .ls-mc-access[data-mc-access="readonly"] { border-style: dotted; color: var(--ls-text-3); }
             .lonsha-overlay .ls-mc-row.ls-mc-jump-target { outline: 2px solid var(--ls-accent); outline-offset: 2px; background: var(--ls-accent-soft); }
             .lonsha-overlay .ls-mc-audit-item[data-mc-audit-next="true"] { border-left: 2px solid var(--ls-accent); }
             .lonsha-overlay .ls-mc-selrow-off { opacity: .72; border-left: 2px dashed var(--ls-warn); }
