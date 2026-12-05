@@ -186,7 +186,9 @@
    "id": "P2-6",
    "repo": "mem",
    "title": "条件保存复用",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3498_p2_saved_reuse.test.mjs A1-A7 + B1-B3 全绿 10/10；v3310 16/16、v3325 15/15、v3492 12/12、v3493 8/8、v3495 9/9、v3496 9/9、v3497 9/9 回归通过（78/78）",
+   "note": "真实实现：memory-center.savedFace 纯折面（逐条 isCurrent 与 diffKeys，判据是**真 spec 逐键比对**而非标签文本；带 at 保存时刻；只读）+ savedHtml 逐条渲染「当前生效中 / 与当前差 N 项：键名 / 保存于…」，回放与删除入口不变；面板 query.save 回显补 dropped（挤出最旧 N 条），此前只有 replaced 会报、dropped 静默。边界：保存去重仍按 replayKey（同条件覆盖旧条目）由 evidence-query 负责，本项不改内核口径；label 仍是 specLine 截 40 自动生成，不支持用户命名（未做，如实记）；真浏览器点击与触摸未实测。"
   },
   {
    "id": "P2-7",

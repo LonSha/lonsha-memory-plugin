@@ -6508,7 +6508,10 @@
             if (!eng || typeof eng.memoryCenterSaveQuery !== 'function') { toast('宿主未接保存条件出口'); return; }
             const r = eng.memoryCenterSaveQuery(this._memoryCenterState || null);
             if (!r || r.ok !== true) { toast('保存失败：' + ((r && r.reason) || 'unknown')); return; }
-            toast('已保存查询条件：' + r.label + (r.replaced ? '（覆盖同条件）' : '') + ' · 共 ' + r.count + ' 条');
+            /* [P2-6] 两种「悄悄变了」都要说：覆盖了同条件（replaced）、挤掉了最旧的（dropped）。
+             *   修前只报 replaced，dropped 静默 —— 用户以为「又多存了一条」，其实旧的没了。 */
+            toast('已保存查询条件：' + r.label + (r.replaced ? '（覆盖同条件）' : '')
+                + (r.dropped ? '（挤出最旧 ' + r.dropped + ' 条）' : '') + ' · 共 ' + r.count + ' 条');
             this.showBrowser('memorycenter');
         };
         plugin._memoryCenterHandlers['query.reset'] = function () {

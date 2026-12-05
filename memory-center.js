@@ -988,14 +988,71 @@
                 + '</div>';
         }).join('') + '</div>';
     }
+    /**
+     * [P2-6 条件保存复用] 复用前必须能判断「这条保存的条件与当前条件是什么关系」。
+     *   修前每条只印一行 specLine：两条标签相近的条件肉眼分不出，用户点「回放」可能
+     *   等于什么都没变，也可能把当前条件整体换掉 —— 两种结果在界面上同形。
+     *   这里给逐条 `isCurrent`（与当前条件逐键相同）与 `diffKeys`（差在哪几个键），
+     *   判据是**真 spec 逐键比对**，不是标签文本比较。只读：不改 saved、不改 state。
+     */
+    function savedFace(face) {
+        const f = (face && typeof face === 'object') ? face : {};
+        const saved = Array.isArray(f.saved) ? f.saved : [];
+        let curSpec = {};
+        try { curSpec = buildSpec(f.state || {}) || {}; } catch (_e) { curSpec = {}; }
+        const namesOf = (a, b) => {
+            const names = [];
+            for (const k of Object.keys(a || {})) if (names.indexOf(k) < 0) names.push(k);
+            for (const k of Object.keys(b || {})) if (names.indexOf(k) < 0) names.push(k);
+            return names;
+        };
+        const items = saved.map((it) => {
+            const x = (it && typeof it === 'object') ? it : {};
+            const spec = (x.spec && typeof x.spec === 'object') ? x.spec : {};
+            const diffKeys = [];
+            for (const k of namesOf(curSpec, spec)) {
+                const va = curSpec[k] === undefined ? null : curSpec[k];
+                const vb = spec[k] === undefined ? null : spec[k];
+                if (JSON.stringify(va) !== JSON.stringify(vb)) diffKeys.push(k);
+            }
+            return {
+                replayKey: text(x.replayKey, 200),
+                label: text(x.label, 40),
+                specLine: specLine(spec),
+                at: (x.at === undefined ? null : x.at),
+                droppedKeys: Array.isArray(x.droppedKeys) ? x.droppedKeys.slice() : [],
+                isCurrent: diffKeys.length === 0,
+                diffKeys: diffKeys
+            };
+        });
+        const sameCount = items.filter((x) => x.isCurrent).length;
+        return {
+            kind: 'memory-center-saved', count: items.length, items: items,
+            currentSpecLine: specLine(curSpec), sameCount: sameCount,
+            writesNothing: true,
+            note: items.length === 0
+                ? '尚无保存的查询条件'
+                : (sameCount > 0
+                    ? '有 ' + sameCount + ' 条与当前条件**完全相同**（回放它等于什么都没变）'
+                    : '没有一条与当前条件相同（回放会整体换掉当前条件，逐条差异见 diffKeys）')
+        };
+    }
     function savedHtml(face) {
         const saved = Array.isArray(face.saved) ? face.saved : [];
         if (!saved.length) return '<div class="ls-hint">尚无保存的查询条件（保存的是**条件**，不是结果）。</div>';
-        return saved.map((s) => {
-            const key = text(s && s.replayKey, 200);
-            return '<div class="ls-item ls-mc-saved" data-saved="' + escAttr(key) + '">'
-                + '<div class="ls-item-meta">' + esc(text(s && s.label, 40)) + '</div>'
-                + '<div class="ls-item-text">' + esc(specLine(s && s.spec)) + '</div>'
+        /* [P2-6] 复用面：每条标注「是否就是当前条件」「与当前差哪几个键」「保存时刻」，
+         *   让「回放」这个动作有可预期的结果（相同条件回放 = 什么都没变，别让用户以为是刷新）。 */
+        const sf = savedFace(face);
+        return sf.items.map((it) => {
+            const key = it.replayKey;
+            const atTxt = (it.at === null || it.at === undefined) ? '' : ('保存于 ' + new Date(Number(it.at) || 0).toLocaleString() + ' · ');
+            const diffTxt = it.isCurrent
+                ? '当前生效中（回放它等于什么都没变）'
+                : ('与当前差 ' + it.diffKeys.length + ' 项：' + (it.diffKeys.join('、') || '-'));
+            return '<div class="ls-item ls-mc-saved" data-saved="' + escAttr(key) + '" data-saved-current="' + (it.isCurrent ? 'true' : 'false') + '">'
+                + '<div class="ls-item-meta">' + esc(it.label) + ' · ' + esc(diffTxt) + '</div>'
+                + '<div class="ls-item-text">' + esc(it.specLine) + '</div>'
+                + '<div class="ls-hint">' + esc(atTxt) + esc(sf.note) + '</div>'
                 + '<div class="ls-mc-actions">' + actionButtons(face.actions, 'saved', key) + '</div>'
                 + '</div>';
         }).join('');
@@ -1353,7 +1410,7 @@
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
-        sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, rowJumpFace,
+        sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
         auditStackFace, AUDIT_CAP,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
