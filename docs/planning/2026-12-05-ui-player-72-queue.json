@@ -392,7 +392,9 @@
    "id": "P3-15",
    "repo": "phone",
    "title": "主屏分页",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@1804d305 · tests/home-pager.test.mjs A1-A7 全绿 7/7；定向 187/187（home-pager + app-badge + multitask-cards + phone-home-widgets + r15_batch_b_multitask_widget + system-v231/v3560/v3930/v4200-layer/v4217/v4920/v4950/v4990/v4997）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 412662 到 412796）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测（phone/home-screen.js）：分页逻辑散在三处 —— buildIconPages 里 `if (ordered.length <= capacity) return [ordered];` 把空数组也包成 `[[]]`，渲染出 data-page-count=\"1\"、里面 0 个图标的**空白页**（看起来像桌面坏了，而不是桌面没有图标）；renderIconPageDots 只有圆点，没有「第几页 / 一共几页」的可读文本；goIconPage / bindIconPager 各自 `Number(dataset.pageCount) || 1`，真页数 0 时被兜成「第 1 页」。② 新增 config/home-pager.js：pagePlan 出分页计划 —— 空桌面 ⇒ 0 页（**不**返回 [[]]）；切页时 `if (page.length > 0)` 是硬口径，emptyPages 计数随计划一起给出（必须为 0）；容量非法（0 / 负数 / 小数 / 非数）判 bad-capacity 并给 0 页，既不按 0 切（死循环）也不编页数；清单不是数组判 absent 且文案写明「未接通（不等于桌面没有图标）」，与「空桌面」严格分族。③ 页面数可读：plan 给出 pageCount / capacity / lastFill，指示器另给「第 N / M 页」文本与 data-page-current / data-page-count 机读属性（renderPageReadout），翻页后同步更新。④ 接线 phone/home-screen.js：buildIconPages 走 pagePlan；renderIconLayout 在 0 页时渲染renderEmptyDesktop（data-home-empty 块）而不是一张空白页；_clampIconPage / goIconPage 收进 clampPageIndex；bindIconPager 删掉 `|| 1` 兜底。⑤ 契约更新：tests/system-v3560.test.mjs 的 E1 原先钉「空集也必须给出一页（否则渲染出空桌面）」，那正是这一项要治的空页；改成空集 0 页并注明空白态改由 data-home-empty 承担。边界：只判「怎么切页、页数是多少、这一页显示什么」，不碰 DOM、不绑事件、不写东西、不新增存储键；当前页号仍由呈现层持有（_iconPage），判据只给夹取与读数；断言是纯函数层 + 主屏字符串接线（真 DOM 由 browser 门禁另管，本机无 playwright，该门仍未执行）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-16",
