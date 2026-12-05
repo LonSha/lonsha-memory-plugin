@@ -474,7 +474,9 @@
    "id": "P4-6",
    "repo": "phone",
    "title": "日记与心情趋势",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@9318a27a · tests/mood-trend.test.mjs A1-A8 全绿 8/8（一次测试自身校正：日期标签曾被 labelChars 截成「2044年10月…」，改为日期不截断、labelChars 只给情绪词）；定向 mood-trend + mood-app + apps-mood-v4 + mood-memory-panel + edit-buffer-diary-behavior 共 22/22；单门 8 项（syntax/import-resolve/dead-exports/method-consuming/bind-consuming/weak-coercion/keys/registry）全过；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 415169 到 415477）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：`apps/mood/*` 只能看**此刻** —— drives 引擎 `state.mood` 是 15 维瞬时读数，App 三页（此刻 / 维度 / 记忆）全在「现在」；`apps/diary/*` 有日期（`entry.date` 是正文那天、`createdAt` 是墙钟）却**一个情绪字段都不存**（grep `mood` 零命中）⇒「这几天心情怎么走」无处可看：打开心境只有今天，打开日记只有正文。② 新增 `config/mood-trend.js`（254 行，纯判据）两半：`moodSnapshotOf(drivesState)` 取 15 维里最强的那一维做「主调快照」（取不到引擎/没有 mood 映射/一个数都没有 ⇒ **null**，不返回「平静」）；`moodTrend(entries)` 把日记按 `date` 原文分桶、桶内汇总快照。四条纪律：**不回填**（旧日记没快照就报「那天没记心情」，绝不拿今天的情绪涂色 —— 涂上去还看不出是编的）；**不回落墙钟**（缺 date 落「日期不明」桶排最后，不按 createdAt 猜一个日期）；**不排日期**（date 是自由文本「2044年10月28日」「第一年·春」，要排序就得引一套历法口径，硬排会把「春/夏」排错且不报错，故桶序用写入序，与回忆墙同纪律）；**不插值不补空桶**（没有日历就没有「哪天缺」的权威来源，缺的那天就是不画）。另：日期标签**不截断**（`labelChars` 只给情绪词 —— 首版把「2044年10月28日」截成「2044年10月…」丢了日，测试当场抓住）；桶内主调取出现次数最多者、同频取先出现者（稳定，不靠对象键序碰运气）。③ 接线：diary-data 新增 `_currentMoodSnapshot()`（唯一取数口：`chatMetadata[st_virtual_phone_drives].state`），`addEntry` 在落盘前写 `entry.mood`（已有快照不覆盖；引擎没初始化就不写这个字段 —— 缺席 = 「没记心情」，与「记了中性值」是两句不同的话）；diary-view 新增 `_moodTrendHtml(entries)` 并真正插进目录页（列表之上），柱列按快照强度出高、正负分色、没记的那天灰柱加「没记心情」title。④ 判据：tests/mood-trend.test.mjs A1-A8（坏形状/空/有数据三态 / 同日归一桶与写入序 / 没快照不编值且主调同频取先出现 / 只有 createdAt 也不猜日期 / 天数上限只截有日期的桶且日期不明不占额度 / 快照取最强维度与取不到返 null / 一行读数三态 / 两处接线且视图不排序）。⑤ 门禁账：判据模块被 diary-data 与 diary-view 真消费（method-consuming 走 product 面）；未新增 storage 键（快照随条目走 `diary_entries`，drives 状态键既有）。边界：未跑全量 npm test；本机无 playwright，真机上柱列在窄屏的间距与 14 天以上截断观感未验；旧日记（本版之前写的）没有 mood 字段，趋势里一律显示「没记心情」——这是刻意的不回填，不是缺陷；drives 引擎在真实对话推进中的 15 维取值是否已达「有区分度」未在真机量过（快照只如实记录当时最强项）。"
   },
   {
    "id": "P4-7",
