@@ -1265,11 +1265,20 @@ class CharacterMemoryBank {
         };
         return hit('core') || hit('recent');
     }
-    /** [L13-O2] 编辑正文：保留原 id / 槽位，只改变 owner 持有的正文。 */
+    /** [L13-O2] 编辑正文：保留原 id / 槽位，只改变 owner 持有的正文。
+     *  [P2-3 行内编辑不截断] 此前这里是 `.slice(0, 200)`：用户粘贴 250 字，尾部 50 字
+     *   被**静默**丢掉，返回值还报 ok —— 这是数据损坏，不是「显示截断」。
+     *   现在改为超长**显式拒绝**（ok:false, reason:'too-long'），如实报 length/limit，
+     *   由面板决定提示文案；写入面不再替用户删字。 */
     editMemory(char, id, nextText, opts = {}) {
         const hit = this._memoryItem(char, id);
         if (!hit) return { ok: false, reason: 'not-found', changed: false };
-        const next = String(nextText == null ? '' : nextText).trim().slice(0, 200);
+        const limit = 200;
+        const raw = String(nextText == null ? '' : nextText).trim();
+        if (raw.length > limit) {
+            return { ok: false, reason: 'too-long', changed: false, length: raw.length, limit: limit };
+        }
+        const next = raw;
         if (!next) return { ok: false, reason: 'empty-text', changed: false };
         const before = String(hit.item.text == null ? '' : hit.item.text);
         if (before === next) return { ok: true, reason: 'unchanged', changed: false, item: JSON.parse(JSON.stringify(hit.item)) };

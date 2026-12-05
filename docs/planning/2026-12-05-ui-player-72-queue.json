@@ -162,7 +162,9 @@
    "id": "P2-3",
    "repo": "mem",
    "title": "行内编辑不截断",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3495_p2_no_truncate_edit.test.mjs A1-A6 + B1-B3 全绿 9/9；v3434 6/6、v3493 8/8、v3310 16/16 回归通过（30/30）",
+   "note": "真实实现：写入面 memory-organs.editMemory 去掉静默 .slice(0,200)，超长改显式拒收（ok:false/reason:too-long/length/limit，且不改 slot、不写 oplog、不推 revision）；面板编辑框刻意不设 maxlength（浏览器会静默吃字），改为 n/200 实时计数 + 超限当场具名报「未写入」，handler 对 too-long 也带数字。边界：200 字上限本身是 owner slot 既定容量，本项只消灭「静默丢字」不改容量；新增记忆入口 addCore/addRecent 仍是 slice(0,200) 静默截断（非编辑面，未在本项处理，如实记）。真浏览器粘贴超长与触摸未实测。"
   },
   {
    "id": "P2-4",

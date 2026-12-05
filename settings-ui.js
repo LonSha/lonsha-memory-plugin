@@ -3932,15 +3932,34 @@
                             console.warn('[L13-O2] face.memoryRows 缺席，行内编辑初值降级为显示串（可能已截断）：' + ref);
                         }
                         const current = _owner == null ? (row.querySelector('.ls-item-text')?.textContent || '') : String(_owner);
+                        /* [P2-3 行内编辑不截断] 上限只在**写入面**判（owner slot 200 字），编辑框
+                         *   **刻意不设 maxlength**：maxlength 会让浏览器静默吃掉粘贴超出的字符，
+                         *   用户以为粘全了、实际尾部已丢 —— 那正是本项要消灭的静默截断。
+                         *   改为照实显示 `n/200`，超限当场具名报「一个字都没写入」，不替用户删字。 */
+                        const EDIT_LIMIT = 200;
                         const box = document.createElement('div'); box.setAttribute('data-mc-inline-editor', 'true');
                         box.style.cssText = 'display:flex;gap:6px;align-items:flex-start;margin-top:6px;';
-                        box.innerHTML = '<textarea class="ls-textarea" style="min-height:72px;flex:1;"></textarea><button class="ls-btn ls-btn-primary" data-mc-inline-save>保存</button><button class="ls-btn" data-mc-inline-cancel>取消</button>';
-                        box.querySelector('textarea').value = current;
-                        row.appendChild(box); box.querySelector('textarea').focus();
+                        box.innerHTML = '<textarea class="ls-textarea" style="min-height:72px;flex:1;"></textarea><span class="ls-mc-inline-count" data-mc-inline-count></span><button class="ls-btn ls-btn-primary" data-mc-inline-save>保存</button><button class="ls-btn" data-mc-inline-cancel>取消</button>';
+                        const _ta = box.querySelector('textarea');
+                        const _cnt = box.querySelector('[data-mc-inline-count]');
+                        const syncCount = () => {
+                            const n = String(_ta.value || '').length;
+                            _cnt.textContent = n + '/' + EDIT_LIMIT;
+                            _cnt.style.color = n > EDIT_LIMIT ? 'var(--ls-warn)' : '';
+                        };
+                        _ta.value = current; syncCount();
+                        _ta.addEventListener('input', syncCount);
+                        row.appendChild(box); _ta.focus();
                         box.querySelector('[data-mc-inline-cancel]')?.addEventListener('click', () => box.remove());
                         box.querySelector('[data-mc-inline-save]')?.addEventListener('click', async () => {
                             if (typeof h !== 'function') { toast('该动作未接：' + id); return; }
-                            await h.call(plugin, { ref: ref, text: box.querySelector('textarea').value, state: mcState(), face: plugin._memoryCenterLastFace });
+                            const value = String(_ta.value || '');
+                            const n = value.trim().length;
+                            if (n > EDIT_LIMIT) {
+                                toast('未写入：正文 ' + n + ' 字，超过上限 ' + EDIT_LIMIT + ' 字');
+                                return;
+                            }
+                            await h.call(plugin, { ref: ref, text: value, state: mcState(), face: plugin._memoryCenterLastFace });
                         });
                         return;
                     }
@@ -6351,7 +6370,14 @@
             if (!eng || typeof eng.memoryCenterEdit !== 'function') { toast('宿主未接正文编辑出口'); return; }
             const text = String((ctx && ctx.text) == null ? '' : ctx.text);
             const r = eng.memoryCenterEdit(ref, text, {});
-            if (!r || r.ok !== true) { toast('编辑失败：' + ((r && r.reason) || 'unknown')); return; }
+            if (!r || r.ok !== true) {
+                /* [P2-3] 写入面拒收超长时必须说清数字，不能只说 too-long。 */
+                if (r && r.reason === 'too-long') {
+                    toast('编辑失败：正文 ' + (r.length || 0) + ' 字，上限 ' + (r.limit || 200) + ' 字（未写入）');
+                    return;
+                }
+                toast('编辑失败：' + ((r && r.reason) || 'unknown')); return;
+            }
             if (r.changed && r.undo) {
                 const self = this;
                 this._auditStack = this._auditStack || [];
