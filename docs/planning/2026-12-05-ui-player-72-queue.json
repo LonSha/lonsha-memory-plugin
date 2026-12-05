@@ -466,7 +466,9 @@
    "id": "P4-5",
    "repo": "phone",
    "title": "秘密提示",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@c3bf79d2 · tests/secret-hint.test.mjs A1-A8 全绿 8/8（三处测试自身校正：默认上限 5 与「给 6 条」的差、A4 七条被截两条、A8 把 `pkg.secret` 读数句柄误判成读正文）；定向 dossier-card + dossier-mirror + recall-wall + relation-map + secret-hint + lonsha-bridge-contract + memory-isolation + recall-sovereignty + system-v255/257/262 共 91/91；单门 8 项（syntax/import-resolve/dead-exports/method-consuming/bind-consuming/weak-coercion/keys/registry）全过；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 414903 到 415169）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：插件有秘密账本 `secret-ledger.js`（state = `{version, seq, items:[{id, secret, keeper, knowers, about, progress, status, floor, revealedFloor, history}]}`，自身带 `renderForViewer` 注入块与「严禁未卜先知」禁令头），但手机侧 apps/memory/* 里 grep `secret` 只命中防偷窥的 `maskTextForAntiPeek` —— 账本能收到、却没有任何提示：玩家不知道「有 3 条伏笔在酝酿、其中 1 条快揭晓」，只能靠剧情碰运气。② 新增 `config/secret-hint.js`（194 行，纯判据）：**正文在模块内就被丢弃、连字段都不返回**（不是截断，是不带出来）——手机上铺一页秘密清单等于把整部戏的底牌摊在锁屏上，所以这一页只回答三件不泄内容的事：几条未揭露 / 哪几条有进展 / 涉及谁；`keeper`（还不该知道的人）与 `knowers`（已经知道的人）**一律不进提示** —— 「谁知道」本身就是剧情信息，泄露比正文更隐蔽；进度三态：`progress` 只接受 0–100，越界/非数一律 null 并计 `badProgress`，**不压成 0**（压成 0 会把「数据坏了」读成「还没开始」）；`progress` 到 100 但 status 仍是 sealed/advancing 计入 `stale`（该标揭露没标，提示条单列「待确认揭晓」）；三态不同形：`no-ledger`（没收到账本）/ `bad-ledger`（items 不是数组）/ 空账本（可用但零条）；缺 id 条目计 `malformed` 且不进总数；提示排序进度降序、判不了进度的垫底，截断只影响显示并报「另有 N 条未列出」。③ 接线：lonsha-bridge 新增 `ingestSecrets(payload)`（只收只落原文到 `lonsha_secrets_v1`）与 `getSecretHint()`（盘上没有就报没收到，不冒充零条）；memory-app 新增 `secretHint()`（桥不在/抛错都按没收到报）；memory-view 在**概览页**加 `_secretHintBar(pkg)`（no-ledger 不占位 —— 空提示比「你还没有秘密」更像谎话；bad-ledger 要显示，那是上游接错了）。④ 判据：tests/secret-hint.test.mjs A1-A8（三态不同形 / 四态计数与已揭露不进提示 / **正文与 secret 字段都不出模块** / 进度判不了单列 / stale 单列 / 缺 id 与截断 / 一行读数含涉及者 / 三处接线且视图只吃一行读数）。⑤ 门禁账：新 storage 键 `lonsha_secrets_v1` 在 scripts/keys-audit.mjs 登记为 global（秘密账本是「这个世界正在酝酿的事」，跨聊天该保留）；判据模块被桥与控制器真消费（method-consuming 走 product 面）。边界：未跑全量 npm test；本机无 playwright，真机上提示条与体检条的上下叠放未验；插件侧真实推进（advance/reveal）后手机读数刷新未在真 ST 环境端到端跑（形状按 secret-ledger 源码对齐，靠判据钉住）。"
   },
   {
    "id": "P4-6",
