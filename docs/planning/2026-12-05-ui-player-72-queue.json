@@ -346,7 +346,9 @@
    "id": "P3-8",
    "repo": "phone",
    "title": "主题令牌与双模",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@f6929980 · tests/theme-tokens-apply.test.mjs A1-A7 全绿 7/7；定向 54/54（theme-tokens-apply + r24_o4_theme_tokens + r26_o8_theme_hardcode + settings-theme-isolation + system-v3720_branch_contrast + v3620_branch_contrast + home-pager + app-badge）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 412796 到 412954）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：config/theme-tokens.js 只算了 App 主色的 onAccent 对比度，语义令牌（surface / onSurface / onSurfaceMuted / accent / focusRing）之间的对比度从未算过，更没有「亮暗都要过」的口径；而 createTheme() 产出的令牌**从未落到任何节点上**（全仓只有 index.js 的自检 import 过它）—— 于是「颜色走令牌」只在纸面上成立，界面真正决定观感的仍是各处字面量。② 新增 CONTRAST_PAIRS + contrastAudit：正文/次要/弱化三对按 WCAG AA 4.5:1，强调色与焦点环按 UI 元素 3:1；亮暗各自算，逐对给出前景/背景/比值/门槛/是否达标，note 里点名最低那一对（深色 5.97:1、亮色 4.2:1 accent，均过各自门槛）；解析不出颜色判 unparsable 并让整体判红（不静默通过）。③ 新增 themeCssVars + applyThemeTokens：token → --rp-surface / --rp-on-surface-muted / --rp-radius …（数值补 px，rgba 原样），真调 style.setProperty；节点没有 style.setProperty 时如实报 no-style，单个令牌写失败报 partial，不假装「全落上了」。④ 接线 phone/theme-controller.js：apply() 对每个根下发令牌，失败原因进返回值 tokens 字段（ok 或原因串），换明暗/换皮肤都会重发。⑤ themeTokensSelfCheck 扩为双模对比度 + 变量产出 + 「没有节点必须如实报未落」三条断言，随 index.js 启动自检。边界：只把「语义/外观令牌」这条链打通（令牌 → 变量 → 根节点），App 内部私有色板的清零仍由既有 R26-O8 审计（config/theme-hardcode.js + 豁免表）单独把关，本项没有替它改判据、也没有放宽豁免；对比度只覆盖 CONTRAST_PAIRS 列出的前景/背景对（不做全页面扫描，那需要真渲染，属 browser 门禁，本机无 playwright 仍未执行）；断言是纯函数层 + 假根实调 apply（不启真 DOM）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-9",
