@@ -546,7 +546,9 @@
    "id": "P4-15",
    "repo": "phone",
    "title": "数据体检",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/diagdesk（app 494 / data 775 / view 479 行）：它的「体检单」只体检**一份从外部贴进来的存档对象**（版本 / 六态 / 缺栏位 / 迁移计划），从头到尾不体检本机真实存储；而 config/storage.js 早就有 enumerateKeys()（两层键清单，带 readable / why）与两条写入熔断 ARRAY_CEILING=300、BASE64_IMAGE_CEILING=102400。缺口：全 App 没有一处回答「本机到底存了多少键、谁最大、熔断口在已存在存档里有没有被违反」。② 新增 config/storage-checkup.js（182 行，纯判据）：storageCheckup({keys,measure,ceilings}) 产出 state 三态（not-readable / empty / ready）、scope{chat,global}（分层计数，不混一层）、total{count,sized,unsized,chars,lowerBound}（有 unsized 时 lowerBound=true，显示「至少」而不是假装精确）、biggest[]（前 CHECKUP_LIMITS.top 条）、overCeiling[]（只对 data:image/ 开头的值判 BASE64_IMAGE_CEILING，非图片超大键不误报）、ceilings（原样回带阈值来源）；storageCheckupLine() 一行总述。**阈值只有一份**：取 PhoneStorage.BASE64_IMAGE_CEILING，不抄字面量。③ 接线：diagdesk-app 新增 storeCheckup()（键清单走真源 storage.enumerateKeys()，逐键大小用 measureOf 测 JSON.stringify 长度）与 diagdesk-view._storeBlock()（真插进总判定页，位于 _sourceBlock 之后），样式落源 phone.css 并重跑 gen-legacy-layer 生成物；诊断读数经 _storeBlock 内 this._esc(b.line) 真消费 storageCheckupLine（新增死方法 0）。④ 判据 tests/storage-checkup.test.mjs A1-A8 全绿：三态三句互不相同；readable=false 时判 not-readable 且不塌成「0 个键」；键清单为空才判 empty；chat / global 分层计数不混层；有 unsized 时 total.lowerBound 必须为 true 且总述带「至少」；超大键只在 data:image/ 时报 overCeiling（普通文本超大键不报）；biggest 只列 top 条并报「另 N 项未列出」；阈值必须是 BASE64_IMAGE_CEILING 一份（不许出现第二个 102400 字面量，断言前剔除注释行避免误命中文件头）。⑤ 门禁踩坑与修复：首跑 A5 假红（禁用词 102400 命中文件头注释 → 改为只剔注释行后的代码再断言）；system-v3470 负控制 8 项假红（stageTree() 副本树没带 storage-checkup.js / num-gate.js 报 MODULE_NOT_FOUND，判据根本没跑到 → 两项补进 stageTree() 后 56/56）；一处注释里的反引号触发 J6 字符纪律（剥注释器是字符状态机，不许反引号）→ 删反引号。⑥ 定向 65/65（storage-checkup + system-v3470 + 相关 diagdesk 批次）；门禁 22/23（仅 doc-path-claim 长期红 9 处，与本系列无关）；file-size 418075；提交 07cfd7db 已推送。",
+   "note": "边界：只读不写 —— 不写任何 storage 键、不改阈值、不清键、不读时钟；键清单复用 storage.enumerateKeys()、大小复用 measureOf、阈值复用 BASE64_IMAGE_CEILING，全仓只此一份；读不到 ≠ 没有（not-readable 与 empty 必须不同形）；有 unsized 就标 lowerBound 并写「至少」，不把估算当精确；截断只影响显示并报「另 N 项未列出」；熔断违例只判图片键，不拿文本键误报。"
   },
   {
    "id": "P4-16",
