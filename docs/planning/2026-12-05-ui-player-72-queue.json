@@ -298,7 +298,9 @@
    "id": "P3-2",
    "repo": "phone",
    "title": "通知中心统一收件箱",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@bc5e2821 · tests/notice-inbox.test.mjs A1-A6 全绿 6/6；定向 r25_x6_notify_tiers、r26_x8_notification_digest、system-v231（80/80）共 33/33；ruby-phone 门禁 syntax / import-resolve / dead-exports / named-import / weak-coercion / method-consuming / keys / registry / css-brace / screen-host / session-writeback / memory-trend / bridge-contract / lifecycle / reach-map 全过；file-size 已 --write（全仓 411286 到 411428）",
+   "note": "真实实现（ruby-phone 仓）：① 新增 config/notice-inbox.js —— inboxStateOf 判单条归属：过期是终态，读过也会过期，所以「过期」判定必须排在「已读」之前（顺序反了，读过又过期的会归已读，过期那一档永远漏数；该顺序在测试里用源码级判据钉住）；认三种过期表达（expired 标记 / stale 标记 / expiresAt 到期）；read 字段缺失按未读（真源 push 默认写 false），但单列 assumedUnread，不假装是「真源明确说未读」。② noticeInboxFace 总判：三态分桶必须守恒（三态之和 = 去重后条数，不守恒判 bucket-mismatch 不许当通过）；同 id 重复只算一次并点名；byApp 跨 App 聚合、appId 缺失或空白归 __sys__（与视图 APP_LABEL 一致）；空数组判 empty 且 ok（真源在场确实没有），拿不到数组判 not-an-array 且不 ok（判不了 ≠ 没有通知）；过期档为 0 时 note 明说「真源当前不标过期，这一档是读数不是缺陷」。③ 接线：notification-center-view.js import 判据，在 render 里按 feed 的**全量**行算 —— 不用范式与 chip 过滤后的 rows，否则被范式收起来的未读会凭空消失，那正是「三样东西各说各话」；顶部印一行读数 data-nc=\"inbox\"（unread / read / expired / apps 四个机读属性 + 人读一句）。④ 三态表只有一处真源：分桶从 INBOX_STATES 长出来，不另手写一遍。边界：真源 config/system-notifications.js 目前不写过期字段，所以真机读数里过期一档是 0（判据认字段，字段一落账就能数到）；本层纯判据不改 read；渲染断言是字符串层不是真 DOM。另：ruby-phone 的 doc-path-claim 门在 HEAD 自带 9 处「路径落空声明」，全部是示例路径（scripts/x.mjs、tests 夹具 scripts/self.mjs 与 scripts/other.mjs）与 .agents/notes 里的笔记，与本项无关，未擅自改检查器或加豁免。"
   },
   {
    "id": "P3-3",
