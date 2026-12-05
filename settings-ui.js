@@ -3463,6 +3463,27 @@
                                 + '</div>';
                         }
                     }
+                    /* [P2-18 结构快照回归] 这一面的结构 hash：与上一次渲染比对，变了就把
+                     *   「变了哪一节点」写出来 —— 只说「结构变了」等于没说，得能说清变了哪里。
+                     *   存宿主（内核不存状态），冻结基线在 tests/v3511。 */
+                    if (typeof s.memoryCenterStruct === 'function') {
+                        const _st = s.memoryCenterStruct(body, { withSkeleton: true });
+                        const _prev = plugin._mcStructLast || null;
+                        plugin._mcStructLast = _st;
+                        let _stNote = _st.note;
+                        let _stSame = true;
+                        if (_prev && typeof s.memoryCenterStructDiff === 'function') {
+                            const _df = s.memoryCenterStructDiff(_prev.skeleton, _st.skeleton);
+                            _stSame = _df.same;
+                            if (!_df.same) _stNote = '结构变了：' + _df.note;
+                        }
+                        body += '<div class="ls-hint' + (_stSame ? '' : ' lsu-t-warn') + '" data-mc="struct"'
+                            + ' data-mc-struct-hash="' + escAttr(_st.hash) + '"'
+                            + ' data-mc-struct-total="' + String(_st.total) + '"'
+                            + ' data-mc-struct-same="' + (_stSame ? 'true' : 'false') + '">'
+                            + '结构：' + esc(_stNote)
+                            + '</div>';
+                    }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
                      *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */

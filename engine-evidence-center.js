@@ -154,7 +154,7 @@ function errLog(e, tag) {
             /* [P2-11 起] 36 个宿主形委托之外，又外移了 14 个**数据形**方法
              *   （首参是数据而不是宿主：真实性/回执/读数/取词/行跳转等）。
              *   自述方法数必须与 index.js 的委托桩清单逐一对齐，差一个就说明有桩没方法或反之。 */
-            methodsCount: 54,
+            methodsCount: 56,
         };
     }
     const exportsObj = {
@@ -683,6 +683,24 @@ function errLog(e, tag) {
         }
         try { return C.renderPerfLogFace(log, opts); }
         catch (e) { return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-18] 结构快照：把渲染串抽成结构骨架再算 hash（文案不入骨架）。 */
+    memoryCenterStruct(html, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.structFace !== 'function') {
+            return { kind: 'memory-center-struct', total: 0, hash: '', skeleton: [], ok: false, reason: 'absent', writesNothing: true, note: '结构快照判据不在场（memory-center.structFace 未加载）：判不了' };
+        }
+        try { return C.structFace(html, opts); }
+        catch (e) { return { kind: 'memory-center-struct', total: 0, hash: '', skeleton: [], ok: false, reason: 'thrown', writesNothing: true, note: '结构快照判据抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-18] 两份结构骨架的差异（变了要能说清变了哪）。 */
+    memoryCenterStructDiff(before, after) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.structDiff !== 'function') {
+            return { kind: 'memory-center-struct-diff', same: false, at: -1, before: '', after: '', added: 0, removed: 0, writesNothing: true, note: '结构比对不在场（memory-center.structDiff 未加载）' };
+        }
+        try { return C.structDiff(before, after); }
+        catch (e) { return { kind: 'memory-center-struct-diff', same: false, at: -1, before: '', after: '', added: 0, removed: 0, writesNothing: true, note: '结构比对抛错：' + String(e && e.message ? e.message : e) }; }
     },
     /** [P2-17] data-view 与绑定表双向核对（卡有表无即红：假按钮）。 */
     memoryCenterBind(cards, table, opts) {

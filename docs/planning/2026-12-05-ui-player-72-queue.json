@@ -282,7 +282,9 @@
    "id": "P2-18",
    "repo": "mem",
    "title": "结构快照回归",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3511_p2_struct.test.mjs A1-A6 + B1-B3 全绿 9/9；v3310 16/16、v3325 15/15、v3365 9/9、v3370 10/10、v3370_m4o7、v3380 12/12、v3380_m4o8、v3434 6/6、v3472 12/12、v3495 9/9、v3502 10/10、v3504 10/10、v3505 10/10、v3506 8/8、v3507 8/8、v3508 11/11、v3509 12/12、v3510 9/9 回归通过（19 个文件 185/185）",
+   "note": "真实实现：① 内核新增 structSkeleton(html)：把渲染串抽成结构骨架，只收标签名 + 结构属性名（class / type / role / tabindex / aria-* / data-*），结构类属性计值；名字里带 label / text 的属性只记名字不计值（值是文案，改文案不该让结构快照红，文案归 P2-15 管）；文本节点、注释、style/id 一律不入。② structHash(nodes)：djb2（33 乘 + 异或）转 32 位十六进制，可复算、不依赖外部库；空骨架也有值（1505）。③ structFace(html, opts)：节点数 + hash +（按需）骨架，空串判 empty-struct 并明说「判不了」，绝不判通过；纯判据 writesNothing。④ structDiff(before, after)：第一个分叉在第几个节点、前后各是什么、增删各几个，并写成一句人话（「第一个分叉在第 N 个节点：X 变成 Y（总节点 A 变 B）」）；两份完全相同则 same 且 at=-1。⑤ 六态结构冻结（本项要看的数）：panel b5b74dbe / result 746802c0 / empty d732793e / loading 48d5263b / unknown d363f6fb / error a5003cec，六态各 93 个节点且 hash 互不相同 —— 从此这一面的 DOM 有判据看着，少一层容器、徽标 div 换 span、按钮丢 data- 属性都会红，且差异定位会指出是哪个节点变了。⑥ 面板印一行读数 data-mc=\"struct\"（hash / total / same 三个机读属性），与宿主上存的 _mcStructLast 骨架比对，变了就写「结构变了：…」而不是只说「结构变了」；上一次的骨架存在宿主上，内核不存状态。⑦ engine 两个数据形委托 + index 两行转发，判据缺席时具名「结构快照判据不在场 / 结构比对不在场」；⑧ 自述方法数 56，v3370 数据形清单 18 改 20、A2/A4 标题同步改 20 与 56。边界：骨架是文本层抽取，运行期才算出来的结构（模板拼接、条件渲染中间态）抓不到；hash 对节点顺序敏感（故意的：节点顺序变了键盘 tab 序就变）；冻结基线不是正确性证明，只是「没变」的证明，换基线必须写明为什么变。glyph 门禁仍红（远端历史债 nde-advisory-compass.js / nde-robust-json.js；本项引入的两处注释箭头已改中文词，读数上升 0 处，基线未动）；全量 npm test 仍未跑，本项只跑定向回归 185/185。"
   },
   {
    "id": "P3-1",

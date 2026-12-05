@@ -1633,6 +1633,106 @@
      *   panel 与 result 共用 neutral 档（都没在报异样），但 label/hint 仍各不相同。
      *   判据 `stateToneFace` 的 distinctKey 就是「档 + 图标 + 标签」三元组，可复算两两是否同形。
      */
+    /* ── [P2-18 结构快照回归] 结构 hash 冻结，变了要能说清为什么 ──
+     * 为什么要有这条：这一面的 DOM 结构是玩家能点的东西。结构悄悄变了（少一层容器、
+     *   徽标换成 span、按钮丢了 data- 属性），渲染串照样「看起来对」，但键盘路径、点击委托、
+     *   样式选择器可能一起失效 —— 而没有任何一条现有判据会红。
+     *
+     * 口径：只冻结**结构**，不冻结文案。
+     *   · 入骨架的：标签名 + 属性名（class / type / role / tabindex / aria-* / data-*）；
+     *   · 属性值：结构类属性（class / type / role / data-mc-* / data-view 等）计入值；
+     *     名字里带 label / text 的属性只计名字不计值 —— 否则改一句文案就红，
+     *     那不是结构回归，是文案回归（文案的事 P2-15 管）。
+     *   · 文本节点、注释、style/id 一律不入骨架。
+     * hash 用 djb2（33 乘 + 异或），32 位无符号转十六进制：稳定、可复算、不依赖依赖。
+     */
+    const STRUCT_ATTR_NAME = /^(class|type|role|tabindex|aria-[a-z-]+|data-[a-z-]+)$/;
+    /** 这些属性只记名字不记值：值是文案，改文案不该让结构快照红。 */
+    const STRUCT_VALUE_SKIP = /(label|text)/;
+
+    /** 把渲染串抽成结构骨架（一行一个节点，形如 `div[class=ls-mc data-view=list]`）。 */
+    function structSkeleton(html) {
+        const src = text(html, 400000);
+        const out = [];
+        const tagRe = /<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z-]+(?:="[^"]*")?)*)\s*\/?>/g;
+        let m;
+        while ((m = tagRe.exec(src))) {
+            const tag = String(m[1] || '').toLowerCase();
+            if (!tag) continue;
+            const rawAttrs = m[2] || '';
+            const pairs = [];
+            const attrRe = /([a-zA-Z-]+)(?:="([^"]*)")?/g;
+            let a;
+            while ((a = attrRe.exec(rawAttrs))) {
+                const name = String(a[1] || '').toLowerCase();
+                if (!STRUCT_ATTR_NAME.test(name)) continue;
+                if (STRUCT_VALUE_SKIP.test(name)) { pairs.push(name); continue; }
+                pairs.push(a[2] === undefined ? name : (name + '=' + String(a[2])));
+            }
+            pairs.sort();
+            out.push(tag + (pairs.length ? ('[' + pairs.join(' ') + ']') : ''));
+        }
+        return out;
+    }
+
+    /** djb2：结构骨架数组算出 32 位十六进制。 */
+    function structHash(nodes) {
+        const list = Array.isArray(nodes) ? nodes : [];
+        let h = 5381;
+        for (const s of list) {
+            const str = String(s);
+            for (let i = 0; i < str.length; i++) h = (((h * 33) ^ str.charCodeAt(i)) >>> 0);
+        }
+        return h.toString(16);
+    }
+
+    /** 结构快照：node 数 + hash +（可选）骨架。不做任何写操作。 */
+    function structFace(html, opts) {
+        const o = (opts || typeof opts === 'object') ? opts : {};
+        const nodes = structSkeleton(html);
+        const out = {
+            kind: 'memory-center-struct', total: nodes.length, hash: structHash(nodes),
+            skeleton: [], ok: true, reason: '', note: '', writesNothing: true
+        };
+        if (o.withSkeleton === true) out.skeleton = nodes.slice();
+        if (out.total === 0) {
+            out.ok = false;
+            out.reason = 'empty-struct';
+            out.note = '渲染串里一个标签都没有（不是结构为空，是这一串根本不像 HTML），判不了';
+            return out;
+        }
+        out.note = ('结构 ' + out.total + ' 个节点，hash ' + out.hash + '（文案不入骨架，改文案不会让快照红）');
+        return out;
+    }
+
+    /** 两份骨架的差异：第一个分叉点在哪、前后各是什么，加了几个节点、少了几个。 */
+    function structDiff(before, after) {
+        const a = Array.isArray(before) ? before.map(String) : [];
+        const b = Array.isArray(after) ? after.map(String) : [];
+        const out = {
+            kind: 'memory-center-struct-diff', same: false, at: -1, before: '', after: '',
+            added: 0, removed: 0, writesNothing: true, note: ''
+        };
+        const n = Math.min(a.length, b.length);
+        let i = 0;
+        for (; i < n; i++) if (a[i] !== b[i]) break;
+        if (i === n && a.length === b.length) {
+            out.same = true;
+            out.at = -1;
+            out.note = '两份结构逐节点相同（' + a.length + ' 个节点），快照没动';
+            return out;
+        }
+        out.at = i;
+        out.before = a[i] === undefined ? '(没有这一节点)' : a[i];
+        out.after = b[i] === undefined ? '(没有这一节点)' : b[i];
+        out.added = Math.max(0, b.length - a.length);
+        out.removed = Math.max(0, a.length - b.length);
+        out.note = ('第一个分叉在第 ' + (i + 1) + ' 个节点：'
+            + out.before + ' 变成 ' + out.after
+            + '（总节点 ' + a.length + ' 变 ' + b.length + '）');
+        return out;
+    }
+
     /* ── [P2-17 面板自证] data-view 与绑定表双向核对 ──
      * 为什么要有这条判据：`data-view` 是界面对自己的**声明**（我现在处在哪个视图 / 这张卡点了
      *   会去哪个视图）。声明与接线是两份东西，写错谁都不会报错 ——
@@ -2293,6 +2393,7 @@
         CONTRAST_TEXT_MIN, CONTRAST_UI_MIN, THEME_TOKENS, THEME_PAIRS, THEME_ADVISORY,
         hexOf, relLuminance, contrastRatio, contrastFace, themeFace,
         bindFace, viewsAligned,
+        structSkeleton, structHash, structFace, structDiff,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
