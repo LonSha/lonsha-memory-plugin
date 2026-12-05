@@ -498,7 +498,9 @@
    "id": "P4-9",
    "repo": "phone",
    "title": "相册时间线",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 config/album-story-face.js（v4.154.0 R21-X4）已把照片按剧情日切组、「时间不详」单独成组，album-view.js:renderStoryDaySections 也在渲染；但整册只有一串没有纵深的日块 —— 跨了哪些月 / 每月几张 / 哪天最多 / 时间不详共几张全答不出（长册子只能滑到底）。② 新增 config/album-timeline.js（180 行，纯判据）：albumTimeline(images,{months,daysPerMonth}) 产出 state（bad-input / empty / ready 三态不同形）、total/dated/undated/badDay、span{firstDay,lastDay,datedDays}、busiest（并列取较早）、months（月卷降序，每卷只含**有照片的那几天**、daysAll/hiddenDays）、monthsAll/hiddenMonths；albumTimelineLine() 一行总述。判定**复用** album-story-face.storyStampOfAlbumPhoto 与 UNDATED_DAY_KEY，不另立口径。③ 接线：album-data.js 加 timeline()/timelineLine() 透传；album-view.js 新增 _timelineStrip(images) 并真插进图库页（`${summaryNote}${this._timelineStrip(images)}`），跨度文案走判据出口；album.v4.css 加索引条样式。④ 判据 tests/album-timeline.test.mjs A1-A8 全绿：三态不同形；月集合=有照片的月（不补空月）、月内日条目只列有照片的日且降序；时间不详单列且不并入月卷/跨度（全不详时 span 与 busiest 为 null，不写「跨 0 天」）；跨度取最早/最晚剧情日、最多一天并列取较早；months 给 0 抬到 1、给非数回默认 6、hiddenMonths/daysAll 照实。⑤ 关键纪律用例 A7：两张 createdAt 相差一年但 storyAt 同一天 ⇒ 只生成 1 个日桶；createdAt 有而 storyAt 缺 ⇒ 计时间不详（绝不拿保存时间倒推）；storyAt 为 0/负数/非数 ⇒ 时间不详。⑥ 顺带修门禁：method-audit 报新增 2 条死方法（AlbumData.timelineLine / WalletApp.reportLine 只写不读），改为真接线（视图跨度文案与钱包三态文案都走判据出口）后 新增 0、死方法 376/基线 379。⑦ 定向 36/36（album-timeline + apps-album-v4 + timeweaver-album + wallet-report + ninth-cycle-district-economy）；门禁 22/23（仅 doc-path-claim 长期红 9 处）；file-size 416327；提交 4184a679 已推送。",
+   "note": "边界：只做「索引」，不做分组（分组仍由 album-story-face + renderStoryDaySections）；不重算时间判定（只问相册桥），不碰 createdAt 墙钟；不补空桶（没照片的月/日不生成 0 张条目，span 只报「有照片的天数」）；缺失不填 0（无日期照片不进跨度、单列 undated）；月卷 label 只写「YYYY年M月」，不写本月/最近（剧情钟与照片日期未必同期）；截断只影响显示并报剩余。"
   },
   {
    "id": "P4-10",
