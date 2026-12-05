@@ -1737,6 +1737,80 @@
         };
     }
 
+    /* ── [P2-14 渲染性能读数] 每次渲染出一条可复算的读数：多久、多少行、每百行多少 ──
+     *   为什么不是「感觉挺快」：慢是相对的 —— 30 行 40ms 与 300 行 40ms 是两件事，
+     *   所以要同时给 ms 与行数，并算出「每百行毫秒」，让「行数涨了耗时没涨」这种判断有依据。
+     *   三档按一帧预算写死：<=16ms 流畅 / <=50ms 可察觉 / >50ms 卡。 */
+    const PERF_FAST_MS = 16;
+    const PERF_NOTICE_MS = 50;
+    function renderPerfFace(sample) {
+        const x = (sample && typeof sample === 'object') ? sample : {};
+        const ms = numOrNull(x.ms);
+        const rows = numOrNull(x.rows);
+        const chars = numOrNull(x.chars);
+        const base = {
+            kind: 'memory-center-render-perf', view: text(x.view, 20),
+            ms: ms === null ? null : ms, rows: rows === null ? 0 : rows,
+            chars: chars === null ? 0 : chars,
+            per100: null, grade: 'unknown', tone: 'unknown', label: '判不了',
+            ok: false, line: '', note: '', at: Number(x.at) || 0, writesNothing: true
+        };
+        /* 没有样本 / 负耗时 / 负行数一律「判不了」：性能读数最容易被凑数，宁缺不猜。 */
+        if (ms === null || ms < 0 || (rows !== null && rows < 0)) {
+            return Object.assign({}, base, {
+                note: '这条渲染没有可用样本（ms 缺失或为负）—— 不冒充「流畅」'
+            });
+        }
+        const r = base.rows;
+        const per100 = r > 0 ? Math.round((ms * 100 / r) * 1000) / 1000 : null;
+        const grade = ms <= PERF_FAST_MS ? 'fast' : (ms <= PERF_NOTICE_MS ? 'notice' : 'slow');
+        const tone = grade === 'fast' ? 'ok' : (grade === 'notice' ? 'info' : 'danger');
+        const label = grade === 'fast' ? '流畅' : (grade === 'notice' ? '可察觉' : '卡');
+        const parts = [Math.round(ms) + ' ms', r + ' 行'];
+        if (per100 !== null) parts.push(per100 + ' ms/百行');
+        if (base.chars > 0) parts.push(base.chars + ' 字符');
+        return Object.assign({}, base, {
+            per100: per100, grade: grade, tone: tone, label: label,
+            ok: grade !== 'slow',
+            line: (base.view || '视图') + ' · ' + parts.join(' · ') + '（' + label + '）',
+            note: grade === 'slow'
+                ? ('一次渲染超过 ' + PERF_NOTICE_MS + ' ms（一帧预算 ' + PERF_FAST_MS + ' ms）：' + Math.round(ms) + ' ms / ' + r + ' 行')
+                : ('在预算内（' + PERF_FAST_MS + ' / ' + PERF_NOTICE_MS + ' ms 两档）')
+        });
+    }
+
+    function renderPerfLogFace(log, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const cap = Number.isFinite(Number(o.cap)) && Number(o.cap) > 0 ? Math.floor(Number(o.cap)) : 10;
+        const arr = Array.isArray(log) ? log : [];
+        const items = [];
+        const list = [];
+        for (let i = arr.length - 1; i >= 0 && items.length < cap; i--) items.push(renderPerfFace(arr[i]));
+        for (const x of arr) {
+            const f = renderPerfFace(x);
+            if (f.ms !== null) list.push({ ms: f.ms, rows: f.rows, grade: f.grade });
+        }
+        const n = list.length;
+        const counts = { fast: 0, notice: 0, slow: 0, unknown: arr.length - n };
+        for (const x of list) counts[x.grade] += 1;
+        const sorted = list.map((x) => x.ms).sort((a, b) => a - b);
+        const avg = n ? Math.round((sorted.reduce((a, b) => a + b, 0) / n) * 1000) / 1000 : null;
+        const p95 = n ? sorted[Math.min(n - 1, Math.ceil(n * 0.95) - 1)] : null;
+        const max = n ? sorted[n - 1] : null;
+        const rowsTotal = list.reduce((a, b) => a + b.rows, 0);
+        const latest = items[0] || null;
+        return {
+            kind: 'memory-center-render-perf-log', total: arr.length, shown: items.length, cap: cap,
+            samples: n, avg: avg, p95: p95, max: max, rowsTotal: rowsTotal,
+            counts: counts, latest: latest, items: items, writesNothing: true,
+            note: arr.length === 0
+                ? '还没有渲染读数（这一面还没渲染过）'
+                : ('共 ' + arr.length + ' 次：流畅 ' + counts.fast + ' · 可察觉 ' + counts.notice + ' · 卡 ' + counts.slow
+                    + (counts.unknown ? ' · 无样本 ' + counts.unknown : '')
+                    + '；均值 ' + avg + ' ms · p95 ' + p95 + ' ms · 最大 ' + max + ' ms · 累计 ' + rowsTotal + ' 行')
+        };
+    }
+
     /* ── [P2-13 动作回执] 一次动作必须留下一条 result 行，三档分明 ──
      *   为什么不能只有 toast：toast 一闪就没，且「部分成功」在 toast 里必然被说成成功或失败。
      *   三档口径写死：partial（有条目成功也有条目失败）优先于 ok / failed —— 一条都不能吞。 */
@@ -1912,6 +1986,7 @@
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         DESTRUCTIVE, CONFIRM_TTL, confirmFace, confirmGate, confirmStep, confirmLogFace,
         RECEIPT_CAP, receiptFace, receiptLogFace,
+        PERF_FAST_MS, PERF_NOTICE_MS, renderPerfFace, renderPerfLogFace,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

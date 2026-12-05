@@ -3282,6 +3282,10 @@
                         }
                         auditHtml += '</div>';
                     }
+                    /* [P2-14 渲染性能读数] 计时起点只包**这一面的渲染**（面构建 + sheet 出串），
+                     *   不把外层面板/浏览器骨架算进来 —— 否则读数会被与本次无关的 DOM 工作污染。 */
+                    const _perfT0 = (typeof performance !== 'undefined' && performance && typeof performance.now === 'function')
+                        ? performance.now() : Date.now();
                     body = '<div class="ls-hint"><i class="ls-ico" data-i="search" aria-hidden="true"></i>本面直读原账**全量**（分页由匹配总数驱动 —— 超过 200 条的历史记录仍能翻到）。'
                         + '四态分开：有命中 / 确实没有 / 判不了（区间反转 · 翻过头 · 点了不存在的账）/ 面不可用（内核缺席 · 面板空）。'
                         + '保存的是**条件**，不是第二份证据库。</div>' + s.memoryCenterSheet(face);
@@ -3321,6 +3325,32 @@
                             + '</div>').join('');
                         rcHtml += '</div>';
                         body += '<div data-mc-section="receipts" style="margin-top:10px;">' + rcHtml + '</div>';
+                    }
+                    /* [P2-14 渲染性能读数] 这一次渲染花了多久、多少行、每百行多少 —— 进遥测。
+                     *   为什么把样本存宿主而不是内核：内核是纯函数，读数一旦进内核状态就变成
+                     *   第二份真相；这里只让宿主记样本，判定仍由内核 `renderPerfFace` 出。 */
+                    if (typeof s.memoryCenterRenderPerf === 'function') {
+                        const _perfMs = Math.max(0, ((typeof performance !== 'undefined' && performance && typeof performance.now === 'function')
+                            ? performance.now() : Date.now()) - _perfT0);
+                        const _fc = face || {};
+                        const _perfRows = (Array.isArray(_fc.rows) ? _fc.rows.length : 0)
+                            + (Array.isArray(_fc.memoryRows) ? _fc.memoryRows.length : 0)
+                            + (Array.isArray(_fc.profiles) ? _fc.profiles.length : 0);
+                        plugin._mcRenderPerf = plugin._mcRenderPerf || [];
+                        plugin._mcRenderPerf.push({ view: String(_fc.view || 'list'), ms: Math.round(_perfMs * 1000) / 1000, rows: _perfRows, chars: body.length, at: Date.now() });
+                        if (plugin._mcRenderPerf.length > 40) plugin._mcRenderPerf.shift();
+                        const _pf = s.memoryCenterRenderPerf(plugin._mcRenderPerf[plugin._mcRenderPerf.length - 1]);
+                        plugin._memoryCenterRenderPerf = _pf;
+                        const _plog = (typeof s.memoryCenterRenderPerfs === 'function')
+                            ? s.memoryCenterRenderPerfs(plugin._mcRenderPerf) : null;
+                        plugin._memoryCenterRenderPerfLog = _plog;
+                        body += '<div class="ls-hint' + (_pf.ok ? '' : ' lsu-t-warn') + '" data-mc="render-perf"'
+                            + ' data-mc-perf-grade="' + escAttr(_pf.grade) + '"'
+                            + ' data-mc-perf-ms="' + String(_pf.ms) + '"'
+                            + ' data-mc-perf-rows="' + String(_pf.rows) + '">'
+                            + '渲染：' + esc(_pf.line || _pf.note)
+                            + (_plog && _plog.samples ? ('　累计 ' + _plog.samples + ' 次 · 均值 ' + _plog.avg + ' ms · p95 ' + _plog.p95 + ' ms · 最大 ' + _plog.max + ' ms') : '')
+                            + '</div>';
                     }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。

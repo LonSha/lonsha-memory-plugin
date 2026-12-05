@@ -663,6 +663,24 @@ function errLog(e, tag) {
             return { kind: 'memory-center-focus-return', ok: false, reason: 'thrown', restored: false, lost: false, who: '', writesNothing: true, note: '归还判定抛错：' + String(e && e.message ? e.message : e) };
         }
     },
+    /** [P2-14] 渲染性能读数：纯委托到 memory-center.renderPerfFace（多久 / 多少行 / 每百行）。 */
+    memoryCenterRenderPerf(sample) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.renderPerfFace !== 'function') {
+            return { kind: 'memory-center-render-perf', view: '', ms: null, rows: 0, chars: 0, per100: null, grade: 'unknown', tone: 'unknown', label: '判不了', ok: false, line: '', note: '渲染读数判据不在场（memory-center.renderPerfFace 未加载）', at: 0, writesNothing: true };
+        }
+        try { return C.renderPerfFace(sample); }
+        catch (e) { return { kind: 'memory-center-render-perf', view: '', ms: null, rows: 0, chars: 0, per100: null, grade: 'unknown', tone: 'unknown', label: '判不了', ok: false, line: '', note: '渲染读数判据抛错：' + String(e && e.message ? e.message : e), at: 0, writesNothing: true }; }
+    },
+    /** [P2-14] 渲染读数台账（均值 / p95 / 最大 / 三档计数）。 */
+    memoryCenterRenderPerfs(log, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.renderPerfLogFace !== 'function') {
+            return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账不在场（memory-center.renderPerfLogFace 未加载）' };
+        }
+        try { return C.renderPerfLogFace(log, opts); }
+        catch (e) { return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
     /** [P2-13] 动作回执判据：纯委托到 memory-center.receiptFace（三档：成功 / 部分 / 失败）。 */
     memoryCenterReceipt(res) {
         const C = _memoryCenterLib();

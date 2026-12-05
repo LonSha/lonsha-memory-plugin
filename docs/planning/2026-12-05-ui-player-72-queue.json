@@ -250,7 +250,9 @@
    "id": "P2-14",
    "repo": "mem",
    "title": "渲染性能读数",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3507_p2_render_perf.test.mjs A1-A5 + B1-B3 全绿 8/8；v3310 16/16、v3325 15/15、v3365 9/9、v3380 12/12、v3434 6/6、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11、v3501 10/10、v3502 10/10、v3504 10/10、v3505 10/10、v3506 8/8 回归通过（175/175）",
+   "note": "真实实现：① 判据 renderPerfFace(sample) 出一条可复算读数：ms / rows / chars / per100（每百行毫秒），per100 = ms*100/rows，可反算回 ms（测试里做了复算断言）；三档按一帧预算写死 PERF_FAST_MS=16 / PERF_NOTICE_MS=50，恰好 16 与恰好 50 各算哪档在测试里钉死；卡档 ok=false 且 tone=danger；② 缺样本不冒充流畅：ms 缺失 / 负数 / 行数为负一律 grade=unknown 且 note 说明「没有可用样本」；0 行是合法读数（空面），per100 记 null 而非 0；③ 汇总 renderPerfLogFace：样本数 / 均值 / p95（ceil(n*0.95)-1 取项，测试用 10 条 10..100 验到 100）/ 最大 / 三档计数 / 累计行数，无样本条目单独计入 unknown 且不混进均值；④ 面板计时只包「这一面的构建 + 出串」（起点紧贴在 sheet 渲染行之前），样本记宿主 _mcRenderPerf（上限 40），判定仍由内核出 —— 内核不存状态，避免出现第二份真相；版面出 data-mc=\"render-perf\" 加 grade/ms/rows 三个机读属性；⑤ 三段接线：engine 两个委托（缺席时具名「渲染读数判据不在场」）、index 两行宿主转发、面板只递样本。边界：计时不含外层骨架与真实 DOM 布局/重排，所以它是「渲染串成本」不是「用户等待时间」，不能当首屏性能结论；16/50 ms 是经验档，未按真机机型标定；样本只留最近 40 次，p95 是这 40 次的 p95；行数只数 face.rows / memoryRows / profiles 三类，详情块等不计；glyph 门禁仍红（远端历史债 nde-advisory-compass.js / nde-robust-json.js，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-15",
