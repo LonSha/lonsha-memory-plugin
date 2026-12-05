@@ -344,6 +344,7 @@
             }
 
             .lonsha-overlay .ls-mc-row.ls-mc-jump-target { outline: 2px solid var(--ls-accent); outline-offset: 2px; background: var(--ls-accent-soft); }
+            .lonsha-overlay .ls-mc-audit-item[data-mc-audit-next="true"] { border-left: 2px solid var(--ls-accent); }
         `;
         document.head.appendChild(style);
 
@@ -3136,9 +3137,40 @@
                 } else {
                     const face = s.memoryCenterView(plugin._memoryCenterState || null, { availableHandlers: Object.keys(plugin._memoryCenterHandlers || {}) });
                     plugin._memoryCenterLastFace = face;
+                    /* [P2-4 撤销栈可视化] 栈在宿主侧（`plugin._auditStack`），折面在内核
+                     *   `auditStackFace`；面板只按面渲染，**不在面板里重算哪项是栈顶**
+                     *   （重算就是第二套次序，与 undoLastOp 真 pop 的那一项会对不上）。
+                     *   只给一个「撤销栈顶」按钮：栈是 LIFO，逐项按钮会承诺「可任选撤销」。 */
+                    const auditFace = (typeof s.memoryCenterAuditStack === 'function')
+                        ? s.memoryCenterAuditStack(plugin._auditStack || [])
+                        : null;
+                    plugin._memoryCenterAuditFace = auditFace;
+                    let auditHtml = '';
+                    if (!auditFace) {
+                        auditHtml = '<div class="ls-hint lsu-t-warn">宿主未接撤销栈出口（memoryCenterAuditStack）</div>';
+                    } else {
+                        auditHtml = '<div data-mc="audit-stack" data-mc-audit-count="' + auditFace.count + '">'
+                            + '<div class="ls-hint">撤销栈：' + auditFace.count + ' / ' + auditFace.cap + ' 项 · ' + esc(auditFace.note) + '</div>';
+                        if (auditFace.empty) {
+                            auditHtml += '<div class="ls-hint" data-mc-audit-empty="true">暂无可撤销的人工干预</div>';
+                        } else {
+                            auditHtml += auditFace.items.map((it) => '<div class="ls-mc-row ls-mc-audit-item" data-mc-audit-item="' + it.index + '"'
+                                + (it.next ? ' data-mc-audit-next="true"' : '') + '>'
+                                + '<div class="ls-item-text">#' + (auditFace.count - it.index) + ' · ' + esc(it.desc) + '</div>'
+                                + '<div class="ls-item-sub">' + (it.next ? '下一项（撤销就是这条）' : '需先撤销上面的项')
+                                + (it.hasUndo ? '' : ' · 该项没带撤销实现，撤到它会如实失败') + '</div>'
+                                + '</div>').join('');
+                            auditHtml += '<div class="ls-btn" data-mc="audit-undo"><i class="ls-ico" data-i="undo" aria-hidden="true"></i>撤销栈顶一项</div>';
+                        }
+                        auditHtml += '</div>';
+                    }
                     body = '<div class="ls-hint"><i class="ls-ico" data-i="search" aria-hidden="true"></i>本面直读原账**全量**（分页由匹配总数驱动 —— 超过 200 条的历史记录仍能翻到）。'
                         + '四态分开：有命中 / 确实没有 / 判不了（区间反转 · 翻过头 · 点了不存在的账）/ 面不可用（内核缺席 · 面板空）。'
                         + '保存的是**条件**，不是第二份证据库。</div>' + s.memoryCenterSheet(face);
+                    /* 撤销栈小节**追加**在整页渲染之后：整页仍是内核的单一产出（这条调用形态
+                     *   一个字都不动，v3310 H2 拿它当「面板只塞容器」的锚点），这里只多挂一块
+                     *   面板自有区 —— 数据仍来自内核折面，不是面板另算一套。 */
+                    body += '<div data-mc-section="audit-stack" style="margin-top:10px;">' + auditHtml + '</div>';
                 }
             }
             else if (viewType === 'report') {
@@ -3910,6 +3942,12 @@
                 }));
                 ov.querySelectorAll('[data-mc="detail-back"]').forEach((b2) => b2.addEventListener('click', () => {
                     stepOrg('navigate', { to: 'list' });
+                }));
+                ov.querySelectorAll('[data-mc="audit-undo"]').forEach((b2) => b2.addEventListener('click', async () => {
+                    /* 撤销走**既有** undoLastOp（它自己 pop + 落盘 + 具名 toast），面板不另写
+                     *   一套 pop 逻辑 —— 否则会出现「点了没撤」或「撤了别的项」。 */
+                    const ok = await plugin.undoLastOp();
+                    if (ok) { ov.remove(); plugin.showBrowser('memorycenter'); }
                 }));
                 ov.querySelectorAll('[data-action]').forEach((b2) => b2.addEventListener('click', () => {
                     if (b2.disabled || b2.getAttribute('aria-disabled') === 'true') { toast('该动作不可用（宿主未接 handler）'); return; }

@@ -620,6 +620,20 @@ function errLog(e, tag) {
         }
     },
     /**
+     * [P2-4] 撤销栈可视化：纯委托到 memory-center.auditStackFace，不另立第二套栈口径。
+     *   输入是**宿主自己**那份 `_auditStack`（settings-ui 侧维护），这里只折成只读面。
+     */
+    memoryCenterAuditStack(stack, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.auditStackFace !== 'function') {
+            return { kind: 'memory-center-audit-stack', count: 0, cap: 0, items: [], empty: true, nextIndex: -1, nextDesc: '', nextUndoable: false, overCap: false, writesNothing: true, reason: 'module-absent', note: '撤销栈折面不在场（memory-center.auditStackFace 未加载）' };
+        }
+        try { return C.auditStackFace(stack, opts); }
+        catch (e) {
+            return { kind: 'memory-center-audit-stack', count: 0, cap: 0, items: [], empty: true, nextIndex: -1, nextDesc: '', nextUndoable: false, overCap: false, writesNothing: true, reason: 'thrown', note: '撤销栈折面抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /**
      * [v3.325.0 · M3-O8] 「看**原文**」的唯一取数口（宿主侧）。
      *   【为什么必须有它】控制中心的投影面（工作台 / 查询行）本身**只带摘要**：
      *     实测 workbench 行键里没有全文列，evidence-query 行的 text 也是

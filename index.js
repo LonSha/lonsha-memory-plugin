@@ -8572,6 +8572,11 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
         memoryCenterSheet(face) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterSheet(this, face) : this._evidenceCenterAbsent("memoryCenterSheet"); }
         memoryCenterDescribe() { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterDescribe(this) : this._evidenceCenterAbsent("memoryCenterDescribe"); }
         memoryCenterLine() { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterLine(this) : this._evidenceCenterAbsent("memoryCenterLine"); }
+        /* [P2-2 / P2-4] 这两项此前只在 engine-evidence-center.js 里有实现、**宿主方法表里没有转发**：
+         *   面板 `typeof engine.memoryCenterRowJump === 'function'` 恒 false，于是真宿主永远
+         *   报「跳不到：host-absent」——实现写了但没接上，等于没做。补上这两行转发。 */
+        memoryCenterRowJump(face, ref) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterRowJump(face, ref) : this._evidenceCenterAbsent("memoryCenterRowJump"); }
+        memoryCenterAuditStack(stack, opts) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterAuditStack(stack, opts) : this._evidenceCenterAbsent("memoryCenterAuditStack"); }
         /* [v3.489.0] 钱财账本写入门禁 / 证据共读推荐 的宿主出口。两个内核都是纯函数，**状态由宿主拿着**
          *   （`_moneyWriteGateState` / `_coreadState`）；刻意不新增存档顶层键：`ARCHIVE_TOP_LEVEL_KEYS` 是
          *   冻结契约（v3139 强制键集相等），而这两件产物的价值都在**本次会话的可追溯性**上，落盘收益远小于

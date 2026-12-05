@@ -1150,6 +1150,49 @@
             return out;
         } catch (_e) { out.reason = 'thrown'; return out; }
     }
+    /* [P2-4 撤销栈可视化] 把宿主 `_auditStack` 折成可复算的**只读**面。
+     *   【为什么只标「下一项」而不是每条给按钮】栈是 LIFO，`undoLastOp` 只 pop 栈顶；
+     *     给每条一个「撤销」按钮就是承诺「可任选撤销某一项」——那是假的（会打乱
+     *     依赖关系，比如先撤销 A 再撤销 B 与反过来结果不同）。故面板只说清
+     *     「下一次撤销的是哪一项」，剩下的按顺序撤。
+     *   【为什么描述要认两个字段】本栈有两处写入点：面板自身 push `{desc, undo}`，
+     *     `_memOps` 推的是带 `label` 的对象。只认一个字段会让另一半条目显示空白。
+     *     两个都没有就落「未命名操作」，**不编造**内容。
+     *   【为什么出副本】面板渲染不得反向影响栈（改 items 不能改 stack），否则
+     *     「可视化」会变成第二份状态。 */
+    const AUDIT_CAP = 30;
+    function auditStackFace(stack, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const cap = Number.isFinite(Number(o.cap)) && Number(o.cap) > 0 ? Math.floor(Number(o.cap)) : AUDIT_CAP;
+        const arr = Array.isArray(stack) ? stack : [];
+        const count = arr.length;
+        const items = [];
+        for (let i = count - 1; i >= 0; i--) {
+            const x = (arr[i] && typeof arr[i] === 'object') ? arr[i] : {};
+            const raw = String(x.desc == null ? (x.label == null ? '' : x.label) : x.desc).trim();
+            items.push({
+                index: i,
+                desc: raw || '未命名操作',
+                hasUndo: typeof x.undo === 'function',
+                next: i === count - 1
+            });
+        }
+        const top = items[0] || null;
+        return {
+            kind: 'memory-center-audit-stack', count: count, cap: cap, items: items,
+            empty: count === 0,
+            nextIndex: top ? top.index : -1,
+            nextDesc: top ? top.desc : '',
+            nextUndoable: top ? top.hasUndo : false,
+            overCap: count >= cap,
+            writesNothing: true,
+            note: count === 0
+                ? '暂无可撤销的人工干预'
+                : (count >= cap
+                    ? '栈已到上限 ' + cap + ' 项：再推入会丢弃最旧一项（丢弃数不单独记账）'
+                    : '栈顶一项即下一次撤销的对象')
+        };
+    }
     /** 自述：缺哪一格、缺了会怎样（只读、不抛）。 */
     function describe(deps) {
         const d = (deps && typeof deps === 'object') ? deps : {};
@@ -1218,6 +1261,7 @@
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, rowJumpFace,
+        auditStackFace, AUDIT_CAP,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, navigate,

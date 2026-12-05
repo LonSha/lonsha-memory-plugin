@@ -156,7 +156,7 @@
    "title": "结果跳转",
    "state": "done",
    "evidence": "tests/v3493_p2_result_jump.test.mjs A1-A5 + B1-B3 全绿 8/8；v3492 12/12、v3310 16/16、v3434 6/6、v3380 16/16、v3489 25/25 回归通过",
-   "note": "真实实现：rowJumpFace 纯定位 + 行级 data-action=row.jump + 面板点亮/滚动/失败具名报。边界：不宣称九账各有独立外部视图，控制中心就是九账结果所属视图；真浏览器滚动/焦点/触摸未实测。"
+   "note": "真实实现：rowJumpFace 纯定位 + 行级 data-action=row.jump + 面板点亮/滚动/失败具名报。边界：不宣称九账各有独立外部视图，控制中心就是九账结果所属视图；真浏览器滚动/焦点/触摸未实测。补记（P2-4 时发现）：index.js 宿主方法表当时漏了 memoryCenterRowJump 转发，真宿主会恒报 host-absent —— 已补，并加判据 v3496 A6/B3 钉住这条转发。"
   },
   {
    "id": "P2-3",
@@ -170,7 +170,9 @@
    "id": "P2-4",
    "repo": "mem",
    "title": "撤销栈可视化",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3496_p2_audit_stack.test.mjs A1-A6 + B1-B3 全绿 9/9；v3310 16/16、v3493 8/8、v3495 9/9、v3434 6/6、v3492 12/12、v3380 16/16、v3489 25/25 回归通过",
+   "note": "真实实现：memory-center.auditStackFace 纯折面（逐项 desc/index/hasUndo/next，栈顶在前、下标可复算、只读出副本）+ engine 委托 memoryCenterAuditStack + index 宿主方法表转发；面板 memorycenter 页在整页内核渲染之后追加撤销栈小节（条数写成 data-mc-audit-count 机读属性、栈空具名、只给「撤销栈顶一项」入口且走既有 undoLastOp）。边界：LIFO 语义决定只许撤栈顶，面板不提供「任选某一项撤销」（那是假承诺）；栈上限 30、超出丢弃最旧项且丢弃数不记账（如实写在折面 note 里）；真浏览器点击与触摸未实测。"
   },
   {
    "id": "P2-5",
