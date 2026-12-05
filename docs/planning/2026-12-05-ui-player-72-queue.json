@@ -506,7 +506,9 @@
    "id": "P4-10",
    "repo": "phone",
    "title": "音乐常驻播放条",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/music/music-view.js 只有两个全局浮层 —— renderFloatingWidget() 的 40px 圆浮标 与 _openPanel() 点开才出现的完整面板（都挂 _getFloatingContainer() 安全舱）；离开音乐 App 后用户只看得见一个圆点：不知道在放什么歌、不能暂停、不能切下一首。② 新增 config/now-playing-bar.js（141 行，纯判据）：nowPlayingBar(input,{titleChars,artistChars}) 产出 state（no-source / no-track / ready，前两态 visible=false）、title/artist/isPlaying、progress（仅 currentTime 与 duration 都可判且 duration>0 才给，且夹紧 0..1）、timeText、buttons、line；nowPlayingBarLine() 一行总述。③ 接线：music-app 加 _nowPlayingInput()/nowPlaying()/nowPlayingLine()；initFloatingWidget() **无条件** mountNowPlayingBar()（条独立于悬浮球开关）；music-view 加 mountNowPlayingBar()/_updateNowPlayingBarDOM()/unmountNowPlayingBar()，条挂在 _getFloatingContainer() 安全舱（跨 App 可见），事件委托只挂一次（DOM 整块重建），updateDisplay() 刷条，destroyFloatingWidget() 收条，条 title 消费 nowPlayingLine()；music.css 加条样式。④ 判据 tests/now-playing-bar.test.mjs A1-A8 全绿：三态不同形且两句不等；duration 缺失 ⇒ progress null 且不写「/ 0:00」；currentTime 缺失 ⇒ 不写时间；负数/非数/NaN/Infinity 秒数一律不写（不 clamp 成 0:00 冒充），0 秒是有效值要写；歌名缺 ⇒ 「未具名曲目」、歌手缺 ⇒ 不留破折号；isPlaying 只认严格 true（1/'true'/{} 都按已暂停）；进度越界夹紧、titleChars 给 0 抬到 1、给非数回默认 18；按钮集只 play|pause + next；A8 查接线（安全舱挂载、updateDisplay 刷条、destroy 收条、事件委托一次、样式在活 CSS）。⑤ 顺带修真缺陷：P4-9 的样式当初写在 apps/album/album.v4.css，而该文件**全仓无人引用**（活 CSS 是 ALBUM_CSS_URL → album.css，v1.5.0），迁到 album.css 并把测试断言改成「必须落在被注入的活 CSS」。⑥ 门禁踩坑与修复：method-audit 报新增 1 条死方法 MusicApp.nowPlayingLine（只写不读），改为真接线（条 title 消费）后 新增 0、死方法 376/基线 379。⑦ 定向 30/30（now-playing-bar + album-timeline + apps-musicdesk-v4 + apps-album-v4）；门禁 22/23（仅 doc-path-claim 长期红 9 处）；file-size 416595；提交 04cd26ed 已推送。",
+   "note": "边界：判据只吃调用方递来的读数，不碰音频对象、不写状态、不读时钟；「入口没接上 / 有入口没歌 / 有歌」三句必须不同；缺失不填 0（时长判不了⇒进度 null，不画 0%、不写 / 0:00）；不编时间（负数/非数/NaN 一律不写，不 clamp 成 0:00）；条独立于悬浮球开关，关掉圆点不等于关掉播放控制；条随 destroyFloatingWidget 一并卸载，不留孤儿节点；事件委托只挂一次。"
   },
   {
    "id": "P4-11",
