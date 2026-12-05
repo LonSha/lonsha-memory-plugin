@@ -354,7 +354,9 @@
    "id": "P3-9",
    "repo": "phone",
    "title": "字体缩放一致",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@d5ce747b · tests/font-fit.test.mjs A1-A7 全绿 7/7；定向 173/173（font-fit + font-scale + apps-accessdesk-core + entry-integrity + r25_o5_settings_ia + r25_o7_a11y_triad + system-v219/v3560/v3930/v4200-layer/v4217/v4950 + home-pager + theme-tokens-apply + app-badge + r15_batch_b_multitask_widget）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 412954 到 413069）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：全局字号缩放（phone/font-scale.js，70%~130%）与布局断点是两条互不相识的线 —— narrowPlan 只看视口宽与无障碍档，字号拉到 130% 桌面仍按 4 列摆，图标名被挤成两行压到下一格；而字号归一（parseFloat + 夹到 70~130）写在 font-scale.js 里，任何想按字号判布局的模块只能再抄一份夹取。于是「小屏」与「大字」各自都能成立，同时成立时没人回答。② 新增 config/font-fit.js：FONT_FIT_MIN/MAX/DEFAULT + normalizeFontPercent（唯一归一：非数归 100 并标 known=false，越界夹取并标 clamped 且保留 requested）+ fontFitPlan（先取 narrowPlan 的基础列数，再按字号档处理：≥115%（沿用 access-layers 的 AX_FONT_LARGE_AT）少一列、下限 2 列；视口读不出 ⇒ tier=null、按基础档，不猜）。③ 去重：phone/font-scale.js 删掉第二份 parseFloat+clamp，改调 normalizeFontPercent；它原本的 PHONE_FONT_SCALE_MIN/MAX 常量也跟着消失（区间只有一个出处）。④ 接线 phone/home-screen.js：新增 _fontFit() 读 innerWidth/innerHeight 与 phone-font-scale 并注入无障碍档，_iconColumns 改走 fit.columns；分页容器写 data-rp-cols / data-font-band，--rp-page-cols 与判据同源（CSS 侧是 repeat(var(--rp-page-cols,4),…)，所以容量与摆位天然同口径）；顺带移除不再使用的 narrowPlan import。⑤ 契约更新：tests/system-v3930 的 C4/D7 原先钉「_iconColumns 里直接调 narrowPlan」，链路已改，C4 改判新链路并加「内参必须读宽/高/字号」三条，D7 负控制改成破坏 fontFitPlan 调用，副本上仍真转红、原版仍命中。边界：「少一列」是布局策略而不是尺寸推导 —— 本层不假装知道某字号下的真实行高，只保证列数与 CSS 变量同源；判据不碰 DOM、不读存储、不写东西（宽高/字号/档位全由调用方注入）；真机观感仍需 browser 门禁（本机无 playwright，未执行）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-10",
