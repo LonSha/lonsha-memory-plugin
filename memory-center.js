@@ -1633,6 +1633,73 @@
      *   panel 与 result 共用 neutral 档（都没在报异样），但 label/hint 仍各不相同。
      *   判据 `stateToneFace` 的 distinctKey 就是「档 + 图标 + 标签」三元组，可复算两两是否同形。
      */
+    /* ── [P2-17 面板自证] data-view 与绑定表双向核对 ──
+     * 为什么要有这条判据：`data-view` 是界面对自己的**声明**（我现在处在哪个视图 / 这张卡点了
+     *   会去哪个视图）。声明与接线是两份东西，写错谁都不会报错 ——
+     *   卡上写 `data-view="povs"` 而分派里没有 povs 分支，玩家点了什么也不发生，控制台一声不响。
+     *   所以判据必须是**双向**的：
+     *     · unbound（卡有、表无）：界面说了却没人接 —— 红，等于假按钮；
+     *     · unwired（表有、卡无）：有接线却没有入口 —— 只作读数，因为入口可以是程序调用
+     *       （`plugin.showBrowser('memorycenter')` 就不是靠卡片进来的）；
+     *     · duplicate（同一串里同值出现多次）：只作读数（同一视图可能真有两处入口）。
+     * 真读数（本项结论）：settings-ui 里 29 个 data-view 卡片与 29 个 `viewType === '...'` 分支
+     *   完全对齐，没有假按钮。从今天起这条数由判据看着，不再靠人眼。
+     */
+    function bindFace(cards, table, opts) {
+        const o = (opts || typeof opts === 'object') ? opts : {};
+        const list = Array.isArray(cards) ? cards : [];
+        const allow = Array.isArray(table) ? table : VIEW_STATES.slice();
+        const label = text(o.label, 40) || '视图入口';
+        const out = {
+            kind: 'memory-center-bind', label: label, cards: [], table: [], total: 0,
+            unbound: [], unwired: [], duplicate: [], ok: false, reason: '', note: '', writesNothing: true
+        };
+        const seen = [];
+        for (const raw of list) {
+            const v = text(raw, 40);
+            if (!v) continue;
+            if (seen.indexOf(v) >= 0) { if (out.duplicate.indexOf(v) < 0) out.duplicate.push(v); continue; }
+            seen.push(v);
+        }
+        out.cards = seen.slice();
+        out.table = allow.slice().map((x) => text(x, 40)).filter(Boolean);
+        out.total = seen.length;
+        if (out.total === 0) {
+            out.reason = 'no-cards';
+            out.note = '这一串里一个 data-view 都没有（没声明任何入口），判不了 —— 别当成通过';
+            return out;
+        }
+        out.unbound = seen.filter((v) => out.table.indexOf(v) < 0);
+        out.unwired = out.table.filter((v) => seen.indexOf(v) < 0);
+        out.ok = out.unbound.length === 0;
+        out.reason = out.ok ? '' : 'unbound-views';
+        out.note = out.ok
+            ? (label + '：' + out.total + ' 个入口全部有接线'
+                + (out.unwired.length ? ('；接线里另有 ' + out.unwired.length + ' 个本串未出现（读数，可能是程序调用入口）') : '')
+                + (out.duplicate.length ? ('；同值重复 ' + out.duplicate.length + ' 个（读数）') : ''))
+            : (label + '：' + out.unbound.length + ' 个入口没有接线（点了不会有任何反应）：' + out.unbound.join('、'));
+        return out;
+    }
+
+    /** 视图词表与呈现表双向核对：词表里的每一态都要有档，每个档也都要在词表里。 */
+    function viewsAligned() {
+        const views = VIEW_STATES.slice();
+        const tones = Object.keys(STATE_TONES);
+        const unstyled = views.filter((v) => tones.indexOf(v) < 0);
+        const orphan = tones.filter((v) => views.indexOf(v) < 0);
+        const ok = unstyled.length === 0 && orphan.length === 0;
+        return {
+            kind: 'memory-center-views-aligned', views: views.length, tones: tones.length,
+            unstyled: unstyled, orphan: orphan, ok: ok,
+            reason: ok ? '' : (unstyled.length ? 'unstyled-views' : 'orphan-tones'),
+            writesNothing: true,
+            note: ok
+                ? ('视图词表 ' + views.length + ' 态与呈现表 ' + tones.length + ' 档一一对应，没有「到不了的态」')
+                : ((unstyled.length ? ('这些态在界面上没有呈现档（同色同形）：' + unstyled.join('、') + ' ') : '')
+                    + (orphan.length ? ('这些呈现档在词表里没有对应态（永远到不了）：' + orphan.join('、')) : ''))
+        };
+    }
+
     /* ── [P2-16 深色模式] 颜色令牌化 + 对比度判据 ──
      * 为什么要有这套判据：颜色是否可读不能靠眼睛投票。WCAG 2.1 的相对亮度是可复算的，
      *   于是「这面的字在深色底上还看得清吗」变成一条能红的读数，而不是设计口味之争。
@@ -2225,6 +2292,7 @@
         I18N, I18N_USED, t, i18nFace,
         CONTRAST_TEXT_MIN, CONTRAST_UI_MIN, THEME_TOKENS, THEME_PAIRS, THEME_ADVISORY,
         hexOf, relLuminance, contrastRatio, contrastFace, themeFace,
+        bindFace, viewsAligned,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

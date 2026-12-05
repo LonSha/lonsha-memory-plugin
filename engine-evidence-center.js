@@ -154,7 +154,7 @@ function errLog(e, tag) {
             /* [P2-11 起] 36 个宿主形委托之外，又外移了 14 个**数据形**方法
              *   （首参是数据而不是宿主：真实性/回执/读数/取词/行跳转等）。
              *   自述方法数必须与 index.js 的委托桩清单逐一对齐，差一个就说明有桩没方法或反之。 */
-            methodsCount: 52,
+            methodsCount: 54,
         };
     }
     const exportsObj = {
@@ -683,6 +683,24 @@ function errLog(e, tag) {
         }
         try { return C.renderPerfLogFace(log, opts); }
         catch (e) { return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-17] data-view 与绑定表双向核对（卡有表无即红：假按钮）。 */
+    memoryCenterBind(cards, table, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.bindFace !== 'function') {
+            return { kind: 'memory-center-bind', label: '', cards: [], table: [], total: 0, unbound: [], unwired: [], duplicate: [], ok: false, reason: 'absent', writesNothing: true, note: '自证判据不在场（memory-center.bindFace 未加载）：入口有没有接线判不了' };
+        }
+        try { return C.bindFace(cards, table, opts); }
+        catch (e) { return { kind: 'memory-center-bind', label: '', cards: [], table: [], total: 0, unbound: [], unwired: [], duplicate: [], ok: false, reason: 'thrown', writesNothing: true, note: '自证判据抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-17] 视图词表与呈现表双向核对。 */
+    memoryCenterViewsAligned() {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.viewsAligned !== 'function') {
+            return { kind: 'memory-center-views-aligned', views: 0, tones: 0, unstyled: [], orphan: [], ok: false, reason: 'absent', writesNothing: true, note: '自证判据不在场（memory-center.viewsAligned 未加载）：判不了' };
+        }
+        try { return C.viewsAligned(); }
+        catch (e) { return { kind: 'memory-center-views-aligned', views: 0, tones: 0, unstyled: [], orphan: [], ok: false, reason: 'thrown', writesNothing: true, note: '自证判据抛错：' + String(e && e.message ? e.message : e) }; }
     },
     /** [P2-16] 深色模式对比度：两套主题一起判（任一不达标即红，深色不是另算一套标准）。 */
     memoryCenterTheme(opts) {

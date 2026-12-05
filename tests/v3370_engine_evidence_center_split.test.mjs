@@ -79,6 +79,7 @@ const MOVED_DATA = [
     'memoryCenterI18n', 'memoryCenterI18nText', 'memoryCenterConfirmFace',
     'memoryCenterConfirmStep', 'memoryCenterConfirmLog',
     'memoryCenterTheme', 'memoryCenterContrast',
+    'memoryCenterBind', 'memoryCenterViewsAligned',
 ];
 test('v3370 A1. engine-evidence-center.js 独立存在且在 manifest 登记恰一次', () => {
     assert.ok(fs.existsSync(path.join(ROOT, EC_FILE)), EC_FILE + ' 必须存在');
@@ -88,7 +89,7 @@ test('v3370 A1. engine-evidence-center.js 独立存在且在 manifest 登记恰�
     assert.equal(mf.extra_js.filter((x) => x === EC_FILE).length, 1, EC_FILE + ' 始终恰登记一次');
     assert.ok(mf.extra_js.length >= 143, 'extra_js 当前总项数应 >= 143（本批 +1 后实 143）');
 });
-test('v3370 A2. 36 个宿主形 + 16 个数据形委托桩在 index.js 中存在且保持契约', () => {
+test('v3370 A2. 36 个宿主形 + 18 个数据形委托桩在 index.js 中存在且保持契约', () => {
     const idx = __hostSurface();
     /* ★ 判据必须判「委托桩形态」，不能只判名字出现：名字在装配点、诊断行、调用点都会出现，
      *   把桩改名后全文件仍能命中 ⇒ 恒绿（负控制当场抓出过这一形）。
@@ -135,7 +136,7 @@ test('v3370 A3. 方法体已真外移：index.js 不再持有 36 个方法体', 
     const leftovers = MOVED.filter((n) => idx.includes('        ' + n + '(host'));
     assert.deepEqual(leftovers, [], '这些方法体仍在 index.js（外移未完成）：' + leftovers.join(','));
 });
-test('v3370 A4. 模块导出健全：自述 + bindDeps + 52 个方法键', () => {
+test('v3370 A4. 模块导出健全：自述 + bindDeps + 54 个方法键', () => {
     const src = read(EC_FILE);
     assert.ok(src.includes('evidenceCenterDescribe: evidenceCenterDescribe'), '导出 evidenceCenterDescribe');
     assert.ok(src.includes('bindDeps,'), '导出 bindDeps');

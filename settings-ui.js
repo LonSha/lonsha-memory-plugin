@@ -3439,6 +3439,30 @@
                             + '配色：' + esc(_th.note)
                             + '</div>';
                     }
+                    /* [P2-17 面板自证] 这一串里界面**自己声明**的 data-view，是否都在视图词表里。
+                     *   为什么自己查自己也要有判据：声明与接线是两份东西，写错谁都不报错。
+                     *   这一行只判「声明落在词表内」（unbound 即红）；接线是否齐由 tests/v3510
+                     *   对真源做静态双向核对（29 卡对 29 分支），面板运行期拿不到分支表。 */
+                    if (typeof s.memoryCenterBind === 'function') {
+                        const _bd = /* 回退用 panel 而不是「列表页」这个名字：词表里只有六态，列表页名不在词表内，
+                         *   拿它当默认会把「面板还没载入」误判成假按钮。 */
+                        s.memoryCenterBind([String(_fc.view || 'panel')], null, { label: '记忆控制中心视图' });
+                        plugin._memoryCenterBind = _bd;
+                        body += '<div class="ls-hint' + (_bd.ok ? '' : ' lsu-t-warn') + '" data-mc="bind"'
+                            + ' data-mc-bind-ok="' + (_bd.ok ? 'true' : 'false') + '"'
+                            + ' data-mc-bind-total="' + String(_bd.total) + '"'
+                            + ' data-mc-bind-unbound="' + String(_bd.unbound.length) + '">'
+                            + '自证：' + esc(_bd.note)
+                            + '</div>';
+                        const _va = (typeof s.memoryCenterViewsAligned === 'function') ? s.memoryCenterViewsAligned() : null;
+                        if (_va) {
+                            plugin._memoryCenterViewsAligned = _va;
+                            body += '<div class="ls-hint' + (_va.ok ? '' : ' lsu-t-warn') + '" data-mc="views-aligned"'
+                                + ' data-mc-views-ok="' + (_va.ok ? 'true' : 'false') + '">'
+                                + '态表：' + esc(_va.note)
+                                + '</div>';
+                        }
+                    }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
                      *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */
