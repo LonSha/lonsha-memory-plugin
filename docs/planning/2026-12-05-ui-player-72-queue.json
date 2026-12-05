@@ -109,7 +109,9 @@
    "id": "P1-14",
    "repo": "mem",
    "title": "空态文案治理",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/audit/scan_dossier_empty_copy.mjs 绿（ls-hint 38 / 禁用同形词 0 / 另有 4 条：上限 3+权限 1 / 四档 真的没有10 还没抽到18 判不了4 模块缺席4）；tests/audit/_dossier_empty_copy_negctl.mjs 三段负控制各自翻红 (A 注入暂无数据 / B 抹掉判不了档 / C 抹掉上限自证) commit b11e996",
+   "note": "口径为三段：禁用同形词 + 四档正向覆盖 + 省略必须自证；否掉了「每条 ls-hint 必带诚实标记」因为分支里一半 ls-hint 是行内小标签。真 ST 未点过。"
   },
   {
    "id": "P1-15",
@@ -136,13 +138,17 @@
    "id": "P1-18",
    "repo": "mem",
    "title": "窄屏",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/audit/scan_dossier_narrow.mjs 绿（分支 43574 字符 / 内联 flex 0 / 定宽 0 / nowrap 0 / 长不可断串 0 / 样式兜底 hint=有 item-text=有）；tests/audit/_dossier_narrow_negctl.mjs 四段负控制各自翻红 (1 定宽 / 2 nowrap / 3 45 字符长串 / 4 抽掉 .ls-hint 换行兜底) commit ab6c92f",
+   "note": "只查静态前提。真窄屏（375px 触摸、长字段值、真 ST 宿主 CSS）未实测 —— 未实测不算通过。第 4 条内联 flex 现状 0 行，如实记为空读数而非已验。"
   },
   {
    "id": "P2-1",
    "repo": "mem",
    "title": "跨账全局搜索",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3492_p2_workbench.test.mjs A1-A9 + B1-B3 全绿 (12/12)；分组容器 ls-mc-ledgergroup + data-ledger-count、行数守恒、组序=本页首行账、每行 ref 前缀为九账 id、四档读数与内核 coverage.counts 双向相等、skipped 单列、零行仍出汇总；既有 v3310 16/16 与 v3325 15/15 未回归；glyph/design-debt 绿 commit f1213a5",
+   "note": "四档口径取自内核 coverage.ledgers 的 state（ok/empty/absent/skipped），不是面板数本页行数。真 ST 未点过；mac 端与手机侧未验。"
   },
   {
    "id": "P2-2",
