@@ -418,13 +418,17 @@
    "id": "P3-17",
    "repo": "phone",
    "title": "电池与性能面板",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@6c789bef · tests/battery-perf-panel.test.mjs A1-A7 全绿 7/7；定向 battery-perf-panel + r24_*/r25_*/r26_* 共 535/535；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / back-semantics / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map / upstream-face 全过；doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 413474 到 413647）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：电量的真源在 VirtualPhone.deviceFace().battery（batteryFaceOf 已能把 missing / threw / 真 0% 三种情形分开），性能的真源在 config/perf-sampler.js 的 readings()（挂载点 VirtualPhone.motion.perf()）—— 两路真源都在，但玩家侧没有任何可见面板，「现在多少电、卡不卡」只能靠开发者控制台或人肉读 VirtualPhone。② 新增 config/battery-perf-panel.js（116 行，纯判据）：batteryPerfRows 借 batteryFaceOf 判定电量行（不重算百分比、不自己猜），性能行给四态 —— perf-absent（宿主没有 perf 挂载点）/ perf-unprobed（还没采样）/ perf-unsupported（采样器不支持）/ 真 0 条 / 有数；读不到的行走 ok:false 且必须带 why，**绝不填 85% 或 0 条**（假读数比没读数更坏）；batteryPerfPanel 汇总 readable / missing / note；batteryPerfLine 给一行文案。③ 接到产品面：apps/diagnose/diagnose-data.js 加 batteryPerfFace(win)（从宿主 deviceFace() 与 motion.perf() 现取，不缓存、不兜底）、batteryPerfFaceText、batteryPerfRows，并入诊断包 batteryPerf；apps/diagnose/diagnose-view.js 加 _batteryPerfHtml(pkg) 卡片「电池与性能（真读数；读不到会说原因）」。④ 判据：tests/battery-perf-panel.test.mjs A1-A7（三态电量不同形 / 性能四态不同形 / 缺读数必带 why / 面板汇总 / 一行文案 / 接进诊断包 / 无假读数）。⑤ 门禁账：BATTERY_PERF_ROW_KEYS 原只有测试消费，会被 dead-export 判「仅测试消费的导出」⇒ 删常量、测试改直接断言 [battery, perf]，不登记基线。边界：未跑全量 npm test，只跑定向（battery-perf-panel 19/19 + r2[456] 535/535，535/535 那次意外把全量三大批一次跑完）；本机无 playwright，真机上的电量随充放电变化与性能抖动的观感未验；真 0%（关机边缘）与 missing 不同形只在判据层断言，无真机电池走到 0%。"
   },
   {
    "id": "P3-18",
    "repo": "phone",
    "title": "外壳整体回归",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@e5692b0e · tests/shell-acceptance.test.mjs A1-A6 全绿 6/6；定向 shell-acceptance + battery-perf-panel + floating-entry-lifecycle + boot-budget-stage-map + back-semantics 共 33/33；回归 r24_*+r25_* 272/272、r26_* 263/263、system-v29* 151/151；node scripts/shell-acceptance.mjs --check 输出「8 张脸全部达标，且与台账逐项一致」；门禁 22 项中 21 项过（含新增 shell-acceptance 门），doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 413647 到 413861）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：P3 前十七项各自都有测试，但没有任何一处能回答「外壳现在整体达标没有」——验收口径散在十几个测试文件里，想知道哪张脸掉红只能一个个翻；也没有任何可复算的台账，改完一处没法一眼看出别处退没退。② 新增 config/shell-acceptance.js（167 行，纯判据）：SHELL_FACES 八张脸 —— badge / pager / theme / font / back / boot / floating / batteryPerf，每张给固定输入探针 + 读数闭集 ok 或 bad:<原因>（刻意不留「跳过」「部分通过」这类灰档，灰档就是「没人负责」）+ evidence 点名测试文件；shellAcceptanceTable() 出表，shellAcceptanceLine() 出一行读数。③ 新增 scripts/shell-acceptance.mjs（61 行）：现算后与 tests/audit/shell_acceptance.json 逐项对账，--write 重写台账，漂移或任意一张掉红即 exit 1；台账不含时间戳，保证「同一棵树跑两遍逐字节相同」。已入 package.json check 链（weak-coercion && back-semantics && shell-acceptance && named-import）与 ph_gates.sh。④ 接到产品面：method-consuming 先把本模块判成 orchestrator-only 弱档（只被脚本与测试 import）⇒ 不登记基线，改为接到诊断页 —— diagnose-data.js 加 shellAcceptanceFace()（现算，抛错就如实报 probe-threw，不拿旧结论顶上），并入诊断包 shellAcceptance；diagnose-view.js 加 _shellAcceptanceHtml(pkg) 卡片「外壳验收表（八张脸 · 可复算）」。⑤ 判据：tests/shell-acceptance.test.mjs A1-A6（A3 现状八张全达标且一行读数说得出来 / A4 读数闭集无灰档 / A5 committed 台账与现算逐项一致、漂移即失败 / A6 脚本接线与 --write、漂移判红两条路都在）。边界：未跑全量 npm test（只跑定向 33 + 回归 686 + system-v29* 151）；本机无 playwright，未跑 browser 门禁，八张脸的「达标」是判据层口径，不等于真机观感验收；doc-path-claim 9 处为 HEAD 自带示例路径，与本项无关，不修。"
   },
   {
    "id": "P4-1",
