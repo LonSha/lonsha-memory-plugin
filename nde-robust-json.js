@@ -17,7 +17,7 @@
  *
  * 【四条承重纪律】
  *   ① <nde_json>/<snowflake_json> 标签内容优先于裸文本；
- *   ② 候选去重且有序：balanced 首个 {…} → 首尾 {…} → 首个 { 到尾 → 全文；
+ *   ② 候选去重且有序：balanced 首个 {…}，再首尾 {…}，再首个 { 到尾，最后全文；
  *   ③ 只接受对象（非数组、非 null）—— 数组交给 loose-json；
  *   ④ 思维链与正文分离，<think> 块归 thinking 不进 cleanText。
  *
@@ -204,7 +204,7 @@
         try { JSON.parse(repairJsonText(cleanText, false)); }
         catch (err) { syntaxMsg = err instanceof Error ? err.message : String(err); }
         var truncatedHint = /length|max_tokens/i.test(String(finishReason || ''))
-            ? '⚠️ 检测到输出达到 max_tokens 上限被截断！请把最大输出 Token 调高。' : '';
+            ? '注意：检测到输出达到 max_tokens 上限被截断！请把最大输出 Token 调高。' : '';
         return [truncatedHint, '共 ' + len + ' 字' + (finishReason ? ' · finish_reason=' + finishReason : ''),
             syntaxMsg ? '语法定位：' + syntaxMsg : '', '末尾片段：…' + tail].filter(Boolean).join(' ｜ ');
     }

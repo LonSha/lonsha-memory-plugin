@@ -34,7 +34,7 @@
         brewing: '发酵中·有空档可轻渗',
         ready: '外界已就绪·非私密高潮时可自然浮现'
     };
-    /** 零剧透守卫：否定式措辞 + 点破类动词同现 → 这条边界本身就是剧透，不许注入。 */
+    /** 零剧透守卫：否定式措辞 + 点破类动词同现，这条边界本身就是剧透，不许注入。 */
     var NEGATIVE_SPOILER_BAN_RE = /(?:严禁|不可|不要|切忌|禁止|绝不|尚未到).{0,12}(?:点破|剧透|揭穿|揭露|揭开|透露|说出|暴露)/;
 
     function compileAdvisoryCompass(state, options) {
@@ -86,9 +86,9 @@
         var selectedSparkIds = selectedSparks.map(function (s) { return s.id; });
         var lines = [];
         lines.push('<director_guidance version="5.0" mode="advisory_compass">');
-        lines.push('🧭【使用原则】本卡仅为后台非强制灵感参考（非任务清单）：玩家意图绝对优先，普通轮次0条采用完全正常，单轮最多轻融1条，正文无需输出任何导演标签。');
+        lines.push('【使用原则】本卡仅为后台非强制灵感参考（非任务清单）：玩家意图绝对优先，普通轮次0条采用完全正常，单轮最多轻融1条，正文无需输出任何导演标签。');
         if (opts.hasExplicitDirectorNote) {
-            lines.push('【⚡ 玩家本轮显式指令最高优先】若玩家本轮输入或小纸条已有明确剧情要求，100% 顺从玩家，以下素材全部可跳过不用。');
+            lines.push('【玩家本轮显式指令最高优先】若玩家本轮输入或小纸条已有明确剧情要求，100% 顺从玩家，以下素材全部可跳过不用。');
         }
         var tideDesc = TIDAL_LABELS[arcWave.tidalPhase] || TIDAL_LABELS.seeding;
         var breathingTag = needsBreathingDip ? '（近期连续高张力，建议本轮插一拍喘息波谷，放慢消化情绪与生活细节）' : '';
@@ -98,15 +98,15 @@
             ? '第' + arcWave.volumeNumber + '卷「' + String(arcWave.volumeTitle).trim() + '」'
             : '第' + arcWave.volumeNumber + '卷';
         var headerCore = fieldNote ? '场域气压：' + fieldNote : tideDesc;
-        lines.push('🌊【宏观气压】' + volLabel + ' · ' + headerCore + breathingTag);
+        lines.push('【宏观气压】' + volLabel + ' · ' + headerCore + breathingTag);
         if (selectedSparks.length > 0 || readyClocks.length > 0) {
-            lines.push('💡【可选现场引子（供打开思路，0条采用完全正常，单轮最多采纳1条；若玩家正深聊或处于私密高潮则全数留白）】');
+            lines.push('【可选现场引子（供打开思路，0条采用完全正常，单轮最多采纳1条；若玩家正深聊或处于私密高潮则全数留白）】');
             selectedSparks.forEach(function (sp, i) {
                 var shelfTag = (sp.shownCount || 0) >= 2 ? '·已悬置' + sp.shownCount + '轮' : '';
                 var engagedTag = sp.engagement === 'load_bearing' ? '进行中·承接动机' : (URGENCY_LABELS[sp.urgency] || '');
                 var tag = '[' + engagedTag + shelfTag + ' | 语境:' + sp.trigger_hint + ']';
                 var stancePart = sp.characterStance && String(sp.characterStance).trim()
-                    ? '\n     ↳ 角色局内姿态指向：' + String(sp.characterStance).trim() : '';
+                    ? '\n     角色局内姿态指向：' + String(sp.characterStance).trim() : '';
                 lines.push('  ' + (i + 1) + '. ' + tag + ' ' + sp.onstage_spark + stancePart);
             });
             if (selectedSparks.length < 2 && engagedCandidates.length === 0 && micro.nextD0Action !== 'pick' && readyClocks.length > 0) {
@@ -114,11 +114,11 @@
                 lines.push('  ' + (selectedSparks.length + 1) + '. [外界已就绪 | 语境:' + (clk.trigger_hint || '非私密情绪高潮时') + '] ' + clk.onstage_sign);
             }
         } else {
-            lines.push('💡【可选灵感】当前无需额外变量，请完全顺着玩家与角色当下的自然化学反应深耕。');
+            lines.push('【可选灵感】当前无需额外变量，请完全顺着玩家与角色当下的自然化学反应深耕。');
         }
         var safeGuard = (arcWave.nonSpoilerGuard && String(arcWave.nonSpoilerGuard).trim()) || '';
         if (safeGuard && !NEGATIVE_SPOILER_BAN_RE.test(safeGuard)) {
-            lines.push('🚧【当前距离感边界】' + safeGuard);
+            lines.push('【当前距离感边界】' + safeGuard);
         }
         lines.push('</director_guidance>');
         return { d0Text: lines.join('\n'), selectedSparkIds: selectedSparkIds };
