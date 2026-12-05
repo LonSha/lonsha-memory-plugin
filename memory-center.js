@@ -971,10 +971,10 @@
         const _roWrites = rowActionsFor(face.actions, 'row', r.memory === true, r.masked === true)
             .filter((a) => a && (a.declaredKind || a.kind) === 'write');
         const roTag = r.masked === true
-            ? '<span class="ls-mc-access" data-mc-access="readonly-masked">只读 · 正文遮蔽</span>'
+            ? '<span class="ls-mc-access" data-mc-access="readonly-masked">' + t('mc.access.masked') + '</span>'
             : (_roWrites.length
-                ? '<span class="ls-mc-access" data-mc-access="disposition">可处置 · 改不了正文</span>'
-                : '<span class="ls-mc-access" data-mc-access="readonly">只读 · 查询结果</span>');
+                ? '<span class="ls-mc-access" data-mc-access="disposition">' + t('mc.access.disposition') + '</span>'
+                : '<span class="ls-mc-access" data-mc-access="readonly">' + t('mc.access.readonly') + '</span>');
         return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '" data-mc-writable="false">'
             + roTag
             + '<label class="ls-mc-pickbox"><input type="checkbox" data-mc="select" data-ref="' + escAttr(r.ref) + '"'
@@ -1068,7 +1068,7 @@
             /* [P2-11] 角色记忆银行里的行是**可写**的（有 owner 槽位）：显式标出来，
              *   别让玩家靠「有没有编辑按钮」去猜（按钮缺 handler 时是 disabled，看着又像只读）。 */
             return '<div class="ls-item ls-mc-row" data-ref="' + escAttr(r.ref) + '" data-memory="true" data-mc-writable="true">'
-                + '<span class="ls-mc-access" data-mc-access="writable">可编辑</span>'
+                + '<span class="ls-mc-access" data-mc-access="writable">' + t('mc.access.editable') + '</span>'
                 + '<div class="ls-item-meta">' + esc(meta + pinned) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
                 + '<div class="ls-item-text">' + esc(r.title) + '</div>'
                 + '<div class="ls-mc-actions">' + actionButtons(face.actions, 'row', r.ref, true, false) + '</div>'
@@ -1633,13 +1633,91 @@
      *   panel 与 result 共用 neutral 档（都没在报异样），但 label/hint 仍各不相同。
      *   判据 `stateToneFace` 的 distinctKey 就是「档 + 图标 + 标签」三元组，可复算两两是否同形。
      */
+    /* ── [P2-15 i18n 键表] 这一面的文案全部走键，缺键当场报红 ──
+     *   为什么键表只覆盖「记忆控制中心这一面」：全仓文案迁表是一次独立的大工程，
+     *   混在本项里做会把「到底迁没迁完」变成一句空话。这里的口径是**范围明确**：
+     *   这一面（态词 / 可达性徽标 / 确认按钮 / 回执三档 / 读数三档）的文案都必须经 t() 取。
+     *   缺键不静默：t() 返回 `[missing:键]` 让它在界面上现形，判据 i18nFace 再把缺键逐条点名。 */
+    const I18N = Object.freeze({
+        'mc.state.panel': '待查',
+        'mc.state.result': '有命中',
+        'mc.state.empty': '确实没有',
+        'mc.state.loading': '读取中',
+        'mc.state.unknown': '判不了',
+        'mc.state.error': '面不可用',
+        'mc.access.editable': '可编辑',
+        'mc.access.disposition': '可处置 · 改不了正文',
+        'mc.access.readonly': '只读 · 查询结果',
+        'mc.access.masked': '只读 · 正文遮蔽',
+        'mc.confirm.yes': '确认执行',
+        'mc.confirm.no': '取消',
+        'mc.confirm.hint': '{label} —— 再点一次才执行{undo}',
+        'mc.receipt.ok': '成功',
+        'mc.receipt.partial': '部分成功',
+        'mc.receipt.failed': '失败',
+        'mc.receipt.unknown': '不确定',
+        'mc.perf.fast': '流畅',
+        'mc.perf.notice': '可察觉',
+        'mc.perf.slow': '卡'
+    });
+
+    /** 取词：缺键返回 `[missing:键]`（界面现形、判据能数），不抛、不返回 undefined。
+     *   键必须是字符串：传对象/数字进来一律记成空键 —— 否则 `{}` 会变成 `[object Object]`，
+     *   看着「有输出」，其实是把调用方的 bug 说成了有效文案。 */
+    function t(key, vars) {
+        const k = (typeof key === 'string') ? text(key, 60) : '';
+        const raw = Object.prototype.hasOwnProperty.call(I18N, k) ? I18N[k] : null;
+        const base = raw === null ? ('[missing:' + (k || '(空键)') + ']') : String(raw);
+        const v = (vars && typeof vars === 'object') ? vars : null;
+        if (!v) return base;
+        return base.replace(/\{(\w+)\}/g, (_m, name) => (Object.prototype.hasOwnProperty.call(v, name) ? String(v[name]) : '{' + name + '}'));
+    }
+
+    /** 这一面**真正用到**的键（判据拿它跟键表双向核对）。新增文案必须在这里登记。 */
+    const I18N_USED = Object.freeze([
+        'mc.state.panel', 'mc.state.result', 'mc.state.empty', 'mc.state.loading', 'mc.state.unknown', 'mc.state.error',
+        'mc.access.editable', 'mc.access.disposition', 'mc.access.readonly', 'mc.access.masked',
+        'mc.confirm.yes', 'mc.confirm.no', 'mc.confirm.hint',
+        'mc.receipt.ok', 'mc.receipt.partial', 'mc.receipt.failed', 'mc.receipt.unknown',
+        'mc.perf.fast', 'mc.perf.notice', 'mc.perf.slow'
+    ]);
+
+    /** 双向核对：用到的键必须都在表里（缺键即红）；表里多出来的只作读数（不是错，可能是下一项要用）。 */
+    function i18nFace(used, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const list = Array.isArray(used) ? used : I18N_USED;
+        const table = Object.keys(I18N);
+        const seen = [];
+        const missing = [];
+        const dup = [];
+        for (const raw of list) {
+            const k = text(raw, 60);
+            if (!k) continue;
+            if (seen.indexOf(k) >= 0) { dup.push(k); continue; }
+            seen.push(k);
+            if (table.indexOf(k) < 0) missing.push(k);
+        }
+        const unused = table.filter((k) => seen.indexOf(k) < 0);
+        return {
+            kind: 'memory-center-i18n', total: table.length, used: seen.length,
+            missing: missing, unused: unused, duplicate: dup,
+            ok: missing.length === 0,
+            reason: missing.length ? 'missing-keys' : '',
+            writesNothing: true,
+            note: missing.length
+                ? ('缺键 ' + missing.length + ' 个：' + missing.join('、') + '（界面会显形为 [missing:键]，不许静默）')
+                : ('这一面用到 ' + seen.length + ' 个键，键表 ' + table.length + ' 个，全部命中'
+                    + (unused.length ? ('；表里另有 ' + unused.length + ' 个本面未用（只作读数）') : ''))
+        };
+    }
+
     const STATE_TONES = Object.freeze({
-        panel: { tone: 'neutral', icon: 'sliders', label: '待查', hint: '条件已就绪，还没有发起查询' },
-        result: { tone: 'ok', icon: 'check-circle', label: '有命中', hint: '面可查，且这次查到了结果' },
-        empty: { tone: 'muted', icon: 'search', label: '确实没有', hint: '面查过了，确实没有命中 —— 该换条件，不是面坏了' },
-        loading: { tone: 'info', icon: 'clock', label: '读取中', hint: '账本还没载入回来，这一次不算结果 —— 等一等再判' },
-        unknown: { tone: 'unknown', icon: 'help-circle', label: '判不了', hint: '条件本身不成立（区间反转 / 翻过头 / 账本 id 未登记）' },
-        error: { tone: 'danger', icon: 'warning', label: '面不可用', hint: '面本身取不到（内核缺席 / 抛错 / 九账全缺席）—— 要修面，不是换条件' }
+        panel: { tone: 'neutral', icon: 'sliders', label: t('mc.state.panel'), hint: '条件已就绪，还没有发起查询' },
+        result: { tone: 'ok', icon: 'check-circle', label: t('mc.state.result'), hint: '面可查，且这次查到了结果' },
+        empty: { tone: 'muted', icon: 'search', label: t('mc.state.empty'), hint: '面查过了，确实没有命中 —— 该换条件，不是面坏了' },
+        loading: { tone: 'info', icon: 'clock', label: t('mc.state.loading'), hint: '账本还没载入回来，这一次不算结果 —— 等一等再判' },
+        unknown: { tone: 'unknown', icon: 'help-circle', label: t('mc.state.unknown'), hint: '条件本身不成立（区间反转 / 翻过头 / 账本 id 未登记）' },
+        error: { tone: 'danger', icon: 'warning', label: t('mc.state.error'), hint: '面本身取不到（内核缺席 / 抛错 / 九账全缺席）—— 要修面，不是换条件' }
     });
 
     /** [P2-10] 态 -> 呈现（纯函数，只读，不抛）。未登记的态落 unknown 档并具名。 */
@@ -1647,6 +1725,9 @@
         const v = text(view, 20) || 'panel';
         const hit = STATE_TONES[v] || null;
         const def = hit || STATE_TONES.unknown;
+        /* [P2-15] 态词已在 STATE_TONES 里走键（t('mc.state.*')），这里直接取用，不再二次取词 ——
+         *   同一个词只允许一个出处。也**不给** `|| '判不了'` 这类兜底：t() 缺键返回
+         *   `[missing:键]`（非空），那种兜底是死代码，只会让人误以为缺键有底。 */
         return {
             kind: 'memory-center-state-tone',
             view: v,
@@ -1657,6 +1738,7 @@
             icon: def.icon,
             label: def.label,
             hint: def.hint,
+            /* distinctKey 用**真渲染出去的那个 label**：键表被误改成同值时，这条判据才会翻红。 */
             distinctKey: def.tone + '|' + def.icon + '|' + def.label,
             writesNothing: true
         };
@@ -1765,7 +1847,7 @@
         const per100 = r > 0 ? Math.round((ms * 100 / r) * 1000) / 1000 : null;
         const grade = ms <= PERF_FAST_MS ? 'fast' : (ms <= PERF_NOTICE_MS ? 'notice' : 'slow');
         const tone = grade === 'fast' ? 'ok' : (grade === 'notice' ? 'info' : 'danger');
-        const label = grade === 'fast' ? '流畅' : (grade === 'notice' ? '可察觉' : '卡');
+        const label = t(grade === 'fast' ? 'mc.perf.fast' : (grade === 'notice' ? 'mc.perf.notice' : 'mc.perf.slow'));
         const parts = [Math.round(ms) + ' ms', r + ' 行'];
         if (per100 !== null) parts.push(per100 + ' ms/百行');
         if (base.chars > 0) parts.push(base.chars + ' 字符');
@@ -1830,7 +1912,7 @@
         else status = (r.void === true) ? 'ok' : 'unknown';
         const reason = text(r.reason, 40);
         const tone = status === 'ok' ? 'ok' : (status === 'partial' ? 'info' : (status === 'failed' ? 'danger' : 'unknown'));
-        const label = status === 'ok' ? '成功' : (status === 'partial' ? '部分成功' : (status === 'failed' ? '失败' : '不确定'));
+        const label = t(status === 'ok' ? 'mc.receipt.ok' : (status === 'partial' ? 'mc.receipt.partial' : (status === 'failed' ? 'mc.receipt.failed' : 'mc.receipt.unknown')));
         const base = text(r.text, 120);
         const detail = [];
         if (d > 0) detail.push('成 ' + d + ' 条');
@@ -1987,6 +2069,7 @@
         DESTRUCTIVE, CONFIRM_TTL, confirmFace, confirmGate, confirmStep, confirmLogFace,
         RECEIPT_CAP, receiptFace, receiptLogFace,
         PERF_FAST_MS, PERF_NOTICE_MS, renderPerfFace, renderPerfLogFace,
+        I18N, I18N_USED, t, i18nFace,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

@@ -3352,6 +3352,22 @@
                             + (_plog && _plog.samples ? ('　累计 ' + _plog.samples + ' 次 · 均值 ' + _plog.avg + ' ms · p95 ' + _plog.p95 + ' ms · 最大 ' + _plog.max + ' ms') : '')
                             + '</div>';
                     }
+                    /* [P2-15 i18n 键表] 双向核对读数：这一面用到的键必须在表里，缺一个就点名。
+                     *   为什么要在面板上印出来：缺键在界面上显形为 [missing:键]，玩家看到的
+                     *   只是一个怪按钮；这一行把「缺了几个、是哪几个」直接写出来。
+                     *   诚实边界：键表只覆盖**这一面**（态词 / 可达性徽标 / 确认按钮 / 回执三档 /
+                     *   读数三档），全仓文案迁表不在本项，别拿这一行当「全仓已 i18n」。 */
+                    if (typeof s.memoryCenterI18n === 'function') {
+                        const _i18 = s.memoryCenterI18n();
+                        plugin._memoryCenterI18n = _i18;
+                        const _i18miss = Array.isArray(_i18.missing) ? _i18.missing.length : -1;
+                        body += '<div class="ls-hint' + (_i18.ok ? '' : ' lsu-t-warn') + '" data-mc="i18n"'
+                            + ' data-mc-i18n-ok="' + (_i18.ok ? 'true' : 'false') + '"'
+                            + ' data-mc-i18n-missing="' + String(_i18miss) + '"'
+                            + ' data-mc-i18n-total="' + String(_i18.total) + '">'
+                            + '文案键表：' + esc(_i18.note)
+                            + '</div>';
+                    }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
                      *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */
@@ -4192,6 +4208,15 @@
                 /* [P2-12 二次确认] 面板内确认条（不用 window.confirm：移动端不可样式化、也没法被测）。
                  *   两击状态机在内核 `confirmStep`（武装/放行/超时），这里只负责把它画出来。
                  *   取消与超时都清武装并留一条台账 —— 「差点删掉」也是要能回看的事实。 */
+                /* [P2-15 i18n 键表] 面板取词一律经宿主出口（settings-ui 不能 require 内核）。
+                 *   拿不到就返回 `[missing:键]` 让它**在按钮上现形**，不静默回落到中文硬编码 ——
+                 *   一旦兜回字面量，「文案走键表」就变成只在内核里成立的空话，面板改名照样跑绿。 */
+                const mcI18n = (key, vars) => {
+                    try {
+                        if (typeof s.memoryCenterI18nText === 'function') return String(s.memoryCenterI18nText(key, vars));
+                    } catch (_eI18n) { }
+                    return '[missing:' + String(key || '') + ']';
+                };
                 const mcConfirmLogPush = (id, ref, outcome, desc) => {
                     plugin._mcConfirmLog = plugin._mcConfirmLog || [];
                     plugin._mcConfirmLog.push({ ts: Date.now(), id: String(id || ''), ref: String(ref || ''), outcome: String(outcome || ''), layer: 'ui', desc: String(desc || '') });
@@ -4207,11 +4232,12 @@
                     bar.setAttribute('data-mc-confirm-level', String(face.level));
                     bar.setAttribute('data-mc-confirm-ref', String(ref || ''));
                     bar.innerHTML = '<i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>'
-                        + '<span data-mc-confirm-text>' + esc(face.text || id) + ' —— 再点一次才执行'
-                        + (face.undoable ? '（这一条可恢复）' : '（这一条不可原地恢复）')
-                        + (st && st.note ? ' · ' + esc(st.note) : '') + '</span>'
-                        + '<button type="button" class="ls-btn ls-btn-danger" data-mc-confirm-yes>确认执行</button>'
-                        + '<button type="button" class="ls-btn" data-mc-confirm-no>取消</button>';
+                        + '<span data-mc-confirm-text>' + esc(mcI18n('mc.confirm.hint', {
+                            label: String(face.text || id),
+                            undo: face.undoable ? '（这一条可恢复）' : '（这一条不可原地恢复）'
+                        })) + (st && st.note ? ' · ' + esc(st.note) : '') + '</span>'
+                        + '<button type="button" class="ls-btn ls-btn-danger" data-mc-confirm-yes>' + esc(mcI18n('mc.confirm.yes')) + '</button>'
+                        + '<button type="button" class="ls-btn" data-mc-confirm-no>' + esc(mcI18n('mc.confirm.no')) + '</button>';
                     bar.querySelector('[data-mc-confirm-yes]').addEventListener('click', () => {
                         bar.remove();
                         /* 不放行、也不清武装：把第二击交回原按钮，让同一条状态机判「这是第二下」。 */

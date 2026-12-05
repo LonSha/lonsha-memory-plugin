@@ -221,8 +221,10 @@ test('P2-11 B1: 负控制 —— 撤掉遮蔽过滤，A2 判据必须翻红', ()
 });
 
 test('P2-11 B2: 负控制 —— 把「可处置」文案说成「只读」，A3 必须翻红', () => {
-    const broken = CENTER.replace('可处置 · 改不了正文</span>', '只读 · 查询结果</span>');
-    assert.notEqual(broken, CENTER, '破坏必须命中可处置文案');
+    /* [P2-15] 文案走键后渲染串里不再有那句字面量，破坏点改成「把可处置档的键换成只读档的键」——
+     *   这正是玩家会踩的那种错：能撤销的行被说成只读。 */
+    const broken = CENTER.replace("t('mc.access.disposition')", "t('mc.access.readonly')");
+    assert.notEqual(broken, CENTER, '破坏必须命中可处置档的取词');
     const c = VM_CTX();
     new vm.Script(broken, { filename: 'memory-center.broken-tag.js' }).runInNewContext(c);
     const cx = c.module.exports;

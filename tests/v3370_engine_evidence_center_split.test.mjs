@@ -69,6 +69,16 @@ const MOVED = [
     'factLifecycleLine', '_memoryPackageDeps', '_memoryPackageAbsent', 'memoryPackageAdmit',
     'memoryPackagePreview', 'memoryPackagePlan', 'memoryPackageDescribe', 'memoryPackageLine',
 ];
+/* [P2-11 至 P2-15] 后续外移的 14 个**数据形**委托：桩的首参是数据，不是宿主 ——
+ *   所以它们不该传 this（传了就把数据挤走一位）。这一组单独列、单独判，形态差异是正当的，
+ *   但「真透传实参」这条不许松：假桩仍然过不去。 */
+const MOVED_DATA = [
+    'memoryCenterRowJump', 'memoryCenterAuditStack', 'memoryCenterKeyboardCoverage',
+    'memoryCenterFocusReturn', 'memoryCenterAccess', 'memoryCenterRenderPerf',
+    'memoryCenterRenderPerfs', 'memoryCenterReceipt', 'memoryCenterReceipts',
+    'memoryCenterI18n', 'memoryCenterI18nText', 'memoryCenterConfirmFace',
+    'memoryCenterConfirmStep', 'memoryCenterConfirmLog',
+];
 test('v3370 A1. engine-evidence-center.js 独立存在且在 manifest 登记恰一次', () => {
     assert.ok(fs.existsSync(path.join(ROOT, EC_FILE)), EC_FILE + ' 必须存在');
     const mf = JSON.parse(read('manifest.json'));
@@ -77,7 +87,7 @@ test('v3370 A1. engine-evidence-center.js 独立存在且在 manifest 登记恰�
     assert.equal(mf.extra_js.filter((x) => x === EC_FILE).length, 1, EC_FILE + ' 始终恰登记一次');
     assert.ok(mf.extra_js.length >= 143, 'extra_js 当前总项数应 >= 143（本批 +1 后实 143）');
 });
-test('v3370 A2. 36 个委托桩与降级桩在 index.js 中存在且保持契约', () => {
+test('v3370 A2. 36 个宿主形 + 14 个数据形委托桩在 index.js 中存在且保持契约', () => {
     const idx = __hostSurface();
     /* ★ 判据必须判「委托桩形态」，不能只判名字出现：名字在装配点、诊断行、调用点都会出现，
      *   把桩改名后全文件仍能命中 ⇒ 恒绿（负控制当场抓出过这一形）。
@@ -93,8 +103,8 @@ test('v3370 A2. 36 个委托桩与降级桩在 index.js 中存在且保持契约
     const stubNames = Object.keys(stubs);
     const missing = MOVED.filter((n) => !stubs[n]);
     assert.deepEqual(missing, [], '每个外移方法都必须留真委托桩（取库口 + 透传）：缺 ' + missing.join(','));
-    assert.equal(stubNames.length, MOVED.length,
-        '委托桩数须与外移清单逐一对齐（实 ' + stubNames.length + ' / 期望 ' + MOVED.length + '）');
+    assert.equal(stubNames.length, MOVED.length + MOVED_DATA.length,
+        '委托桩数须与外移清单逐一对齐（实 ' + stubNames.length + ' / 期望 ' + (MOVED.length + MOVED_DATA.length) + '）');
     /* 每个桩都要把 this 与自己的形参原样透传 —— 只取库不传参的桩是假桩。 */
     const badPass = [];
     for (const n of MOVED) {
@@ -104,6 +114,17 @@ test('v3370 A2. 36 个委托桩与降级桩在 index.js 中存在且保持契约
         if (!s.line.includes(call)) badPass.push(n + ' 期望 ' + call);
     }
     assert.deepEqual(badPass, [], '委托桩必须原样透传宿主与实参：\n' + badPass.join('\n'));
+    /* 数据形委托：也在场，且 `M.<名>(<实参...>)` 逐个原样透传（不传 this）。 */
+    const missingData = MOVED_DATA.filter((n) => !stubs[n]);
+    assert.deepEqual(missingData, [], '每个数据形委托桩都必须在场：缺 ' + missingData.join(','));
+    const badPassData = [];
+    for (const n of MOVED_DATA) {
+        const s2 = stubs[n];
+        const args = s2.params.split(',').map((x) => x.trim()).filter(Boolean);
+        const call = 'M.' + n + '(' + args.join(', ') + ')';
+        if (!s2.line.includes(call)) badPassData.push(n + ' 期望 ' + call);
+    }
+    assert.deepEqual(badPassData, [], '数据形委托桩必须原样透传实参：\n' + badPassData.join('\n'));
     assert.ok(idx.includes('_evidenceCenterAbsent(reason) {'), '_evidenceCenterAbsent 降级安全桩必须在场');
     assert.ok(idx.includes('LonShaEngineEvidenceCenter'), '委托桩必须引用 window.LonShaEngineEvidenceCenter');
 });
@@ -113,7 +134,7 @@ test('v3370 A3. 方法体已真外移：index.js 不再持有 36 个方法体', 
     const leftovers = MOVED.filter((n) => idx.includes('        ' + n + '(host'));
     assert.deepEqual(leftovers, [], '这些方法体仍在 index.js（外移未完成）：' + leftovers.join(','));
 });
-test('v3370 A4. 模块导出健全：自述 + bindDeps + 36 个方法键', () => {
+test('v3370 A4. 模块导出健全：自述 + bindDeps + 50 个方法键', () => {
     const src = read(EC_FILE);
     assert.ok(src.includes('evidenceCenterDescribe: evidenceCenterDescribe'), '导出 evidenceCenterDescribe');
     assert.ok(src.includes('bindDeps,'), '导出 bindDeps');
@@ -122,8 +143,8 @@ test('v3370 A4. 模块导出健全：自述 + bindDeps + 36 个方法键', () =>
     assert.equal(typeof mod.evidenceCenterDescribe, 'function', 'evidenceCenterDescribe 必须是函数');
     const desc = mod.evidenceCenterDescribe();
     assert.equal(desc.name, EC_FILE);
-    assert.equal(desc.methodsCount, MOVED.length, '自述方法数必须与清单一致');
-    const notExported = MOVED.filter((n) => typeof mod[n] !== 'function');
+    assert.equal(desc.methodsCount, MOVED.length + MOVED_DATA.length, '自述方法数必须与两份清单之和一致');
+    const notExported = MOVED.concat(MOVED_DATA).filter((n) => typeof mod[n] !== 'function');
     assert.deepEqual(notExported, [], '这些方法未从模块导出：' + notExported.join(','));
 });
 test('v3370 A5. 宿主装配接线：_assembleComponents 中注入 EC.bindDeps', () => {

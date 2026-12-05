@@ -151,7 +151,10 @@ function errLog(e, tag) {
         return {
             name: 'engine-evidence-center.js',
             role: 'evidence workbench, structured query, memory center & fact lifecycle',
-            methodsCount: 36,
+            /* [P2-11 起] 36 个宿主形委托之外，又外移了 14 个**数据形**方法
+             *   （首参是数据而不是宿主：真实性/回执/读数/取词/行跳转等）。
+             *   自述方法数必须与 index.js 的委托桩清单逐一对齐，差一个就说明有桩没方法或反之。 */
+            methodsCount: 50,
         };
     }
     const exportsObj = {
@@ -680,6 +683,25 @@ function errLog(e, tag) {
         }
         try { return C.renderPerfLogFace(log, opts); }
         catch (e) { return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-15] i18n 键表核对：纯委托到 memory-center.i18nFace（用到 vs 表内，双向）。
+     *   不在场时**不是**判「没问题」，而是判不了并具名 —— 缺键的红不能靠缺席漂白。 */
+    memoryCenterI18n(used, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.i18nFace !== 'function') {
+            return { kind: 'memory-center-i18n', total: 0, used: 0, missing: [], unused: [], duplicate: [], ok: false, reason: 'absent', writesNothing: true, note: 'i18n 核对不在场（memory-center.i18nFace 未加载）：键表有没有对齐判不了' };
+        }
+        try { return C.i18nFace(used, opts); }
+        catch (e) { return { kind: 'memory-center-i18n', total: 0, used: 0, missing: [], unused: [], duplicate: [], ok: false, reason: 'thrown', writesNothing: true, note: 'i18n 核对抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-15] 单键取词：给面板出口用（settings-ui 不能 require 内核）。
+     *   拿不到就返回 `[missing:键]` 让它在界面上现形，不静默回落到中文兜底。 */
+    memoryCenterI18nText(key, vars) {
+        const C = _memoryCenterLib();
+        const k = (typeof key === 'string' && key.trim()) ? key.trim() : '';
+        if (!C || typeof C.t !== 'function') return '[missing:' + (k || '(空键)') + ']';
+        try { return String(C.t(k, vars)); }
+        catch (e) { return '[missing:' + (k || '(空键)') + ']'; }
     },
     /** [P2-13] 动作回执判据：纯委托到 memory-center.receiptFace（三档：成功 / 部分 / 失败）。 */
     memoryCenterReceipt(res) {

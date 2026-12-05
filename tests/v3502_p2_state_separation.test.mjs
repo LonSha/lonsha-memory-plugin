@@ -172,7 +172,9 @@ test('P2-10 A7: 面板按色档上色（三档不同 CSS）+ 首屏声明 pendin
 });
 
 test('P2-10 B1: 负控制 —— 把空态与加载态的色档写成同一档，A1 判据必须翻红', () => {
-    const broken = CENTER.replace("loading: { tone: 'info', icon: 'clock', label: '读取中'", "loading: { tone: 'muted', icon: 'clock', label: '读取中'");
+    /* [P2-15] 文案走键后 label 已不是字面量，破坏点改成「色档」本身 —— 判据要看的是三态同形，
+     *   不是那个词怎么写的。 */
+    const broken = CENTER.replace("loading: { tone: 'info', icon: 'clock'", "loading: { tone: 'muted', icon: 'clock'");
     assert.notEqual(broken, CENTER, '破坏必须命中 loading 的色档');
     const c = VM_CTX();
     new vm.Script(broken, { filename: 'memory-center.broken-tone.js' }).runInNewContext(c);
