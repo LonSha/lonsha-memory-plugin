@@ -218,7 +218,9 @@
    "id": "P2-10",
    "repo": "mem",
    "title": "三态分离",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3502_p2_state_separation.test.mjs A1-A7 + B1-B3 全绿 10/10；v3310 16/16、v3325 15/15、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11、v3501 10/10 回归通过（117/117）",
+   "note": "真实实现：① 词表补第六态 loading（panel/result/empty/loading/unknown/error），selfCheck 的 viewsComplete 与 ok 同步改成六态真读数；② 呈现表 STATE_TONES + 判据 stateToneFace(view)：每态给色档 tone / 图标 icon / 标签 label / hint，五档色（neutral/ok/muted/info/danger，全部走既有 token）：空=muted「确实没有·该换条件」、加载=info「读取中·等一等」、错误=danger「面不可用·要修面」；distinctKey = 色档+图标+标签，三态两两不等可复算；未登记态落 unknown 档并具名 unregistered-view；③ sheetHtml 头部逐态出 data-mc-state-tone / data-mc-state-label / 逐态 hint + 图标，面板 CSS 三档不同色（info 实心蓝、muted 虚线灰、danger 红），不只靠色相（边框样式也不同）；④ 「加载中」只由宿主显式声明：dispatch 的 opts.pending === true 直接返回 loading/ledgers-not-ready（不带任何结果行）；内核**不猜**： 九账全 state-missing 既可能「马上就好」也可能「宿主压根没接上」，猜错任一边都是诬告；不声明 pending 时同批依赖仍判 error/scan-surface-absent（原判一字未改，v3310 scanAbsent 负控制仍绿）；⑤ 面板首屏先渲染 loading 面、下一个 tick 再出真面（九账扫描不再挡住第一帧）。边界：色档只用既有五档，未引入新调色板；Node 侧验不到真机配色，只验档位不同；面板「读取中」的可见时窗只有一个 tick（九账扫描仍在主线程同步跑），要让加载态稳定可见必须把扫描改成异步分片，本项未做；深色模式对比度校验属 P2-16 未做；glyph 门禁仍红（远端历史债，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-11",

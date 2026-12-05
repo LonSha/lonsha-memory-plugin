@@ -46,7 +46,11 @@
     'use strict';
     const CENTER_VERSION = 1;
     /** 视图状态词表（**穷尽互斥**：任何一次 dispatch 恰落一态；改此处即口径变化）。 */
-    const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'unknown', 'error']);
+    /* [P2-10 三态分离] 词表补 `loading`：修前只有 panel/result/empty/unknown/error 五态，
+     *   于是「账本还没载入回来」只能落在 error（面不可用）里 —— 那是把「还在读」诬成「面坏了」。
+     *   顺序即处置次序：查过了（result）> 确实没有（empty）> 还在读（loading）>
+     *   判不了（unknown）> 面不可用（error）。 */
+    const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'loading', 'unknown', 'error']);
     /** 动作种类（`write` 与 `preview` 的区别是验收要的「预览不写」那一半的落点）。 */
     const ACTION_KINDS = Object.freeze(['read', 'preview', 'write', 'unavailable']);
     /** 宿主须提供的依赖面（缺哪个、缺了会怎样，由 `describe()` 逐条回答）。 */
@@ -228,7 +232,13 @@
         /* ① 面不可用：扫描面为空（九账全取不到）——这不是「查不到」，是「没东西可查」。 */
         const cov = q.coverage || {};
         const counts = cov.counts || {};
-        if (q.total === 0 && (counts.ok || 0) === 0) return { view: 'error', reason: 'scan-surface-absent' };
+        if (q.total === 0 && (counts.ok || 0) === 0) {
+            /* [P2-10 三态分离] 这一档**保持原判**：九账全取不到 => error/scan-surface-absent。
+             *   为什么不做成「全 state-missing 就自动判加载中」：那会把「宿主根本没接上状态」
+             *   也读成「马上就好」，等于给真故障发一张免责单。是不是还在读，只有宿主知道 ——
+             *   见 dispatch 的 opts.pending。 */
+            return { view: 'error', reason: 'scan-surface-absent' };
+        }
         /* ② 判不了：条件自相矛盾（区间反转，内核按空集但不静默交换）。 */
         if (q.state === 'inverted-range') return { view: 'unknown', reason: 'inverted-range' };
         /* ③ 判不了：翻过头（内核不回落第一页）。 */
@@ -310,6 +320,17 @@
             profiles: null, detailFace: null, revisionChain: null, selection: [],
             notes: [], uiFields: UI_FIELDS.map((f) => ({ ui: f.ui, label: f.label, value: st[f.ui] }))
         };
+        /* [P2-10 三态分离] 「读取中」是第三态，但**只能由宿主显式声明**（opts.pending === true）：
+         *   修前没有这一态，宿主在账本还没载入回来时只能渲染出一个 error 面 ——
+         *   玩家看到「面不可用」会去修面，而实际只需要等一等。
+         *   为什么不由内核自己从 coverage 猜：九账全 state-missing 既可能是「马上就好」，
+         *   也可能是「宿主压根没接上状态」，内核猜错任何一边都是把一种处境说成另一种。 */
+        if (o.pending === true) {
+            base.view = 'loading';
+            base.reason = 'ledgers-not-ready';
+            base.notes.push('账本还没载入回来（宿主声明 pending）=> 报 loading：**既不报空、也不报错**');
+            return base;
+        }
         if (typeof d.query !== 'function') {
             base.view = 'error';
             base.reason = 'module-absent';
@@ -1122,6 +1143,7 @@
         const reasons = {
             'no-match': '面可查，但确实没有命中（**不是**「面坏了」）',
             'scan-surface-absent': '扫描面为空：九账全部取不到（见 coverage.ledgers 的 reason）',
+            'ledgers-not-ready': '账本还没载入回来（state-missing）—— 这是读取中，不是面坏了',
             'inverted-range': '区间起止反转：按空集处理，**不自动交换**',
             'page-out-of-range': '翻过头了（不回落第一页）',
             'unknown-ledger': '条件里有登记表里没有的账本 id',
@@ -1130,9 +1152,18 @@
             'no-result': '内核没有返回结果对象',
             '': ''
         };
+        /* [P2-10 三态分离] 头部按**态**出三样可复算的东西：色档（class + 机读属性）、
+         *   标签（人读，三态各自不同）、一句 hint（说清该往哪处置）；再加图标。
+         *   修前只有一个英文态名 + 可能的 reason：三态同色同形，读不出「没查 / 还在读 / 坏了」。 */
+        const tf = stateToneFace(f.view || 'panel');
         const head = '<div class="ls-mc-head"><b>记忆控制中心</b>'
-            + '<span class="ls-mc-view" data-view="' + escAttr(f.view || 'panel') + '">' + esc(f.view || 'panel') + '</span>'
+            + '<span class="ls-mc-view ls-mc-state--' + escAttr(tf.tone) + '"'
+            + ' data-view="' + escAttr(f.view || 'panel') + '"'
+            + ' data-mc-state-tone="' + escAttr(tf.tone) + '"'
+            + ' data-mc-state-label="' + escAttr(tf.label) + '">'
+            + '<i class="ls-ico" data-i="' + escAttr(tf.icon) + '" aria-hidden="true"></i>' + esc(tf.label) + '</span>'
             + (f.reason ? '<span class="ls-mc-reason">' + esc(f.reason) + '：' + esc(reasons[f.reason] || f.reason) + '</span>' : '')
+            + '<span class="ls-mc-state-hint" data-mc-state-hint="' + escAttr(tf.tone) + '">' + esc(tf.hint) + '</span>'
             + '</div>';
         const body = [
             filterHtml(f),
@@ -1404,13 +1435,13 @@
             idempotent = (a === b) && (c === e);
         } catch (_e) { idempotent = false; }
         return {
-            viewsComplete: VIEW_STATES.length === 5,
+            viewsComplete: VIEW_STATES.length === 6,   /* [P2-10] 补 loading 后为六态 */
             actionsCoherent: actionsCoherent,
             uiFieldsMapped: UI_FIELDS.every((f) => typeof f.specKey === 'string' && f.specKey.length > 0),
             keysAligned: ka.ok,
             idempotent: idempotent,
             writesNothing: true,
-            ok: VIEW_STATES.length === 5 && actionsCoherent
+            ok: VIEW_STATES.length === 6 && actionsCoherent
                 && UI_FIELDS.every((f) => typeof f.specKey === 'string' && f.specKey.length > 0)
                 && ka.ok && idempotent
         };
@@ -1542,12 +1573,51 @@
         return out;
     }
 
+    /* [P2-10 三态分离] 逐态呈现表：三元组（色档 tone / 图标 icon / 标签 label）+ 一句 hint。
+     *   为什么要有这张表：修前 `data-view` 只背了一个英文态名，三态在界面上**同色同形**，
+     *   玩家只能读懂「能不能点」，读不出「是没查、还没读完、还是坏了」。三态的处置完全不同：
+     *   空 -> 换条件；加载中 -> 等；错误 -> 修面。同形就是把三种处置混成一种。
+     *
+     *   色档只有五档（neutral / ok / muted / info / danger）：档位数少于状态数是有意的 ——
+     *   panel 与 result 共用 neutral 档（都没在报异样），但 label/hint 仍各不相同。
+     *   判据 `stateToneFace` 的 distinctKey 就是「档 + 图标 + 标签」三元组，可复算两两是否同形。
+     */
+    const STATE_TONES = Object.freeze({
+        panel: { tone: 'neutral', icon: 'sliders', label: '待查', hint: '条件已就绪，还没有发起查询' },
+        result: { tone: 'ok', icon: 'check-circle', label: '有命中', hint: '面可查，且这次查到了结果' },
+        empty: { tone: 'muted', icon: 'search', label: '确实没有', hint: '面查过了，确实没有命中 —— 该换条件，不是面坏了' },
+        loading: { tone: 'info', icon: 'clock', label: '读取中', hint: '账本还没载入回来，这一次不算结果 —— 等一等再判' },
+        unknown: { tone: 'unknown', icon: 'help-circle', label: '判不了', hint: '条件本身不成立（区间反转 / 翻过头 / 账本 id 未登记）' },
+        error: { tone: 'danger', icon: 'warning', label: '面不可用', hint: '面本身取不到（内核缺席 / 抛错 / 九账全缺席）—— 要修面，不是换条件' }
+    });
+
+    /** [P2-10] 态 -> 呈现（纯函数，只读，不抛）。未登记的态落 unknown 档并具名。 */
+    function stateToneFace(view) {
+        const v = text(view, 20) || 'panel';
+        const hit = STATE_TONES[v] || null;
+        const def = hit || STATE_TONES.unknown;
+        return {
+            kind: 'memory-center-state-tone',
+            view: v,
+            known: !!hit,
+            ok: !!hit,
+            reason: hit ? '' : 'unregistered-view',
+            tone: def.tone,
+            icon: def.icon,
+            label: def.label,
+            hint: def.hint,
+            distinctKey: def.tone + '|' + def.icon + '|' + def.label,
+            writesNothing: true
+        };
+    }
+
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
         auditStackFace, AUDIT_CAP, keyboardCoverage, focusReturnFace,
+        STATE_TONES, stateToneFace,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, selectionFace, SELECTION_CAP, navigate,

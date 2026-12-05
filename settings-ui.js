@@ -343,6 +343,16 @@
                 border-color: var(--ls-danger-line) !important;
             }
 
+            /* [P2-10 三态分离] 三档**不同色**：读取中（info）/ 确实没有（muted）/ 面不可用（danger）。
+             *   色值全走既有 token，不新增调色板；三档之间连边框与底色都不同，
+             *   不只靠一个色相区分（色弱也读得出「现在是哪一种」）。 */
+            .lonsha-overlay .ls-mc-view { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--ls-r-pill, 999px); border: 1px solid var(--ls-line); background: var(--ls-bg-2); color: var(--ls-text-2); font-size: 11px; }
+            .lonsha-overlay .ls-mc-state--info { border-color: var(--ls-accent-line); background: var(--ls-accent-soft); color: var(--ls-accent); }
+            .lonsha-overlay .ls-mc-state--muted { border-style: dashed; border-color: var(--ls-line-strong); background: transparent; color: var(--ls-text-3); }
+            .lonsha-overlay .ls-mc-state--danger { border-color: var(--ls-danger-line); background: var(--ls-danger-soft); color: var(--ls-danger); }
+            .lonsha-overlay .ls-mc-state--unknown { border-color: var(--ls-warn); background: transparent; color: var(--ls-warn); }
+            .lonsha-overlay .ls-mc-state--ok { border-color: var(--ls-line-strong); background: var(--ls-bg-2); color: var(--ls-text); }
+            .lonsha-overlay .ls-mc-state-hint { display: block; flex-basis: 100%; font-size: 11px; color: var(--ls-text-3); margin-top: 2px; }
             .lonsha-overlay .ls-mc-row.ls-mc-jump-target { outline: 2px solid var(--ls-accent); outline-offset: 2px; background: var(--ls-accent-soft); }
             .lonsha-overlay .ls-mc-audit-item[data-mc-audit-next="true"] { border-left: 2px solid var(--ls-accent); }
             .lonsha-overlay .ls-mc-selrow-off { opacity: .72; border-left: 2px dashed var(--ls-warn); }
@@ -3190,6 +3200,24 @@
             }
             else if (viewType === 'memorycenter') {
                 title = '记忆控制中心';
+                /* [P2-10 三态分离] 首屏先给**读取中**，真面放到下一个 tick。
+                 *   为什么要有这个时窗：九账扫描是同步重活，修前点开面板要等它算完才见到第一帧，
+                 *   这段时间界面什么都不说 —— 玩家无从判断「卡住」还是「没数据」。
+                 *   现在：第一帧渲染 loading 面（色调 info、文案「读取中」），下一个 tick 再出真面。
+                 *   诚实边界：这个时窗只有一个 tick（同步扫描仍在主线程），
+                 *   要让加载态稳定可见得把扫描改成异步分片，本项未做。 */
+                let _mcl = plugin._memoryCenterLoading === true;
+                if (!_mcl && plugin._memoryCenterLoaded !== true) {
+                    _mcl = true;
+                    plugin._memoryCenterLoading = true;
+                    try {
+                        setTimeout(() => {
+                            plugin._memoryCenterLoading = false;
+                            plugin._memoryCenterLoaded = true;
+                            try { plugin.showBrowser('memorycenter'); } catch (_e) { /* 面板已关 */ }
+                        }, 0);
+                    } catch (_e) { _mcl = false; }
+                }
                 /* [v3.310.0 · M-X1] 用户侧记忆控制中心。
                  *   薄接线：**条件与结果全在内核**（memory-center.js）；本块只做两件事 ——
                  *   ① 把内核产出的整页串塞进容器（渲染口径不在面板里重写：重写一次就会出现
@@ -3209,7 +3237,10 @@
                 } else if (typeof s.memoryCenterView !== 'function' || typeof s.memoryCenterSheet !== 'function') {
                     body = '<div class="ls-hint lsu-t-warn"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>宿主未接控制中心出口（memoryCenterView / memoryCenterSheet）</div>';
                 } else {
-                    const face = s.memoryCenterView(plugin._memoryCenterState || null, { availableHandlers: Object.keys(plugin._memoryCenterHandlers || {}) });
+                    const face = s.memoryCenterView(plugin._memoryCenterState || null, {
+                        availableHandlers: Object.keys(plugin._memoryCenterHandlers || {}),
+                        pending: _mcl === true
+                    });
                     plugin._memoryCenterLastFace = face;
                     /* [P2-4 撤销栈可视化] 栈在宿主侧（`plugin._auditStack`），折面在内核
                      *   `auditStackFace`；面板只按面渲染，**不在面板里重算哪项是栈顶**

@@ -92,11 +92,11 @@ function host900() {
  */
 const ANCHORS = Object.freeze({
     /* L1：视图词表被拆掉一态（词的完整性是契约：少一态意味着某类处境无处安放）。 */
-    views: String.raw`const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'unknown', 'error']);`,
-    viewsBroken: String.raw`const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'unknown']);`,
+    views: String.raw`const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'loading', 'unknown', 'error']);`,
+    viewsBroken: String.raw`const VIEW_STATES = Object.freeze(['panel', 'result', 'empty', 'unknown', 'error']);`,
     /* L2：扫描面为空被判成「确实没有」—— 本仓最忌的同形（把「面坏了」说成「没有」）。 */
-    scanAbsent: String.raw`        if (q.total === 0 && (counts.ok || 0) === 0) return { view: 'error', reason: 'scan-surface-absent' };`,
-    scanAbsentBroken: String.raw`        if (q.total === 0 && (counts.ok || 0) === 0) return { view: 'empty', reason: 'no-match' };`,
+    scanAbsent: String.raw`            return { view: 'error', reason: 'scan-surface-absent' };`,
+    scanAbsentBroken: String.raw`            return { view: 'empty', reason: 'no-match' };`,
     /* L3：点了登记表里没有的账被判成「确实没有」—— 「判不了」冒充「没有」。 */
     unknownLedger: String.raw`            if (bad.length) return { view: 'unknown', reason: 'unknown-ledger', detail: bad };`,
     unknownLedgerBroken: String.raw`            if (bad.length) return { view: 'empty', reason: 'no-match' };`,
@@ -148,7 +148,7 @@ function judgeA2(Cx) {
         if (!Array.isArray(Cx[k])) return '导出面缺登记表数组：' + k;
     }
     if (Cx.CENTER_VERSION !== 1) return 'CENTER_VERSION 须为 1，实 ' + Cx.CENTER_VERSION;
-    if (Cx.VIEW_STATES.length !== 5) return '视图词表须五态，实 ' + Cx.VIEW_STATES.length;
+    if (Cx.VIEW_STATES.length !== 6) return '视图词表须六态（P2-10 补 loading），实 ' + Cx.VIEW_STATES.length;
     if (Cx.REQUIRED_DEPS.length !== 7) return '依赖面须七件，实 ' + Cx.REQUIRED_DEPS.length;
     if (Cx.UI_FIELDS.length !== 10) return '界面字段须十项（缺一项即漏一类条件），实 ' + Cx.UI_FIELDS.length;
     if (!Cx.ACTIONS.every((a) => (a.kind === 'write') === (a.writes === true))) {
@@ -409,7 +409,7 @@ test('v3310 A1. ★★★★ 模块登记面：分发面恰一次 + 末位（零
 
 test('v3310 A2. ★★★★ 导出面：十五个函数 + 五张登记表 + 版本常量', () => {
     assert.equal(judgeA2(C), '', '导出面判据');
-    assert.deepEqual(C.VIEW_STATES.slice(), ['panel', 'result', 'empty', 'unknown', 'error'], '视图词表逐字');
+    assert.deepEqual(C.VIEW_STATES.slice(), ['panel', 'result', 'empty', 'loading', 'unknown', 'error'], '视图词表逐字（P2-10 补 loading）');
     const sc = C.selfCheck(depsOf());
     assert.equal(sc.ok, true, '自检须为真：' + JSON.stringify(sc));
     assert.equal(sc.viewsComplete, true);
@@ -494,7 +494,7 @@ test('v3310 K2. ★★★★★ 六条真源码破坏负控制（每条必须让
 
     /* ① 拆掉视图词表里的一态 ⇒ 自检须转 false。 */
     const b1 = loadBroken('views', MOD_SRC, ANCHORS.views, ANCHORS.viewsBroken);
-    assert.equal(b1.VIEW_STATES.length, 4, '破坏必须真的生效（词表少一态）');
+    assert.equal(b1.VIEW_STATES.length, 5, '破坏必须真的生效（词表少一态）');
     assert.equal(b1.selfCheck(deps).viewsComplete, false, '拆掉一态必须让 viewsComplete 转 false');
     assert.equal(b1.selfCheck(deps).ok, false, '拆掉一态必须让自检整体转 false');
 
