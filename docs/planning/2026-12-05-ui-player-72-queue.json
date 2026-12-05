@@ -514,7 +514,9 @@
    "id": "P4-11",
    "repo": "phone",
    "title": "天气与日程卡",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/weather/*（app/data/view 三件）grep「日程 / schedule / agenda / 今天」只有一条无关命中 —— 天气页完全没有日程；而日程真源早已存在（config/schedule-bridge.js 归一 advice.rows，index.js:4321 每轮挂 VirtualPhone._scheduleAdviceCache）。② 新增 config/weather-agenda-card.js（205 行，纯判据）：weatherAgendaCard(input,{rows,titleChars}) 产出 state（no-today / empty / ready 三态不同形）、weatherWhy（ok/none/unreadable）与 agendaWhy（ok/no-advice/bad-advice/no-today）**各自成句**、weatherLine（几处读数/什么天/几度/下不下雨/是否过期）、today{fact,predict,unknown,total} 三栏、hidden；weatherAgendaCardLine() 一行总述。③ 接线：weather-app 加 _agendaAdvice()（读宿主 _scheduleAdviceCache）/_agendaInput()/agendaCard()/agendaCardLine()；weather-view 加 _agendaCardHTML() 并真插进 _nowHTML（parts.push(this._agendaCardHTML())），一行总述挂 section title；weather.v4.css（该 app 的活 CSS）加卡样式。④ 判据 tests/weather-agenda-card.test.mjs A1-A8 全绿：三态三句互不相同（「今天说不准」≠「今天没有安排」）；天气与日程归因互不牵连；timeBasis 缺失或那一基日键读不到 ⇒ 行进 unknown 栏并带原因（不丢行、不塞进今天）；非今天的行不列；certainty 非 fact/predict ⇒ unknown 栏（预测不许当事实）；rows 给 0 抬到 1、给非数回默认 5、截断报 hidden 且 total 不受影响；天气文案 isRain 判不了不写「在下雨」、无温度不写、过期标「未必是当下」、两处读数用「｜」并排。⑤ 门禁踩坑与修复：method-audit 报新增 1 条死方法 WeatherApp.agendaCardLine（只写不读），改为真接线（卡的 title 消费）后 新增 0、死方法 376/基线 379。⑥ 定向 38/38（weather-agenda-card + apps-weather-v4 + system-v3670_schedule + reminder-board）；门禁 22/23（仅 doc-path-claim 长期红 9 处）；file-size 416888；提交 df608b17 已推送。",
+   "note": "边界：只做展示判据，不重算到期与天气判定、不写任何状态；今天由 advice 自带的 story.dayKey / real.dayKey 决定（不读时钟）；「天气读不到 / 没读数 / 有读数」与「日程没读到 / 今天确实零条 / 有安排」各自成句；不猜日期基、不猜既定还是预测（判不了的单列 unknown 栏并带原因）；不编天气（isRain 判不了不写「在下雨」，无温度不写）；截断只影响显示并报剩余。"
   },
   {
    "id": "P4-12",
