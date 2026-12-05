@@ -314,7 +314,9 @@
    "id": "P3-4",
    "repo": "phone",
    "title": "锁屏今天卡",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@805f4bb1 · tests/lock-today.test.mjs A1-A7 全绿 7/7；定向 29/29（lock-today + r24_x9_lock_screen + r22_o5_bare_clock_gate + phone-home-widgets + notice-inbox + control-center-tiles）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 411621 到 411821）",
+   "note": "真实实现（ruby-phone 仓）：① 新增 config/lock-today.js —— 三槽判据（schedule 今日日程 / mood 心境 / memory 一条记忆），每槽只有两种「没内容」且必须不同形：empty=源在场确实没有（「今天没有安排」），absent=源不在场/形态不对（「未加载」）；两族分开出 blanks / missing / ready 三清单，不合并成一句「暂无数据」（合起来就再也分不清「今天真没事」与「还没载入」）。② scheduleOfDay 只按 dateKey 相等匹配（剧情日期口径），跨日不算今天；认数组与 {memos:[...]} 两种壳；空数组判 empty 不判 absent —— 「今天真没有」和「没接通」是两件事。③ moodSlotOf：drives.state / jiwen.state 任一非空对象即 ok，两个都空/不在才 absent（空对象给不出心境，按不在场算）。④ memorySlotOf：锁屏不是列表，只取第一条并如实给出总数；条目优先 text / content / title，正文为空时写明「这一条没有正文」而不是画一条空白。⑤ 接线 phone/lock-screen.js：新增 _todayKey()（本机今天 YYYY-MM-DD，不做时区换算、不认剧情日期）与 _todayCardHtml()，真取 window.VirtualPhone 的 storage(calendar_memos) / drives.state / jiwen.state / memoryCore.longTerm；取数抛错时三槽一律按「未加载」，绝不回落成「没有」—— 把没接通画成今天真没事正是这张卡要防的谎报。render() 的 innerHTML 里插入该卡，带 data-ls-today / data-ls-blank / data-ls-missing / data-slot-state 四个机读属性，读屏与门禁都能读；样式复用既有 .pls-notes 卡壳，未改任何 CSS。⑥ 顺手清掉挡路的既有欠债：bind-consuming 门在 scripts/reach-map.mjs:13 CLASSES 上报「名字级判绿但绑定级无消费」，按该仓口径登记进 scripts/bind-dead-baseline.json（75 到 76，evidence=test-only，refs=tests/reach-map.test.mjs）—— 它是测试侧唯一消费者，退成内部常量会让测试与门禁失去同源。边界：判据只判「哪一槽是什么态、该显示什么」，取数归 lock-screen.js（只有那里知道 storage 在哪）；A7 接线断言是源码级（字符串层），真 DOM 由 browser 门禁另管（本机无 playwright 浏览器，该门仍未执行）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关，未擅自改检查器或加豁免）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-5",
