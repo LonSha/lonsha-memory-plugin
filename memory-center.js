@@ -1633,6 +1633,159 @@
      *   panel 与 result 共用 neutral 档（都没在报异样），但 label/hint 仍各不相同。
      *   判据 `stateToneFace` 的 distinctKey 就是「档 + 图标 + 标签」三元组，可复算两两是否同形。
      */
+    /* ── [P2-16 深色模式] 颜色令牌化 + 对比度判据 ──
+     * 为什么要有这套判据：颜色是否可读不能靠眼睛投票。WCAG 2.1 的相对亮度是可复算的，
+     *   于是「这面的字在深色底上还看得清吗」变成一条能红的读数，而不是设计口味之争。
+     *
+     * 修前实测（本项跑出来才发现）：浅色套里三处小字不达标 ——
+     *   text-3 on bg-1/2/3 = 3.65 / 3.41 / 3.12（11px 徽标与提示都用它）、
+     *   warn on bg-1/2/3 = 3.70 / 3.45 / 3.16（遮蔽徽标）、success on bg-2/bg-3 = 4.40 / 4.03。
+     *   AA 对小字要求 4.5，这三处本来就红。本轮把 text-3 / warn / success 加深到
+     *   #6f6657 / #855c20 / #2b7048（最低 4.52），并给深色套新配一套（最低 5.43）。
+     *
+     * 口径：正文与小字 4.5:1（CONTRAST_TEXT_MIN），图形与边界 3:1（CONTRAST_UI_MIN）。
+     * 不纳入判定的东西写明白，别让人觉得漏了：
+     *   · text-4（placeholder）与 alpha 令牌（--ls-line 等）不进红绿：placeholder 若升到
+     *     4.5 就与次要正文同深、失去「这只是占位」的语义；alpha 令牌要先合成到背景上才可算，
+     *     本项不做合成；
+     *   · 令牌表只覆盖**记忆控制中心这一面**真正用到的颜色，不假装覆盖全仓；
+     *   · 深色套只声明在本面板容器上，不改 css/ 下的静态样式表（那是另一处，不在本项）。
+     */
+    const CONTRAST_TEXT_MIN = 4.5;
+    const CONTRAST_UI_MIN = 3;
+    const THEME_TOKENS = Object.freeze({
+        light: Object.freeze({
+            'bg-1': '#fbf7f0', 'bg-2': '#f5efe4', 'bg-3': '#ede5d7',
+            'text': '#241f18', 'text-2': '#5b5344', 'text-3': '#6f6657',
+            'accent': '#2f6f63', 'warn': '#855c20', 'danger': '#b3402f', 'success': '#2b7048'
+        }),
+        dark: Object.freeze({
+            'bg-1': '#14110d', 'bg-2': '#1c1813', 'bg-3': '#241f18',
+            'text': '#f2ece0', 'text-2': '#c9c0ad', 'text-3': '#9d947f',
+            'accent': '#6db3a3', 'warn': '#d3a25c', 'danger': '#e07462', 'success': '#7fbf95'
+        })
+    });
+    /** 这一面**真实存在**的「前景 on 背景」组合（每条都对得上 CSS 里的用法，不是凑数）。 */
+    const THEME_PAIRS = Object.freeze([
+        Object.freeze({ fg: 'text', bg: 'bg-1', where: '正文与行标题（bg-1 是弹层底）' }),
+        Object.freeze({ fg: 'text', bg: 'bg-2', where: '正文落在 header 与输入框底' }),
+        Object.freeze({ fg: 'text-2', bg: 'bg-1', where: '次要正文（行元信息）' }),
+        Object.freeze({ fg: 'text-2', bg: 'bg-2', where: '次要正文落在 bg-2' }),
+        Object.freeze({ fg: 'text-3', bg: 'bg-1', where: '11px 弱文本（只读徽标 / 提示行）' }),
+        Object.freeze({ fg: 'text-3', bg: 'bg-2', where: '11px 弱文本落在 bg-2' }),
+        Object.freeze({ fg: 'text-3', bg: 'bg-3', where: '11px 弱文本落在 bg-3' }),
+        Object.freeze({ fg: 'accent', bg: 'bg-1', where: '组标题与可编辑徽标' }),
+        Object.freeze({ fg: 'accent', bg: 'bg-2', where: '可编辑徽标落在 bg-2' }),
+        Object.freeze({ fg: 'warn', bg: 'bg-1', where: '遮蔽徽标与判不了档' }),
+        Object.freeze({ fg: 'warn', bg: 'bg-2', where: '遮蔽徽标落在 bg-2' }),
+        Object.freeze({ fg: 'danger', bg: 'bg-1', where: '面不可用 / 卡档读数' }),
+        Object.freeze({ fg: 'success', bg: 'bg-1', where: '成功回执' })
+    ]);
+    /** 不进红绿、只作读数的令牌（口径见上方注释，不是漏掉）。 */
+    const THEME_ADVISORY = Object.freeze(['text-4', 'line', 'line-strong', 'line-subtle', 'accent-soft', 'warn-soft', 'danger-soft']);
+
+    /** hex（#rgb / #rrggbb）归一；不是 hex 一律 null（判不了就说判不了，不猜）。 */
+    function hexOf(v) {
+        const t0 = text(v, 9).trim();
+        const m = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(t0);
+        if (!m) return null;
+        let h = m[1];
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        return '#' + h.toLowerCase();
+    }
+
+    /** sRGB 相对亮度（WCAG 2.1）：每通道先线性化，再按 0.2126 / 0.7152 / 0.0722 加权。 */
+    function relLuminance(v) {
+        const h = hexOf(v);
+        if (!h) return null;
+        const lin = [1, 3, 5].map((i) => {
+            const c = parseInt(h.substr(i, 2), 16) / 255;
+            return c <= 0.04045 ? (c / 12.92) : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return Math.round((0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]) * 10000) / 10000;
+    }
+
+    /** 对比度 = (亮 + 0.05) / (暗 + 0.05)，与前后景顺序无关；给不出就 null。 */
+    function contrastRatio(a, b) {
+        const la = relLuminance(a);
+        const lb = relLuminance(b);
+        if (la === null || lb === null) return null;
+        const hi = la > lb ? la : lb;
+        const lo = la > lb ? lb : la;
+        return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+    }
+
+    /** 一套主题的逐对读数：任一对比度低于该对的下限即 ok=false（不达标即红）。 */
+    function contrastFace(scheme, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const name = text(scheme, 12) || 'light';
+        const table = Object.prototype.hasOwnProperty.call(THEME_TOKENS, name) ? THEME_TOKENS[name] : null;
+        const out = {
+            kind: 'memory-center-contrast', scheme: name, total: 0, min: CONTRAST_TEXT_MIN,
+            worst: null, fails: [], badTokens: [], rows: [], advisory: THEME_ADVISORY.slice(),
+            ok: false, reason: '', note: '', writesNothing: true
+        };
+        if (!table) {
+            out.reason = 'unknown-scheme';
+            out.note = '未登记的主题：' + name + '（只有 light / dark 两套，别拿随便的值当主题）';
+            return out;
+        }
+        const pairs = Array.isArray(o.pairs) ? o.pairs : THEME_PAIRS;
+        for (const p of pairs) {
+            const fgKey = text(p && p.fg, 24);
+            const bgKey = text(p && p.bg, 24);
+            const where = text(p && p.where, 60);
+            const min = (typeof (p && p.min) === 'number') ? p.min : CONTRAST_TEXT_MIN;
+            const fg = Object.prototype.hasOwnProperty.call(table, fgKey) ? table[fgKey] : null;
+            const bg = Object.prototype.hasOwnProperty.call(table, bgKey) ? table[bgKey] : null;
+            if (!fg || !bg) {
+                out.badTokens.push(fgKey + ' / ' + bgKey);
+                continue;
+            }
+            const r = contrastRatio(fg, bg);
+            const row = { fg: fgKey, bg: bgKey, where: where, ratio: r, min: min, ok: (r !== null && r >= min) };
+            out.rows.push(row);
+            if (!row.ok) out.fails.push(row);
+        }
+        out.total = out.rows.length;
+        if (out.total === 0) {
+            out.reason = 'no-pairs';
+            out.note = '没有可判的令牌对（这一面一条前景/背景关系都没登记），判不了';
+            return out;
+        }
+        let worst = null;
+        for (const r of out.rows) {
+            if (!worst || r.ratio < worst.ratio) worst = r;
+        }
+        out.worst = worst;
+        out.ok = out.fails.length === 0 && out.badTokens.length === 0;
+        out.reason = out.badTokens.length ? 'bad-token' : (out.fails.length ? 'contrast-fail' : '');
+        out.note = out.ok
+            ? ('这一套 ' + out.total + ' 对全部达标，最低 ' + worst.ratio + ':1（' + worst.fg + ' on ' + worst.bg + '，' + worst.where + '）')
+            : (out.reason === 'bad-token'
+                ? ('令牌对里有取不到的令牌：' + out.badTokens.join('、') + '（判不了，不是通过）')
+                : ('有 ' + out.fails.length + ' 对低于 ' + CONTRAST_TEXT_MIN + ':1：'
+                    + out.fails.map((r) => (r.fg + ' on ' + r.bg + ' = ' + r.ratio + '（要求 ' + r.min + '）')).join('；')));
+        return out;
+    }
+
+    /** 两套主题一起判：任一不达标即红 —— 深色不是「另算一套标准」。 */
+    function themeFace(opts) {
+        const light = contrastFace('light', opts);
+        const dark = contrastFace('dark', opts);
+        const ok = light.ok && dark.ok;
+        return {
+            kind: 'memory-center-theme', ok: ok,
+            schemes: ['light', 'dark'], light: light, dark: dark,
+            reason: ok ? '' : ((light.reason || dark.reason) || 'contrast-fail'),
+            writesNothing: true,
+            note: ok
+                ? ('两套主题都达标：浅色最低 ' + light.worst.ratio + ':1、深色最低 ' + dark.worst.ratio + ':1'
+                    + '（共 ' + (light.total + dark.total) + ' 对；' + THEME_ADVISORY.length + ' 个 alpha / placeholder 令牌未纳入，口径见注释）')
+                : ('对比度不达标：' + (light.ok ? '' : ('浅色 ' + light.note + ' ')) + (dark.ok ? '' : ('深色 ' + dark.note)))
+        };
+    }
+
     /* ── [P2-15 i18n 键表] 这一面的文案全部走键，缺键当场报红 ──
      *   为什么键表只覆盖「记忆控制中心这一面」：全仓文案迁表是一次独立的大工程，
      *   混在本项里做会把「到底迁没迁完」变成一句空话。这里的口径是**范围明确**：
@@ -2070,6 +2223,8 @@
         RECEIPT_CAP, receiptFace, receiptLogFace,
         PERF_FAST_MS, PERF_NOTICE_MS, renderPerfFace, renderPerfLogFace,
         I18N, I18N_USED, t, i18nFace,
+        CONTRAST_TEXT_MIN, CONTRAST_UI_MIN, THEME_TOKENS, THEME_PAIRS, THEME_ADVISORY,
+        hexOf, relLuminance, contrastRatio, contrastFace, themeFace,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

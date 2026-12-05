@@ -154,7 +154,7 @@ function errLog(e, tag) {
             /* [P2-11 起] 36 个宿主形委托之外，又外移了 14 个**数据形**方法
              *   （首参是数据而不是宿主：真实性/回执/读数/取词/行跳转等）。
              *   自述方法数必须与 index.js 的委托桩清单逐一对齐，差一个就说明有桩没方法或反之。 */
-            methodsCount: 50,
+            methodsCount: 52,
         };
     }
     const exportsObj = {
@@ -683,6 +683,24 @@ function errLog(e, tag) {
         }
         try { return C.renderPerfLogFace(log, opts); }
         catch (e) { return { kind: 'memory-center-render-perf-log', total: 0, shown: 0, cap: 0, samples: 0, avg: null, p95: null, max: null, rowsTotal: 0, counts: { fast: 0, notice: 0, slow: 0, unknown: 0 }, latest: null, items: [], writesNothing: true, note: '渲染读数台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-16] 深色模式对比度：两套主题一起判（任一不达标即红，深色不是另算一套标准）。 */
+    memoryCenterTheme(opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.themeFace !== 'function') {
+            return { kind: 'memory-center-theme', ok: false, schemes: [], light: null, dark: null, reason: 'absent', writesNothing: true, note: '对比度判据不在场（memory-center.themeFace 未加载）：深色能不能读判不了' };
+        }
+        try { return C.themeFace(opts); }
+        catch (e) { return { kind: 'memory-center-theme', ok: false, schemes: [], light: null, dark: null, reason: 'thrown', writesNothing: true, note: '对比度判据抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-16] 单套主题的逐对对比度读数。 */
+    memoryCenterContrast(scheme, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.contrastFace !== 'function') {
+            return { kind: 'memory-center-contrast', scheme: String(scheme || ''), total: 0, worst: null, fails: [], badTokens: [], rows: [], advisory: [], ok: false, reason: 'absent', writesNothing: true, note: '对比度判据不在场（memory-center.contrastFace 未加载）：判不了' };
+        }
+        try { return C.contrastFace(scheme, opts); }
+        catch (e) { return { kind: 'memory-center-contrast', scheme: String(scheme || ''), total: 0, worst: null, fails: [], badTokens: [], rows: [], advisory: [], ok: false, reason: 'thrown', writesNothing: true, note: '对比度判据抛错：' + String(e && e.message ? e.message : e) }; }
     },
     /** [P2-15] i18n 键表核对：纯委托到 memory-center.i18nFace（用到 vs 表内，双向）。
      *   不在场时**不是**判「没问题」，而是判不了并具名 —— 缺键的红不能靠缺席漂白。 */

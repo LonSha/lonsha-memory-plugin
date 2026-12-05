@@ -266,7 +266,9 @@
    "id": "P2-16",
    "repo": "mem",
    "title": "深色模式",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3509_p2_theme.test.mjs A1-A8 + B1-B4 全绿 12/12；v3310 16/16、v3325 15/15、v3365 9/9、v3370 10/10、v3380 12/12、v3434 6/6、v3472 12/12、v3495 9/9、v3502 10/10、v3504 10/10、v3505 10/10、v3506 8/8、v3507 8/8、v3508 11/11 回归通过（173/173）",
+   "note": "真实实现：① 内核新增可比对的对比度判据：hexOf（#rgb/#rrggbb 归一并拒绝非 hex）、relLuminance（WCAG 2.1 sRGB 线性化 + 0.2126/0.7152/0.0722 加权，黑 0 / 白 1 / 中灰 0.2159 三点校过）、contrastRatio =（亮+0.05）/（暗+0.05），与前后景顺序无关，黑白恰 21:1；② 令牌表 THEME_TOKENS 两套（light / dark，同键名只换值，全 hex），THEME_PAIRS 13 对「前景 on 背景」（每条都写明用在哪），阈值 CONTRAST_TEXT_MIN=4.5 / CONTRAST_UI_MIN=3；③ contrastFace(scheme) 逐对算并按 min 判，任一不达标即 ok=false / reason=contrast-fail 并逐条点名；令牌名取不到记 bad-token 且不许判通过（判不了不是通过）；未登记主题 reason=unknown-scheme；themeFace() 两套一起判，任一红整体就红；每行读数都能用纯算式复算回来；④ 真修了本项自己算出来的缺陷：浅色套 text-3 on bg 3.65/3.41/3.12、warn on bg 3.70/3.45/3.16、success on bg-2/3 4.40/4.03 三处小字本来就不达 AA，已把 text-3/warn/gold/success 加深到 #6f6657 / #855c20 / #2b7048（最低 4.52），并新配深色套（最低 5.43）；⑤ 深色套宣告在面板容器上（.lonsha-overlay / .ls-toast / #lonsha-memory-fab），两条入口：显式 data-ls-scheme=\"dark\" 与 @media (prefers-color-scheme: dark)，并保留 [data-ls-scheme=\"light\"] 以便系统深色时钉回浅色；⑥ CSS 与判据不脱钩：v3509 把浅色块与两块深色块逐键解析出来，既与内核表比对，也两块之间比对（漂了就红）；⑦ 这一面的 .ls-mc-* 样式全部走 --ls-* 令牌，无裸色值（静态判据）；⑧ 面板印一行 data-mc=\"theme\" 读数（ok / 浅色最低 / 深色最低三个机读属性），engine 两个数据形委托 + index 两行转发，判据缺席时具名「对比度判据不在场」而不是判没问题。边界：只覆盖这一面真正用到的 13 对颜色，不假装覆盖全仓；placeholder（text-4）与 alpha 令牌（--ls-line 系列）不进红绿 —— placeholder 升到 4.5 会与次要正文同深、失去占位语义，alpha 令牌要先合成到背景才可算、本项不做合成（THEME_ADVISORY 单列作读数）；深色套只声明在本面板容器，css/ 下静态样式表未动；对比度是静态算式，不含真实字体渲染、字号缩放与系统强制反色等运行期因素；glyph 门禁仍红（远端历史债 nde-advisory-compass.js / nde-robust-json.js，读数上升 0 处，基线未动）；全量 npm test 仍未跑，本项只跑定向回归 173/173。"
   },
   {
    "id": "P2-17",

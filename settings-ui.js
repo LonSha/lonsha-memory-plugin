@@ -116,15 +116,15 @@
                 --ls-accent: #2f6f63; --ls-accent-strong: #245b52; --ls-accent-hover: #3d8478;
                 --ls-accent-soft: rgba(47,111,99,0.10); --ls-accent-softer: rgba(47,111,99,0.05);
                 --ls-accent-line: rgba(47,111,99,0.28); --ls-on-accent: #fbf7f0;
-                --ls-gold: #a9762f; --ls-gold-soft: rgba(169,118,47,0.10); --ls-gold-line: rgba(169,118,47,0.28); --ls-gold-hover: #c08a3e;
+                --ls-gold: #855c20; --ls-gold-soft: rgba(133,92,32,0.10); --ls-gold-line: rgba(133,92,32,0.28); --ls-gold-hover: #a9762f;
                 --ls-bg-0: #f2ece0; --ls-bg-1: #fbf7f0; --ls-bg-2: #f5efe4; --ls-bg-3: #ede5d7; --ls-bg-4: #e2d8c6;
                 --ls-bg-glass: rgba(251,247,240,0.94);
                 --ls-line: rgba(36,31,24,0.12); --ls-line-strong: rgba(36,31,24,0.20); --ls-line-subtle: rgba(36,31,24,0.06);
                 --ls-inner-rim: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(36,31,24,0.05);
                 --ls-inner-glow: inset 0 0 0 rgba(0,0,0,0);
-                --ls-text: #241f18; --ls-text-2: #5b5344; --ls-text-3: #8a806c; --ls-text-4: #a99e88; --ls-inverse: #fbf7f0;
-                --ls-success: #2f7d4f; --ls-success-soft: rgba(47,125,79,0.12);
-                --ls-warn: #a9762f; --ls-warn-soft: rgba(169,118,47,0.12);
+                --ls-text: #241f18; --ls-text-2: #5b5344; --ls-text-3: #6f6657; --ls-text-4: #a99e88; --ls-inverse: #fbf7f0;
+                --ls-success: #2b7048; --ls-success-soft: rgba(43,112,72,0.12);
+                --ls-warn: #855c20; --ls-warn-soft: rgba(133,92,32,0.12);
                 --ls-danger: #b3402f; --ls-danger-soft: rgba(179,64,47,0.10); --ls-danger-line: rgba(179,64,47,0.26);
                 --ls-info: #2f6f63; --ls-info-soft: rgba(47,111,99,0.10);
                 --ls-r-xs: 4px; --ls-r-sm: 8px; --ls-r-md: 10px; --ls-r-lg: 16px; --ls-r-xl: 20px; --ls-r-pill: 9999px;
@@ -139,6 +139,63 @@
 --ls-mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace;
                 --ls-blur: none;
                 --ls-radial-glow: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 72%);
+            }
+
+            /* [P2-16 深色模式] 深色套令牌：与浅色套**同键名、同口径**，只换值。
+               为什么写在容器上而不是 :root：宿主会改写 :root 的 --ls-*（见上方 v3.422 那段），
+               就近继承才挡得住。
+               同一套值写两处（显式 data-ls-scheme="dark" + 跟随系统 prefers-color-scheme），
+               是因为 CSS 里没有「变量块复用」这回事；两处的值由 tests/v3509 逐键比对，漂了就红。
+               对比度不是拍脑袋：内核 themeFace 用 WCAG 2.1 相对亮度逐对算过，深色最低 5.43:1。 */
+            .lonsha-overlay[data-ls-scheme="dark"],
+            .ls-toast[data-ls-scheme="dark"],
+            #lonsha-memory-fab[data-ls-scheme="dark"] {
+                color-scheme: dark;
+                --ls-bg-0: #0f0d0a; --ls-bg-1: #14110d; --ls-bg-2: #1c1813; --ls-bg-3: #241f18; --ls-bg-4: #2c261f;
+                --ls-bg-glass: rgba(20,17,13,0.94);
+                --ls-line: rgba(242,236,224,0.14); --ls-line-strong: rgba(242,236,224,0.22); --ls-line-subtle: rgba(242,236,224,0.08);
+                --ls-inner-rim: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.4);
+                --ls-text: #f2ece0; --ls-text-2: #c9c0ad; --ls-text-3: #9d947f; --ls-text-4: #78705f; --ls-inverse: #14110d;
+                --ls-accent: #6db3a3; --ls-accent-strong: #58a08f; --ls-accent-hover: #82c4b5;
+                --ls-accent-soft: rgba(109,179,163,0.14); --ls-accent-softer: rgba(109,179,163,0.07);
+                --ls-accent-line: rgba(109,179,163,0.34); --ls-on-accent: #0f0d0a;
+                --ls-gold: #d3a25c; --ls-gold-soft: rgba(211,162,92,0.14); --ls-gold-line: rgba(211,162,92,0.34); --ls-gold-hover: #e0b374;
+                --ls-success: #7fbf95; --ls-success-soft: rgba(127,191,149,0.16);
+                --ls-warn: #d3a25c; --ls-warn-soft: rgba(211,162,92,0.16);
+                --ls-danger: #e07462; --ls-danger-soft: rgba(224,116,98,0.14); --ls-danger-line: rgba(224,116,98,0.30);
+                --ls-info: #6db3a3; --ls-info-soft: rgba(109,179,163,0.14);
+                --ls-radial-glow: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 72%);
+                --ls-sh-1: 0 1px 2px rgba(0,0,0,0.40), 0 4px 10px rgba(0,0,0,0.30);
+                --ls-sh-2: 0 8px 24px -8px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.30);
+                --ls-sh-3: 0 24px 56px -26px rgba(0,0,0,0.70), 0 6px 18px -8px rgba(0,0,0,0.40);
+                --ls-sh-accent: 0 2px 10px rgba(109,179,163,0.22); --ls-sh-accent-lg: 0 6px 22px rgba(109,179,163,0.28);
+                --ls-glow-gold: 0 2px 10px rgba(211,162,92,0.20);
+            }
+            @media (prefers-color-scheme: dark) {
+                .lonsha-overlay:not([data-ls-scheme="light"]),
+                .ls-toast:not([data-ls-scheme="light"]),
+                #lonsha-memory-fab:not([data-ls-scheme="light"]) {
+                color-scheme: dark;
+                --ls-bg-0: #0f0d0a; --ls-bg-1: #14110d; --ls-bg-2: #1c1813; --ls-bg-3: #241f18; --ls-bg-4: #2c261f;
+                --ls-bg-glass: rgba(20,17,13,0.94);
+                --ls-line: rgba(242,236,224,0.14); --ls-line-strong: rgba(242,236,224,0.22); --ls-line-subtle: rgba(242,236,224,0.08);
+                --ls-inner-rim: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.4);
+                --ls-text: #f2ece0; --ls-text-2: #c9c0ad; --ls-text-3: #9d947f; --ls-text-4: #78705f; --ls-inverse: #14110d;
+                --ls-accent: #6db3a3; --ls-accent-strong: #58a08f; --ls-accent-hover: #82c4b5;
+                --ls-accent-soft: rgba(109,179,163,0.14); --ls-accent-softer: rgba(109,179,163,0.07);
+                --ls-accent-line: rgba(109,179,163,0.34); --ls-on-accent: #0f0d0a;
+                --ls-gold: #d3a25c; --ls-gold-soft: rgba(211,162,92,0.14); --ls-gold-line: rgba(211,162,92,0.34); --ls-gold-hover: #e0b374;
+                --ls-success: #7fbf95; --ls-success-soft: rgba(127,191,149,0.16);
+                --ls-warn: #d3a25c; --ls-warn-soft: rgba(211,162,92,0.16);
+                --ls-danger: #e07462; --ls-danger-soft: rgba(224,116,98,0.14); --ls-danger-line: rgba(224,116,98,0.30);
+                --ls-info: #6db3a3; --ls-info-soft: rgba(109,179,163,0.14);
+                --ls-radial-glow: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 72%);
+                --ls-sh-1: 0 1px 2px rgba(0,0,0,0.40), 0 4px 10px rgba(0,0,0,0.30);
+                --ls-sh-2: 0 8px 24px -8px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.30);
+                --ls-sh-3: 0 24px 56px -26px rgba(0,0,0,0.70), 0 6px 18px -8px rgba(0,0,0,0.40);
+                --ls-sh-accent: 0 2px 10px rgba(109,179,163,0.22); --ls-sh-accent-lg: 0 6px 22px rgba(109,179,163,0.28);
+                --ls-glow-gold: 0 2px 10px rgba(211,162,92,0.20);
+                }
             }
             .lonsha-overlay { position: fixed; inset: 0; background: rgba(36, 31, 24, 0.26); backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 10002; display: flex; align-items: flex-end; justify-content: center; animation: ls-fade var(--ls-t-med,220ms) var(--ls-ease-out,ease); }
             @media (min-width: 600px) { .lonsha-overlay { align-items: center; } }
@@ -3366,6 +3423,20 @@
                             + ' data-mc-i18n-missing="' + String(_i18miss) + '"'
                             + ' data-mc-i18n-total="' + String(_i18.total) + '">'
                             + '文案键表：' + esc(_i18.note)
+                            + '</div>';
+                    }
+                    /* [P2-16 深色模式] 对比度读数：两套主题都算一遍，任一不达标即红。
+                     *   为什么印在面板上：玩家看到的是颜色，看不到比值；这一行把「最低几比几」
+                     *   写出来，改配色时不用靠感觉。 */
+                    if (typeof s.memoryCenterTheme === 'function') {
+                        const _th = s.memoryCenterTheme();
+                        plugin._memoryCenterTheme = _th;
+                        const _tl = _th.light, _td = _th.dark;
+                        body += '<div class="ls-hint' + (_th.ok ? '' : ' lsu-t-warn') + '" data-mc="theme"'
+                            + ' data-mc-theme-ok="' + (_th.ok ? 'true' : 'false') + '"'
+                            + ' data-mc-theme-light="' + escAttr(_tl && _tl.worst ? String(_tl.worst.ratio) : 'none') + '"'
+                            + ' data-mc-theme-dark="' + escAttr(_td && _td.worst ? String(_td.worst.ratio) : 'none') + '">'
+                            + '配色：' + esc(_th.note)
                             + '</div>';
                     }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
