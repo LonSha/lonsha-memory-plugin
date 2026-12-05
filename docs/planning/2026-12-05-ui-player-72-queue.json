@@ -322,7 +322,9 @@
    "id": "P3-5",
    "repo": "phone",
    "title": "动态岛扩展",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@6399ce75 · tests/island-activities.test.mjs A1-A7 全绿 7/7；定向 52/52（island-activities + r18_ambient_life + lock-today + phone-home-widgets + notice-inbox + control-center-tiles）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 411821 到 412282）",
+   "note": "真实实现（ruby-phone 仓）：① 新增 config/island-activities.js —— 三型判据（timer 计时 / progress 进度 / call 来电，顺序即同屏优先级）。口径：缺数不编（没有源就不给时长串，不给 0:00）、越界不夹取（百分比 >100 判 absent，不夹到 100）、「只有一句话在跑」不算有进度（reason=no-percent，不替它编百分比）、来电没有对象名判 absent（不画一个空来电）、倒计时到点写「已到点」而不是看起来像没开始的 0:00。② 新增 phone/island-activity-bridge.js —— 三条真源：来电读 storage 的 call_scene_state_v1（与 apps/call 同一支真源）、计时用该状态的开始时间戳正计时、进度读音乐 App 的 getListeningSnapshot（currentTime/duration，没在放歌就没有进度）。每个 payload 挂 read() 供每秒重取；syncIslandActivities 幂等（该开的开、源没了的型逐个 stopActivity 真回收，不重复开句柄）。③ phone/dynamic-island.js 新增活动层：_activities/_handles 两张表即回收账本，handleCount() 是机检口；startActivity 同型幂等（只换读数不新开句柄）、stopActivity 清定时器并让下一型上岛、dispose 时三型逐个回收；idle() 加守卫——有活动在跑时 3 秒自动收起只收 App 横幅，不把还在走的计时/进度一起抹掉。④ 接线 phone/phone-shell.js：setCurrentApp 末尾调 _syncIslandActivities()（既有咽喉点，不新增监听器/轮询），并把 handleCount 记进 _lastIslandSync.handles —— 泄漏就是一行可见数字。边界：定时器用注入的假表断言「句柄表与假表一致」，不是真实秒表精度；渲染断言是字符串层（title/sub/dataset），真 DOM 由 browser 门禁另管（本机无 playwright，该门仍未执行）；仓里没有落盘的秒表/定时器状态，故计时型的真源就是通话计时——不为「看起来完整」造假源；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-6",
