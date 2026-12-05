@@ -482,7 +482,9 @@
    "id": "P4-7",
    "repo": "phone",
    "title": "通知与提醒统一",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@32f9bce8 · tests/reminder-board.test.mjs A1-A8 全绿 8/8（一次测试自身校正：段定位先命中 render 里的调用点导致横跨半个文件，改为只找方法定义 `() {`）；定向 reminder-board + r25_x6_notify_tiers + r26_x8_notification_digest + system-v3670_schedule + r14_condition_reminder 共 52/52；单门 8 项全过；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 415477 到 415737）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：`config/schedule-bridge.js`（X3）早把四个「到点提醒」的源（纪念日 / 周期预警 / 日历备忘 / 约定）归一成一份带 `timeBasis`（剧情基/现实基）、`certainty`（既定/预测）、`deliver`（self/bridge）与统一幂等键的清单，`index.js` 每轮都跑它、落账、投递，并把结果挂成 `_scheduleAdviceCache` / `_scheduleLedgerCache`；但**唯一读它的产品面是诊断页**（`apps/diagnose/diagnose-data.js` 的 `scheduleFace`）——用户打开通知中心只看得见「已经响过的通知行」，看不见「今天还有哪几件该提醒、哪几件已提醒、哪几件因来源被删而撤回」。同一份真源，开发者能看，用户不能。② 新增 `config/reminder-board.js`（209 行，纯判据）：把 `advice.rows` 与账本 `entries` 按 `idemKey` 对一遍，每行标出「既定 / 预测」「剧情基 / 现实基」「谁负责投」「已提醒 / 已撤回」；**撤回原因原样带出**（不翻成「已失效」—— 否则「来源被删」与「剧情回档」两种撤回在用户眼里变成同一件事）；计数分栏：既定与预测**不许混一栏**（预测被当成事实是最坏的一格），时间基不混，认不出的档位单列 `unknownCertainty/unknownBasis` 而不并进既定；**不重算到期、不补行**（缺剧情钟时 bridge 已刻意不产日历行，本模块不替它补，只把 gaps 数报出来）；三态不同形：`unreadable`（中枢这一轮还没跑过）/ `bad-advice`（rows 不是数组）/ `empty`（跑过了，今天确实没有）；行序照抄 advice 不重排（重排会让同一件事在诊断页与通知中心顺序不一致）；缺幂等键的行计 `malformed` 不进清单；截断只影响显示并报「另有 N 件未列出」。③ 接线：notifications-app 新增 `reminderBoard(opts)`（读宿主 `_scheduleAdviceCache`/`_scheduleLedgerCache`，读不到按 unreadable 报，不冒充「今天没有」）；notification-center-view 新增 `_reminderSection()` 并插在回执条之后（列表之前），每行出标题 + 「既定/预测·剧情/现实」标签 + 已提醒/待提醒/已撤回状态。④ 判据：tests/reminder-board.test.mjs A1-A8（三态不同形 / 既定与预测分栏且时间基与投递责任各自计 / 已提醒与已撤回分别标且原因原样 / 不补行 / 截断只影响显示 / 缺幂等键与未知档 / 标题截断 / 两处接线且视图不重排不翻译）。⑤ 门禁账：判据模块被 App 与视图真消费（method-consuming 走 product 面）；未新增 storage 键（只读既有缓存与既有账本键）。边界：未跑全量 npm test；本机无 playwright，真机上该区块与回执条/中枢提示的堆叠观感未验；提醒清单的「点回原条目」未接（行上带 `canOpen` 与 `openWhy`，但本次不做跳转 —— 跳转要走 open-ref 的统一出口，属另一刀）；真实剧情推进下的四源同时到期密度未在真机量过。"
   },
   {
    "id": "P4-8",
