@@ -434,13 +434,17 @@
    "id": "P4-1",
    "repo": "phone",
    "title": "记忆 App 接插件档案",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@70ebd085 · tests/dossier-mirror.test.mjs A1-A8 全绿 8/8；定向 dossier-mirror + lonsha-bridge-contract + memory-isolation + recall-sovereignty + system-v255/257/262 共 60/60，另 system-v297/298/312/3203/3204/3550/3570/3970 202/202、v4109/4130/4140/4152/4220/4230 134/134、v4330/4360/4370/4460/4999 + r18/r19/r20 164/164；门禁 22 项中 21 项过（含新增 keys 登记），doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 413861 到 414197）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：插件（lonsha-memory-plugin）有 dossier-v1 深度档案 —— 六类（character/location/faction/item/event/chronicle）80 列，state 形状 `{specVersion, rows:{character:{id:row}}, aliases, history, stats}`，row 是 `{id, fields:{列键:值}}`；而手机侧 apps/memory/* 全仓 grep 不到任何 dossier 消费点，桥（LonShaBridge）的回填/召回/HUD/楼层生命周期四条通道也没有一条能收档案 ⇒ 打开「记忆」只看得见记忆条数与检索，「插件记住了整部戏，手机只记得有记忆」。② 新增 config/dossier-mirror.js（227 行，纯判据）：六类键与插件 schema 同口径（含 plural 别名），bucketOf 收三种形状（state.rows[kind] / state[kind] / state[kind.plural]，后两者数组或字典都收 —— 只收一种会把「换了个导出形状」显示成「档案空了」）；行只读 row.fields 里真有的列（**跳过空值不补占位**），按 cellsPerRow 取前 N 列、cellChars 截断加省略号并标 truncated；缺类报 `missing:true` 且 missingKinds 具名（「没记」不是「0 个」）；specVersion < 2 报 `staleSpec` 并说清老档少列（v1 57 列 → v2 80 列）；坏形状报 `bad-payload`，与 `no-payload` 不同形。③ 接线：lonsha-bridge 新增 `ingestDossier(payload)`（只收只落，原文存 `lonsha_dossier_v1`，投影全交 dossier-mirror）与 `getDossierRead()`（盘上没有就报没收到，不冒充空档）；memory-app 新增 `dossierRead()`（桥不在/抛错都按没收到，不造空档 —— 没接上要提示装插件，不是给看空白档案）；memory-view 新增「档案」分页 + `_dossierHtml`（空档与坏档两句文案分开）。④ 判据：tests/dossier-mirror.test.mjs A1-A8（空档不冒充六类 0 个 / state 形状计数原样 / 缺类具名 / 旧规格 / 行投影跳过空列与截断 / 坏形状五例与没收到不同形 / 一行读数 / 三处接线）。⑤ 门禁账：新 storage 键 `lonsha_dossier_v1` 在 scripts/keys-audit.mjs 的 KEY_REGISTRY 登记为 global（档案是「这个世界的人物/地点/势力」，换聊天不该让名册消失）；投影模块被桥与控制器真消费（method-consuming 判 product 面，不落弱档）。边界：未跑全量 npm test（只跑定向 560 例）；本机无 playwright，真机上「档案页排版/长列换行」未验；插件侧真实推送未在真 ST 环境跑（桥口与形状按插件 dossier-store 源码对齐，靠判据钉住）。"
   },
   {
    "id": "P4-2",
    "repo": "phone",
    "title": "回忆墙时间轴",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@1fb3f5de · tests/recall-wall.test.mjs A1-A8 全绿 8/8；定向 recall-wall + dossier-mirror + lonsha-bridge-contract + memory-isolation + recall-sovereignty + system-v255/257/262 + r27_o1 共 69/69；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 414197 到 414442）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：`core.longTerm` 条目带 `storyTime`（故事内时间）/`floor`（楼层）/`createdAt`/`emotion`/`importance`，但 apps/memory/* 里**没有任何按时间铺开的渲染** —— memory-view.js 文件头注释还写着「+ 时间线常驻底部」，而 grep 渲染方法一条不剩（注释比实现活得久）⇒ 「我们是从哪一段开始的、中间隔了多久」只能人肉往下翻，翻二十条就分不清先后。② 新增 config/recall-wall.js（181 行，纯判据）：时间锚**三态** —— storyTime 原文 / 「第 N 楼」/ 时间不明；**刻意不回落 createdAt**（现实时间是「什么时候写进来的」，不是「戏里什么时候」，回落会把几十条回忆全挤进今天 —— 假的密度且不报错）；段与条的先后用**写入序**（数组越靠后越新，这是记忆库自己的事实），不解析故事时间大小（「第一年·春」这类自由文本要排序就得引入一套历法口径，那套口径不属本模块职责，硬解会把「春/夏」排错且不报错）；undated 段**永远排最后**（没时间插在中间就是编时间）；段上限 8 / 每条 4 条 / 文本 90 字，截断只影响显示，段内条数与段数照实并报「另有 N 条 / 另有 N 段」。③ 接线：memory-app 新增 `recallWall(opts)`（取 core.longTerm 递过去，不在控制器排序）；memory-view 新增「回忆墙」分页 + `_wallHtml`（左竖线 + 段头 + 条目卡，情绪色点复用既有 `_emoColor`，**视图不自己 sort** —— 排一次就会与计数不一致）。④ 判据：tests/recall-wall.test.mjs A1-A8（三态锚 / 段与条写入序 / undated 单列且不混入有锚段 / 截断只影响显示 / 空正文不算一条且两态不同形 / 一行读数三态可分辨 / 上限来自常量 / 三处接线且视图无 sort）。⑤ 契约更新：system-v257 的 F4 分页断言补 `wall`（P4-1 已补 `dossier`），标题写明这两页的来源。边界：未跑全量 npm test；本机无 playwright，「长记忆滚动观感、竖线在窄屏的挤压」未验；真实长期记忆条数下（数百条）的分段密度未在真机量过。"
   },
   {
    "id": "P4-3",
