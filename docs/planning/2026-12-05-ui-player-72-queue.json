@@ -330,7 +330,9 @@
    "id": "P3-6",
    "repo": "phone",
    "title": "多任务视图",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@ca9274e7 · tests/multitask-cards.test.mjs A1-A7 全绿 7/7；定向 28/28（multitask-cards + island-activities + lock-today + phone-home-widgets）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / source-derivation / bridge-contract / weak-coercion / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 412282 到 412481）",
+   "note": "真实实现（ruby-phone 仓）：① 新增 config/multitask-cards.js —— 三态判据。取不到（不是数组 / 壳没接）判 absent 写「挂起清单未接通」并点明「不是没有挂起」；清单在场但为空判 empty 写「当前没有挂起的 App」；两句话不许混用。② 逐层判：没有 viewId 的层丢弃并点名原因（点不到去处）；hasContent=false 的层 state=empty、greyed=true、thumb=none，并写明「这一层没有内容，缩略图不画（点它不保证回到原地）」；没有 suspendedAt 就不显示「0 秒前」，写「挂了多久不知道」；超过 30 分钟提示「内容可能已被内存回收」。③ 卡上带真读数与机读属性：data-mt-view / data-mt-state / data-mt-thumb / data-mt-age / data-mt-greyed，卡带级 data-mt-face / data-mt-count / data-mt-greyed。④ 壳侧补真读数：getSuspendedAppList 增加 nodes = el.children.length（真实内容节点数，不再靠猜「有没有内容」）。⑤ 接线 phone/home-screen.js：情境流里那行裸计数「后台任务: N」换成标题读数「挂起层: N 个（取不到写未知）」+ renderMultitaskStrip(mtFace) 卡带；并删掉原来的 `|| []` —— 它把「没接通」说成「没有挂起」，正是这一项要治的谎报。边界：「缩略」= 真身份（App 名走 getAppById 真源）+ 真读数，不是 DOM 截图（本仓没有截图层，编一张假预览比不画更糟）；断言是字符串层（HTML 片段与 data- 属性），真 DOM 由 browser 门禁另管（本机无 playwright，该门仍未执行）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-7",
