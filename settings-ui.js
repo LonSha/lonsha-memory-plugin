@@ -3289,6 +3289,22 @@
                      *   一个字都不动，v3310 H2 拿它当「面板只塞容器」的锚点），这里只多挂一块
                      *   面板自有区 —— 数据仍来自内核折面，不是面板另算一套。 */
                     body += '<div data-mc-section="audit-stack" style="margin-top:10px;">' + auditHtml + '</div>';
+                    /* [P2-12 二次确认] 确认台账：谁在什么时候按了什么、是放行还是取消，都留痕。
+                     *   为什么要在面板上有一节：只在 toast 里说「已取消」等于没记录 —— 玩家事后
+                     *   想确认「我到底删没删」时，唯一可靠的答案是一张能回看的表。 */
+                    if (typeof s.memoryCenterConfirmLog === 'function') {
+                        const cfLog = s.memoryCenterConfirmLog(plugin._mcConfirmLog || []);
+                        plugin._memoryCenterConfirmFace = cfLog;
+                        let cfHtml = '<div data-mc="confirm-log" data-mc-confirm-total="' + cfLog.total + '">'
+                            + '<div class="ls-hint">' + esc(cfLog.note) + '</div>';
+                        if (!cfLog.total) cfHtml += '<div class="ls-hint" data-mc-confirm-empty="true">破坏性动作（遗忘 / 撤回）都要过两层确认，走一次就会记在这里</div>';
+                        else cfHtml += cfLog.items.map((it) => '<div class="ls-mc-row ls-mc-confirm-item" data-mc-confirm-outcome="' + escAttr(it.outcome) + '">'
+                            + '<div class="ls-item-text">' + esc(it.desc || it.id) + ' · <span class="ls-mc-ref">' + esc(it.id) + (it.ref ? ' @ ' + esc(it.ref) : '') + '</span></div>'
+                            + '<div class="ls-item-meta">结果 ' + esc(it.outcome) + (it.layer ? ' · 层 ' + esc(it.layer) : '') + ' · ' + (it.ts ? new Date(it.ts).toLocaleTimeString('zh-CN') : '—') + '</div>'
+                            + '</div>').join('');
+                        cfHtml += '</div>';
+                        body += '<div data-mc-section="confirm-log" style="margin-top:10px;">' + cfHtml + '</div>';
+                    }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
                      *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */
@@ -4126,9 +4142,59 @@
                         if (lf && lf.view === 'detail') { e.preventDefault(); e.stopPropagation(); stepOrg('navigate', { to: 'list' }); }
                     });
                 }
+                /* [P2-12 二次确认] 面板内确认条（不用 window.confirm：移动端不可样式化、也没法被测）。
+                 *   两击状态机在内核 `confirmStep`（武装/放行/超时），这里只负责把它画出来。
+                 *   取消与超时都清武装并留一条台账 —— 「差点删掉」也是要能回看的事实。 */
+                const mcConfirmLogPush = (id, ref, outcome, desc) => {
+                    plugin._mcConfirmLog = plugin._mcConfirmLog || [];
+                    plugin._mcConfirmLog.push({ ts: Date.now(), id: String(id || ''), ref: String(ref || ''), outcome: String(outcome || ''), layer: 'ui', desc: String(desc || '') });
+                    if (plugin._mcConfirmLog.length > 40) plugin._mcConfirmLog.shift();
+                };
+                const mcConfirmBar = (host, id, ref, face, st) => {
+                    if (!host || typeof document === 'undefined') return null;
+                    const prev = host.querySelector('[data-mc-confirm-bar]');
+                    if (prev) prev.remove();
+                    const bar = document.createElement('div');
+                    bar.className = 'ls-confirm-inline';
+                    bar.setAttribute('data-mc-confirm-bar', String(id));
+                    bar.setAttribute('data-mc-confirm-level', String(face.level));
+                    bar.setAttribute('data-mc-confirm-ref', String(ref || ''));
+                    bar.innerHTML = '<i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>'
+                        + '<span data-mc-confirm-text>' + esc(face.text || id) + ' —— 再点一次才执行'
+                        + (face.undoable ? '（这一条可恢复）' : '（这一条不可原地恢复）')
+                        + (st && st.note ? ' · ' + esc(st.note) : '') + '</span>'
+                        + '<button type="button" class="ls-btn ls-btn-danger" data-mc-confirm-yes>确认执行</button>'
+                        + '<button type="button" class="ls-btn" data-mc-confirm-no>取消</button>';
+                    bar.querySelector('[data-mc-confirm-yes]').addEventListener('click', () => {
+                        bar.remove();
+                        /* 不放行、也不清武装：把第二击交回原按钮，让同一条状态机判「这是第二下」。 */
+                        try { host.click(); } catch (_e12) { }
+                    });
+                    bar.querySelector('[data-mc-confirm-no]').addEventListener('click', () => {
+                        bar.remove(); plugin._mcPendingConfirm = null;
+                        mcConfirmLogPush(id, ref, 'cancelled', face.label || '');
+                        toast('已取消：' + (face.label || id) + '（一个字都没动）');
+                    });
+                    host.appendChild(bar);
+                    return bar;
+                };
+                /** 破坏性动作的统一入口：第一次调用只武装并返回 false。 */
+                const mcArm = (host, id, ref, face) => {
+                    const st = (typeof s.memoryCenterConfirmStep === 'function')
+                        ? s.memoryCenterConfirmStep(plugin._mcPendingConfirm || null, id, ref, Date.now())
+                        : { status: 'armed', pending: { id: id, ref: ref, ts: Date.now() }, note: '面板两击状态机不在场' };
+                    if (st.status === 'second') { plugin._mcPendingConfirm = null; return true; }
+                    plugin._mcPendingConfirm = st.pending || null;
+                    mcConfirmLogPush(id, ref, st.status === 'expired' ? 'expired' : 'armed', face.label || '');
+                    mcConfirmBar(host, id, ref, face, st);
+                    return false;
+                };
                 ov.querySelectorAll('[data-mc="audit-undo"]').forEach((b2) => b2.addEventListener('click', async () => {
                     /* 撤销走**既有** undoLastOp（它自己 pop + 落盘 + 具名 toast），面板不另写
                      *   一套 pop 逻辑 —— 否则会出现「点了没撤」或「撤了别的项」。 */
+                    /* [P2-12] 撤销栈顶也是破坏性（它改的是状态，不是只读视图）：先问一句。 */
+                    const _af = (typeof s.memoryCenterConfirmFace === 'function') ? s.memoryCenterConfirmFace('audit.undo', {}) : null;
+                    if (_af && _af.destructive && !mcArm(b2, 'audit.undo', '', _af)) return;
                     const ok = await plugin.undoLastOp();
                     if (ok) { ov.remove(); plugin.showBrowser('memorycenter'); }
                 }));
@@ -4194,7 +4260,18 @@
                     }
                     if (typeof h !== 'function') { toast('该动作未接：' + id); return; }
                     try {
-                        h.call(plugin, { ref: ref, state: mcState(), face: plugin._memoryCenterLastFace });
+                        /* [P2-12 二次确认] 第一层在面板：破坏性动作第一击只武装、只出确认条，不调 handler。
+                         *   放在 try 里是为了让「分派处」保持 `if (typeof h !== 'function') ... \n try {`
+                         *   这一对相邻行不动 —— v3495 拿它当段尾逐字锚点。 */
+                        const _face = (typeof s.memoryCenterConfirmFace === 'function') ? s.memoryCenterConfirmFace(id, {}) : null;
+                        let _confirmed = false;
+                        if (_face && _face.destructive) {
+                            if (!mcArm(b2, id, ref, _face)) return;
+                            _confirmed = true;
+                            mcConfirmLogPush(id, ref, 'done', _face.label || '');
+                        }
+                        /* confirm 只对破坏性动作有意义；出口闸门按它决定放行还是拒收（第二层）。 */
+                        h.call(plugin, { ref: ref, state: mcState(), face: plugin._memoryCenterLastFace, confirm: _confirmed === true });
                     } catch (e) { toast('动作失败：' + (e && e.message ? e.message : e)); }
                 }));
             }
@@ -6643,7 +6720,9 @@
             const ref = String((ctx && ctx.ref) || '');
             const eng = this.engine;
             if (!eng || typeof eng.memoryCenterForget !== 'function') { toast('宿主未接遗忘出口'); return; }
-            const r = eng.memoryCenterForget(ref, {});
+            /* [P2-12] 面板确认位必须**真的传下去**：出口闸门只认 confirm === true。
+             *   不传的话第二层永远拒收（needs-confirm），面板与出口各说一套。 */
+            const r = eng.memoryCenterForget(ref, { confirm: !!(ctx && ctx.confirm === true) });
             if (!r || r.ok !== true) { toast('遗忘失败：' + ((r && r.reason) || 'unknown')); return; }
             if (r.changed && r.undo) {
                 const self = this; this._auditStack = this._auditStack || [];
@@ -6665,7 +6744,7 @@
             if (!id) { toast('该条没有可撤回的 id'); return; }
             const eng = this.engine;
             if (!eng || typeof eng.memoryCenterRevoke !== 'function') { toast('宿主未接单条撤回出口'); return; }
-            const r = eng.memoryCenterRevoke(id, 'center-row-revoke');
+            const r = eng.memoryCenterRevoke(id, { note: 'center-row-revoke', confirm: !!(ctx && ctx.confirm === true) });
             toast(r && r.ok ? (r.replayed ? '该条此前已撤回（幂等）' : '已撤回该条')
                 : ('撤回失败：' + ((r && r.reason) || 'unknown')), (r && r.ok ? (r.replayed ? '' : 'undo') : ''));
             if (r && r.ok) this.showBrowser('memorycenter');

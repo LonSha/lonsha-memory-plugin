@@ -664,6 +664,38 @@ function errLog(e, tag) {
         }
     },
     /**
+     * [P2-12] 二次确认判据：纯委托到 memory-center.confirmFace。
+     *   「哪些动作要问两句」只在内核那张表里写一次，面板与出口都读它，不各记一份。
+     */
+    memoryCenterConfirmFace(actionId, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.confirmFace !== 'function') {
+            return { kind: 'memory-center-confirm', id: String(actionId == null ? '' : actionId), destructive: true, level: 2, layers: ['ui', 'exit'], undoable: false, audit: '', text: '', armed: false, ttl: 0, writesNothing: true, note: '二次确认判据不在场（memory-center.confirmFace 未加载）—— 按破坏性处理' };
+        }
+        try { return C.confirmFace(actionId, opts); }
+        catch (e) {
+            return { kind: 'memory-center-confirm', id: String(actionId == null ? '' : actionId), destructive: true, level: 2, layers: ['ui', 'exit'], undoable: false, audit: '', text: '', armed: false, ttl: 0, writesNothing: true, note: '二次确认判据抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /** [P2-12] 面板两击状态机（第一击武装、第二击放行、超时重武装）。 */
+    memoryCenterConfirmStep(pending, actionId, ref, now) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.confirmStep !== 'function') {
+            return { status: 'second', id: String(actionId == null ? '' : actionId), ref: String(ref == null ? '' : ref), pending: null, ttl: 0, note: '两击状态机不在场（memory-center.confirmStep 未加载）—— 不伪装成已确认，交给出口闸门拒收' };
+        }
+        try { return C.confirmStep(pending, actionId, ref, now); }
+        catch (e) { return { status: 'armed', id: String(actionId == null ? '' : actionId), ref: String(ref == null ? '' : ref), pending: null, ttl: 0, note: '两击状态机抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /** [P2-12] 确认台账（每次武装/放行/取消/拒收都留一条）。 */
+    memoryCenterConfirmLog(log, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.confirmLogFace !== 'function') {
+            return { kind: 'memory-center-confirm-log', total: 0, shown: 0, cap: 0, counts: { armed: 0, done: 0, cancelled: 0, rejected: 0, expired: 0 }, items: [], writesNothing: true, note: '确认台账不在场（memory-center.confirmLogFace 未加载）' };
+        }
+        try { return C.confirmLogFace(log, opts); }
+        catch (e) { return { kind: 'memory-center-confirm-log', total: 0, shown: 0, cap: 0, counts: { armed: 0, done: 0, cancelled: 0, rejected: 0, expired: 0 }, items: [], writesNothing: true, note: '确认台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
+    /**
      * [P2-11] 只读/可写逐行判据：纯委托到 memory-center.accessFace。
      *   「这一行能不能写」不由渲染方自己声明，而由判据按行来源算出来（角色记忆 / 账本投影 / 遮蔽）。
      */

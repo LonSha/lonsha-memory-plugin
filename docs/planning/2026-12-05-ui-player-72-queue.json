@@ -234,7 +234,9 @@
    "id": "P2-12",
    "repo": "mem",
    "title": "二次确认",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3505_p2_confirm.test.mjs A1-A7 + B1-B3 全绿 10/10；v3310 16/16、v3325 15/15、v3365 9/9、v3380 12/12、v3434 6/6、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11、v3501 10/10、v3502 10/10、v3504 10/10 回归通过（167/167）",
+   "note": "真实实现：① 判据单一真源 confirmFace(actionId, opts) 读内核破坏表 DESTRUCTIVE：row.forget / row.revoke 为 level 2（两层：面板 + 出口），audit.undo / saved.remove 为 level 1（只问一次），只读动作与「已登记且自带确认的写动作」（编辑框、置顶）为 level 0 不打断；既不在破坏表也不在 ACTIONS 的未登记动作**按 level 2 处理**（宁可多问一句，不冒充安全），note 里写明这是保守判定；② 第一层在面板：两击状态机 confirmStep(pending, id, ref, now) —— 第一击只武装并出确认条（面板内条，不用 window.confirm），第二击才执行；换行、换动作、超时 CONFIRM_TTL=15000ms 都重新武装（走开一会儿回来第二击不该直接删）；③ 第二层在真源与出口：confirmGate 没收到 confirm === true 就返回 reason needs-confirm 且 changed=false，内核 forgetRow（undo 恢复动作放行）与宿主 memoryCenterForget / memoryCenterRevoke 各自独立过闸，任一层漏都不至于误删；字符串 \"true\"、数字 1 都不算确认（有负控制）；④ 台账：每次武装 / 放行 / 取消 / 拒收 / 失效都进 _mcConfirmLog，confirmLogFace 归一成五档计数，面板渲染 data-mc=\"confirm-log\" 一节；cap 只截显示不截总数。边界：本项验的是判据 + 闸门 + 状态机 + 接线，真机确认条出现位置与时序未实测；未登记动作按破坏性处理是故意保守，不代表真的危险；level 1 出口不拦（只改组织态）；台账只留最近 40 条，是玩家可回看的痕迹而非审计级不可篡改日志；glyph 门禁仍红（远端历史债 nde-advisory-compass.js / nde-robust-json.js，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-13",

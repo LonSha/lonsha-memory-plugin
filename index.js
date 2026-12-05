@@ -8377,11 +8377,22 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
         _verifyCorrectionItem(kind, item) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M._verifyCorrectionItem(this, kind, item) : false; }
         applyCorrectionPlan(opts = {}) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.applyCorrectionPlan(this, opts) : Promise.resolve(null); }
         undoCorrection(opts = {}) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.undoCorrection(this, opts) : Promise.resolve(null); }
-        memoryCenterRevoke(id, note) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.memoryCenterRevoke(this, id, note) : { ok: false, reason: 'engine-repair-ops-absent' }; }
+        memoryCenterRevoke(id, note) {
+            /* [P2-12] 撤回是破坏性的（不可原地恢复）：出口先过闸。签名逐字不变，
+             *   确认位从 note 的两种形态取（字符串 = 老调用，对象 = 带 confirm）。 */
+            const _o = (note && typeof note === 'object') ? note : null;
+            const _n = _o ? String(_o.note == null ? '' : _o.note) : note;
+            const MC = _memoryCenterLib();
+            if (MC && typeof MC.confirmGate === 'function') { const g = MC.confirmGate('row.revoke', _o || null); if (g) return g; }
+            const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js');
+            return M ? M.memoryCenterRevoke(this, id, _n) : { ok: false, reason: 'engine-repair-ops-absent' };
+        }
         memoryCenterSaveQuery(state) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.memoryCenterSaveQuery(this, state) : { ok: false, reason: 'engine-repair-ops-absent' }; }
         memoryCenterEdit(ref, text, opts) { const M = _memoryCenterLib(); return M && typeof M.editRow === 'function' ? M.editRow(this, ref, text, opts) : { ok: false, reason: 'memory-center-absent', changed: false }; }
         memoryCenterPin(ref, opts) { const M = _memoryCenterLib(); return M && typeof M.pinRow === 'function' ? M.pinRow(this, ref, opts) : { ok: false, reason: 'memory-center-absent', changed: false }; }
-        memoryCenterForget(ref, opts) { const M = _memoryCenterLib(); return M && typeof M.forgetRow === 'function' ? M.forgetRow(this, ref, opts) : { ok: false, reason: 'memory-center-absent', changed: false }; }
+        /* [P2-12] 宿主出口也过一道闸（内核 forgetRow 里还有一道）：任何旁路调用都不会
+         *   绕过「没确认就不写」。两道各自独立，任一层漏都不至于误删。 */
+        memoryCenterForget(ref, opts) { const M = _memoryCenterLib(); if (M && typeof M.confirmGate === 'function') { const g = M.confirmGate('row.forget', opts); if (g) return g; } return M && typeof M.forgetRow === 'function' ? M.forgetRow(this, ref, opts) : { ok: false, reason: 'memory-center-absent', changed: false }; }
         _memoryCenterStateWithSaved(state) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M._memoryCenterStateWithSaved(this, state) : Object.assign({}, state); }
         correctionSourceFacts(range) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.correctionSourceFacts(this, range) : { ok: false, reason: 'engine-repair-ops-absent', facts: [] }; }
         correctionReextractFacts(opts = {}) { const M = _moduleLib(() => window.LonShaEngineRepairOps, 'engine-repair-ops.js'); return M ? M.correctionReextractFacts(this, opts) : { ok: false, reason: 'engine-repair-ops-absent', facts: [] }; }
@@ -8582,6 +8593,9 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
         memoryCenterKeyboardCoverage(html) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterKeyboardCoverage(html) : this._evidenceCenterAbsent("memoryCenterKeyboardCoverage"); }
         memoryCenterFocusReturn(report) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterFocusReturn(report) : this._evidenceCenterAbsent("memoryCenterFocusReturn"); }
         memoryCenterAccess(face) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterAccess(face) : this._evidenceCenterAbsent("memoryCenterAccess"); }
+        memoryCenterConfirmFace(actionId, opts) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterConfirmFace(actionId, opts) : this._evidenceCenterAbsent("memoryCenterConfirmFace"); }
+        memoryCenterConfirmStep(pending, actionId, ref, now) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterConfirmStep(pending, actionId, ref, now) : this._evidenceCenterAbsent("memoryCenterConfirmStep"); }
+        memoryCenterConfirmLog(log, opts) { const M = _moduleLib(() => window.LonShaEngineEvidenceCenter, "engine-evidence-center.js"); if (M && typeof window !== "undefined") M.bindWindow(window); return M ? M.memoryCenterConfirmLog(log, opts) : this._evidenceCenterAbsent("memoryCenterConfirmLog"); }
         /* [v3.489.0] 钱财账本写入门禁 / 证据共读推荐 的宿主出口。两个内核都是纯函数，**状态由宿主拿着**
          *   （`_moneyWriteGateState` / `_coreadState`）；刻意不新增存档顶层键：`ARCHIVE_TOP_LEVEL_KEYS` 是
          *   冻结契约（v3139 强制键集相等），而这两件产物的价值都在**本次会话的可追溯性**上，落盘收益远小于

@@ -107,6 +107,19 @@
     ]);
     const MAX_TEXT = 160;
 
+    /* [P2-12 二次确认] 破坏性动作表：谁能一按就删，谁必须问第二句。
+     *   为什么要有这张表而不是「面板里自己记哪些按钮危险」：面板有两处入口
+     *   （行上动作按钮、撤销栈顶），各自记一份必然漂移；表只留一份，面板只读它。
+     *   level 的含义写死在这里：0 不破坏 / 1 只影响自己的组织态（删条件、撤销栈顶）/
+     *   2 会动正文或事实（遗忘、撤回）—— level 2 必须过两层。 */
+    const CONFIRM_TTL = 15000;
+    const DESTRUCTIVE = Object.freeze([
+        { id: 'row.forget', label: '遗忘', level: 2, undoable: true, audit: 'forget', text: '遗忘这条记忆（可从 OpLog 恢复）' },
+        { id: 'row.revoke', label: '撤回', level: 2, undoable: false, audit: 'revoke', text: '撤回这条事实（不可原地恢复，只能重新写一遍）' },
+        { id: 'audit.undo', label: '撤销栈顶', level: 1, undoable: false, audit: 'audit-undo', text: '撤销栈顶一项人工操作' },
+        { id: 'saved.remove', label: '删除条件', level: 1, undoable: false, audit: 'saved-remove', text: '删除这条保存的查询条件' }
+    ]);
+
     /* ── 小工具（UI 侧归一；**不重演账本口径**） ── */
     function text(v, max) {
         const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
@@ -1378,6 +1391,13 @@
         const out = { ok: false, reason: '', changed: false, ref: String(ref == null ? '' : ref), undo: null };
         if (!p) { out.reason = 'not-memory-row'; return out; }
         if (!slot) { out.reason = 'memory-slot-absent'; return out; }
+        /* [P2-12 二次确认] 第二层落在**真源**上，不只在面板上：
+         *   面板确认只是「问了一句」，这里才是「没确认就一个字都不动」。
+         *   撤销（undo）本身是恢复动作，不破坏，放行。 */
+        if (o.undo !== true) {
+            const gate = confirmGate('row.forget', o);
+            if (gate) return Object.assign(out, { reason: gate.reason, confirm: gate.confirm });
+        }
         try {
             if (o.undo === true) {
                 const ok = slot.restoreMemory?.(p.char, p.id);
@@ -1717,8 +1737,118 @@
         };
     }
 
+    /* ── [P2-12 二次确认] 判定单一真源：哪些动作要问、问什么、问几句 ── */
+    function confirmFace(actionId, opts) {
+        const id = text(actionId, 60);
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const rows = numOrNull(o.rows);
+        const hit = DESTRUCTIVE.filter((x) => x.id === id)[0] || null;
+        const base = {
+            kind: 'memory-center-confirm', id: id, destructive: false, level: 0,
+            undoable: false, audit: '', text: '', layers: [], armed: false,
+            ttl: CONFIRM_TTL, note: '', writesNothing: true
+        };
+        if (!hit) {
+            /* 先看动作册：已登记且不写、或已登记但可撤销的写动作（编辑框 / 置顶本身就有一次确认），
+             *   不额外打断 —— 每点一下只读按钮都弹确认条，用户会学会闭眼点「确认」，那比不确认更险。
+             *   既不在破坏表、也不在动作册里的**才**按 level 2 处理：宁可多问一句。 */
+            const known = ACTIONS.filter((x) => x && x.id === id)[0] || null;
+            if (known && (known.kind === 'read' || known.kind === 'preview' || known.writes !== true)) {
+                return Object.assign({}, base, {
+                    destructive: false, level: 0, layers: [],
+                    text: '只读动作：' + known.label,
+                    note: '已登记的只读动作：不打断（它不写）'
+                });
+            }
+            if (known) {
+                return Object.assign({}, base, {
+                    destructive: false, level: 0, layers: [], audit: text(known.label, 20),
+                    text: '已登记的写动作：' + known.label,
+                    note: '已登记的写动作且可撤销：不额外打断（编辑框 / 置顶按钮本身就是那一次确认）'
+                });
+            }
+            return Object.assign({}, base, {
+                destructive: true, level: 2, layers: ['ui', 'exit'],
+                text: '未登记动作：' + (id || '（空）'),
+                note: '未登记动作按破坏性处理（宁可多问一句）：' + (id || '（空）')
+            });
+        }
+        const lv = hit.level >= 2 ? 2 : (hit.level === 1 ? 1 : 0);
+        const opt = (rows !== null && rows > 1) ? ('（共 ' + rows + ' 条）') : '';
+        return Object.assign({}, base, {
+            destructive: lv >= 2,
+            level: lv,
+            undoable: hit.undoable === true,
+            audit: hit.audit,
+            text: hit.text + opt,
+            layers: lv >= 2 ? ['ui', 'exit'] : (lv === 1 ? ['ui'] : []),
+            note: (lv >= 2 ? '破坏性动作：面板确认一次 + 出口拒收未确认一次（两层）'
+                : (lv === 1 ? '可逆性弱组织动作：面板确认一次（出口不拦）' : '非破坏性动作：不打断')),
+            writesNothing: true
+        });
+    }
+
+    /* 出口闸门：返回 null 表示放行；返回对象表示「拒收」，形如真实写面的失败回报。 */
+    function confirmGate(actionId, opts) {
+        const face = confirmFace(actionId, opts);
+        if (!face.destructive) return null;
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        if (o.confirm === true) return null;
+        return { ok: false, reason: 'needs-confirm', changed: false, confirm: face };
+    }
+
+    /* 面板两击状态机：第一击武装、第二击放行、超时重武装、换了动作/行也重武装。
+     *   为什么不用 window.confirm：移动端体验差、不可样式化，且被测不了；
+     *   为什么要有 TTL：武装后走开十分钟再回来，第二击不该直接删。 */
+    function confirmStep(pending, actionId, ref, now) {
+        const id = text(actionId, 60);
+        const r = text(ref, 120);
+        const t = Number.isFinite(Number(now)) ? Number(now) : 0;
+        const p0 = (pending && typeof pending === 'object') ? pending : null;
+        const same = !!(p0 && p0.id === id && String(p0.ref || '') === r);
+        const armedAt = same ? Number(p0.ts) : NaN;
+        const fresh = same && Number.isFinite(armedAt) && t - armedAt >= 0 && (t - armedAt) <= CONFIRM_TTL;
+        if (fresh) return { status: 'second', id: id, ref: r, pending: null, ttl: CONFIRM_TTL, note: '第二击放行' };
+        const expired = same && Number.isFinite(armedAt) && (t - armedAt) > CONFIRM_TTL;
+        return {
+            status: expired ? 'expired' : 'armed', id: id, ref: r,
+            pending: { id: id, ref: r, ts: t }, ttl: CONFIRM_TTL,
+            note: expired ? ('上一下停在 ' + Math.round((t - armedAt) / 1000) + ' 秒前，已失效 —— 重新确认')
+                : (same ? '第二击放行' : '第一次点击只武装，第二次才执行')
+        };
+    }
+
+    /* 确认台账：每一次武装/放行/取消/拒收都留一条，玩家能回看「谁在什么时候按了什么」。 */
+    const CONFIRM_LOG_CAP = 20;
+    function confirmLogFace(log, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const cap = Number.isFinite(Number(o.cap)) && Number(o.cap) > 0 ? Math.floor(Number(o.cap)) : CONFIRM_LOG_CAP;
+        const arr = Array.isArray(log) ? log : [];
+        const counts = { armed: 0, done: 0, cancelled: 0, rejected: 0, expired: 0 };
+        const items = [];
+        for (let i = arr.length - 1; i >= 0 && items.length < cap; i--) {
+            const x = (arr[i] && typeof arr[i] === 'object') ? arr[i] : {};
+            const out = text(x.outcome, 20) || 'unknown';
+            if (counts[out] !== undefined) counts[out] += 1;
+            items.push({
+                index: i, id: text(x.id, 60), ref: text(x.ref, 120), outcome: out,
+                layer: text(x.layer, 20), desc: text(x.desc, 80), ts: Number(x.ts) || 0
+            });
+        }
+        const total = arr.length;
+        return {
+            kind: 'memory-center-confirm-log', total: total, shown: items.length,
+            cap: cap, counts: counts, items: items, writesNothing: true,
+            note: total === 0
+                ? '还没有二次确认记录（破坏性动作一次都还没走过）'
+                : ('共 ' + total + ' 条：放行 ' + counts.done + ' · 取消 ' + counts.cancelled
+                    + ' · 拒收 ' + counts.rejected + ' · 武装 ' + counts.armed + ' · 失效 ' + counts.expired)
+        };
+    }
+
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
+        DESTRUCTIVE, CONFIRM_TTL, confirmFace, confirmGate, confirmStep, confirmLogFace,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

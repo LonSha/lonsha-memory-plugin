@@ -114,7 +114,12 @@ test('L13-O2 C: 置顶与遗忘走 owner slot，撤销分别恢复状态，tombs
     assert.equal(bank.of('苏晴').recent[0].pinned, true);
     assert.equal(C.pinRow(host, ref, { undo: true, beforePinned: false, expectedAfter: true }).ok, true);
     assert.equal(bank.of('苏晴').recent[0].pinned, false);
-    const forgotten = C.forgetRow(host, ref, {});
+    /* [P2-12 二次确认] 破坏性动作（遗忘）自本档起必须带 confirm: true —— 不带就拒收，
+     *   这里是**真源**的第二层（面板那一层在 settings-ui 的确认条上）。 */
+    const unconfirmed = C.forgetRow(host, ref, {});
+    assert.equal(unconfirmed.ok, false, '未确认不得写入');
+    assert.equal(unconfirmed.reason, 'needs-confirm');
+    const forgotten = C.forgetRow(host, ref, { confirm: true });
     assert.equal(forgotten.ok, true);
     assert.equal(bank.of('苏晴').recent.some((x) => x.id === item.id), false);
     assert.equal(bank.listTombstones('苏晴')[0].item.id, item.id);
