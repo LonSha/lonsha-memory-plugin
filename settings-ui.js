@@ -378,6 +378,14 @@
             let n = 0;
             root.querySelectorAll('.ls-btn').forEach((el) => {
                 try {
+                    /* [P2-8 键盘全路径] 键盘硬化：`.ls-btn` 里有一批是 div（提案单 / 记忆操作单）。
+                     *   只给样式不给 Tab 位 => 鼠标能点、键盘到不了，还不算「不可用」（连报错都没有）。
+                     *   放在开发者控制台早退**之前**：那块只跳过配色，不该顺带跳过键盘。 */
+                    if (el.tagName !== 'BUTTON' && el.tagName !== 'A' && el.tagName !== 'INPUT') {
+                        if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+                        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+                        el.dataset.lsKbd = '1';
+                    }
                     let bg;
                     let fg;
                     if (el.classList.contains('ls-btn-primary')) {
@@ -452,6 +460,21 @@
              *     骨架拿不到引用；委托到 overlay 上就能覆盖「重绘后的新按钮」。 */
             overlay.addEventListener('keydown', (e) => {
                 if (!e || !e.key) return;
+                /* [P2-8 键盘全路径] Enter / Space 激活**非原生**可点元素。
+                 *   原生 button/input/select/textarea/a 先返回：它们的回车与空格由浏览器自己处理，
+                 *   这里再 click() 一次会变成双触发（输入框里的回车会被拦掉，提交两次）。 */
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                    const t = e.target;
+                    const tg = (t && t.tagName) ? String(t.tagName).toUpperCase() : '';
+                    if (tg === 'BUTTON' || tg === 'A' || tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') return;
+                    if (!t || typeof t.closest !== 'function') return;
+                    const hit = t.closest('[data-mc], [data-action], .ls-btn');
+                    if (!hit) return;
+                    if (hit.getAttribute('aria-disabled') === 'true' || hit.disabled) return;
+                    e.preventDefault();
+                    try { hit.click(); } catch (_e9) { }
+                    return;
+                }
                 const tab = (e.target && e.target.closest) ? e.target.closest('[role="tab"]') : null;
                 if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
                     const list = Array.prototype.slice.call(tab.parentElement.querySelectorAll('[role="tab"]'));
@@ -3161,7 +3184,9 @@
                                 + '<div class="ls-item-sub">' + (it.next ? '下一项（撤销就是这条）' : '需先撤销上面的项')
                                 + (it.hasUndo ? '' : ' · 该项没带撤销实现，撤到它会如实失败') + '</div>'
                                 + '</div>').join('');
-                            auditHtml += '<div class="ls-btn" data-mc="audit-undo"><i class="ls-ico" data-i="undo" aria-hidden="true"></i>撤销栈顶一项</div>';
+                            /* [P2-8] 原生 `<button>`：div 版只能鼠标点（Tab 到不了、回车也不触发），
+                             *   而「撤销」是这一面最不可逆的动作 —— 键盘用户最缺的偏偏是它。 */
+                            auditHtml += '<button type="button" class="ls-btn" data-mc="audit-undo"><i class="ls-ico" data-i="undo" aria-hidden="true"></i>撤销栈顶一项</button>';
                         }
                         auditHtml += '</div>';
                     }
@@ -3172,6 +3197,24 @@
                      *   一个字都不动，v3310 H2 拿它当「面板只塞容器」的锚点），这里只多挂一块
                      *   面板自有区 —— 数据仍来自内核折面，不是面板另算一套。 */
                     body += '<div data-mc-section="audit-stack" style="margin-top:10px;">' + auditHtml + '</div>';
+                    /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
+                     *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
+                     *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */
+                    const _kbd = (typeof s.memoryCenterKeyboardCoverage === 'function')
+                        ? s.memoryCenterKeyboardCoverage(body) : null;
+                    plugin._memoryCenterKbd = _kbd;
+                    if (!_kbd) {
+                        body += '<div class="ls-hint lsu-t-warn">宿主未接键盘判据出口（memoryCenterKeyboardCoverage）</div>';
+                    } else {
+                        body += '<div class="ls-hint' + (_kbd.ok ? '' : ' lsu-t-warn')
+                            + '" data-mc-kbd="' + esc(_kbd.ok ? 'ok' : String(_kbd.reason || 'holes')) + '"'
+                            + ' data-mc-kbd-reach="' + _kbd.reachable + '/' + _kbd.activatable + '">'
+                            + (_kbd.ok
+                                ? '键盘：' + _kbd.reachable + '/' + _kbd.activatable + ' 个可点元素在 Tab 序里 · Enter/Space 激活 · Esc 逐层退出'
+                                : '键盘：' + esc(_kbd.note)
+                                + ((_kbd.holes && _kbd.holes.length) ? ('（' + esc(_kbd.holes.map((h) => h.marker + ' ' + h.reason).join('；')) + '）') : ''))
+                            + '</div>';
+                    }
                 }
             }
             else if (viewType === 'report') {
@@ -3972,6 +4015,25 @@
                 ov.querySelectorAll('[data-mc="detail-back"]').forEach((b2) => b2.addEventListener('click', () => {
                     stepOrg('navigate', { to: 'list' });
                 }));
+                /* [P2-8 键盘全路径] Esc 逐层退出：先关**最里面那层**，都接不住才关整页。
+                 *   为什么挂在 ov 上而不是改骨架里的 document 监听：keydown 从焦点元素冒泡到
+                 *   overlay 再冒到 document，这里 stopPropagation 就拦在骨架那层之前 ——
+                 *   骨架的「Esc 关整页」保持原样（v3.472 T3 拿它当逐字锚点）。
+                 *   为什么必须有它：行内编辑框里按 Esc 把整页收走 = 正在改的正文连页面一起消失。 */
+                if (ov && typeof ov.addEventListener === 'function') {
+                    ov.addEventListener('keydown', (e) => {
+                        if (!e || e.key !== 'Escape') return;
+                        const box = ov.querySelector('[data-mc-inline-editor]');
+                        if (box) {
+                            e.preventDefault(); e.stopPropagation();
+                            const cancel = box.querySelector('[data-mc-inline-cancel]');
+                            if (cancel) { try { cancel.click(); } catch (_e10) { } return; }
+                            box.remove(); return;
+                        }
+                        const lf = plugin._memoryCenterLastFace;
+                        if (lf && lf.view === 'detail') { e.preventDefault(); e.stopPropagation(); stepOrg('navigate', { to: 'list' }); }
+                    });
+                }
                 ov.querySelectorAll('[data-mc="audit-undo"]').forEach((b2) => b2.addEventListener('click', async () => {
                     /* 撤销走**既有** undoLastOp（它自己 pop + 落盘 + 具名 toast），面板不另写
                      *   一套 pop 逻辑 —— 否则会出现「点了没撤」或「撤了别的项」。 */
@@ -4017,7 +4079,15 @@
                         _ta.value = current; syncCount();
                         _ta.addEventListener('input', syncCount);
                         row.appendChild(box); _ta.focus();
-                        box.querySelector('[data-mc-inline-cancel]')?.addEventListener('click', () => box.remove());
+                        /* [P2-8] 取消与 Esc 走**同一条**关闭路径，且都把焦点还回刚才那一下：
+                         *   焦点留在被移除的编辑框上，键盘用户的 Tab 序会从文档头重来 = 丢了位置。 */
+                        box.__lsOwner = b2;
+                        const closeBox = () => {
+                            const owner = box.__lsOwner;
+                            box.remove();
+                            if (owner && owner.focus) { try { owner.focus(); } catch (_e11) { } }
+                        };
+                        box.querySelector('[data-mc-inline-cancel]')?.addEventListener('click', closeBox);
                         box.querySelector('[data-mc-inline-save]')?.addEventListener('click', async () => {
                             if (typeof h !== 'function') { toast('该动作未接：' + id); return; }
                             const value = String(_ta.value || '');

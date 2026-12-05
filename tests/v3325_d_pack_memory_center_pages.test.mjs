@@ -412,8 +412,10 @@ function judgePanel(src) {
     if (writes !== 4) return '回写点应为 4 处（真读数），实 ' + writes;
     /* stepOrg 是**唯一**组织层入口：每处绑定都须经它（不经它就会绕过内核算状态）。
      *   [P2-5] 计数由 5 抬到 7：新增「全选/反选本页」与「清单内移出选区」两处绑定，
-     *     两处仍全部经 stepOrg；判据本意是「不许绕过内核」，故这里同步真读数而非放宽。 */
-    if (src.split('stepOrg(').length - 1 !== 7) return 'stepOrg 须恰 7 次（1 定义 + 6 绑定，真读数）';
+     *     两处仍全部经 stepOrg；判据本意是「不许绕过内核」，故这里同步真读数而非放宽。
+     *   [P2-8] 计数由 7 抬到 8：Esc 逐层退出里「详情 -> 回列表」那一跳也经 stepOrg，
+     *     仍是同一句 `stepOrg('navigate', { to: 'list' })`（不许为了分层再开第二条回列表路径）。 */
+    if (src.split('stepOrg(').length - 1 !== 8) return 'stepOrg 须恰 8 次（1 定义 + 7 绑定，真读数）';
     if (src.indexOf('[data-mc="select-page"]') < 0) return '面板缺全选/反选本页绑定（P2-5）';
     if (src.indexOf('[data-mc="select-remove"]') < 0) return '面板缺清单内移出选区绑定（P2-5）';
     return '';

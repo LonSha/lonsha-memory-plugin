@@ -196,13 +196,15 @@
    "title": "大账分页",
    "state": "done",
    "evidence": "tests/v3499_p2_big_paging.test.mjs A1-A6 + B1-B3 全绿 9/9；v3310 16/16、v3325 15/15、v3492 12/12、v3493 8/8、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10 回归通过（88/88）",
-   "note": "真实实现：pagerHtml 补三项真读数 —— 页内区间 data-mc-range 形如 x-y/total（末页夹到 total、空集 0-0）、跳页输入+跳转+末页（**仅真多页时渲染**，单页给跳页是假控件）、每页条数下拉 30/50/100/200（单页也给，当前值 selected）；内核 page 动作同时接受 page 与 pageSize（夹 1..200，换条数回第 1 页，纯翻页按 n 落页）；面板跳页/末页/条数共用 applyPageStep → 一个回写点、仍走内核 page 动作，回写点数保持 4。边界：区间是「本页条数×页号」的推算（查询结果集本身由内核真查），不是另算一遍账；真浏览器输入非法页码（如 999）走内核 outOfRange 语义不回落，未在真机点击验证；触摸与滚动未实测。"
+   "note": "真实实现：pagerHtml 补三项真读数 —— 页内区间 data-mc-range 形如 x-y/total（末页夹到 total、空集 0-0）、跳页输入+跳转+末页（**仅真多页时渲染**，单页给跳页是假控件）、每页条数下拉 30/50/100/200（单页也给，当前值 selected）；内核 page 动作同时接受 page 与 pageSize（夹 1..200，换条数回第 1 页，纯翻页按 n 落页）；面板跳页/末页/条数共用 applyPageStep，一个回写点、仍走内核 page 动作，回写点数保持 4。边界：区间是「本页条数×页号」的推算（查询结果集本身由内核真查），不是另算一遍账；真浏览器输入非法页码（如 999）走内核 outOfRange 语义不回落，未在真机点击验证；触摸与滚动未实测。"
   },
   {
    "id": "P2-8",
    "repo": "mem",
    "title": "键盘全路径",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3500_p2_keyboard_path.test.mjs A1-A8 + B1-B3 全绿 11/11；v3310 16/16、v3325 15/15、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9 回归通过（86/86）",
+   "note": "真实实现：① 内核判据 keyboardCoverage(html) —— 吃**真渲染出来的 HTML 串**逐标签判 Tab 可达性；原生 button/select/textarea/input(非 hidden)/a[href] 记可达；非原生但带 data-mc / data-action / ls-btn 的必须 tabindex >= 0 **且** role=button，缺一记洞（no-tabindex / no-role）；原生被写 tabindex=\"-1\" 也记洞（tabindex-negative）；disabled / aria-disabled 记 inert（既不冒充可达也不算洞）；空串与「无任何可点元素」一律 ok=false（reason empty，空页面不许冒充达标）。② engine 委托 memoryCenterKeyboardCoverage + index 宿主方法表转发（P2-2 教训：不转发则真宿主 typeof 恒 undefined）。③ 面板三件事：hardenButtons 给非原生 .ls-btn 补 role+tabindex（放在开发者控制台早退之前，那块只跳过配色）；makeSheet 的 keydown 加 Enter/Space 分派（原生元素先返回，避免双触发），定向 hit.closest(data-mc / data-action / .ls-btn)；记忆中心在 ov 上挂 Esc 逐层退出（行内编辑框 -> 详情回列表 -> 骨架关整页），用 stopPropagation 拦在骨架的 document 监听之前，骨架「Esc 关整页」逐字未动（v3472 T3 锚点）。④ 撤销栈顶入口由 div 改成原生 button（键盘到不了的正是这一面最不可逆的动作），面板追加键盘读数 data-mc-kbd / data-mc-kbd-reach（洞 > 0 逐条具名印出）。⑤ 关闭编辑框（取消与 Esc 同一条 closeBox）把焦点还回「编辑」按钮，不再让 Tab 序从文档头重来。边界：判据只看静态 HTML 产物（有没有 Tab 位），不模拟真浏览器的 Tab 序列与 WebView 键盘事件差异，真机键盘仍待人工过一遍；焦点归还只做到「编辑框 / 详情这一层」，弹层栈全量归还与「丢失即具名」是 P2-9 未收口；只复核了记忆控制中心这一面与骨架（hardenButtons / makeSheet），其余 26 个视图的键盘细节未逐面复核；glyph 门禁仍红（nde-advisory-compass.js / nde-robust-json.js 属远端历史债，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-9",

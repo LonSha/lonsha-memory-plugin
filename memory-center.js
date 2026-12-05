@@ -1433,12 +1433,82 @@
         } catch (_e) { return '—（控制中心异常）'; }
     }
 
+    /* [P2-8 键盘全路径] 键盘可达性判据：吃**这一次真渲染出来的 HTML 串**，逐标签判，不碰 DOM。
+     *
+     *   为什么按渲染产物判，而不是按「面板代码里写了 keydown」判：
+     *     有监听器只是**自我声明**。用户按 Tab 能不能走到某个可点元素，取决于那个元素
+     *     在不在 Tab 序里（原生可聚焦，或显式 tabindex >= 0）。所以这里只看产物。
+     *
+     *   判据（逐元素，全部可复算）：
+     *     · button / select / textarea / input(非 hidden) / a[href] -> 天然可达；
+     *     · 非原生但带 data-mc / data-action / class 含 ls-btn 的 -> 必须 tabindex >= 0 **且**
+     *       role="button"，缺一即洞（reason: no-tabindex / no-role）；
+     *     · 原生可聚焦却被写成 tabindex="-1" -> 洞（tabindex-negative）：
+     *       被从 Tab 序里摘掉的可点元素不叫「已支持键盘」，叫「故意摘下」；
+     *     · disabled / aria-disabled="true" -> 记 inert：既不记可达也不记洞（它本来就不该被激活）。
+     *
+     *   空串或无任何可点元素时 ok === false（reason: empty）—— 空页面不许冒充「全达标」。
+     */
+    function keyboardCoverage(html) {
+        const src = String(html == null ? '' : html);
+        const NATIVE = { BUTTON: 1, SELECT: 1, TEXTAREA: 1, INPUT: 1, A: 1 };
+        const out = {
+            kind: 'memory-center-keyboard-coverage', ok: false, reason: '',
+            activatable: 0, reachable: 0, inert: 0, holes: [], writesNothing: true, note: ''
+        };
+        const re = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
+        let m;
+        while ((m = re.exec(src)) !== null) {
+            const tag = String(m[1] || '').toUpperCase();
+            const attrs = String(m[2] || '');
+            const typeM = /\btype\s*=\s*"([^"]*)"/i.exec(attrs);
+            const type = typeM ? String(typeM[1]).toLowerCase() : '';
+            const hasHref = /\bhref\s*=/.test(attrs);
+            /* 原生路径：天生在 Tab 序里、回车/Space 就能激活。 */
+            const native = NATIVE[tag] === 1 && !(tag === 'INPUT' && type === 'hidden') && (tag !== 'A' || hasHref);
+            const mcM = /\bdata-mc\s*=\s*"([^"]*)"/i.exec(attrs);
+            const actM = /\bdata-action\s*=\s*"([^"]*)"/i.exec(attrs);
+            const clsM = /\bclass\s*=\s*"([^"]*)"/i.exec(attrs);
+            const btnCls = !!(clsM && /(^|\s)ls-btn(\s|$)/.test(String(clsM[1])));
+            if (!native && !mcM && !actM && !btnCls) continue;
+            out.activatable++;
+            const mark = mcM ? ('data-mc=' + String(mcM[1]))
+                : (actM ? ('data-action=' + String(actM[1]))
+                    : (tag.toLowerCase() + (btnCls ? '.ls-btn' : '')));
+            const disabled = /\bdisabled\b/i.test(attrs) || /\baria-disabled\s*=\s*"true"/i.test(attrs);
+            const tabM = /\btabindex\s*=\s*"(-?\d+)"/i.exec(attrs);
+            const tab = tabM ? parseInt(tabM[1], 10) : null;
+            const roleM = /\brole\s*=\s*"([^"]*)"/i.exec(attrs);
+            const role = roleM ? String(roleM[1]).toLowerCase() : '';
+            if (disabled) { out.inert++; continue; }
+            if (native) {
+                if (tab !== null && tab < 0) { out.holes.push({ tag: tag.toLowerCase(), marker: mark, reason: 'tabindex-negative' }); continue; }
+                out.reachable++; continue;
+            }
+            if (tab === null || tab < 0) { out.holes.push({ tag: tag.toLowerCase(), marker: mark, reason: 'no-tabindex' }); continue; }
+            if (role !== 'button') { out.holes.push({ tag: tag.toLowerCase(), marker: mark, reason: 'no-role' }); continue; }
+            out.reachable++;
+        }
+        out.ok = out.holes.length === 0 && out.activatable > 0;
+        out.reason = out.holes.length ? 'keyboard-holes' : (out.activatable ? '' : 'empty');
+        out.note = out.ok
+            ? (out.reachable > 0
+                ? ('键盘可达 ' + out.reachable + '/' + out.activatable + '（Enter/Space 激活，Esc 逐层退出）')
+                /* 全 inert（每个可点元素都标了不可用）：没有洞，但也没有可激活的东西 ——
+                 *   写「键盘可达 0/N」会被读成「键盘坏了」，照实说清是哪一种。 */
+                : ('可点 ' + out.activatable + ' 个全部标为不可用（inert），没有一个可激活'))
+            : (out.activatable
+                ? ('可点 ' + out.activatable + ' 个，其中 ' + out.holes.length + ' 个不在 Tab 序里')
+                : '这一面没有可点元素（空页面不算达标）');
+        return out;
+    }
+
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,
-        auditStackFace, AUDIT_CAP,
+        auditStackFace, AUDIT_CAP, keyboardCoverage,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, selectionFace, SELECTION_CAP, navigate,

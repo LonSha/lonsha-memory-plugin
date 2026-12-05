@@ -634,6 +634,21 @@ function errLog(e, tag) {
         }
     },
     /**
+     * [P2-8] 键盘可达性判据：纯委托到 memory-center.keyboardCoverage。
+     *   面板把「这一次真渲染出来的 HTML 串」递进来，而不是自己声明「我挂了 keydown」——
+     *   自我声明判不出「div 混在按钮里、Tab 走不到」这类洞。
+     */
+    memoryCenterKeyboardCoverage(html) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.keyboardCoverage !== 'function') {
+            return { kind: 'memory-center-keyboard-coverage', ok: false, reason: 'module-absent', activatable: 0, reachable: 0, inert: 0, holes: [], writesNothing: true, note: '键盘可达性判据不在场（memory-center.keyboardCoverage 未加载）' };
+        }
+        try { return C.keyboardCoverage(html); }
+        catch (e) {
+            return { kind: 'memory-center-keyboard-coverage', ok: false, reason: 'thrown', activatable: 0, reachable: 0, inert: 0, holes: [], writesNothing: true, note: '键盘判据抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /**
      * [v3.325.0 · M3-O8] 「看**原文**」的唯一取数口（宿主侧）。
      *   【为什么必须有它】控制中心的投影面（工作台 / 查询行）本身**只带摘要**：
      *     实测 workbench 行键里没有全文列，evidence-query 行的 text 也是
