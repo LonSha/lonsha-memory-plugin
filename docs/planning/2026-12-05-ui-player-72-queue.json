@@ -338,7 +338,9 @@
    "id": "P3-7",
    "repo": "phone",
    "title": "全局搜索",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@a2ebdf51 · tests/search-jump.test.mjs A1-A6 全绿 6/6；定向 52/52（search-jump + system-v4995 + intent-relay-receipt + system-v3980）；门禁 syntax / css-brace-check / import-resolve / dead-exports / bind-consuming / method-consuming / lifecycle / registry / keys / weak-coercion / source-derivation / bridge-contract / named-import / screen-host / session-writeback / memory-trend / coverage-debt / hardlink-safety / reach-map 全过；file-size 已 --write（全仓 412481 到 412543）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：config/spotlight-face-bridge.js 的 mapSpotlightRows 里 `build(appId, tab, null)` —— 靶心恒为 null，于是每条搜索结果拆开看都写着「打开那个 App」，点下去落在首页；「搜到了」与「能不能落到那一条」是两件事，而界面只承诺了前者。② 新增 SEARCH_REF_KINDS（日记/日历两域 ↔ open-ref.js 已登记的 kind）+ 按 `it.rawId` 真记录 id 调 buildOpenRef 挂 ref —— 靶心的合法性仍由 config/open-ref.js 的登记表说话（本层不另判一遍形态），复合 id（DIARY:d1）不算记录主键，故只认 rawId。③ 新增 spotlightJumpFace：把结果分 locatable（能落到那一条）/ appOnly（只能打开 App）/ dead（缺 appId，ok 翻红）三桶，分区必须覆盖全部结果；一句话读数进 notes（「结果 N 条 / 能落到那一条 N 条 / 只能打开 App N 条」），玩家能读到而不是只在代码里成立。④ 接线 apps/search/search-app.js：spotlightFace 的四个返回分支都带 jump（空与取不到也给，不留 undefined），主分支对 mapped.rows 真判一次。⑤ 契约更新：tests/system-v4995.test.mjs 的 A3 原先钉「本件没登记任何 kind ⇒ openDetail 里不许出现 ref」，前提已不成立；改成三条更准的断言——有真 id 且 kind 已登记要落到那一条、没有真 id 仍不许挂 ref、未登记 kind 的域（微信/设置）即便有 id 也只能到 App。边界：本次只让「日记/日历」两域真能落到那一条（仓里已登记的 kind 就只有这几个 domain 能对上），其余域如实算 appOnly 并在读数里点名——没有替它们新登记 kind（登记面是另一件事，且每加一个 kind 都要有真消费侧）；断言是纯函数层（载荷字段与分桶），真点按与定位由 browser 门禁另管（本机无 playwright，该门仍未执行）；doc-path-claim 仍红 9 处（HEAD 自带示例路径，与本项无关）；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-8",
