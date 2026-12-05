@@ -490,7 +490,9 @@
    "id": "P4-8",
    "repo": "phone",
    "title": "钱包玩家报表",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/wallet/wallet-app.js:82 summaryLine() 是全仓唯一「总述」，只报「账户 N 个 · 流水 M 笔」；projectWallet 只投账户余额与最近流水，而每条 moneyLog 本来就带 delta / timestamp / floor，够算但无人算（grep 报表|report|统计|summary 仅此一处命中）。② 新增 config/wallet-report.js（251 行，纯判据，零 DOM/零写盘/零读时钟）：walletReport(ledger,{rows,nameChars}) 产出 state（no-ledger / bad-ledger / empty / ready 四态不同形）、accounts/accountsNoAmount、txCount/droppedTx/counted/unknownDelta、income/expense/net、top（按 |delta|）、byName（按体量降序）+byNameAll+hidden.byName、byDay（日键升序）+byDayAll+hidden.byDay、untimed 桶；walletReportLine() 一行总述三态各说各话。③ 接线：wallet-app.js 加 report(opts)/reportLine(opts)（读同一次 walletFace().ledger），wallet-view.js 加 _reportCard(face) 并插在 _accountsCard 之前（先总览后明细）。④ 判据 tests/wallet-report.test.mjs A1-A8 全绿：三态不同形且三句互不相等；delta 判不了的笔不并进收支（unknownDelta 单列）、一笔都判不了时 income/expense/net 全 null（不写 0 元）；账户 amount 缺失/空串记 accountsNoAmount 不写 0；名目聚合排序+截断报 hidden 且 byNameAll 不因截断变；日统计只认 timestamp、无时间进 untimed、楼层不冒充日期、中间缺日不补 0 元桶；最大单笔按 |delta| 且无 timestamp 只报楼层；rows 给 0 抬到 floor 1、给非数回默认 8、日桶截断取最近 N 天。⑤ 定向 20/20（wallet-report + ninth-cycle-district-economy + lonsha-bridge-contract + r14_o9_empty_face_advance）；门禁 22/23（仅 doc-path-claim 长期红 9 处，与本项无关）；file-size 416089；提交 0be3c055 已推送。",
+   "note": "边界：只做展示判据，不重算任何账、不改账面、不写上游；「没这面 / 形状坏 / 有面零笔」必须三种句子；缺失一律不填 0（金额判不了写「不可判」并单列笔数，账户金额缺失记「未记」）；不编时间（无 timestamp 进 untimed，floor 不当日期）；不插值不补空桶；截断只影响显示并报「另有 N 个/天未列出」。"
   },
   {
    "id": "P4-9",
