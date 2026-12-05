@@ -438,6 +438,9 @@
      *   每档指向 `fact-lifecycle.DISPOSITIONS` 里的一个处置 —— **本模块不另抄一份处置语义**，
      *   影响面由 fact-lifecycle 的 RULES / ACTION_SPEC 现场真读（缺它 ⇒ unavailable，不编）。
      */
+    /* [P2-5 批量选择] 选区容量：状态契约里的既定上限（不改），但被拒时**必须报**，
+     *   不再 `.slice(0,200)` 静默丢 —— 静默丢的后果是「我选了 201 条，实际只处置了 200 条」。 */
+    const SELECTION_CAP = 200;
     const BATCH_ACTIONS = Object.freeze([
         { id: 'keep', label: '批量保留', disposition: 'keep' },
         { id: 'hide-generate', label: '批量隐藏于生成', disposition: 'author-only' },
@@ -702,6 +705,46 @@
         return out;
     }
     /**
+     * [P2-5 批量选择] 选区折面：面板要能看清「选了哪些、哪条不在本页、是否已到上限」。
+     *   修前只有一个「已选 N 条」读数：跨页选的条目在处置前**完全看不见**，也没法单独
+     *   去掉某一条（只有「清空选区」全清）。本函数只读，不写状态。
+     *   `onPage` 的判据是**本页真行**（face.rows），不是「条件命中全集」：
+     *   没渲染出来的条目用户看不见，替他算成「在本页」就是骗他把处置范围放大。
+     */
+    function selectionFace(face) {
+        const f = (face && typeof face === 'object') ? face : {};
+        const sel = Array.isArray(f.selection) ? f.selection.map((x) => text(x, 80)).filter(Boolean) : [];
+        const rows = Array.isArray(f.rows) ? f.rows : [];
+        const byRef = {};
+        for (const r of rows) byRef[text(r && r.ref, 80)] = r;
+        const items = sel.map((ref) => {
+            const r = byRef[ref] || null;
+            return {
+                ref: ref, onPage: !!r,
+                title: r ? text(r.title, MAX_TEXT) : '',
+                ledger: r ? text(r.ledger, 40) : '',
+                ledgerLabel: r ? text(r.ledgerLabel, 40) : ''
+            };
+        });
+        const onPageCount = items.filter((x) => x.onPage).length;
+        const offPageCount = items.length - onPageCount;
+        return {
+            kind: 'memory-center-selection', count: items.length, cap: SELECTION_CAP,
+            items: items, onPageCount: onPageCount, offPageCount: offPageCount,
+            rowsCount: rows.length,
+            allOnPageSelected: rows.length > 0 && onPageCount === rows.length,
+            atCap: items.length >= SELECTION_CAP,
+            writesNothing: true,
+            note: items.length === 0
+                ? '未选任何条'
+                : (items.length >= SELECTION_CAP
+                    ? '选区已到上限 ' + SELECTION_CAP + ' 条：再加选会被**拒**（不会静默丢）'
+                    : (offPageCount > 0
+                        ? '其中 ' + offPageCount + ' 条不在本页（翻页 / 条件变过）—— 批量预览会逐条如实报「未完成选择」'
+                        : '全部已选条目都在本页'))
+        };
+    }
+    /**
      * 导航（进/出详情 · 切资料页）。**只改组织轴与详情位**，条件与页码原样保留 ——
      *   「进出详情保留筛选和页码」这一条验收的落点。同时**回报有没有回第一页**，
      *   因为「保留了页码」与「被静默重置」在看不见回报时同形。
@@ -790,6 +833,27 @@
             for (const a of b.affected) parts.push('<div class="ls-item ls-mc-batchrow" data-ref="' + escAttr(a.ref) + '"><div class="ls-item-meta">' + esc(a.ledgerLabel) + ' · ' + esc(a.ref) + (a.reversible ? ' · 可逆' : ' · **不可逆**') + '</div><div class="ls-item-text">' + esc(a.title) + '</div></div>');
             for (const s of b.skipped) parts.push('<div class="ls-mc-warn">未完成选择：' + esc(s.ref) + '（' + esc(s.why) + '）—— 保留在选区里，不静默丢弃</div>');
             parts.push('<div class="ls-hint">预览**不写**：执行落点在宿主（各 owner 的写口）</div>');
+        }
+        parts.push('</div>');
+        return parts.join('');
+    }
+    /**
+     * [P2-5] 已选清单：处置之前必须能逐条核对「我到底选了谁」。
+     *   跨页/条件变过的条目**照实列出来并标记**，不隐藏 —— 藏起来就是在帮用户误处置。
+     */
+    function selectionHtml(face) {
+        const sf = selectionFace(face);
+        if (!sf.count) return '';
+        const parts = ['<div class="ls-group ls-mc-selection" data-mc-selection="' + escAttr(String(sf.count)) + '">'
+            + '<div class="ls-group-title">已选 ' + esc(sf.count) + ' 条（本页 ' + esc(sf.onPageCount) + ' · 跨页 ' + esc(sf.offPageCount) + '）</div>'];
+        parts.push('<div class="ls-hint">' + esc(sf.note) + '</div>');
+        for (const it of sf.items) {
+            parts.push('<div class="ls-item ls-mc-selrow' + (it.onPage ? '' : ' ls-mc-selrow-off') + '"'
+                + ' data-mc-sel-item="' + escAttr(it.ref) + '" data-mc-sel-onpage="' + (it.onPage ? 'true' : 'false') + '">'
+                + '<div class="ls-item-meta">' + esc(it.ledgerLabel || it.ledger || '（不在本页）') + ' · ' + (it.onPage ? '本页' : '跨页 / 条件变过') + '</div>'
+                + '<div class="ls-item-text">' + esc(it.title || it.ref) + '</div>'
+                + '<button class="ls-btn" data-mc="select-remove" data-ref="' + escAttr(it.ref) + '">移出选区</button>'
+                + '</div>');
         }
         parts.push('</div>');
         return parts.join('');
@@ -951,7 +1015,15 @@
         parts.push(actionButtons(face.actions, 'query', ''));
         /* [v3.325.0 · M3-O8] 批量三档 + 选区读数（「隐藏于生成」用的是 fact-lifecycle 的
          *   author-only —— **账本态不动、只作用在生成面**，与「撤回」不是一件事）。 */
-        parts.push('<span class="ls-mc-selinfo">已选 ' + esc(face.selection ? face.selection.length : 0) + ' 条</span>');
+        /* [P2-5] 「已选 N 条」这条读数**逐字保留**（既有判据拿它当锚点），
+         *   旁边补上：上限、跨页条数、是否已到上限 —— 这些是「选没选全」的证据。 */
+        const selFace = selectionFace(face);
+        parts.push('<span class="ls-mc-selinfo">已选 ' + esc(selFace.count) + ' 条</span>');
+        parts.push('<span class="ls-mc-selmeta" data-mc-sel-meta="' + escAttr(selFace.onPageCount + '/' + selFace.count) + '">上限 ' + esc(selFace.cap)
+            + (selFace.offPageCount ? ' · ' + esc(selFace.offPageCount) + ' 条不在本页' : '')
+            + (selFace.atCap ? ' · 已到上限（再加选会被拒）' : '') + '</span>');
+        parts.push('<button class="ls-btn" data-mc="select-page" data-mode="page-add">全选本页</button>');
+        parts.push('<button class="ls-btn" data-mc="select-page" data-mode="page-remove">反选本页</button>');
         for (const b of BATCH_ACTIONS) {
             const on = (face.state && face.state.batchAction) === b.id;
             parts.push('<button class="ls-btn" data-mc="batch" data-batch-action="' + escAttr(b.id) + '"'
@@ -985,6 +1057,7 @@
             + '</div>';
         const body = [
             filterHtml(f),
+            selectionHtml(f),
             profileHtml(f),
             detailHtml(f),
             batchHtml(f),
@@ -1054,17 +1127,37 @@
             if (mode === 'clear') {
                 st.selection = []; st.batchAction = ''; act.handled = true; return act;
             }
+            /* [P2-5] 统一入口：去重；超上限则**整批拒**（不部分加入、不静默截断）。
+             *   部分加入会让用户以为「全选本页成功了」，实际一半没进去 —— 比拒更坏。 */
+            const commit = (next) => {
+                const uniq = [];
+                for (const x of next) if (uniq.indexOf(x) < 0) uniq.push(x);
+                if (uniq.length > SELECTION_CAP) { act.ignored = 'selection-cap'; act.cap = SELECTION_CAP; return false; }
+                st.selection = uniq;
+                return true;
+            };
             if (mode === 'set') {
-                st.selection = (Array.isArray(p.refs) ? p.refs : []).map((x) => text(x, 80)).filter(Boolean).slice(0, 200);
+                commit((Array.isArray(p.refs) ? p.refs : []).map((x) => text(x, 80)).filter(Boolean));
                 act.handled = true; return act;
+            }
+            /* [P2-5] 全选本页 / 反选本页：refs 由面板传**本页真渲染出来的行**，
+             *   内核不替用户猜「条件命中全集」——用全集就是盲处置看不见的条目。 */
+            if (mode === 'page-add' || mode === 'page-remove') {
+                const pageRefs = (Array.isArray(p.refs) ? p.refs : []).map((x) => text(x, 80)).filter(Boolean);
+                if (!pageRefs.length) { act.ignored = 'select-page-empty'; return act; }
+                const next = (mode === 'page-add')
+                    ? st.selection.concat(pageRefs)
+                    : st.selection.filter((x) => pageRefs.indexOf(x) < 0);
+                if (!commit(next)) return act;
+                act.handled = true; act.pageRefs = pageRefs.length;
+                return act;
             }
             if (!ref) { act.ignored = 'select-ref-missing'; return act; }
             const has = st.selection.indexOf(ref) >= 0;
-            if (mode === 'toggle') st.selection = has ? st.selection.filter((x) => x !== ref) : st.selection.concat([ref]);
-            else if (mode === 'add') { if (!has) st.selection = st.selection.concat([ref]); }
-            else if (mode === 'remove') st.selection = st.selection.filter((x) => x !== ref);
+            if (mode === 'toggle') { if (!commit(has ? st.selection.filter((x) => x !== ref) : st.selection.concat([ref]))) return act; }
+            else if (mode === 'add') { if (!has && !commit(st.selection.concat([ref]))) return act; }
+            else if (mode === 'remove') { if (!commit(st.selection.filter((x) => x !== ref))) return act; }
             else { act.ignored = mode; return act; }
-            st.selection = st.selection.slice(0, 200);
             act.handled = true;
             return act;
         } else if (a === 'navigate' || a === 'profile' || a === 'detail') {
@@ -1264,7 +1357,7 @@
         auditStackFace, AUDIT_CAP,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
-        buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, navigate,
+        buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, selectionFace, SELECTION_CAP, navigate,
         editRow, pinRow, forgetRow, parseMemoryRef,
         describe, selfCheck, line
     });

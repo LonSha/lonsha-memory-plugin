@@ -345,6 +345,7 @@
 
             .lonsha-overlay .ls-mc-row.ls-mc-jump-target { outline: 2px solid var(--ls-accent); outline-offset: 2px; background: var(--ls-accent-soft); }
             .lonsha-overlay .ls-mc-audit-item[data-mc-audit-next="true"] { border-left: 2px solid var(--ls-accent); }
+            .lonsha-overlay .ls-mc-selrow-off { opacity: .72; border-left: 2px dashed var(--ls-warn); }
         `;
         document.head.appendChild(style);
 
@@ -3933,6 +3934,18 @@
                     /* 阻止标签点击再触发一次 change（否则同一次点击会来回翻转两遍 = 看上去「点不动」）。 */
                     if (ev) ev.stopPropagation();
                     stepOrg('select', { ref: cb.dataset.ref, mode: 'toggle' });
+                }));
+                ov.querySelectorAll('[data-mc="select-remove"]').forEach((cb) => cb.addEventListener('click', (ev) => {
+                    /* [P2-5] 已选清单里逐条移出选区（与行勾选分开：行勾选是 toggle，这里是定向 remove）。 */
+                    if (ev) ev.stopPropagation();
+                    stepOrg('select', { ref: cb.dataset.ref, mode: 'remove' });
+                }));
+                ov.querySelectorAll('[data-mc="select-page"]').forEach((b2) => b2.addEventListener('click', () => {
+                    /* [P2-5] 全选 / 反选本页：refs 只取**当前真渲染出来的本页行**，
+                     *   不取「条件命中全集」—— 没渲染出来的条目用户看不见，替他选中就是盲处置。 */
+                    const refs = Array.from(ov.querySelectorAll('.ls-mc-rows .ls-mc-row[data-ref]'))
+                        .map((r) => r.dataset.ref).filter(Boolean);
+                    stepOrg('select', { mode: b2.dataset.mode, refs: refs });
                 }));
                 ov.querySelectorAll('[data-mc="select-clear"]').forEach((b2) => b2.addEventListener('click', () => {
                     stepOrg('select', { mode: 'clear' });

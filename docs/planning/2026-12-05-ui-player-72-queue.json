@@ -178,7 +178,9 @@
    "id": "P2-5",
    "repo": "mem",
    "title": "批量选择",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3497_p2_batch_selection.test.mjs A1-A6 + B1-B3 全绿 9/9；v3325 15/15（判据随功能抬到 stepOrg 7 次并加两条新绑定断言）、v3310 16/16、v3492 12/12、v3493 8/8、v3495 9/9、v3496 9/9、v3434 6/6 回归通过",
+   "note": "真实实现：memory-center.selectionFace 纯折面（本页/跨页分开计数，逐条 ref/title/onPage，只读不改选区）+ select 新增 page-add / page-remove（refs 由面板传**本页真渲染行**，内核不猜条件全集）+ 上限 200 从静默 slice 改为整批拒并具名 selection-cap；面板新增全选本页/反选本页按钮、筛选条读数（上限·跨页条数·已到上限）、已选清单（跨页条目虚线可辨）与每行「移出选区」（独立 select-remove 绑定，仍走内核 select/remove）。边界：200 是状态契约既定上限（未改容量）；刻意不提供「选全部命中」——看不见的条目不该被代选；真浏览器点击与触摸未实测。"
   },
   {
    "id": "P2-6",

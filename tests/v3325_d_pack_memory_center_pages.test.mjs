@@ -410,8 +410,12 @@ function judgePanel(src) {
      *   某条路径在面板里自造状态 —— 那样页码与筛选就会丢。 */
     const writes = src.split('plugin._memoryCenterState = face.state || plugin._memoryCenterState;').length - 1;
     if (writes !== 4) return '回写点应为 4 处（真读数），实 ' + writes;
-    /* stepOrg 是**唯一**组织层入口：五处绑定都须经它（不经它就会绕过内核算状态）。 */
-    if (src.split('stepOrg(').length - 1 !== 5) return 'stepOrg 须恰 5 次（1 定义 + 4 绑定，真读数）';
+    /* stepOrg 是**唯一**组织层入口：每处绑定都须经它（不经它就会绕过内核算状态）。
+     *   [P2-5] 计数由 5 抬到 7：新增「全选/反选本页」与「清单内移出选区」两处绑定，
+     *     两处仍全部经 stepOrg；判据本意是「不许绕过内核」，故这里同步真读数而非放宽。 */
+    if (src.split('stepOrg(').length - 1 !== 7) return 'stepOrg 须恰 7 次（1 定义 + 6 绑定，真读数）';
+    if (src.indexOf('[data-mc="select-page"]') < 0) return '面板缺全选/反选本页绑定（P2-5）';
+    if (src.indexOf('[data-mc="select-remove"]') < 0) return '面板缺清单内移出选区绑定（P2-5）';
     return '';
 }
 /* ── 破坏副本装载（真源码 → 真装载，不走 mock） ── */
