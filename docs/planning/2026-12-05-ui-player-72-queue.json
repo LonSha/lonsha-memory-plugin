@@ -306,7 +306,9 @@
    "id": "P3-3",
    "repo": "phone",
    "title": "控制中心可配置",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@1236978d · tests/control-center-tiles.test.mjs A1-A7 全绿 7/7；定向 21/21（新增 + notice-inbox + phone-home-widgets + system-v231）；门禁 syntax / import-resolve / dead-exports / named-import / weak-coercion / method-consuming / keys / registry 全过；file-size 已 --write（全仓 411428 到 411621）",
+   "note": "真实实现（ruby-phone 仓）：① 新增 config/control-center-tiles.js —— 开关定义表，每个开关声明背后那个面（capability：setDnd / setWifi / setTorch / setAntiPeek）；normalizeTileIds 接受数组或 JSON 串，没配过（null / 空串）按默认全开且不算坏，配过但坏了（非数组 / 坏 JSON）也按默认全开但如实标 configReadable=false —— 「配置坏了」与「玩家全关」是两件事，混在一起会让玩家的开关凭空消失；空数组合法（玩家全关）；未知名忽略并点名。② ccTilePlan：能力在运行期不是函数 ⇒ 该开关进 dropped、绝不进 shown（不渲染），note 里点名「配了但面没接上，已隐藏」；这就是「配不到的面不得假开关」的落点。③ 接线 phone/control-center.js：_togglesHtml 不再写死四行模板串，改由计划表渲染；_tileApis 只在插件桥真有 setManualAntiPeek 时才放 anti-peek 这个能力（插件没装 → 那一格消失而不是空点）；新增 _configHtml 勾选面板（没有面的开关给灰并写明「这个面没接上，不显示」）、_tileEnabledIds / _saveTileIds 读写 sys_cc_tiles；事件只绑 shown 里的开关，删掉逐开关写死的 _flip。④ 新键 sys_cc_tiles 登记为 chat 隔离（scripts/keys-audit.mjs），口径与 sys_dnd 一致。边界：判据只看「能力是不是函数」，不看它内部是否真生效；渲染与事件是字符串层与代码层断言，不是真 DOM 交互；ruby-phone 全量 npm test 未跑，只跑定向。"
   },
   {
    "id": "P3-4",
