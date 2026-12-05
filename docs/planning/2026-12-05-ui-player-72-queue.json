@@ -522,7 +522,9 @@
    "id": "P4-12",
    "repo": "phone",
    "title": "待办与任务",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测 apps/taskentry/ 全目录 grep「待办」零命中 —— 任务入口只有入口卡表 / 收藏 / v4.00.0 的「生成任务」段（taskentry-view.js:_media 读 VirtualPhone.mediaTasks），82 个 App 的目录里没有任何一处回答「我今天还剩什么」；而这件事的两源真源都在场：config/schedule-bridge.js 归一的 advice.rows（index.js 每轮挂 VirtualPhone._scheduleAdviceCache，行带 dayKey/timeBasis(story|real)/certainty）与 apps/punchcard 的 punchcard_cards（每卡一天，items[].done）。② 新增 config/todo-task-board.js（271 行，纯判据）：todoTaskBoard({agenda,punch,today}) 产出 state 三态（no-sources / empty / ready 不同形）、两源各自归因 why（ok/no-advice/bad-advice / no-punch/bad-punch）与中文 whyText、四栏 buckets（overdue/today/later/undated，逾期不并在今天）、行级 why（no-basis / no-today / no-day）、counts 全量计数、hidden 截断计数；todoTaskBoardLine() 一行总述。③ 接线：taskentry-app 加 _agendaCache()（读宿主 _scheduleAdviceCache）/_punchCards()（三形态：null=读不到、数组=读到了、非数组对象=形状不可用）/_todoBoard()，_vm 增 todo；taskentry-view 加 _todo(vm) 段并真插进 _html（生成任务段之上）；样式落该 app 的活 CSS apps/taskentry/taskentry.v4.css（经 phone/design/rp-entry.css @import 注入），全走既有 --te-* token。键名真源：punchcard-data.js 新导出 PUNCH_CARDS_KEY，punchcard-app 的 CARDS_KEY 改为指向它（外层 App 读表不抄字符串）。④ 判据 tests/todo-task-board.test.mjs A1-A8 全绿：三态三句互不相同；两源归因互不牵连、形状坏与没读到分开；timeBasis 缺失 ⇒ undated+no-basis，那一基今日日键读不到 ⇒ undated+no-today（不拿现实日套剧情日、不塞进今天）；四栏不合并且栏内按日键升序；打卡 done===true 不算待办、卡日期决定栏位；每栏最多 rowsPerBucket 行而 counts 是全量、hidden 如实报且无截断时不写「另有 0 项」；no-sources 文案显式写「不是「今天没有待办」」、零条栏不进总述；源码级：判据不读时钟/不建 Date/不碰 DOM/不读存储，App 读 _scheduleAdviceCache 与 PUNCH_CARDS_KEY、不写死键名，视图真插入，样式在活 CSS 且不写死浅色。⑤ 门禁：22/23 全绿（仅 doc-path-claim 长期红 9 处，与本系列无关），新增死方法 0、dead-exports 0、keys 0；file-size 超限后按流程 --write 重写台账至 417269（47 个大文件）。⑥ 定向 38/38（todo-task-board + system-v3650_task_entry + apps-punchcard-v4）；提交 ed932e1b 已推送。",
+   "note": "边界：只做展示判据，不重算「什么算完成」、不写任何状态、不投递提醒；今天由两轴日键（story/real）决定而不读时钟；「两源都没读到 / 读到但零条 / 有行」三态不同形；两源归因分开且形状坏≠没读到；不猜日基（timeBasis 非 story/real 进时间不详）、不猜今天（日键读不到一行都不判）；逾期与之后不合并，截断只影响显示并报剩余；没读到时显式防误读（不是「今天没有待办」）。"
   },
   {
    "id": "P4-13",
