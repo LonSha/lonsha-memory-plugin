@@ -530,7 +530,9 @@
    "id": "P4-13",
    "repo": "phone",
    "title": "成就与图鉴",
-   "state": "todo"
+   "state": "done",
+   "evidence": "真实实现：① 修前实测两个真缺陷（都在 apps/achievement/）：(a) achievement-view.js:_renderList 判 `const isHidden = a.hidden && !isUnlocked`，而 data/achievements.json 的 666 条里**没有任何一条带 hidden 字段**（隐藏成就靠 cat==='隐藏'，共 167 条）⇒ isHidden 恒 false，「？？？神秘成就」分支是死代码，167 条隐藏成就的名称与达成条件一直全暴露；(b) 全 App 只有一个总百分比（getStats 的 percent），7 个分类各自完成多少、隐藏类揭了几条、最近解锁什么，一处都没有；(c) 附带：_loadCatalog() 是 async fetch，首屏常在目录到达前渲染 ⇒ 屏上「0 / 0 项 · 0%」，与「目录为空」分不开。② 新增 config/achievement-codex.js（266 行，纯判据）：achievementCodex({catalog,unlocked}) 产出 state 三态（no-catalog / empty / ready）、stats{total,unlocked,percent,orphanUnlocked,undatedUnlocked}、cats[]（每类 total/unlocked/percent，按体量降序，隐藏类带 secret 与 secretLocked 遮蔽面计数）、recent[]（按解锁时间降序）、hidden{cats,recent} 截断计数；achievementMask(row,unlocked) 是**遮蔽唯一实现**（依据 cat==='隐藏' 或显式 hidden===true；未解锁→？？？且不带台词）；achievementCodexLine() 一行总述。③ 接线：achievement-data 新增 codex()（把目录与解锁 Map 递给判据）、_loadCatalog 末尾回调 onCatalogReady；achievement-app 记 _mounted 并在目录到货后重渲一次；achievement-view 新增 _renderCodex(codex) 段（分类图鉴网格 + 隐藏「谜 N」+ 最近解锁 + 孤儿对账，真插进模板 #ach-codex 挂点），列表遮蔽改走 achievementMask，顶部数字在目录未就绪时写「目录未就绪」/「—」而非「0 / 0 项 · 0%」。④ 判据 tests/achievement-codex.test.mjs A1-A8 全绿：三态三句互不相同且 0/0 时 percent 为 null（不写 0%）；遮蔽四情形（隐藏未解锁/隐藏已解锁/非隐藏未解锁/显式 hidden 字段）；分类按体量降序且各算 percent；孤儿解锁与 0/null 时间不可判分别计数、recent 只收时间可判的；分类与 recent 双截断且 stats 不受影响；解锁记录 Map/数组 id/数组对象/普通对象四形态一致；no-catalog 文案写「还没读到（不是「一条成就都没有」）」；源码级：判据不读时钟不碰 DOM 不读存储、视图不再用旧死判据、图鉴段真渲染、样式落在活 CSS 的源。⑤ 门禁踩坑与修复：首版把图鉴样式手改进 phone/design/legacy-phone.css，立刻被 system-v4200-layer 的 gen-legacy-layer --check 抓到「生成物与源不一致」⇒ 改回**源文件根 phone.css** 追加并重跑 node scripts/gen-legacy-layer.mjs（生成物 20137→20186 行，一致校验通过）。⑥ 门禁 22/23 全绿（仅 doc-path-claim 长期红 9 处）、新增死方法 0、dead-exports 0、keys 0；定向 38/38（achievement-codex + system-v4200-layer + r24_line_sim）；file-size 417624；提交 e94a9059 已推送。",
+   "note": "边界：只做展示判据与遮蔽，不解锁、不写存储、不改目录真源；遮蔽依据只认目录里真有的字段（cat==='隐藏' 或 hidden===true），已解锁的隐藏条目照实显示；0/0 不给 0% 而给 null（屏上「—」），目录未到写「目录未就绪」；目录外解锁（孤儿）与时间不可判的解锁单列计数，不静默丢；分类与最近解锁截断只影响显示并报剩余；目录 async 到货后才重渲（不主动推屏）。"
   },
   {
    "id": "P4-14",
