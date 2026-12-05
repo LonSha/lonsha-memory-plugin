@@ -484,7 +484,11 @@
         "dossier-schema.js",
         "dossier-store.js",
         "dossier-parse.js",
-        "dossier-inject.js"
+        "dossier-inject.js",
+        "nde-advisory-compass.js",
+        "nde-game-prose.js",
+        "nde-worldbook-lore.js",
+        "nde-robust-json.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

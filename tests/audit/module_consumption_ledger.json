@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-03T17:41:37.587Z",
-  "extra_js_count": 473,
-  "host_injected_count": 265,
-  "total_modules": 474,
+  "generated_at": "2026-12-05T02:00:14.066Z",
+  "extra_js_count": 477,
+  "host_injected_count": 269,
+  "total_modules": 478,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 474,
+  "active_count": 478,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -3182,8 +3182,8 @@
       "surface": [
         "EpistemicFourBucketGuard"
       ],
-      "prod_call_sites": 9,
-      "business_call_sites": 7,
+      "prod_call_sites": 11,
+      "business_call_sites": 9,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -3195,8 +3195,13 @@
         },
         {
           "file": "memory-symphony-orchestrator.js",
-          "count": 5,
+          "count": 6,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "secret-ledger.js",
+          "count": 1,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": [
@@ -7573,6 +7578,82 @@
         },
         {
           "file": "memory-organs.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "nde-advisory-compass.js": {
+      "module": "nde-advisory-compass.js",
+      "surface": [
+        "LonShaNdeAdvisoryCompass"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "nde-game-prose.js": {
+      "module": "nde-game-prose.js",
+      "surface": [
+        "LonShaNdeGameProse"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "nde-robust-json.js": {
+      "module": "nde-robust-json.js",
+      "surface": [
+        "LonShaNdeRobustJson"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "nde-worldbook-lore.js": {
+      "module": "nde-worldbook-lore.js",
+      "surface": [
+        "LonShaNdeWorldbookLore"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
         }

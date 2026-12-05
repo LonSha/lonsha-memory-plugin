@@ -8480,6 +8480,10 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
                 collectiveMemoryDeliberation: _moduleLib(() => window.LonShaCollectiveMemoryDeliberation, 'collective-memory-deliberation.js'),
                 curatedExhibitionBench: _moduleLib(() => window.LonShaCuratedExhibitionBench, 'curated-exhibition-bench.js'),
                 memoryInspirationDesk: _moduleLib(() => window.LonShaMemoryInspirationDesk, 'memory-inspiration-desk.js'),
+                ndeAdvisoryCompass: _moduleLib(() => window.LonShaNdeAdvisoryCompass, 'nde-advisory-compass.js'),
+                ndeGameProse: _moduleLib(() => window.LonShaNdeGameProse, 'nde-game-prose.js'),
+                ndeWorldbookLore: _moduleLib(() => window.LonShaNdeWorldbookLore, 'nde-worldbook-lore.js'),
+                ndeRobustJson: _moduleLib(() => window.LonShaNdeRobustJson, 'nde-robust-json.js'),
                 playableArchiveEngine: _moduleLib(() => window.LonShaPlayableArchiveEngine, 'playable-archive-engine.js')
             };
         }
