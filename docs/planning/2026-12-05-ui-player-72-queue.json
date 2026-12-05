@@ -242,7 +242,9 @@
    "id": "P2-13",
    "repo": "mem",
    "title": "动作回执",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3506_p2_receipt.test.mjs A1-A5 + B1-B3 全绿 8/8；v3310 16/16、v3325 15/15、v3365 9/9、v3380 12/12、v3434 6/6、v3472 12/12、v3495 9/9、v3496 9/9、v3497 9/9、v3498 10/10、v3499 9/9、v3500 11/11、v3501 10/10、v3502 10/10、v3504 10/10、v3505 10/10 回归通过（167/167）",
+   "note": "真实实现：① 判据 receiptFace(res) 把一次动作的结果归一成 result 行，三档口径写死：partial（有成有败）**优先于** ok / failed —— 宿主嘴上说 ok 但确实败了两条时不许记成功；带 tone（ok/info/danger/unknown）、label（成功/部分成功/失败/不确定）、reason、done、failed、line（一行可读：「动作 · 成功（成 1 条 · 原因 not-found）」）；② 说不清就说不清：既没 ok 也没条数的记 unknown，只有显式 void === true 的才记成功（不替宿主猜）；③ 面板分派处三种情况都落回执：同步返回、Promise（then）、抛错（catch 记 reason thrown）；写动作 handler 改为真返回结构化结果（遗忘区分 persist-failed、撤回区分幂等 replayed、保存条件带条数），只切视图的老 handler 显式记 void 成功；④ 台账 receiptLogFace 三档计数 + 最新在前，cap 只截显示不截总数；面板新增 data-mc=\"receipts\" 一节（每条带 data-mc-receipt-status / tone 机读属性）。边界：判据只认 handler 真返回的结构化结果，void 动作是「调度成功」而不是「业务成功」，已在代码与测试里写明；回执只留最近 40 条，是玩家可回看的痕迹而非审计级日志；真机 toast 与回执是否同时出现未实测，本项只验判据 + 台账 + 接线；批量动作的「部分成功」判据已就绪，但本仓控制中心目前没有真批量写动作（BATCH_ACTIONS 只动组织态），故 partial 只在判据层被验证；glyph 门禁仍红（远端历史债 nde-advisory-compass.js / nde-robust-json.js，基线更新是人签字动作，本轮未做）。"
   },
   {
    "id": "P2-14",

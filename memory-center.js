@@ -1737,6 +1737,68 @@
         };
     }
 
+    /* ── [P2-13 动作回执] 一次动作必须留下一条 result 行，三档分明 ──
+     *   为什么不能只有 toast：toast 一闪就没，且「部分成功」在 toast 里必然被说成成功或失败。
+     *   三档口径写死：partial（有条目成功也有条目失败）优先于 ok / failed —— 一条都不能吞。 */
+    const RECEIPT_CAP = 20;
+    function receiptFace(res) {
+        const r = (res && typeof res === 'object') ? res : {};
+        const done = numOrNull(r.done);
+        const failed = numOrNull(r.failed);
+        const d = done === null ? 0 : done;
+        const f = failed === null ? 0 : failed;
+        const explicit = text(r.status, 20);
+        let status;
+        if (d > 0 && f > 0) status = 'partial';
+        else if (explicit === 'partial') status = 'partial';
+        else if (r.ok === false || f > 0) status = 'failed';
+        else if (r.ok === true) status = 'ok';
+        else status = (r.void === true) ? 'ok' : 'unknown';
+        const reason = text(r.reason, 40);
+        const tone = status === 'ok' ? 'ok' : (status === 'partial' ? 'info' : (status === 'failed' ? 'danger' : 'unknown'));
+        const label = status === 'ok' ? '成功' : (status === 'partial' ? '部分成功' : (status === 'failed' ? '失败' : '不确定'));
+        const base = text(r.text, 120);
+        const detail = [];
+        if (d > 0) detail.push('成 ' + d + ' 条');
+        if (f > 0) detail.push('败 ' + f + ' 条');
+        if (reason) detail.push('原因 ' + reason);
+        return {
+            kind: 'memory-center-receipt',
+            actionId: text(r.actionId, 60),
+            ref: text(r.ref, 120),
+            status: status, tone: tone, label: label,
+            changed: r.changed === true,
+            done: d, failed: f,
+            reason: reason,
+            ok: status === 'ok',
+            text: base || label,
+            line: (text(r.actionId, 60) || '动作') + ' · ' + label + (detail.length ? '（' + detail.join(' · ') + '）' : ''),
+            at: Number(r.at) || 0,
+            writesNothing: true
+        };
+    }
+
+    function receiptLogFace(log, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const cap = Number.isFinite(Number(o.cap)) && Number(o.cap) > 0 ? Math.floor(Number(o.cap)) : RECEIPT_CAP;
+        const arr = Array.isArray(log) ? log : [];
+        const counts = { ok: 0, partial: 0, failed: 0, unknown: 0 };
+        const items = [];
+        for (let i = arr.length - 1; i >= 0 && items.length < cap; i--) {
+            const f = receiptFace(arr[i]);
+            if (counts[f.status] !== undefined) counts[f.status] += 1;
+            items.push(f);
+        }
+        return {
+            kind: 'memory-center-receipt-log', total: arr.length, shown: items.length, cap: cap,
+            counts: counts, items: items, writesNothing: true,
+            note: arr.length === 0
+                ? '还没有动作回执（本会话一次动作都没走过）'
+                : ('共 ' + arr.length + ' 条：成功 ' + counts.ok + ' · 部分 ' + counts.partial
+                    + ' · 失败 ' + counts.failed + (counts.unknown ? ' · 不确定 ' + counts.unknown : ''))
+        };
+    }
+
     /* ── [P2-12 二次确认] 判定单一真源：哪些动作要问、问什么、问几句 ── */
     function confirmFace(actionId, opts) {
         const id = text(actionId, 60);
@@ -1849,6 +1911,7 @@
     const api = Object.freeze({
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         DESTRUCTIVE, CONFIRM_TTL, confirmFace, confirmGate, confirmStep, confirmLogFace,
+        RECEIPT_CAP, receiptFace, receiptLogFace,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
         sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, savedFace, rowJumpFace,

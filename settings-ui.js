@@ -3305,6 +3305,23 @@
                         cfHtml += '</div>';
                         body += '<div data-mc-section="confirm-log" style="margin-top:10px;">' + cfHtml + '</div>';
                     }
+                    /* [P2-13 动作回执] 每次动作的 result 行：成功 / 部分成功 / 失败三档。
+                     *   为什么单独一节：toast 是「刚刚发生」，这一节是「到底发生了什么」——
+                     *   失败原因（例如 needs-confirm / not-found）必须能回看，否则只能靠猜。 */
+                    if (typeof s.memoryCenterReceipts === 'function') {
+                        const rcLog = s.memoryCenterReceipts(plugin._mcReceipts || []);
+                        plugin._memoryCenterReceipts = rcLog;
+                        let rcHtml = '<div data-mc="receipts" data-mc-receipt-total="' + rcLog.total + '">'
+                            + '<div class="ls-hint">动作回执：' + esc(rcLog.note) + '</div>';
+                        if (!rcLog.total) rcHtml += '<div class="ls-hint" data-mc-receipt-empty="true">还没有动作回执</div>';
+                        else rcHtml += rcLog.items.map((it) => '<div class="ls-mc-row ls-mc-receipt-item" data-mc-receipt-status="' + escAttr(it.status) + '" data-mc-receipt-tone="' + escAttr(it.tone) + '">'
+                            + '<div class="ls-item-text">' + esc(it.line) + '</div>'
+                            + (it.text && it.text !== it.label ? '<div class="ls-item-meta">' + esc(it.text) + '</div>' : '')
+                            + '<div class="ls-item-meta">' + esc(it.actionId) + (it.ref ? ' @ ' + esc(it.ref) : '') + (it.at ? ' · ' + new Date(it.at).toLocaleTimeString('zh-CN') : '') + '</div>'
+                            + '</div>').join('');
+                        rcHtml += '</div>';
+                        body += '<div data-mc-section="receipts" style="margin-top:10px;">' + rcHtml + '</div>';
+                    }
                     /* [P2-8 键盘全路径] 键盘读数：判据在内核（`memory-center.keyboardCoverage`），
                      *   面板只做一件事 —— 把**这一次真渲染出来的 body 串**递进去。
                      *   洞 > 0 就逐条具名印出来，不写「已支持键盘」这种自我声明。 */
@@ -4178,6 +4195,20 @@
                     host.appendChild(bar);
                     return bar;
                 };
+                /* [P2-13 动作回执] 每次动作都留一条 result 行：成功 / 部分成功 / 失败。
+                 *   为什么不能只 toast：toast 一闪就没；「部分成功」在 toast 里必然被说成一边。 */
+                const mcReceiptPush = (id, ref, res) => {
+                    plugin._mcReceipts = plugin._mcReceipts || [];
+                    const face = (typeof s.memoryCenterReceipt === 'function') ? s.memoryCenterReceipt(res) : null;
+                    if (!face) return null;
+                    plugin._mcReceipts.push({
+                        actionId: id, ref: ref, status: face.status, ok: face.ok, reason: face.reason,
+                        changed: face.changed === true, done: face.done, failed: face.failed,
+                        text: face.text, at: Date.now()
+                    });
+                    if (plugin._mcReceipts.length > 40) plugin._mcReceipts.shift();
+                    return face;
+                };
                 /** 破坏性动作的统一入口：第一次调用只武装并返回 false。 */
                 const mcArm = (host, id, ref, face) => {
                     const st = (typeof s.memoryCenterConfirmStep === 'function')
@@ -4271,8 +4302,15 @@
                             mcConfirmLogPush(id, ref, 'done', _face.label || '');
                         }
                         /* confirm 只对破坏性动作有意义；出口闸门按它决定放行还是拒收（第二层）。 */
-                        h.call(plugin, { ref: ref, state: mcState(), face: plugin._memoryCenterLastFace, confirm: _confirmed === true });
-                    } catch (e) { toast('动作失败：' + (e && e.message ? e.message : e)); }
+                        const _ret = h.call(plugin, { ref: ref, state: mcState(), face: plugin._memoryCenterLastFace, confirm: _confirmed === true });
+                        /* [P2-13] handler 可能同步返回、也可能返回 Promise —— 两种都要落回执。
+                         *   不返回结构化结果的（只切视图 / 只 toast）按 void 记「成功」，不假装有数字。 */
+                        Promise.resolve(_ret).then((r) => { mcReceiptPush(id, ref, r === undefined ? { ok: true, void: true } : r); })
+                            .catch((e2) => { mcReceiptPush(id, ref, { ok: false, reason: 'thrown', text: String(e2 && e2.message ? e2.message : e2) }); });
+                    } catch (e) {
+                        mcReceiptPush(id, ref, { ok: false, reason: 'thrown', text: String(e && e.message ? e.message : e) });
+                        toast('动作失败：' + (e && e.message ? e.message : e));
+                    }
                 }));
             }
 
@@ -6704,7 +6742,10 @@
             const item = ctx && ctx.face && Array.isArray(ctx.face.memoryRows) ? ctx.face.memoryRows.find((x) => x.ref === ref) : null;
             const next = !(item && item.memoryItem && item.memoryItem.pinned === true);
             const r = eng.memoryCenterPin(ref, { pinned: next });
-            if (!r || r.ok !== true) { toast('置顶失败：' + ((r && r.reason) || 'unknown')); return; }
+            if (!r || r.ok !== true) {
+                toast('置顶失败：' + ((r && r.reason) || 'unknown'));
+                return { ok: false, reason: (r && r.reason) || 'unknown', changed: false };
+            }
             if (r.changed && r.undo) {
                 const self = this; this._auditStack = this._auditStack || [];
                 this._auditStack.push({ desc: next ? '恢复记忆未置顶状态' : '恢复记忆置顶状态', undo: async function () {
@@ -6723,7 +6764,10 @@
             /* [P2-12] 面板确认位必须**真的传下去**：出口闸门只认 confirm === true。
              *   不传的话第二层永远拒收（needs-confirm），面板与出口各说一套。 */
             const r = eng.memoryCenterForget(ref, { confirm: !!(ctx && ctx.confirm === true) });
-            if (!r || r.ok !== true) { toast('遗忘失败：' + ((r && r.reason) || 'unknown')); return; }
+            if (!r || r.ok !== true) {
+                toast('遗忘失败：' + ((r && r.reason) || 'unknown'));
+                return { ok: false, reason: (r && r.reason) || 'unknown', changed: false };
+            }
             if (r.changed && r.undo) {
                 const self = this; this._auditStack = this._auditStack || [];
                 this._auditStack.push({ desc: '恢复被遗忘的记忆', undo: async function () {
@@ -6734,6 +6778,8 @@
             const persisted = await this._memPersist();
             toast(persisted ? '已遗忘记忆（可从 OpLog 恢复）' : '已遗忘但存盘失败', (persisted ? 'archive' : 'warn'));
             if (persisted) this.showBrowser('memorycenter');
+            /* [P2-13] 回执要能说出「写进去了没有」：存盘失败不能记成成功。 */
+            return { ok: persisted === true, changed: r.changed === true, reason: persisted ? '' : 'persist-failed', done: persisted ? 1 : 0, failed: persisted ? 0 : 1, text: persisted ? '已遗忘并落盘' : '已遗忘但存盘失败' };
         };
         plugin._memoryCenterHandlers['row.revoke'] = function (ctx) {
             /* 单条撤回走**宿主直写面**（`memoryCenterRevoke`，作用在事实账）：
@@ -6748,6 +6794,9 @@
             toast(r && r.ok ? (r.replayed ? '该条此前已撤回（幂等）' : '已撤回该条')
                 : ('撤回失败：' + ((r && r.reason) || 'unknown')), (r && r.ok ? (r.replayed ? '' : 'undo') : ''));
             if (r && r.ok) this.showBrowser('memorycenter');
+            return { ok: !!(r && r.ok), changed: !!(r && r.ok && !r.replayed), reason: (r && r.reason) || '',
+                done: (r && r.ok && !r.replayed) ? 1 : 0, failed: (r && r.ok) ? 0 : 1,
+                text: r && r.ok ? (r.replayed ? '此前已撤回（幂等，未重复写）' : '已撤回该条') : '撤回未生效' };
         };
         plugin._memoryCenterHandlers['row.dispute'] = function () {
             /* 标记争议：事实账**没有**「争议」写面 —— `disputed` 在 `fact-state.js` 是**推导态**
@@ -6770,6 +6819,7 @@
             toast('已保存查询条件：' + r.label + (r.replaced ? '（覆盖同条件）' : '')
                 + (r.dropped ? '（挤出最旧 ' + r.dropped + ' 条）' : '') + ' · 共 ' + r.count + ' 条');
             this.showBrowser('memorycenter');
+            return { ok: true, changed: true, done: 1, failed: 0, text: '已保存条件（共 ' + r.count + ' 条）' };
         };
         plugin._memoryCenterHandlers['query.reset'] = function () {
             /* 清空条件走**内核 step**（`reset` 保留 pageSize 与 saved —— 那是内核的口径）。 */

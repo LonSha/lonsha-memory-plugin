@@ -663,6 +663,24 @@ function errLog(e, tag) {
             return { kind: 'memory-center-focus-return', ok: false, reason: 'thrown', restored: false, lost: false, who: '', writesNothing: true, note: '归还判定抛错：' + String(e && e.message ? e.message : e) };
         }
     },
+    /** [P2-13] 动作回执判据：纯委托到 memory-center.receiptFace（三档：成功 / 部分 / 失败）。 */
+    memoryCenterReceipt(res) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.receiptFace !== 'function') {
+            return { kind: 'memory-center-receipt', actionId: '', ref: '', status: 'unknown', tone: 'unknown', label: '不确定', changed: false, done: 0, failed: 0, reason: '', ok: false, text: '回执判据不在场（memory-center.receiptFace 未加载）', line: '回执判据不在场', at: 0, writesNothing: true };
+        }
+        try { return C.receiptFace(res); }
+        catch (e) { return { kind: 'memory-center-receipt', actionId: '', ref: '', status: 'unknown', tone: 'unknown', label: '不确定', changed: false, done: 0, failed: 0, reason: 'thrown', ok: false, text: '回执判据抛错：' + String(e && e.message ? e.message : e), line: '回执判据抛错', at: 0, writesNothing: true }; }
+    },
+    /** [P2-13] 动作回执台账。 */
+    memoryCenterReceipts(log, opts) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.receiptLogFace !== 'function') {
+            return { kind: 'memory-center-receipt-log', total: 0, shown: 0, cap: 0, counts: { ok: 0, partial: 0, failed: 0, unknown: 0 }, items: [], writesNothing: true, note: '回执台账不在场（memory-center.receiptLogFace 未加载）' };
+        }
+        try { return C.receiptLogFace(log, opts); }
+        catch (e) { return { kind: 'memory-center-receipt-log', total: 0, shown: 0, cap: 0, counts: { ok: 0, partial: 0, failed: 0, unknown: 0 }, items: [], writesNothing: true, note: '回执台账抛错：' + String(e && e.message ? e.message : e) }; }
+    },
     /**
      * [P2-12] 二次确认判据：纯委托到 memory-center.confirmFace。
      *   「哪些动作要问两句」只在内核那张表里写一次，面板与出口都读它，不各记一份。
