@@ -450,13 +450,17 @@
    "id": "P4-3",
    "repo": "phone",
    "title": "角色档案卡",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@00d7c263 · tests/dossier-card.test.mjs A1-A7 全绿 7/7；定向 dossier-card + dossier-mirror + lonsha-bridge-contract + memory-isolation + system-v257 共 40/40；单门 8 项（syntax/import-resolve/dead-exports/method-consuming/bind-consuming/weak-coercion/keys/registry）全过；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 414442 到 414649）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：`apps/memory/chars-view.js` 在角色列表里生成「详情」按钮并把角色名塞进 `data-detail`，但全文件 grep 不到任何 `[data-detail]` 的绑定 —— 按钮点下去什么都不会发生；而同仓 `CharacterDossierManager.getDossier` 早已能返回完整记录（identity / 态度 / 近期互动 / 经历摘要 / 性格偏移）。即「档案数据在，卡片不存在」，点了没反应比没有按钮更糟。② 新增 `config/dossier-card.js`（142 行，纯判据）：四格（identity / formattedAttitudeText / recentInteractions / experienceBrief）**逐格标 missing**，缺格的 value 留空而**不填「暂无」** —— 填占位会让人以为档案里写着「暂无」；性格偏移拆三行原义（behavior / meaning / avoidReadingAs），三行不全即 `complete:false`（半张卡不能当完整卡展示）；三态分开：没有档案 / 缺角色名 / 有档但没填，各有各的句子；`updatedAt` 只给 UTC `YYYY-MM-DD`（不出现时区歧义）。③ 接线：chars-app 新增 `archiveDossierCard(name)`（取不到管理者/抛错都按「没有档案」报，不造空卡）；chars-view 补 `#cs-arch-detail` 容器 + `[data-detail]` 事件委托 + `_dossierCardHtml`（视图只排版，缺格与三态全由判据模块给）。④ 判据：tests/dossier-card.test.mjs A1-A7（缺格具名不填占位 / 偏移三行不全即不完整 / 三态三句不同形 / updatedAt 只 UTC 日期 / 一行读数 / 两处接线 / 视图无自算）。⑤ 门禁账：判据模块被 chars-app 真消费（method-consuming 走 product 面）；A7 首跑因 chars-app 缺 import 失败（archiveDossierCard 已存在但没引入），补 import 后转绿。边界：未跑全量 npm test；本机无 playwright，「详情卡在窄屏的换行、长互动段折叠」未验；真实 ST 角色卡的档案数据未在真机端到端跑（形状按 CharacterDossierManager 源码对齐，靠判据钉住）。"
   },
   {
    "id": "P4-4",
    "repo": "phone",
    "title": "关系图",
-   "state": "todo"
+   "state": "done",
+   "evidence": "ruby-phone@654f4f1f · tests/relation-map.test.mjs A1-A8 全绿 8/8（A8 首跑因把一个 `.filter(Boolean)` 收尾误判成筛边，改为只禁 `m.nodes/m.edges` 上的筛选后转绿）；定向 graph-facade + r20_holographic_ack + system-v257 共 27/27；单门 8 项（syntax/import-resolve/dead-exports/method-consuming/bind-consuming/weak-coercion/keys/registry）全过；门禁 22 项中 21 项过，doc-path-claim 仍 9 处（HEAD 自带）；file-size 已 --write（全仓 414649 到 414903）",
+   "note": "真实实现（ruby-phone 仓）：① 修前实测：`apps/memory/graph-view.js` 文件头写着「展示: 概览 / 节点检索 / **关系图** / 剧情时间线 / 角色日记」，但 tabs 实际只有 `[overview, search, timeline, diary]` 四项 —— 关系图那一页**根本不存在**（注释比实现活得久）；而 `GraphBridge` 早已备好 `getCharacterNodes()` / `getRelations(nodeId)`，`getData().graph` 里 nodes 与 edges 都在，只是没人画。② 新增 `config/relation-map.js`（197 行，纯判据）：环形**等角投影**（半径 40、中心 50,50，单节点落 (50,10) 正上方），刻意不跑力导向 —— 力导向要迭代、不稳定、要吃掉首屏时间，而这一页只需回答「谁跟谁连着」，环形加边清单已经答完；degree 逐点统计、`isolated` 标记无关系节点；端点在图里找不到的边**计入 unknownEdges 并具名**（缺端点写「（缺起点）/（缺终点）」），绝不静默丢 —— 静默丢会让读者以为「这两人没关系」，实际是图数据坏了；缺 id 的节点计 `badNodes` 而**不编号补**；展示排序按 degree 降序、同度按名稳定排；只画两端都在展示集合里的边，被截断的节点/边分别计 `droppedNodes`/`droppedEdges` 并报出来；`label` 缺省写「未标注」而**不编**「朋友/敌对」（编出来的关系比没有关系更坏：读者会当真），`weight` 缺省 1 而非 0；三态分开：`no-graph`（没拿到图）/ `bad-graph`（nodes 不是数组）/ 可用但零节点，三种不同形不同句。③ 接线：graph-app 新增 `relationMap()`（经 `bridge.getData().graph`，桥不在/抛错都按没拿到图报）；graph-view 的 tabs 补 `relations`（标签名「关系图」）+ `_relationsHtml()`（SVG 画圆点与连线 + 关系清单 + 悬空边警告 + 截断说明 + 一行读数），**视图不排序、不筛边、不算度** —— 排一次就会与计数不一致。④ 判据：tests/relation-map.test.mjs A1-A8（没数据/坏形状/零节点三态不同形 / 缺 id 与重 id / 悬空边具名与记度 / label 与 weight 缺省 / 环形等角坐标逐点 / 截断只影响显示 / 视图无 sort 与两处接线）。⑤ 门禁账：判据模块被 graph-app 与 graph-view 真消费（method-consuming 走 product 面）；A8 的 `.filter(` 断言过宽（把返回数组末尾的 `.filter(Boolean)` 当筛边），已收窄到只禁对 `m.nodes`/`m.edges` 筛选。边界：未跑全量 npm test；本机无 playwright，「SVG 在窄屏的标签重叠、20 节点以上的密度」未验；真实图谱规模（数百节点）下的布局观感未在真机量过（当前只画前 20 节点并明示截断）。"
   },
   {
    "id": "P4-5",
