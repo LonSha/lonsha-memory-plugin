@@ -343,6 +343,7 @@
                 border-color: var(--ls-danger-line) !important;
             }
 
+            .lonsha-overlay .ls-mc-row.ls-mc-jump-target { outline: 2px solid var(--ls-accent); outline-offset: 2px; background: var(--ls-accent-soft); }
         `;
         document.head.appendChild(style);
 
@@ -6296,6 +6297,35 @@
             const floor = /:(\d+)$/.exec(ref);
             return this.showCorrectionPanel(floor ? { from: Number(floor[1]), to: Number(floor[1]) } : {});
         };
+        /* [P2-2] 结果跳转：面板这边只做「点亮 + 滚动 + 如实报」，定位口径在内核 `rowJumpFace`。
+         *   跳不到时不再静默：bad-ref / unknown-ledger / ledger-absent / not-on-page 各自一句。
+         *   真跨独立视图的映射不是本项谎称的能力——控制中心就是九账结果所属视图。 */
+        plugin._memoryCenterHandlers['row.jump'] = function (ctx) {
+            const ref = String((ctx && ctx.ref) || '');
+            const face = plugin._memoryCenterLastFace || null;
+            const r = (typeof this.engine?.memoryCenterRowJump === 'function')
+                ? this.engine.memoryCenterRowJump(face, ref)
+                : null;
+            if (!r || r.found !== true) {
+                const why = (r && r.reason) ? r.reason : 'host-absent';
+                toast('跳不到：' + why + (r && r.note ? ' · ' + r.note : ''), 'warn');
+                return r || { ok: false, reason: why };
+            }
+            const ov = document.getElementById('lonsha-browser-overlay');
+            const row = ov && ov.querySelector('.ls-mc-row[data-ref="' + String(ref).replace(/"/g, '\\"') + '"]');
+            if (!row) {
+                toast('跳不到：not-rendered · 定位面找到了行，但面板里没有对应 DOM', 'warn');
+                return { ok: false, reason: 'not-rendered', ref: ref };
+            }
+            try {
+                row.classList.add('ls-mc-jump-target');
+                if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center' });
+                if (typeof row.focus === 'function') row.focus({ preventScroll: true });
+            } catch (_e) { /* 滚动/聚焦失败不影响「已定位」的真读数 */ }
+            toast('已定位：' + (r.ledgerLabel || r.ledger) + ' / ' + ref + '（' + r.note + '）', 'pin');
+            return { ok: true, reason: 'ok', ref: ref, ledger: r.ledger, rowIndex: r.rowIndex };
+        };
+
         plugin._memoryCenterHandlers['row.detail'] = function (ctx) {
             const ref = String((ctx && ctx.ref) || '');
             const face = (typeof this.engine?.memoryCenterView === 'function')

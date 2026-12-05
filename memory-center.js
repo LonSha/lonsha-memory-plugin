@@ -247,6 +247,51 @@
     }
 
     /**
+     * [P2-2] 结果跳转的**纯定位面**：从结果行的 ref 找到它所属的账与行，并说出跳不到为什么。
+     *   不另立第九账到某个独立视图的玄学映射：本控制中心就是九账结果的所属视图，
+     *   行上 `data-ledger` + `data-ref` 是来源键，跳到此面并点亮该行才是可复算的落点。
+     *   `reason` 穷尽为 ok / bad-ref / unknown-ledger / not-on-page / ledger-absent，
+     *   失败一律给具名原因，绝不把「跳不到」伪装成「这条不存在」。
+     */
+    function rowJumpFace(face, ref) {
+        const s = String(ref == null ? '' : ref);
+        const f = face || {};
+        const out = {
+            kind: 'memory-center-row-jump', ref: s, found: false,
+            ledger: '', ledgerLabel: '', view: text(f.view || 'panel', 40),
+            reason: 'bad-ref', rowIndex: -1, note: ''
+        };
+        if (!s || s.indexOf(':') <= 0) {
+            out.note = '引用键须为「账id:条id」，空键或不带冒号都不猜。';
+            return out;
+        }
+        const id = s.slice(0, s.indexOf(':'));
+        out.ledger = text(id, 40);
+        const rows = Array.isArray(f.rows) ? f.rows : [];
+        const cov = ((f.query || {}).coverage || {}).ledgers || {};
+        const led = cov[out.ledger] || {};
+        const known = Array.isArray(f.ledgers) ? f.ledgers : [];
+        const registered = !known.length || known.indexOf(out.ledger) >= 0;
+        if (!registered) { out.reason = 'unknown-ledger'; out.note = '引用键里的账不在九账登记表，不能跳。'; return out; }
+        if (led.state === 'absent') { out.reason = 'ledger-absent'; out.note = '这本账取不到（模块缺席 / 状态没接上），不能跳。'; return out; }
+        const hit = rows.findIndex((r) => text(r && r.ref, 180) === s);
+        if (hit < 0) {
+            out.reason = 'not-on-page';
+            out.note = '该条不在当前页（可能翻页或条件变过）—— 不等于这笔账里没有它。';
+            const cand = rows.find((r) => r && text(r && r.ledger, 40) === out.ledger);
+            if (cand) out.ledgerLabel = text(cand.ledgerLabel, 40);
+            return out;
+        }
+        const row = rows[hit];
+        out.found = true;
+        out.reason = 'ok';
+        out.ledger = text(row.ledger, 40) || out.ledger;
+        out.ledgerLabel = text(row.ledgerLabel, 40);
+        out.rowIndex = hit;
+        out.note = '已定位到本页所属账与行；跳转只点亮行，不改条件、不写任何账。';
+        return out;
+    }
+    /**
      * 组装一次视图（**只读**：不动任何入参）。
      * @param {object} deps 依赖面（见 REQUIRED_DEPS；缺 `query` ⇒ 直接 error/module-absent）
      * @param {object} state 界面状态
@@ -259,6 +304,8 @@
         const base = {
             version: CENTER_VERSION, state: st, spec: buildSpec(st),
             rows: [], memoryRows: [], actions: [], saved: [], pager: { page: st.page, pageSize: st.pageSize, pages: 0, total: 0 },
+            /* [P2-2] 账登记表 id 只作**定位面判据**，不是查询条件，也不进 UI_FIELDS。 */
+            ledgers: Array.isArray(d.LEDGERS) ? d.LEDGERS.map((x) => text(x && x.id, 40)).filter(Boolean) : [],
             /* [v3.325.0 · M3-O8] 三格新增（**恒定键面**：缺席面与在场产出逐字同键） */
             profiles: null, detailFace: null, revisionChain: null, selection: [],
             notes: [], uiFields: UI_FIELDS.map((f) => ({ ui: f.ui, label: f.label, value: st[f.ui] }))
@@ -780,13 +827,14 @@
             .filter(Boolean).join(' · ');
         const masked = r.masked === true ? '<span class="ls-mc-masked"><i class="ls-ico" data-i="lock" aria-hidden="true"></i>正文已遮蔽（' + esc(r.scope || '判不了') + '）</span>' : '';
         const picked = face.selection && face.selection.indexOf(r.ref) >= 0;
+        const jumpLabel = '定位 ' + (r.ledgerLabel || r.ledger || '所属账');
         return '<div class="ls-item ls-mc-row' + (picked ? ' ls-mc-picked' : '') + '" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">'
             + '<label class="ls-mc-pickbox"><input type="checkbox" data-mc="select" data-ref="' + escAttr(r.ref) + '"'
             + (picked ? ' checked' : '') + '> 选中</label>'
             + '<div class="ls-item-meta">' + esc(meta) + ' · <span class="ls-mc-ref">' + esc(r.ref) + '</span></div>'
             + '<div class="ls-item-text">' + esc(r.title) + (r.detail ? ' — ' + esc(r.detail) : '') + '</div>'
             + masked
-            + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true) + '</div>'
+            + '<div class="ls-mc-actions">' + '<button class="ls-btn ls-btn-sm ls-mc-lineage-btn" data-mc="lineage" data-ref="' + escAttr(r.ref) + '"><i class="ls-ico" data-i="doc" aria-hidden="true"></i>沿革</button> ' + actionButtons(face.actions, 'row', r.ref, r.memory === true) + '<button class="ls-btn ls-btn-sm ls-mc-jump-btn" data-action="row.jump" data-ref="' + escAttr(r.ref) + '" data-ledger="' + escAttr(r.ledger || '') + '">' + esc(jumpLabel) + '</button></div>'
             + '</div>';
     }
 
@@ -1169,7 +1217,7 @@
         CENTER_VERSION, VIEW_STATES, ACTION_KINDS, REQUIRED_DEPS, UI_FIELDS, ACTIONS, MAX_TEXT,
         blankState, loadState, saveState, buildSpec, keysAligned, viewOfOf,
         dispatch, step, applyAction, resolveActions, specLine,
-        sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml,
+        sheetHtml, filterHtml, rowsHtml, pagerHtml, savedHtml, rowJumpFace,
         profileHtml, detailHtml, batchHtml,
         PROFILE_KINDS, TIME_BUCKET, EVENT_LEDGERS, BATCH_ACTIONS, OPTIONAL_DEPS,
         buildProfiles, timeBucketOf, detailOf, revisionChain, batchPreview, navigate,

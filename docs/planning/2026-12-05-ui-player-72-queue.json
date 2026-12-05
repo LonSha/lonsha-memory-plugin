@@ -154,7 +154,9 @@
    "id": "P2-2",
    "repo": "mem",
    "title": "结果跳转",
-   "state": "todo"
+   "state": "done",
+   "evidence": "tests/v3493_p2_result_jump.test.mjs A1-A5 + B1-B3 全绿 8/8；v3492 12/12、v3310 16/16、v3434 6/6、v3380 16/16、v3489 25/25 回归通过",
+   "note": "真实实现：rowJumpFace 纯定位 + 行级 data-action=row.jump + 面板点亮/滚动/失败具名报。边界：不宣称九账各有独立外部视图，控制中心就是九账结果所属视图；真浏览器滚动/焦点/触摸未实测。"
   },
   {
    "id": "P2-3",

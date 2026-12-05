@@ -606,6 +606,20 @@ function errLog(e, tag) {
         }).apply(host, args);
     },
     /**
+     * [P2-2] 结果行定位：纯委托到 memory-center.rowJumpFace，不另写第二份账/行口径。
+     *   缺模块或抛错都落具名 reason，不把「没接上」伪装成「这条不存在」。
+     */
+    memoryCenterRowJump(face, ref) {
+        const C = _memoryCenterLib();
+        if (!C || typeof C.rowJumpFace !== 'function') {
+            return { kind: 'memory-center-row-jump', ref: String(ref == null ? '' : ref), found: false, reason: 'module-absent', ledger: '', ledgerLabel: '', view: '', rowIndex: -1, note: '控制中心定位面不在场（memory-center.rowJumpFace 未加载）' };
+        }
+        try { return C.rowJumpFace(face, ref); }
+        catch (e) {
+            return { kind: 'memory-center-row-jump', ref: String(ref == null ? '' : ref), found: false, reason: 'thrown', ledger: '', ledgerLabel: '', view: '', rowIndex: -1, note: '定位面抛错：' + String(e && e.message ? e.message : e) };
+        }
+    },
+    /**
      * [v3.325.0 · M3-O8] 「看**原文**」的唯一取数口（宿主侧）。
      *   【为什么必须有它】控制中心的投影面（工作台 / 查询行）本身**只带摘要**：
      *     实测 workbench 行键里没有全文列，evidence-query 行的 text 也是
