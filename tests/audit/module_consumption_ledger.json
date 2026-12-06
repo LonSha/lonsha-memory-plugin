@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-06T09:01:40.682Z",
-  "extra_js_count": 478,
+  "generated_at": "2026-12-06T09:30:38.679Z",
+  "extra_js_count": 479,
   "host_injected_count": 269,
-  "total_modules": 479,
+  "total_modules": 480,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 479,
+  "active_count": 480,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -689,12 +689,17 @@
       "surface": [
         "LonShaCanonical"
       ],
-      "prod_call_sites": 6,
-      "business_call_sites": 6,
+      "prod_call_sites": 7,
+      "business_call_sites": 7,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "chapter-arc.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
         {
           "file": "engine-self-check.js",
           "count": 2,
@@ -854,6 +859,25 @@
           "file": "memory-core.js",
           "count": 1,
           "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "chapter-arc.js": {
+      "module": "chapter-arc.js",
+      "surface": [
+        "LonShaChapterArc"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -4068,8 +4092,8 @@
       "surface": [
         "LonShaFloorLedger"
       ],
-      "prod_call_sites": 8,
-      "business_call_sites": 8,
+      "prod_call_sites": 10,
+      "business_call_sites": 10,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -4081,7 +4105,7 @@
         },
         {
           "file": "index.js",
-          "count": 5,
+          "count": 7,
           "type": "file_binding+exclusive_global"
         },
         {

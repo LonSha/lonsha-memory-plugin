@@ -120,6 +120,10 @@ function makeReport() {
          *   两槽分开的理由：它们失败时用户看到的后果不同（preset 坏 = 写法没生效；
          *   mode 坏 = 召回强度切不动），合成一槽会让"哪一个坏了"无从分辨。 */
         mode: { state: 'absent', reason: null, path: null },
+        /* [v3.490.0] 第六入口：章节弧诊断面。**只读槽** —— 它不写配置、不写章节、不删任何东西，
+         *   与 preset/mode 两个会写配置的槽刻意分开：把只读入口和写入口合成一槽，
+         *   会让「注册失败」这件事在用户眼里变成「我的配置可能被改坏了」，而其实一个字都没写。 */
+        arc: { state: 'absent', reason: null, path: null },
         global: { state: 'absent', reason: null }
     };
 }
@@ -434,6 +438,98 @@ async function registerMemoryMode(report, deps) {
     }
     return report;
 }
+/* ---------- ⑥ 章节弧诊断面：`/lonsha-arc`（只读，从不删章节） ---------- */
+/**
+ * [v3.490.0] 第六个入口。**为什么它必须存在**（而不是"模块写完就够"）：
+ *   chapter-arc.js 是纯函数（指纹 / stale 判定 / 载荷裁剪 / 白名单解析），
+ *   纯函数若没有产品端点调用，它在本仓就只是一份**没人认领的库**——
+ *   接线扫描器会据此判「已挂载但零消费」，而那条红的真实含义正是
+ *   「没有宿主代码认领它」。所以这里给一个**真能按出来**的诊断面：
+ *     · `status`  —— 逐章报 ok/stale/invalid + 理由（stale 只是标记，底层与章节都在）
+ *     · `payload` —— 按区间裁出载荷并报体积（事件/实体/边/丢弃条数）
+ *   ★ 它**不生成**章节（生成要发请求，请求通道归宿主，本模块只造消息）；
+ *     也不写任何存储。所以它归「只读入口」，与 preset/mode 的写入槽分开。
+ */
+async function registerChapterArc(report, deps) {
+    const slot = report.arc;
+    try {
+        /* 取库口只由宿主注入（同 ④⑤：扫描器的消费凭据只认宿主代码里对全局名的字面取值）。 */
+        const A = (typeof deps.arcModule === 'function' ? deps.arcModule() : null);
+        if (!A || typeof A.fingerprintOf !== 'function' || typeof A.statusOf !== 'function' || typeof A.buildPayload !== 'function') {
+            slot.state = 'failed'; slot.reason = 'chapter-arc.js 未加载'; return report;
+        }
+        if (typeof deps.arcFloors !== 'function' || typeof deps.arcSourcesOf !== 'function') {
+            slot.state = 'failed'; slot.reason = '宿主未提供 arcFloors/arcSourcesOf（章节弧入口不自行读聊天）'; return report;
+        }
+        let parser = null;
+        try {
+            const mod = await deps.dynamicImport('/scripts/slash-commands/SlashCommandParser.js');
+            parser = mod && mod.SlashCommandParser;
+        } catch (_e) { parser = null; }
+        if (!parser) { slot.state = 'failed'; slot.reason = 'SlashCommandParser 未导出'; return report; }
+
+        const callback = (args, unnamed) => {
+            const argv = (Array.isArray(unnamed) ? unnamed.map((x) => String(x == null ? '' : x)) : [])
+                .concat(String((args && args.value) || '').trim() ? [String(args.value).trim()] : []);
+            const sub = String(argv[0] || 'status').toLowerCase();
+            const nums = argv.slice(1).map((x) => Number(x)).filter((n) => isFinite(n));
+            if (sub === 'status') {
+                const chapters = (typeof deps.arcChapters === 'function' ? (deps.arcChapters() || []) : []);
+                const usage = '用法：/lonsha-arc status | /lonsha-arc payload <起始楼> <结束楼>';
+                if (!chapters.length) {
+                    /* 空表要说清是**还没有**，不是「查过了都正常」——两者在回执上必须长得不一样。 */
+                    return '章节弧：暂无章节（本版提供判定与载荷面；章节由压缩管线写入后此处才会列出）\n' + usage;
+                }
+                const floors = deps.arcFloors() || [];
+                const tally = { ok: 0, stale: 0, invalid: 0 };
+                const lines = chapters.map((c) => {
+                    const src = deps.arcSourcesOf(Number(c && c.floorStart), Number(c && c.floorEnd)) || {};
+                    const st = A.statusOf(c, A.fingerprintOf(src), floors);
+                    tally[st.status] = (tally[st.status] || 0) + 1;
+                    return '- ' + String((c && c.id) || ('CH_' + (c && c.floorStart) + '_' + (c && c.floorEnd)))
+                        + '「' + String((c && c.title) || '') + '」 ' + st.status + (st.reason ? '：' + st.reason : '');
+                });
+                return lines.join('\n') + '\n统计：ok ' + tally.ok + ' / stale ' + tally.stale + ' / invalid ' + tally.invalid
+                    + '\n（stale 只是标记：底层事件与章节都没被删，删不删由你决定）';
+            }
+            if (sub === 'payload') {
+                if (nums.length < 2) return '用法：/lonsha-arc payload <起始楼> <结束楼>';
+                const from = nums[0];
+                const to = nums[1];
+                const src = deps.arcSourcesOf(from, to) || {};
+                const p = A.buildPayload(src, from, to, typeof deps.arcFloorOf === 'function' ? { floorOf: deps.arcFloorOf } : {});
+                const prompt = A.buildPrompt(p);
+                const fp = A.fingerprintOf(src);
+                return [
+                    '章节弧载荷 [' + from + ',' + to + ']：事件 ' + p.events.length + ' / 实体 ' + p.entities.length + ' / 边 ' + p.edges.length,
+                    '丢弃 ' + p.dropped + ' 条' + (p.dropped ? '（超出单区间上限，已如实计数）' : ''), 
+                    '请求体积：system ' + String(prompt.system).length + ' 字 / user ' + String(prompt.user).length + ' 字',
+                    '指纹：swipe=' + fp.swipeSignature + ' source=' + fp.sourceDeltaHash,
+                    '（本入口只造消息，不发请求；要生成章节走宿主的压缩管线）'
+                ].join('\n');
+            }
+            throw new TypeError('未知子命令 ' + sub + '（可用：status | payload）');
+        };
+        const canObject = typeof deps.makeCommandObject === 'function' && typeof parser.addCommandObject === 'function';
+        if (canObject) {
+            const cmdObj = deps.makeCommandObject({ name: NS + '-arc', callback, resources: ['status', 'payload'] });
+            if (cmdObj) {
+                parser.addCommandObject(cmdObj);
+                slot.state = 'ready'; slot.path = 'addCommandObject'; slot.reason = null; return report;
+            }
+            slot.reason = 'SlashCommand.fromProps 不可用（无法构造命令对象）';
+        }
+        if (typeof parser.addCommand === 'function') {
+            parser.addCommand(NS + '-arc', callback, [], '查看 LonSha 章节弧状态与载荷体积（只读：不生成、不删除）', true, false);
+            slot.state = 'ready'; slot.path = 'addCommand'; return report;
+        }
+        slot.state = 'failed'; slot.reason = slot.reason || 'SlashCommandParser 无 addCommandObject/addCommand';
+    } catch (e) {
+        slot.state = 'failed';
+        slot.reason = String((e && e.message) || e);
+    }
+    return report;
+}
 /**
  * 主入口：按依赖注入注册三入口。
  * deps = { snapshot(), coverage(), makeCommandObject?, dynamicImport? }
@@ -468,6 +564,11 @@ async function register(deps = {}) {
      *     两者共用同一条「configRead → 逐键 configWrite → configSave」写入路径，
      *     分家只会造出第二条写入通道（那才是危险的东西）。正交的是**键集**，不是通道。 */
     await registerMemoryMode(report, deps);
+    /* [v3.490.0] 第六个入口 `/lonsha-arc`：章节弧诊断面（**只读**）。
+     *   放在 register 里的理由与 ④⑤ 不同：它不写配置、不与任何写入路径共享通道，
+     *   纯粹是"同一张注册表、同一次注册动作"。分家只会让宿主多记一个注册点，
+     *   却得不到任何边界收益。 */
+    await registerChapterArc(report, deps);
     register._done = true;
     register._report = report;
     return report;
@@ -481,7 +582,7 @@ function snapshotOf(deps) { return { resources: RESOURCES, apiVersion: API_VERSI
  *   （`register._done`），重复调用不会再注册到新 parser —— 单测若只能走 register，
  *   第二个用例起就拿到 undefined 回调，会写出「假绿」。导出它让「注册动作」可独立驱动。
  *   注意：直接调用它**不置** `_done`，也不改 `register._report`（不带副作用）。 */
-const api = { register, registerPreset, registerMemoryMode, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
+const api = { register, registerPreset, registerMemoryMode, registerChapterArc, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof global !== 'undefined' && global) {
     try { global.LonShaPublicInterface = Object.freeze(api); } catch (_e) { /* 忽略 */ }

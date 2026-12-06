@@ -11893,6 +11893,55 @@ function _collectNewFace() {
                             try { return (typeof window !== 'undefined' && window.LonShaMemoryMode) || null; }
                             catch (e) { return null; }
                         },
+                        /* [v3.490.0] 第六入口 `/lonsha-arc` 的取库口 + 三只**数据口**。
+                         *   为什么数据口由宿主给而不是让 chapter-arc.js 自己读：
+                         *   那模块是纯函数（指纹/判定/裁剪/解析），零 IO 是它的**纪律**（有判据守着）。
+                         *   宿主才知道「聊天在哪、楼层指纹怎么算」，所以这三只口只能在这里实现：
+                         *     · arcFloors()      —— 现存的楼层号（活动路径）；拿不到就返回空数组，
+                         *                           由模块把「无法核验」判成 stale（**不给 green**）；
+                         *     · arcSourcesOf()   —— 某区间的 swipe 路径 + 内容指纹。指纹取 floor-ledger 的
+                         *                           fpOf（角色|页码|正文hash|时间戳），翻页即变，正是 stale 的来源；
+                         *     · arcChapters()    —— 章节表。★ 生产方（压缩管线）本版尚未接入，故返回空表：
+                         *                           让 `/lonsha-arc status` 如实说「暂无章节」，
+                         *                           而不是拿一个假数组假装查过。 */
+                        arcModule: () => {
+                            try { return (typeof window !== 'undefined' && window.LonShaChapterArc) || null; }
+                            catch (e) { return null; }
+                        },
+                        arcFloors: () => {
+                            try {
+                                const chat = window.SillyTavern?.getContext?.()?.chat;
+                                if (!Array.isArray(chat)) return [];
+                                const out = [];
+                                for (let i = 0; i < chat.length; i += 1) if (chat[i]) out.push(i);
+                                return out;
+                            } catch (e) { errLog(e, 'publicInterface.arcFloors'); return []; }
+                        },
+                        arcChapters: () => {
+                            try { return Array.isArray(this._chapterArcs) ? this._chapterArcs : []; }
+                            catch (e) { errLog(e, 'publicInterface.arcChapters'); return []; }
+                        },
+                        arcSourcesOf: (from, to) => {
+                            try {
+                                const chat = window.SillyTavern?.getContext?.()?.chat;
+                                if (!Array.isArray(chat)) return { swipes: [], sources: [] };
+                                const L = _moduleLib(() => window.LonShaFloorLedger, 'floor-ledger.js');
+                                const swipes = [];
+                                const sources = [];
+                                const lo = Math.max(0, Number(from) || 0);
+                                const hi = Math.min(chat.length - 1, Number(to) || 0);
+                                for (let i = lo; i <= hi; i += 1) {
+                                    const m = chat[i];
+                                    if (!m) continue;
+                                    swipes.push({ floorId: i, swipeId: Number(m.swipe_id) || 0 });
+                                    /* 内容指纹优先取 floor-ledger 的 fpOf（与账本同源，避免两套口径）；
+                                     *   模块缺席时留空串 —— 空串会让指纹变，从而判 stale 而不是判 ok
+                                     *   （错的方向必须是「宁可说旧」，不能是「拿旧账当新剧情」）。 */
+                                    sources.push({ floorId: i, fp: (L && typeof L.fpOf === 'function') ? String(L.fpOf(m) || '') : '' });
+                                }
+                                return { swipes: swipes, sources: sources };
+                            } catch (e) { errLog(e, 'publicInterface.arcSourcesOf'); return { swipes: [], sources: [] }; }
+                        },
                         configRead: () => {
                             try { return (this.engine && this.engine.config && this.engine.config.config) || null; }
                             catch (e) { return null; }
@@ -11913,7 +11962,7 @@ function _collectNewFace() {
                         dynamicImport: (p) => import(/* webpackIgnore: true */ p)
                     });
                     this._publicInterfaceReport = rep;
-                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
+                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 章节弧=${rep?.arc?.state || '—'}(${rep?.arc?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
                     return rep;
                 } catch (e) { errLog(e, 'publicInterface.register'); return null; }
             };
