@@ -23,6 +23,7 @@
  * 假通过防线：词表自检 + 命中条数下限。正则或切片一旦失效（拿不到东西），
  * 门自己红，而不是安静地全绿。
  *
+ * 退出码：0=卫生 / 1=真缺陷 / 2=结构漂移（输入面不在场或读不到 ⇒ 本门不具证明力，绝不返回 0）。
  * 用法：node tests/audit/scan_dossier_empty_copy.mjs [--json]
  */
 import { readFileSync } from 'node:fs';
@@ -141,7 +142,17 @@ export function scan(ui) {
 
 const isMain = process.argv[1] && process.argv[1].endsWith('scan_dossier_empty_copy.mjs');
 if (isMain) {
-    const ui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+    /* ★ 结构漂移与真缺陷必须分码（[v3.490.0] 修）：settings-ui.js 读不到时
+     *   「一个都不合格」与「根本没得判」在读数上同形，而下游处理完全不同 ——
+     *   前者去修文案/样式，后者去查装载面。故这里 exit 2，不学 exit 1。 */
+    let ui = '';
+    try {
+        ui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+    } catch (e) {
+        console.error('[STRUCTURAL DRIFT] 读不到 ' + path.join(ROOT, 'settings-ui.js')
+            + '：' + String((e && e.message) || e) + ' —— 本门不具证明力（exit 2，不是 0 也不是 1）');
+        process.exit(2);
+    }
     const r = scan(ui);
     if (process.argv.includes('--json')) {
         console.log(JSON.stringify(r, null, 2));

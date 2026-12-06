@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 172906,
+  "ceiling": 178079,
   "maxSlack": 400,
-  "note": "v3.490.0 dossier-v1 四个新内核 1495 行 + 五处接线，活跃功能增长按纪律上抬上界",
+  "note": "v3.490.0 功能增长：本轮新增三模块（memory-mode 325 行 / chapter-arc 413 行 / season-export 357 行）并接入三处宿主库口；另含前几轮已入 manifest 但未重定基的 nde-* 四模块与 p2 面。属活跃功能增长，不是死代码回流。",
   "history": [
     {
       "ceiling": 21000,
@@ -545,7 +545,11 @@
     {
       "ceiling": 172906,
       "reason": "v3.490.0 dossier-v1 四个新内核 1495 行 + 五处接线，活跃功能增长按纪律上抬上界"
+    },
+    {
+      "ceiling": 178079,
+      "reason": "v3.490.0 功能增长：本轮新增三模块（memory-mode 325 行 / chapter-arc 413 行 / season-export 357 行）并接入三处宿主库口；另含前几轮已入 manifest 但未重定基的 nde-* 四模块与 p2 面。属活跃功能增长，不是死代码回流。"
     }
   ],
-  "_history_last": "ceiling 171209 → 172906（实测 172506 + slack 400）：v3.490.0 dossier-v1 四个新内核 1495 行 + 五处接线，活跃功能增长按纪律上抬上界"
+  "_history_last": "ceiling 172906 → 178079（实测 177679 + slack 400）：v3.490.0 功能增长：本轮新增三模块（memory-mode 325 行 / chapter-arc 413 行 / season-export 357 行）并接入三处宿主库口；另含前几轮已入 manifest 但未重定基的 nde-* 四模块与 p2 面。属活跃功能增长，不是死代码回流。"
 }

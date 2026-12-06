@@ -117,7 +117,6 @@ v3200_cost_ledger_snippet_match.test.mjs
 v3201_summary_reltime_and_diag_ledger.test.mjs
 v3202_carryover_rollback_breadth.test.mjs
 v3203_version_guard_handover.test.mjs		版本守卫的交接与自防护判据（20 个 test）：结构面（判据标记 / 三档退出码 / 自身版本无关）/ 行为面（真仓库 exit 0 + 读数可察）/ 六组真源码破坏负控制（硬等号长回 / 未来下界 / 三源不同源 / 当版锚点删空 / frontier 头被改 / 保绿对照）+ 交棒链（历史文件下界逐文件核回出生版本）/ 判据面自防护。★ [v3.298.0] 补第 6 组三支：**V2 与 V4 互斥修复**的判据面 —— 结构面（V4 计数限定当版档案、V2 覆盖 vnum 数值锁与自锚常量形、比较式显式放过、锚的唯一性）+ **正控**（锚被挪进历史文件 ⇒ V2 与 V4 同时报：旧口径只报 V2，这一格就是互斥的现场）+ **保绿对照**（历史文件里的注释与下界比较提及当版号 ⇒ 不得翻红，钉住修复不是「把判据调松」）。 另修 N4 夹具：旧夹具按字面量找「要删空的锚」，当版锚改成变量形后**数不出 hit**（破坏照样发生、判据却没跑到），修后按字面量形与自锚常量形一起删空。 [v3.298.0]
-
 v320_defense.test.mjs
 v320_ebbinghaus.test.mjs
 v321_worldprog_fix.test.mjs
@@ -651,3 +650,32 @@ v3489_ledger_gate_and_coread.test.mjs		v3.489.0 当版新增：缝合 Horon 三�
 v3489_ledger_gate_pipeline_e2e.test.mjs		v3.489.0 当版新增：真管线 + 假引擎的端到端对照（顺序对不等于行为对）—— 同一句计划句在 shadow 下余额 +100、enforce 下为 0；完成句两档均 +100；被拦回执记 block/conditional_proposal；影子记 would-block；同楼重放两次 enforce 下只入账一次；off 档退回旧行为且回执记 write；无 money_changes 时余额面不动；门禁模块缺席时退回旧行为且不留下门禁状态；10 条断言。
 dossier_v1.test.mjs		v3.490.0 当版新增：「深度档案」v1 的六组判据 —— A 规格面（双导出 API 面一致 / 四个 selfCheck 全绿 / 6 类 57 列 / 紧凑档列键一个不少且 ≤1400 字 / 未知列丢弃计数·数组合并·对象硬塞被拒·按码点截断）、B 合并面（**空串不覆盖** / `-` 清空留痕 / 换叫法不分叉 / merge 两行合一 / 超容量淘汰计数 / hydrate 八种坏档全重建）、C 解析面（**absent≠parseFail** / 形态漂移记 coerced / 拒收带 reason / 两轮增量端到端）、D 注入面（**省略必须如实交代** / 焦点优先 / 空行不占预算·空档不产块）、E 接线面（prompt 占位符取自 schema 而不在 prompt 另写一份 / 写入分支区分「没配」/ 存档恢复两端 / 注入块不引用作用域外变量 / manifest 473 与台账零孤儿零零消费）、F 负控制（breakSource 破坏副本上四种破坏各自翻红，原版对照必须绿）；27 条断言。
 dossier_v1_realhost.test.mjs		v3.490.0 当版新增：「深度档案」**真宿主**读数接门 —— A1 真读数过判据体且 version 与 index.js 现行版一致（抬版不重跑探针即红）/ A2 落盘者唯一（只有 _dossier_realhost_probe.mjs 写这份读数，扫描器按 basename 词边界认，挡前缀粘连）/ B1~B9 九条负控制（面未成立·列数缩水·模板无 {{DOSSIER_SPEC}}·填进去仍是占位文案·六类有一类没接通·存档往返不一致·静默截断·success 却带 defects·页面未捕获异常）/ C1 只改值不改旗标也必须红（证明判据读值）/ C2 读数缺来源即红；13 条断言。阈值唯一真源住 _dossier_realhost_judge.mjs。
+glyph_gate.test.mjs
+nde-advisory-compass.test.mjs
+nde-game-prose.test.mjs
+nde-robust-json.test.mjs
+nde-worldbook-lore.test.mjs
+secret_scope_realhost.test.mjs
+v3491_dossier_board.test.mjs
+v3491_memory_mode.test.mjs
+v3492_chapter_arc.test.mjs
+v3492_p2_workbench.test.mjs
+v3493_p2_result_jump.test.mjs
+v3493_season_export.test.mjs
+v3495_p2_no_truncate_edit.test.mjs
+v3496_p2_audit_stack.test.mjs
+v3497_p2_batch_selection.test.mjs
+v3498_p2_saved_reuse.test.mjs
+v3499_p2_big_paging.test.mjs
+v3500_p2_keyboard_path.test.mjs
+v3501_p2_focus_return.test.mjs
+v3502_p2_state_separation.test.mjs
+v3504_p2_row_access.test.mjs
+v3505_p2_confirm.test.mjs
+v3506_p2_receipt.test.mjs
+v3507_p2_render_perf.test.mjs
+v3508_p2_i18n.test.mjs
+v3509_p2_theme.test.mjs
+v3510_p2_bind.test.mjs
+v3511_p2_struct.test.mjs
+viewer_observation_grants.test.mjs

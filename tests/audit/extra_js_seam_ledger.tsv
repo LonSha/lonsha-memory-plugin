@@ -55,7 +55,7 @@ entity-semantic.js	yes	yes	none	host-seam
 floor-range.js	yes	yes	evidence-query.js	host-seam
 extraction-cadence.js	yes	yes	none	host-seam
 npc-ties.js	yes	yes	none	host-seam
-canonical-stringify.js	yes	yes	turn-reconciler.js	host-seam
+canonical-stringify.js	yes	yes	chapter-arc.js;turn-reconciler.js	host-seam
 loose-json.js	yes	yes	none	host-seam
 model-response.js	yes	no	memory-organs.js	module-internal
 dependency-closure.js	yes	yes	none	host-seam
@@ -358,7 +358,7 @@ active-reminiscence-epiphany-engine.js	yes	yes	memory-symphony-orchestrator.js;o
 emotional-inertia-mood-residue-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 long-term-covenant-breach-resonator.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 latent-social-debt-reciprocity-matrix.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
-epistemic-four-bucket-guard.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
+epistemic-four-bucket-guard.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js;secret-ledger.js	host-seam
 hesitation-subtext-microflow-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 multi-agent-spatial-temporal-resolver.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 biomimetic-hebbian-salience-curator.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
@@ -379,6 +379,9 @@ narrative-momentum-flow-inertia-engine.js	yes	yes	memory-symphony-orchestrator.j
 unspoken-hesitation-subtext-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 local-ngram-vectorizer.js	yes	no	memory-organs.js;sleep-awaken.js	module-internal
 gameplay-preset.js	yes	yes	none	host-seam
+memory-mode.js	yes	yes	none	host-seam
+chapter-arc.js	yes	yes	none	host-seam
+season-export.js	yes	yes	none	host-seam
 memory-capsule.js	yes	yes	none	host-seam
 future-letter.js	yes	yes	none	host-seam
 relation-milestone.js	yes	yes	none	host-seam
@@ -472,3 +475,7 @@ dossier-schema.js	yes	yes	dossier-inject.js;dossier-parse.js;dossier-store.js	ho
 dossier-store.js	yes	yes	dossier-inject.js;dossier-parse.js	host-seam
 dossier-parse.js	yes	yes	none	host-seam
 dossier-inject.js	yes	yes	none	host-seam
+nde-advisory-compass.js	yes	yes	none	host-seam
+nde-game-prose.js	yes	yes	none	host-seam
+nde-worldbook-lore.js	yes	yes	none	host-seam
+nde-robust-json.js	yes	yes	none	host-seam

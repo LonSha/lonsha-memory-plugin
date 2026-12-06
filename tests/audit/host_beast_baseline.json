@@ -3857,43 +3857,65 @@
       }
     },
     "v3.490.0": {
-      "reason": "[v3.490.0] 「深度档案」v1：人物/地点/势力/物品/事件/编年六类 **57 列**的结构化档案 —— 四个纯函数内核（dossier-schema 定列 / dossier-store 管增量合并 / dossier-parse 分四态读数 / dossier-inject 做预算内排序与如实交代）+ 五个接线点（prompt 第 12 条规则与 `{{DOSSIER_SPEC}}` 占位符、token 紧凑档 989 字、写入分支走引擎自己的主名归并、存档/恢复两端、注入块不做常驻）。合并三条纪律：空串不覆盖 / 要清空必须明说 / 身份列不可改（改名走 merge 留别名）。不新开配置键（注入预算从既有 injectionBudget 派生）。引擎侧 +113 行，宿主零业务内联。",
+      "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
       "readings": {
-        "total_lines": 13543,
-        "surface_lines": 38731,
-        "member_count": 1439,
-        "duplicate_member_names": 229,
+        "total_lines": 13650,
+        "surface_lines": 39054,
+        "member_count": 1460,
+        "duplicate_member_names": 230,
         "top5_lines": 9532,
-        "top5_pct": 24.6,
-        "top40_lines": 20326,
-        "top40_pct": 52.5,
-        "prefix_rule_coverage_lines": 5401,
-        "prefix_rule_coverage_pct": 13.9,
-        "unclassified_lines": 32185,
-        "seam_distinct_modules": 236,
-        "seam_reference_sites": 594,
-        "seam_call_shape_sites": 795,
-        "members_over_80_lines": 54,
-        "low_coupling_members": 17,
+        "top5_pct": 24.4,
+        "top40_lines": 20352,
+        "top40_pct": 52.1,
+        "prefix_rule_coverage_lines": 5403,
+        "prefix_rule_coverage_pct": 13.8,
+        "unclassified_lines": 32487,
+        "seam_distinct_modules": 240,
+        "seam_reference_sites": 599,
+        "seam_call_shape_sites": 820,
+        "members_over_80_lines": 55,
+        "low_coupling_members": 18,
         "high_coupling_members": 20,
-        "entry_lines": 13543
+        "entry_lines": 13650
       },
       "unchanged": [
-        "既有记忆账本一字未动：graph / statuses / pov / charMem 的写入路径与新档案并行，档案整段 try 包住、失败不连带",
-        "存档顶层键零新增：走既有 extensions 命名空间（ARCHIVE_TOP_LEVEL_KEYS 冻结契约不变）",
-        "注入主链的预算口径不变：档案块不做常驻、走触发分区，预算紧时先让位于前情与角色状态",
-        "本版只量不拆：未拆任何宿主巨兽成员（入口 +3 行全是库口与 token 填充）"
+        "仍用 host_beast_probe 的同一套成员与行数统计口径。"
       ],
-      "not_done": "本版交付四个纯函数内核 + 五处接线 + 28 条判据；未做档案的人读面板（数据在状态里、注入已生效，但界面上看不到）；未在真实长对话样本上回看 parseFail/coerced 的真实发生率；未拆宿主巨兽成员。",
+      "not_done": "本次仅重测结构；本探针不验证宿主行为或性能。",
       "delta_from": "v3.489.0",
       "delta": {
-        "total_lines": 3,
-        "surface_lines": 113,
-        "member_count": 0,
-        "top40_lines": 113,
-        "top5_pct": 0,
-        "top40_pct": 0.2
-      }
+        "total_lines": 110,
+        "surface_lines": 436,
+        "member_count": 21,
+        "top40_lines": 139,
+        "top5_pct": -0.2,
+        "top40_pct": -0.2
+      },
+      "previous_measurements": [
+        {
+          "reason": "[v3.490.0] 「深度档案」v1：人物/地点/势力/物品/事件/编年六类 **57 列**的结构化档案 —— 四个纯函数内核（dossier-schema 定列 / dossier-store 管增量合并 / dossier-parse 分四态读数 / dossier-inject 做预算内排序与如实交代）+ 五个接线点（prompt 第 12 条规则与 `{{DOSSIER_SPEC}}` 占位符、token 紧凑档 989 字、写入分支走引擎自己的主名归并、存档/恢复两端、注入块不做常驻）。合并三条纪律：空串不覆盖 / 要清空必须明说 / 身份列不可改（改名走 merge 留别名）。不新开配置键（注入预算从既有 injectionBudget 派生）。引擎侧 +113 行，宿主零业务内联。",
+          "readings": {
+            "total_lines": 13543,
+            "surface_lines": 38731,
+            "member_count": 1439,
+            "duplicate_member_names": 229,
+            "top5_lines": 9532,
+            "top5_pct": 24.6,
+            "top40_lines": 20326,
+            "top40_pct": 52.5,
+            "prefix_rule_coverage_lines": 5401,
+            "prefix_rule_coverage_pct": 13.9,
+            "unclassified_lines": 32185,
+            "seam_distinct_modules": 236,
+            "seam_reference_sites": 594,
+            "seam_call_shape_sites": 795,
+            "members_over_80_lines": 54,
+            "low_coupling_members": 17,
+            "high_coupling_members": 20,
+            "entry_lines": 13543
+          }
+        }
+      ]
     }
   },
   "node_version": "v24.18.0",
@@ -3907,41 +3929,41 @@
     "外部引用数 = 该方法名在宿主面**之外**的全部 .js 里出现的次数（不含 tests/）。它只能当**上界**用：同名方法会混在一起（全文同名 160 组，见 corrections）。"
   ],
   "readings": {
-    "total_lines": 13543,
-    "surface_lines": 38731,
-    "member_count": 1439,
-    "duplicate_member_names": 229,
+    "total_lines": 13650,
+    "surface_lines": 39054,
+    "member_count": 1460,
+    "duplicate_member_names": 230,
     "top5_lines": 9532,
-    "top5_pct": 24.6,
-    "top40_lines": 20326,
-    "top40_pct": 52.5,
-    "prefix_rule_coverage_lines": 5401,
-    "prefix_rule_coverage_pct": 13.9,
-    "unclassified_lines": 32185,
-    "seam_distinct_modules": 236,
-    "seam_reference_sites": 594,
-    "seam_call_shape_sites": 795,
-    "members_over_80_lines": 54,
-    "low_coupling_members": 17,
+    "top5_pct": 24.4,
+    "top40_lines": 20352,
+    "top40_pct": 52.1,
+    "prefix_rule_coverage_lines": 5403,
+    "prefix_rule_coverage_pct": 13.8,
+    "unclassified_lines": 32487,
+    "seam_distinct_modules": 240,
+    "seam_reference_sites": 599,
+    "seam_call_shape_sites": 820,
+    "members_over_80_lines": 55,
+    "low_coupling_members": 18,
     "high_coupling_members": 20,
-    "entry_lines": 13543
+    "entry_lines": 13650
   },
   "domains": [
     {
       "domain": "（未归类）",
-      "members": 1340,
-      "lines": 32185,
-      "lines_pct": 83.1,
-      "outside_refs": 33194,
-      "internal_refs": 11273,
-      "outside_ref_share_pct": 74.6
+      "members": 1361,
+      "lines": 32487,
+      "lines_pct": 83.2,
+      "outside_refs": 33725,
+      "internal_refs": 11588,
+      "outside_ref_share_pct": 74.4
     },
     {
       "domain": "诊断与导出",
       "members": 22,
       "lines": 2068,
       "lines_pct": 5.3,
-      "outside_refs": 3797,
+      "outside_refs": 3852,
       "internal_refs": 6,
       "outside_ref_share_pct": 99.8
     },
@@ -3949,7 +3971,7 @@
       "domain": "召回与注入",
       "members": 40,
       "lines": 1967,
-      "lines_pct": 5.1,
+      "lines_pct": 5,
       "outside_refs": 220,
       "internal_refs": 109,
       "outside_ref_share_pct": 66.9
@@ -3957,7 +3979,7 @@
     {
       "domain": "宿主事件接线",
       "members": 4,
-      "lines": 941,
+      "lines": 943,
       "lines_pct": 2.4,
       "outside_refs": 52,
       "internal_refs": 36,
@@ -3986,9 +4008,9 @@
       "members": 9,
       "lines": 55,
       "lines_pct": 0.1,
-      "outside_refs": 224,
+      "outside_refs": 226,
       "internal_refs": 9,
-      "outside_ref_share_pct": 96.1
+      "outside_ref_share_pct": 96.2
     },
     {
       "domain": "事件链/完整性",
@@ -4090,7 +4112,7 @@
     {
       "name": "onBeforeGeneration",
       "file": "index.js",
-      "lines": 610,
+      "lines": 612,
       "outside_refs": 5
     },
     {
@@ -4214,6 +4236,12 @@
       "outside_refs": 0
     },
     {
+      "name": "_registerPublicInterface",
+      "file": "index.js",
+      "lines": 132,
+      "outside_refs": 0
+    },
+    {
       "name": "askMemoryQuestionAsync",
       "file": "engine-report.js",
       "lines": 131,
@@ -4257,18 +4285,12 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
-    },
-    {
-      "name": "fetchWithTimeoutRetry",
-      "file": "index.js",
-      "lines": 108,
-      "outside_refs": 23
     }
   ],
   "split_candidates": {
     "threshold_lines": 80,
-    "total_over_threshold": 54,
-    "low_coupling_non_lifecycle": 17,
+    "total_over_threshold": 55,
+    "low_coupling_non_lifecycle": 18,
     "high_coupling_non_lifecycle": 20,
     "low_coupling_examples": [
       {
@@ -4321,6 +4343,13 @@
         "is_host_lifecycle": false
       },
       {
+        "name": "_registerPublicInterface",
+        "file": "index.js",
+        "lines": 132,
+        "outside_refs": 0,
+        "is_host_lifecycle": false
+      },
+      {
         "name": "_absorbFactVersions",
         "file": "index.js",
         "lines": 124,
@@ -4346,13 +4375,6 @@
         "file": "index.js",
         "lines": 106,
         "outside_refs": 0,
-        "is_host_lifecycle": false
-      },
-      {
-        "name": "typedFactsBlocks",
-        "file": "index.js",
-        "lines": 104,
-        "outside_refs": 2,
         "is_host_lifecycle": false
       }
     ],
@@ -4486,7 +4508,7 @@
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
     "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.490.0] 「深度档案」v1 的当版重绑：入口 index.js 13543 行（+3）、成员数 1439；行上界**不抬，仍为 13898**（余量 355 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38731 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（一个取库口 `_dossierSchemaLib` + 一个 token 填充 `DOSSIER_SPEC`），业务实现全部住四个新模块（dossier-schema 456 / dossier-store 394 / dossier-parse 331 / dossier-inject 314 行），没有一行业务内联；另外三处接线点（写入分支 / 存档恢复 / 注入块）分别落在既有引擎子模块里，宿主分行数不变。（同版二次重绑：接线压缩后入口/合并面各 −6 行，前一版读数已作废删条。）",
+    "note": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
     "history": [
       {
         "ceiling": 15000,
@@ -5076,25 +5098,31 @@
         "member_ceiling": 1444,
         "milestone_version": "v3.490.0",
         "reason": "[v3.490.0] 「深度档案」v1 的当版重绑：入口 index.js 13543 行（+3）、成员数 1439；行上界**不抬，仍为 13898**（余量 355 <= slack 400）、成员上界**不抬，仍为 1444**。合并面 38731 行，TOP5 占 24.6%，TOP40 占 52.5%。入口增量全部是**接线**（一个取库口 `_dossierSchemaLib` + 一个 token 填充 `DOSSIER_SPEC`），业务实现全部住四个新模块（dossier-schema 456 / dossier-store 394 / dossier-parse 331 / dossier-inject 314 行），没有一行业务内联；另外三处接线点（写入分支 / 存档恢复 / 注入块）分别落在既有引擎子模块里，宿主分行数不变。（同版二次重绑：接线压缩后入口/合并面各 −6 行，前一版读数已作废删条。）"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1490,
+        "milestone_version": "v3.490.0",
+        "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。"
       }
     ],
-    "member_ceiling": 1444,
+    "member_ceiling": 1490,
     "member_max_slack": 30,
     "member_note": "v3.315.0–v3.316.0 同上两刀的活跃接线成员（宿主成员 626 → 645），非死代码回流：抬到实测 645 + slack 30"
   },
-  "total_lines": 13543,
-  "member_count": 1439,
+  "total_lines": 13650,
+  "member_count": 1460,
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
-  "entry_lines": 13543,
-  "surface_lines": 38731,
+  "entry_lines": 13650,
+  "surface_lines": 39054,
   "members_by_file": {
-    "index.js": 928,
+    "index.js": 929,
     "engine-diagnostic-lines.js": 1,
     "engine-evidence-center.js": 1,
     "engine-execution-pipeline.js": 1,
     "engine-injection-pipeline.js": 53,
-    "engine-persistence-ops.js": 54,
+    "engine-persistence-ops.js": 74,
     "engine-qa-tools.js": 27,
     "engine-recall.js": 20,
     "engine-repair-ops.js": 46,
@@ -5195,7 +5223,7 @@
     {
       "name": "onBeforeGeneration",
       "file": "index.js",
-      "lines": 610,
+      "lines": 612,
       "outside_refs": 5
     },
     {
@@ -5319,6 +5347,12 @@
       "outside_refs": 0
     },
     {
+      "name": "_registerPublicInterface",
+      "file": "index.js",
+      "lines": 132,
+      "outside_refs": 0
+    },
+    {
       "name": "askMemoryQuestionAsync",
       "file": "engine-report.js",
       "lines": 131,
@@ -5362,12 +5396,6 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
-    },
-    {
-      "name": "fetchWithTimeoutRetry",
-      "file": "index.js",
-      "lines": 108,
-      "outside_refs": 23
     }
   ],
   "surface_files": [
