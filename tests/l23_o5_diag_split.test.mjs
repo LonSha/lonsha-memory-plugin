@@ -398,7 +398,16 @@ test('L23O5 H1. ★★ 存量红台账自证：每条必有 symptom +（两侧�
 
 test('L23O5 H2. ★★★ 工具可达性总表：每个 tools/ 脚本都得说清「谁会跑到它」', () => {
     const map = JSON.parse(read('tests/audit/gate_reach_map.json'));
-    assert.ok(map.tools_total >= 80, '总表须覆盖 tools/ 下全部 .mjs/.py（实测 ' + map.tools_total + ' 个）');
+    /* [v3.490.0] 口径修正：原为 `tools_total >= 80`。f29c9a6 把 tools/ 的一次性脚本清掉 47 个
+     *   （83 → 36）之后，这条下界**恒红**——它把「历史数字」当成了判据，而它真正要防的是
+     *   「枚举器退化成一个都数不出来」。手写一个且在清理后不复核的数字，正是本仓反复记过的形态。
+     *   现在两头钉：① 与磁盘真值**相等**（覆盖齐，不是「够多」）；② 另设一个低得多的下界
+     *   （枚举器失效时必须红，而不是安静地报 0 行 = 全解释）。 */
+    const diskTools = fs.readdirSync(path.join(R, 'tools')).filter((f) => /\.(mjs|py)$/.test(f));
+    assert.ok(diskTools.length >= 20, '工具枚举面萎缩（磁盘上只数到 ' + diskTools.length + ' 个）：枚举器可能失效');
+    assert.equal(map.tools_total, diskTools.length,
+        '总表须覆盖 tools/ 下全部 .mjs/.py（表 ' + map.tools_total + ' / 盘 ' + diskTools.length
+        + '）；数量变了就重跑 `node tools/gate-reach-map.mjs`');
     assert.equal(map.generated_by, 'tools/gate-reach-map.mjs', '总表必须由生成器产出（不许手抄）');
     const bad = map.rows.filter((r) => r.explained_by === 'UNEXPLAINED');
     assert.equal(bad.length, 0, '未解释孤儿：' + bad.map((b) => b.file).join(', ') +

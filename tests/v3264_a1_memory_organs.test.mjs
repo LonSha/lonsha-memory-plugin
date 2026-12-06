@@ -391,7 +391,12 @@ test('v3264 D. \u771f\u6e90\u7801\u7834\u574f -> \u540c\u4e00\u6761\u5224\u636e\
     assert.ok(judgeSlice(hostFace(b5), MOD).some((p) => p.includes('\u672a\u63d0\u4f9b')), '\u4f9d\u8d56\u6ce8\u5165\u88ab\u6458\u5fc5\u987b\u7ffb\u7ea2');
     const b6 = breakSource(MOD, 'return (h >>> 0).toString(16).padStart(8, ' + Q + '0' + Q + ');', 'return String(h);', 'A1-\u526f\u672c\u6f02\u79fb');
     assert.ok(judgeSlice(hostFace(IDX), b6).some((p) => p.includes('\u4e0d\u9010\u5b57\u540c\u6e90')), '\u526f\u672c\u4e0e\u5bbf\u4e3b\u4e0d\u540c\u6e90\u5fc5\u987b\u7ffb\u7ea2');
-    const b7 = breakSource(MOD, '    toInjection(knownChars = []) {', '    toInjectionRENAMED(knownChars = []) {', 'A1-\u6210\u5458\u9762\u7f29\u6c34');
+    /* [2026-12-06] 锚点改**同源派生**：方法签名已随知情名单改造扩为 (knownChars, viewer, ability)，
+     *   写死旧签名会让「真源演进」变成「负控制恒红」。这里从真源取**整行**声明再改名，
+     *   命中唯一仍由 breakSource 保证（打偏 / 同值替换都抛），判据强度不变。 */
+    const _injDecl = (MOD.match(/\n    toInjection\([^\n]*\) \{\n/) || [])[0];
+    assert.ok(_injDecl, '真源里必须能找到 WorldProgress.toInjection 的完整声明行（锚点同源）');
+    const b7 = breakSource(MOD, _injDecl, _injDecl.replace('toInjection(', 'toInjectionRENAMED('), 'A1-\u6210\u5458\u9762\u7f29\u6c34');
     assert.ok(judgeSlice(hostFace(IDX), b7).some((p) => p.includes('\u7f3a\u6210\u5458 toInjection')), '\u6210\u5458\u9762\u7f29\u6c34\u5fc5\u987b\u7ffb\u7ea2');
     /* [v3.277.0 O7] 新增负控制：调用点改回**裸语句**（返回值被丢弃）必须翻红。 */
     /* 只打掉**一处**收集点即须翻红 —— 这正是「两处」不变量在工作（收集点从 2 掉到 1）。 */

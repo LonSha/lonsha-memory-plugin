@@ -174,7 +174,21 @@ const ALIAS_LEDGER = [
      *   能力一律由宿主注入），故自持一份与 extract-feedback 等同形同值的 _isObj 原语并入了上行；
      *   另自持空值文本化原语 _s（与 worldline-memory.js 的 txt 同体异名）—— 收拢即引入跨模块
      *   静默读旧值，与 v3281 同簇留痕一致。体 md5/体长由判据体在真磁盘上复算得出（非手抄）。 */
-    ['fn', ['_s', 'txt'], ['memory-migrate-pack.js', 'worldline-memory.js'], 56, '3d93fa2f'],
+    /* [v3.490.0 · season-export] 该簇多了一个成员与一个名字：season-export.js 自持一份与
+     *   memory-migrate-pack / worldline-memory **逐字同源**的空值文本化原语，并且用的是第三个名字
+     *   `_str`。**刻意各持一份**：本模块同样是零依赖纯函数 IIFE（档头声明「请求与持久归宿主」），
+     *   收拢即引入跨模块静默读旧值。md5 未漂移（体还是那 56 字符），变的是名字集与成员集 ——
+     *   名字集是簇键的一部分，必须一并登记，否则 B1 会把「同一份体换了第三个名字」读成新簇。 */
+    ['fn', ['_s', '_str', 'txt'], ['memory-migrate-pack.js', 'season-export.js', 'worldline-memory.js'], 56, '3d93fa2f'],
+    /* [v3.490.0 · season-export] 新增簇：`_num/num`（46 字符）——season-export.js 的 `_num`
+     *   与 recall-quality-gate.js 的 `num` 逐字同源（`isFinite` 兜 0 的那个取值门）。
+     *   同上理由：零依赖 IIFE 自持，不引兄弟模块。★ 判据真抓到东西，不是为过门禁补登记。 */
+    ['fn', ['_num', 'num'], ['recall-quality-gate.js', 'season-export.js'], 46, '9506c7e5'],
+    /* [v3.490.0] 既有漂移补登（**不是本轮引入**）：`escapeRe/escapeRegexLiteral`（56 字符）
+     *   在 doc-readings-generator.js 与 nde-game-prose.js 里逐字相同。本轮跑 B1 当场点名，
+     *   故按「登记 + 留痕理由」处理：两个文件一个属生成器、一个属产品模块，收拢会让生成器
+     *   反向依赖产品模块。 */
+    ['fn', ['escapeRe', 'escapeRegexLiteral'], ['doc-readings-generator.js', 'nde-game-prose.js'], 56, '7f3d88df'],
     /* [v3.326.0 · A1 第九刀] 两模块各持一份「建议目标三态」词表(config / data / rerun)。
      *   D 包侧叫 `KINDS`、C 包侧叫 `TARGET_KINDS` —— 名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它。
      *   **为什么留两份**:与 PRECHECK/PREVIEW、keyOf/strOf 同族 —— 它是**通用词表原语**,

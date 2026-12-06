@@ -1,15 +1,15 @@
 {
   "schema": "glyph-baseline@1",
   "note": "字符图标/emoji 棘轮基线。门（tools/glyph-check.mjs --ci）只在读数**上升**或**出现带码点的新文件**时退出码 1；下降只打印提示，跑 --update-baseline 下调。files 是全仓 raw 读数（判据面），shipped_code 是出货面剥注释读数（人读）。改判据面前请先读 tools/glyph-check.mjs 文件头的「口径重建」一段。",
-  "updated_at": "2026-12-04",
-  "files_scanned": 1498,
+  "updated_at": "2026-12-06",
+  "files_scanned": 1537,
   "totals": {
-    "emoji": 1533,
-    "glyph": 23999
+    "emoji": 1537,
+    "glyph": 24262
   },
   "shipped_code": {
-    "emoji": 274,
-    "glyph": 724
+    "emoji": 278,
+    "glyph": 731
   },
   "files": {
     ".agents/notes/feature/2026-10-17-m4x7-return-gate.md": {
@@ -251,6 +251,10 @@
     "changeset.js": {
       "emoji": 0,
       "glyph": 5
+    },
+    "chapter-arc.js": {
+      "emoji": 0,
+      "glyph": 9
     },
     "character-habit-growth-evidence.js": {
       "emoji": 0,
@@ -516,6 +520,10 @@
       "emoji": 0,
       "glyph": 2
     },
+    "docs/planning/2026-12-05-ui-player-72-queue.json": {
+      "emoji": 0,
+      "glyph": 61
+    },
     "docs/planning/X_SERIES_LEDGER.md": {
       "emoji": 19,
       "glyph": 62
@@ -750,7 +758,7 @@
     },
     "index.js": {
       "emoji": 55,
-      "glyph": 443
+      "glyph": 445
     },
     "injection-panel.js": {
       "emoji": 0,
@@ -834,7 +842,7 @@
     },
     "memory-config.js": {
       "emoji": 0,
-      "glyph": 42
+      "glyph": 41
     },
     "memory-conflict-bench.js": {
       "emoji": 0,
@@ -855,6 +863,10 @@
     "memory-ledgers.js": {
       "emoji": 3,
       "glyph": 3
+    },
+    "memory-mode.js": {
+      "emoji": 0,
+      "glyph": 12
     },
     "memory-organs.js": {
       "emoji": 2,
@@ -1009,8 +1021,8 @@
       "glyph": 1
     },
     "public-interface.js": {
-      "emoji": 1,
-      "glyph": 11
+      "emoji": 5,
+      "glyph": 24
     },
     "qa-thread.js": {
       "emoji": 0,
@@ -1132,6 +1144,10 @@
       "emoji": 0,
       "glyph": 7
     },
+    "season-export.js": {
+      "emoji": 0,
+      "glyph": 12
+    },
     "secret-ledger.js": {
       "emoji": 0,
       "glyph": 3
@@ -1150,7 +1166,7 @@
     },
     "settings-ui.js": {
       "emoji": 0,
-      "glyph": 3
+      "glyph": 4
     },
     "shared-event-memory.js": {
       "emoji": 0,
@@ -1524,6 +1540,22 @@
       "emoji": 0,
       "glyph": 8
     },
+    "tests/audit/scan_dossier_empty_copy.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/scan_dossier_empty_copy_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/audit/scan_dossier_narrow.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/audit/scan_dossier_narrow_negctl.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
     "tests/audit/scan_event_lifecycle.mjs": {
       "emoji": 0,
       "glyph": 1
@@ -1590,7 +1622,7 @@
     },
     "tests/audit/scan_module_wiring.mjs": {
       "emoji": 0,
-      "glyph": 6
+      "glyph": 8
     },
     "tests/audit/scan_open_faces.mjs": {
       "emoji": 0,
@@ -1626,7 +1658,7 @@
     },
     "tests/audit/scan_ui_binding.mjs": {
       "emoji": 0,
-      "glyph": 2
+      "glyph": 3
     },
     "tests/audit/scan_ui_interaction.mjs": {
       "emoji": 0,
@@ -1786,7 +1818,7 @@
     },
     "tests/audit/view_drive_ledger.json": {
       "emoji": 0,
-      "glyph": 1
+      "glyph": 3
     },
     "tests/audit/write_only_ledger.json": {
       "emoji": 0,
@@ -1827,6 +1859,10 @@
     "tests/fixtures/story-eval-runner.js": {
       "emoji": 0,
       "glyph": 15
+    },
+    "tests/l16_vertical_omniscience.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
     },
     "tests/l17_memory_resonance.test.mjs": {
       "emoji": 0,
@@ -1874,7 +1910,7 @@
     },
     "tests/l23_o5_diag_split.test.mjs": {
       "emoji": 0,
-      "glyph": 65
+      "glyph": 66
     },
     "tests/l23_o6_write_only_key_level.test.mjs": {
       "emoji": 0,
@@ -1886,11 +1922,11 @@
     },
     "tests/l23_o8_view_drive_all.test.mjs": {
       "emoji": 0,
-      "glyph": 9
+      "glyph": 10
     },
     "tests/l23_o9_frozen_freshness_all.test.mjs": {
       "emoji": 0,
-      "glyph": 8
+      "glyph": 9
     },
     "tests/l23_x1_causal_chain.test.mjs": {
       "emoji": 0,
@@ -1986,7 +2022,7 @@
     },
     "tests/v21_o2_ledger_coverage.test.mjs": {
       "emoji": 0,
-      "glyph": 11
+      "glyph": 13
     },
     "tests/v21_o3_loading_surface_proof.test.mjs": {
       "emoji": 0,
@@ -2262,7 +2298,7 @@
     },
     "tests/v3163_module_wiring.test.mjs": {
       "emoji": 0,
-      "glyph": 9
+      "glyph": 12
     },
     "tests/v3164_event_lifecycle.test.mjs": {
       "emoji": 0,
@@ -2530,7 +2566,7 @@
     },
     "tests/v3225_replay_floor_gate.test.mjs": {
       "emoji": 0,
-      "glyph": 116
+      "glyph": 118
     },
     "tests/v3226_audit_sensitivity.test.mjs": {
       "emoji": 0,
@@ -2554,7 +2590,7 @@
     },
     "tests/v3230_dead_method_disposal.test.mjs": {
       "emoji": 0,
-      "glyph": 29
+      "glyph": 30
     },
     "tests/v3231_snapshot_scale_evidence.test.mjs": {
       "emoji": 0,
@@ -2770,7 +2806,7 @@
     },
     "tests/v327_trail_synopsis_trigger.test.mjs": {
       "emoji": 0,
-      "glyph": 2
+      "glyph": 3
     },
     "tests/v3280_o7_verbatim_copy_ledger.test.mjs": {
       "emoji": 0,
@@ -2782,7 +2818,7 @@
     },
     "tests/v3282_o7_alias_copy_ledger.test.mjs": {
       "emoji": 0,
-      "glyph": 69
+      "glyph": 70
     },
     "tests/v3283_o7_const_table_copy_ledger.test.mjs": {
       "emoji": 0,
@@ -2790,7 +2826,7 @@
     },
     "tests/v3284_o7_audit_copy_ledger.test.mjs": {
       "emoji": 0,
-      "glyph": 78
+      "glyph": 79
     },
     "tests/v3286_cost_truthfulness.test.mjs": {
       "emoji": 0,
@@ -3134,7 +3170,7 @@
     },
     "tests/v3431_tmpdir_not_on_ramdisk.test.mjs": {
       "emoji": 0,
-      "glyph": 19
+      "glyph": 23
     },
     "tests/v3433_l13_o1_realhost.test.mjs": {
       "emoji": 0,
@@ -3323,6 +3359,18 @@
     "tests/v3490_condition_patch.test.mjs": {
       "emoji": 0,
       "glyph": 126
+    },
+    "tests/v3491_memory_mode.test.mjs": {
+      "emoji": 0,
+      "glyph": 64
+    },
+    "tests/v3492_chapter_arc.test.mjs": {
+      "emoji": 0,
+      "glyph": 47
+    },
+    "tests/v3493_season_export.test.mjs": {
+      "emoji": 0,
+      "glyph": 32
     },
     "tests/v3500_m5_batch.test.mjs": {
       "emoji": 0,
@@ -3712,25 +3760,13 @@
       "emoji": 0,
       "glyph": 7
     },
+    "tools/host_baseline_ritual.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
     "tools/rebind_host_beast_l26.mjs": {
       "emoji": 0,
       "glyph": 4
-    },
-    "tools/rebind_host_beast_r25.mjs": {
-      "emoji": 0,
-      "glyph": 2
-    },
-    "tools/rebind_host_beast_v3482.mjs": {
-      "emoji": 0,
-      "glyph": 4
-    },
-    "tools/rebind_host_beast_v3483.mjs": {
-      "emoji": 0,
-      "glyph": 6
-    },
-    "tools/rebind_host_beast_v3484.mjs": {
-      "emoji": 0,
-      "glyph": 6
     },
     "tools/rebind_host_beast_v3485.mjs": {
       "emoji": 0,
@@ -3741,18 +3777,6 @@
       "glyph": 4
     },
     "tools/rebind_host_beast_v3488.mjs": {
-      "emoji": 0,
-      "glyph": 4
-    },
-    "tools/rebind_host_beast_v3489.mjs": {
-      "emoji": 0,
-      "glyph": 4
-    },
-    "tools/rebind_host_beast_v3490.mjs": {
-      "emoji": 0,
-      "glyph": 4
-    },
-    "tools/rebind_probe_baselines.mjs": {
       "emoji": 0,
       "glyph": 4
     },
@@ -4104,7 +4128,7 @@
     },
     "memory-config.js": {
       "emoji": 0,
-      "glyph": 7
+      "glyph": 6
     },
     "memory-core.js": {
       "emoji": 1,
@@ -4113,6 +4137,10 @@
     "memory-ledgers.js": {
       "emoji": 3,
       "glyph": 2
+    },
+    "memory-mode.js": {
+      "emoji": 0,
+      "glyph": 1
     },
     "memory-organs.js": {
       "emoji": 2,
@@ -4187,8 +4215,8 @@
       "glyph": 10
     },
     "public-interface.js": {
-      "emoji": 1,
-      "glyph": 2
+      "emoji": 5,
+      "glyph": 7
     },
     "qa-thread.js": {
       "emoji": 0,
@@ -4229,6 +4257,10 @@
     "schema-migration.js": {
       "emoji": 0,
       "glyph": 6
+    },
+    "season-export.js": {
+      "emoji": 0,
+      "glyph": 2
     },
     "settings-ui.js": {
       "emoji": 0,

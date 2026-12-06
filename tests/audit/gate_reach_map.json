@@ -1,14 +1,20 @@
 {
   "_note": "工具可达性总表：这里的每一行都在回答「谁会跑到它」。UNEXPLAINED 为 0 才算没有新的「门写了但到不了」。",
   "generated_by": "tools/gate-reach-map.mjs",
-  "tools_total": 36,
+  "tools_total": 37,
   "summary": {
-    "REACHABLE_BY_TEST": 27,
+    "REACHABLE_BY_TEST": 19,
     "NO_REF": 3,
-    "ONLY_DOC": 5,
+    "ONLY_CODE_OTHER": 6,
+    "ONLY_DOC": 8,
     "REACHABLE_BY_NPM": 1
   },
   "allow": [
+    {
+      "file": "host_baseline_ritual.mjs",
+      "kind": "ritual_manual_only",
+      "why": "抬版仪式工具：人工带 --version/--prev/--reason 触发，按探针读数重绑宿主基线并留账；会改宿主行数台账与上界，故不进 CI，由每版人工触发 + scan_host_baseline 复核。"
+    },
     {
       "file": "full_engine_audit.py",
       "kind": "one_off_dead_path",
@@ -74,9 +80,7 @@
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
         "tests": [
-          "tests/audit/_freshness_judge.mjs",
-          "tests/audit/doc_readings.json",
-          "tests/audit/freshness_ledger.json"
+          "tests/audit/_freshness_judge.mjs"
         ],
         "npm": 0,
         "docs": [
@@ -84,7 +88,10 @@
           "CHANGELOG.md",
           "PLAN.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/doc_readings.json",
+          "tests/audit/freshness_ledger.json"
+        ]
       }
     },
     {
@@ -94,7 +101,6 @@
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
         "tests": [
-          "tests/audit/test_cost_readings.json",
           "tests/v3286_cost_truthfulness.test.mjs"
         ],
         "npm": 0,
@@ -103,7 +109,9 @@
           "PLAN.md",
           "docs/archive/PLAN.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/test_cost_readings.json"
+        ]
       }
     },
     {
@@ -120,17 +128,16 @@
     },
     {
       "file": "audit-wiring.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "allow-list",
       "why": "人工诊断器（A1 死全局 / A2 死槽位 / A3 槽位错位 / A4 未登记 extra_js / A5 清单冗余 / A6 状态谎报 / A7 空订阅）。2026-12-04 实测：A1/A2/A3/A5/A6/A7 全 0，A4=12（全是 bench/dev 模块，按设计不装），--strict 只对 A5 退出 1。结论：它现在是绿的，但没有例行任务会跑它 —— 若哪天 A5 真出问题，同样是「红了没人知道」的形态。暂列人工按需。",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [],
         "other": [
-          "index.js"
+          "index.js",
+          "tests/audit/glyph_baseline.json"
         ]
       }
     },
@@ -154,14 +161,15 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/preexisting_red_ledger.json",
           "tests/panel-v5-wiring.test.mjs"
         ],
         "npm": 1,
         "docs": [
           "docs/panel-v5-selector-mapping.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/preexisting_red_ledger.json"
+        ]
       }
     },
     {
@@ -170,29 +178,30 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
-          "tests/audit/preexisting_red_ledger.json",
           "tests/v3430_l12_x6_unload_drill.test.mjs"
         ],
         "npm": 1,
         "docs": [
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/preexisting_red_ledger.json"
+        ]
       }
     },
     {
       "file": "fix-empty-catch.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "allow-list",
       "why": "一次性改写器，当时批量补 catch 体的注释；再跑一次会重复改写。",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -213,7 +222,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/preexisting_red_ledger.json",
           "tests/l23_o5_diag_split.test.mjs"
         ],
         "npm": 0,
@@ -221,7 +229,9 @@
           "CHANGELOG.md",
           "TODO.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/preexisting_red_ledger.json"
+        ]
       }
     },
     {
@@ -230,12 +240,13 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/preexisting_red_ledger.json",
           "tests/l23_o5_diag_split.test.mjs"
         ],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/preexisting_red_ledger.json"
+        ]
       }
     },
     {
@@ -244,12 +255,13 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
           "tests/v4160_recall_quality_gate.test.mjs"
         ],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -288,7 +300,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
           "tests/v21_o1_zero_consumption_triage.test.mjs"
         ],
         "npm": 0,
@@ -296,7 +307,9 @@
           ".agents/notes/implemented/architecture/2026-12-01-v3489-ledger-write-gate-and-coread.md",
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -305,15 +318,16 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/freshness_ledger.json",
-          "tests/audit/glyph_baseline.json",
           "tests/l23_o9_frozen_freshness_all.test.mjs"
         ],
         "npm": 0,
         "docs": [
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/freshness_ledger.json",
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -322,9 +336,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
-          "tests/audit/index_split_ledger.json",
-          "tests/audit/l21_o1_triage.json",
           "tests/v21_o1_zero_consumption_triage.test.mjs"
         ],
         "npm": 0,
@@ -333,7 +344,11 @@
           ".agents/notes/proposed/architecture/2026-11-11-product-optimization-v21.md",
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/index_split_ledger.json",
+          "tests/audit/l21_o1_triage.json"
+        ]
       }
     },
     {
@@ -359,11 +374,9 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
-          "tests/audit/preexisting_red_ledger.json",
-          "tests/audit/state-report.json",
           "tests/v3297_state_report.test.mjs",
-          "tests/v3427_l11_audit_face_repair.test.mjs"
+          "tests/v3427_l11_audit_face_repair.test.mjs",
+          "tests/v3431_tmpdir_not_on_ramdisk.test.mjs"
         ],
         "npm": 0,
         "docs": [
@@ -371,7 +384,11 @@
           ".agents/notes/proposed/architecture/2026-10-29-product-optimization-v12.md",
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/preexisting_red_ledger.json",
+          "tests/audit/state-report.json"
+        ]
       }
     },
     {
@@ -380,15 +397,16 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/_freshness_judge.mjs",
-          "tests/audit/freshness_ledger.json"
+          "tests/audit/_freshness_judge.mjs"
         ],
         "npm": 0,
         "docs": [
           "CHANGELOG.md",
           "PLAN.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/freshness_ledger.json"
+        ]
       }
     },
     {
@@ -397,8 +415,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
-          "tests/audit/write_only_ledger.json",
           "tests/l23_o6_write_only_key_level.test.mjs"
         ],
         "npm": 0,
@@ -406,7 +422,10 @@
           "CHANGELOG.md",
           "TODO.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/write_only_ledger.json"
+        ]
       }
     },
     {
@@ -415,8 +434,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
-          "tests/audit/preexisting_red_ledger.json",
           "tests/glyph_gate.test.mjs"
         ],
         "npm": 1,
@@ -424,7 +441,24 @@
           "CHANGELOG.md",
           "TODO.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json",
+          "tests/audit/preexisting_red_ledger.json"
+        ]
+      }
+    },
+    {
+      "file": "host_baseline_ritual.mjs",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "allow-list",
+      "why": "抬版仪式工具：人工带 --version/--prev/--reason 触发，按探针读数重绑宿主基线并留账；会改宿主行数台账与上界，故不进 CI，由每版人工触发 + scan_host_baseline 复核。",
+      "refs": {
+        "tests": [],
+        "npm": 0,
+        "docs": [],
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -458,60 +492,60 @@
     },
     {
       "file": "rebind_host_beast_l26.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "one-off-prefix",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
       "file": "rebind_host_beast_v3485.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "one-off-prefix",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
       "file": "rebind_host_beast_v3487.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_CODE_OTHER",
+      "explained_by": "one-off-prefix",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
       "file": "rebind_host_beast_v3488.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_DOC",
+      "explained_by": "one-off-prefix",
       "why": "一次性迁移/补丁脚本（命名约定前缀）",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -520,7 +554,6 @@
       "explained_by": "test",
       "refs": {
         "tests": [
-          "tests/audit/glyph_baseline.json",
           "tests/l23_o6_write_only_key_level.test.mjs",
           "tests/v21_o8_write_only_scan.test.mjs"
         ],
@@ -530,7 +563,9 @@
           "CHANGELOG.md",
           "PLAN.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -561,19 +596,19 @@
     },
     {
       "file": "v3324_host_probe.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_DOC",
+      "explained_by": "allow-list",
       "why": "版本专用取证探针：期望值已固化进 tests/audit/*.json 与 v33xx 测试，探针本身只在当时现场跑一次，没有红/绿语义，不进例行任务。保留是为了让「这条期望值当初怎么来的」可复算。",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [
           "CHANGELOG.md",
           "TODO.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {
@@ -608,18 +643,18 @@
     },
     {
       "file": "v3326_probe.mjs",
-      "class": "REACHABLE_BY_TEST",
-      "explained_by": "test",
+      "class": "ONLY_DOC",
+      "explained_by": "allow-list",
       "why": "版本专用取证探针：期望值已固化进 tests/audit/*.json 与 v33xx 测试，探针本身只在当时现场跑一次，没有红/绿语义，不进例行任务。保留是为了让「这条期望值当初怎么来的」可复算。",
       "refs": {
-        "tests": [
-          "tests/audit/glyph_baseline.json"
-        ],
+        "tests": [],
         "npm": 0,
         "docs": [
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {

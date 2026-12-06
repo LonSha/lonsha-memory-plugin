@@ -61,7 +61,11 @@ const ok = (m) => { pass++; console.log('ok: ' + m); };
     else fail('T3: 触发词检测缺失');
     if (src.includes('triggerHit')) ok('T3: 触发命中标记存在');
     else fail('T3: triggerHit 缺失');
-    if (src.includes('toInjection?.()')) ok('T3: 世界推进按需注入使用 toInjection');
+    /* [2026-12-06] 原口径是**空参**字面 `toInjection?.()`；真源随知情名单改造已变成
+     *   `worldProg?.toInjection?.([], turnSpeaker, speakerAbility)` ⇒ 空参字面 0 次命中（签名演进即恒红）。
+     *   这里要守的是「按需注入真的走 toInjection 且带实参」——空参恰好又是那个
+     *   `toInjection() { return []; }` stub 的形状，所以判「有实参」比判「空参」更贴近意图。 */
+    if (/worldProg\?\.toInjection\?\.\([^)]/.test(src)) ok('T3: 世界推进按需注入使用 toInjection（带实参）');
     else fail('T3: 按需注入路径缺失');
 }
 

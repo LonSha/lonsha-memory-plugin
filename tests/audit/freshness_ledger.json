@@ -2,9 +2,9 @@
   "file": "tests/audit/freshness_ledger.json",
   "generator": "tools/gen_freshness_report.mjs（由它写；判据 --check 按判读结论比对，ageDays/judged_at 属时钟字段不参与，手改由 C1 全字段深度比对照看）",
   "note": "L23-O9 冻结读数新鲜度台账。三态口径来自 tests/audit/_freshness_judge.mjs（阈值单一真源）。`ageDays` 是整岁天数；版本式时间戳（measured_at）按该版本提交日计龄。expired 的读数**不得再作依据**，refresh 一列给出可复制的刷新命令。",
-  "judged_at": "2026-12-03T23:37:47.871Z",
+  "judged_at": "2026-12-06T13:26:56.040Z",
   "counts": {
-    "fresh": 7,
+    "fresh": 8,
     "expired": 4
   },
   "rows": [
@@ -13,8 +13,8 @@
       "producer": "tests/audit/_realhost_suite.mjs",
       "producer_verified": true,
       "state": "fresh",
-      "ageDays": 0,
-      "why": "读数 0 天前生成 —— 现行",
+      "ageDays": 1,
+      "why": "读数 1 天前生成 —— 现行",
       "refresh": "node tests/audit/_realhost_suite.mjs"
     },
     {
@@ -31,8 +31,8 @@
       "producer": "tools/_rebind_doc_readings.py",
       "producer_verified": false,
       "state": "fresh",
-      "ageDays": 0,
-      "why": "读数 0 天前生成 —— 现行",
+      "ageDays": 2,
+      "why": "读数 2 天前生成 —— 现行",
       "refresh": "node tools/_rebind_doc_readings.py"
     },
     {
@@ -40,8 +40,8 @@
       "producer": "tools/gen_test_budget.mjs",
       "producer_verified": false,
       "state": "fresh",
-      "ageDays": 0,
-      "why": "读数 0 天前生成 —— 现行",
+      "ageDays": 2,
+      "why": "读数 2 天前生成 —— 现行",
       "refresh": "node tools/gen_test_budget.mjs"
     },
     {
@@ -49,8 +49,8 @@
       "producer": "tests/audit/host_beast_probe.cjs",
       "producer_verified": false,
       "state": "fresh",
-      "ageDays": 0,
-      "why": "读数 0 天前生成 —— 现行",
+      "ageDays": 2,
+      "why": "读数 2 天前生成 —— 现行",
       "refresh": "node tests/audit/host_beast_probe.cjs"
     },
     {
@@ -103,9 +103,18 @@
       "producer": "tests/audit/_dossier_realhost_probe.mjs",
       "producer_verified": true,
       "state": "fresh",
-      "ageDays": 0,
-      "why": "读数 0 天前生成 —— 现行",
+      "ageDays": 2,
+      "why": "读数 2 天前生成 —— 现行",
       "refresh": "node tests/audit/_dossier_realhost_probe.mjs"
+    },
+    {
+      "rel": "tests/audit/secret_scope_realhost_readings.json",
+      "producer": "tests/audit/_secret_scope_realhost_probe.mjs",
+      "producer_verified": false,
+      "state": "fresh",
+      "ageDays": 1,
+      "why": "读数 1 天前生成 —— 现行",
+      "refresh": "node tests/audit/_secret_scope_realhost_probe.mjs"
     }
   ]
 }

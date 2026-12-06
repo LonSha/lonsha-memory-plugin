@@ -235,8 +235,10 @@ test('14. observe 吃四种容器形态', () => {
 test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记', () => {
   const man = JSON.parse(read('manifest.json'));
   assert.equal(man.extra_js.includes('vector-backend-ladder.js'), true, '未登记进 manifest.extra_js');
-  /* [v3.490.0] dossier-v1 四个内核入场（469 → 473）；本行是 manifest 面指纹，抬版必须同步改写。 */
-  assert.equal(man.extra_js.length, 473, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核');
+  /* [v3.490.0] dossier-v1 四个内核入场（469 → 473）；本行是 manifest 面指纹，抬版必须同步改写。
+   * [2026-12-06] 473 -> 480：+4 = 5fa4184「缝合 NDE-V5 四个纯函数内核」；
+   *   +3 = e25ed0b memory-mode / 67ba197 chapter-arc / 5ae3d1e season-export。合计 +7。 */
+  assert.equal(man.extra_js.length, 480, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

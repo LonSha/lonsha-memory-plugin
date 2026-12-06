@@ -99,6 +99,24 @@ function domIds() {
     };
     for (const m of sui.matchAll(/\bid="([A-Za-z][A-Za-z0-9_-]*)"/g)) add(m[1], lineOf(sui, m.index));
     for (const m of sui.matchAll(/\.id\s*=\s*'([A-Za-z][A-Za-z0-9_-]*)'/g)) add(m[1], lineOf(sui, m.index));
+    /* 工厂式渲染（与 scan_ui_binding.mjs 同一套规则，判据必须同源）：
+     *   `const makeSheet = (id, ...) => { overlay.id = id; ... }` 把 id 当**参数**接进来，
+     *   静态抽取若只认字面量，就会把它的产出判成「查了但没渲染」。
+     *   取法：对每处 `.id = P`，回找**最近一个**把 P 作为首参的函数/箭头声明，
+     *   再把该工厂的 `工厂名('字面'` 调用点记成渲染点（用「最近一个」而非字符窗口，
+     *   免得把相邻的纯查询函数也认成工厂）。 */
+    const factories = new Map();
+    for (const m of sui.matchAll(/\.id\s*=\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*;/g)) {
+        const param = m[1];
+        const declRe = new RegExp('(?:const|let|var)\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*\\(\\s*' + param + '\\s*[,)]', 'g');
+        let last = null;
+        for (const mm of sui.slice(0, m.index).matchAll(declRe)) last = mm;
+        if (last) factories.set(last[1], param);
+    }
+    for (const fn of factories.keys()) {
+        const callRe = new RegExp('\\b' + fn + '\\s*\\(\\s*[\'"]{1}([A-Za-z][A-Za-z0-9_-]*)[\'"]{1}', 'g');
+        for (const m of sui.matchAll(callRe)) add(m[1], lineOf(sui, m.index));
+    }
     return out;
 }
 function configBlock() {

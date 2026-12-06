@@ -6643,7 +6643,11 @@
                      *   而 `snapshotPrecheckEnabled` 的消费点必须落在**有调用者**的方法内
                      *   （D1 两跳可达性），否则声明键在活性判据眼里就是死配置。 */
                     let _fr;
-                    try { _fr = engine.graph.import(data.graph) || await engine.restoreSnapshotFlow(chatId, floor); }
+                    /* [2026-12-06] 删掉旧形状 `engine.graph.import(data.graph) ||`：本作用域没有 `data`，
+                     *   求值即 ReferenceError，被下一行 catch 吞成「恢复失败: data is not defined」后 return
+                     *   ⇒ 快照恢复面板**整条跑不到引擎**（既有缺陷，非本轮引入）。
+                     *   留一段「单面兜底」在面板上，等于把「流程谁说了算」又分回两处 —— 与 R4-B 的下沉口径相反。 */
+                    try { _fr = await engine.restoreSnapshotFlow(chatId, floor); }
                     catch (e) { toast('恢复失败: ' + e.message); return; }
                     if (!_fr.ok) { toast(_fr.reason, 'error'); return; }
                     if (!_fr.applied) { toast(_fr.reason, 'error'); return; }

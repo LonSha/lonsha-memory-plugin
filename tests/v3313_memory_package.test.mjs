@@ -143,7 +143,10 @@ function judgeA2(MPx) {
     if (MPx.REJECT_REASONS.length < 8) return '拒绝理由词表须穷尽（>= 8 条），实 ' + MPx.REJECT_REASONS.length;
     if (new Set(MPx.REJECT_REASONS).size !== MPx.REJECT_REASONS.length) return '拒绝理由须互不重复';
     if (MPx.FACES.length !== 5) return '面清单须五面（与 X6/X7 同词表），实 ' + MPx.FACES.length;
-    if (MPx.SECRET_BODY_KEYS.length !== 3) return '受限正文键须三键（与 X6/X7 同形），实 ' + MPx.SECRET_BODY_KEYS.length;
+    /* 下界 3，不是写死 3：77f4446 起 X6 的键表已扩到 4（+'grants'，知识范围也算受限正文），
+     *   本模块已同口径跟进。写死数字会让「真源扩表」变成「判据恒红」，而这里真正要守的是
+     *   「不得退化成空表/单键」+「与真源逐字同值」（下一行）。 */
+    if (MPx.SECRET_BODY_KEYS.length < 3) return '受限正文键不得少于三键（X6/X7 历史基线），实 ' + MPx.SECRET_BODY_KEYS.length;
     if (MPx.SECRET_BODY_KEYS.join(',') !== BS.SECRET_BODY_KEYS.join(',')) return '受限正文键须与 X6 逐字同值';
     if (!(MPx.BODY_MAX >= 1)) return '正文截断上限须 >= 1，实 ' + MPx.BODY_MAX;
     return '';

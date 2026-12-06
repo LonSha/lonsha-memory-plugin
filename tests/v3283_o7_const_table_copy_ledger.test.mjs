@@ -138,6 +138,11 @@ const CONST_LEDGER = [
      *   ★ 该对由 v3.310.0(记忆控制中心)+ v3.322.0(relation-history)
      *   两次抬版累积**未同步本台账**;干净基线 afb6071 上单跑本档同样翻红(取证:非本刀引入)。 */
     ['mutating', ['memory-tools-api.js', 'relation-history.js'], 87, 'ade6c7ce', '['],
+    /* [v3.490.0] 既有漂移补登（**不是本轮引入**）：`SECRET_BODY_KEYS`（46 字符，
+     *   `Object.freeze([` 开头）在 branch-semantics / memory-package / volume-continuation 三档里
+     *   逐字相同。三者是同一族的「分支语义信封」内核，档头均声明不引兄弟模块的常量 ——
+     *   收拢会把「本模块自足」换成「依赖另一块先挂载」（本仓反过的跨模块静默读旧值）。 */
+    ['SECRET_BODY_KEYS', ['branch-semantics.js', 'memory-package.js', 'volume-continuation.js'], 46, '0c933677', 'Object.freeze([|['],
     /* [v3.343.0 · M4-X5] 内核 testimony-board.js 自持两张与兄弟模块**同形同值**的词表/档位表
      *   —— `ORIGIN_TRUST`(与 fact-version.js 同字面量的信源档位表)与 `HEARD_VIA`(与 perspective-card.js 同字面量的转述通道词表)。
      *   两者都是**通用词表原语**,而本面是**零依赖 IIFE**,故按仓内先例自持一份

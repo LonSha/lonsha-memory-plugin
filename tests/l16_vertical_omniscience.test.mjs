@@ -52,14 +52,29 @@ test('同楼同问题：内存与持久简报只命中原发言人', async () =>
   const end = src.indexOf(String.fromCharCode(10) + '        }' + String.fromCharCode(10), start);
   assert.ok(start > 0 && end > start);
   const host = { name2: 'Bob', chat: [] };
+  /* [2026-12-06] 注入一份**确定性且对输入敏感**的 hash32（FNV-1a 32 位）。
+   *   两个约束缺一不可：
+   *     ① 确定性 —— 测试侧造的 summaryKey 必须与源码算出的**同值**（否则缓存永远不命中，
+   *        原来那份「真实现哈希 vs 注入常量」的错配就是这么来的）；
+   *     ② 对输入敏感 —— 缓存键是 hash32(JSON.stringify(['viewer-v2', audienceKey, ...]))，
+   *        若注入常量，audienceKey 的变化会被抹平，「撤权后不复用」就验不出来（假绿）。 */
+  const HASH = (v) => {
+    let h = 2166136261;
+    const t = String(v == null ? '' : v);
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  };
   const generate = vm.runInNewContext('({' + src.slice(start, end + 10) + '}).onBeforeGeneration', {
     window: { SillyTavern: { getContext: () => host }, LonShaRecallArtifact: artifact },
-    hash32: () => 'recent', errLog(e) { throw e; }
+    hash32: HASH, errLog(e) { throw e; }
   });
   const secret = '旧简报：私房钱在床底';
   const summary = new core.SummarySystem();
   summary.summaries.push({floor: 3, text: secret});
-  const summaryKey = summary.summaryAudienceKey();
+  /* 与 index.js `onBeforeGeneration` 的缓存键**同源**（viewer-v2 口径）：
+   *   hash32(JSON.stringify(['viewer-v2', audienceKey, secretLedger?.items, speakerAbility]))
+   *   本档 engine 没有 worldProg / _dossierState ⇒ 后两位为 undefined / ''（与源码缺省同形）。 */
+  const summaryKey = String(HASH(JSON.stringify(['viewer-v2', summary.summaryAudienceKey(), undefined, ''])));
   const engine = { config: { config: { enabled: true, recallCacheEnabled: true } },
     storage: { load: async () => {} }, getCurrentChatId: () => '同一会话',
     buildQuery: () => ({ text: '同一问题', characters: ['Bob'] }), _cacheIdentityStale: () => null,
@@ -70,7 +85,10 @@ test('同楼同问题：内存与持久简报只命中原发言人', async () =>
       engine._recallCache = null;
       engine.config.config.recallArtifactEnabled = true;
       engine._recallArtifacts = artifact.planCommitArtifact([], { turnId: 'turn_-1', artifactKind: 'recall',
-        userMessage: '同一问题', recentMessages: [JSON.stringify(['speaker-v2', 'Bob', summaryKey]), 'recent'],
+        userMessage: '同一问题',
+        /* recentHash 位必须与源码同源：index.js 传 hash32(String(query.recentText || ''))，
+         * 本档 buildQuery 无 recentText ⇒ HASH('')。 */
+        recentMessages: [JSON.stringify(['speaker-v2', 'Bob', summaryKey]), String(HASH(''))],
         historyFingerprint: 'history', injectionText: secret }).store;
     }
     for (const speaker of ['Bob', 'Alice', '', 'Bob']) {

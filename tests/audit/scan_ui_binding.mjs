@@ -122,6 +122,26 @@ const addId = (id, line) => {
 };
 for (const m of ui.matchAll(/\bid="([A-Za-z][A-Za-z0-9_-]*)"/g)) addId(m[1], at(ui, m.index));
 for (const m of ui.matchAll(/\.id\s*=\s*'([A-Za-z][A-Za-z0-9_-]*)'/g)) addId(m[1], at(ui, m.index));
+/* 工厂式渲染：`const makeSheet = (id, ...) => { overlay.id = id; ... }` —— 这类工厂把 id
+ *   当**参数**接进来，静态抽取若只认字面量，就会把它的产出判成「渲染面里没有」。
+ *   那是判据看不见，不是产品静默 null（本轮实测：lonsha-browser-overlay 被 A5 误报，
+ *   而 settings-ui.js:491 的 makeSheet 确实把它挂上了 DOM）。
+ *   取法：对每处 `.id = P`，回找**最近一个**把 P 作为首参的函数/箭头声明，
+ *   再把该工厂的 `工厂名('字面'` 调用点记成渲染点。
+ *   ★ 用「最近一个」而不是「前后 4000 字符窗口」：窗口会把相邻函数的体也算进来，
+ *     把 closeOverlay 这类纯查询函数误认成工厂，等于放宽 A5。 */
+const factories = new Map();
+for (const m of ui.matchAll(/\.id\s*=\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*;/g)) {
+    const param = m[1];
+    const declRe = new RegExp('(?:const|let|var)\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*\\(\\s*' + param + '\\s*[,)]', 'g');
+    let last = null;
+    for (const mm of ui.slice(0, m.index).matchAll(declRe)) last = mm;
+    if (last) factories.set(last[1], param);
+}
+for (const fn of factories.keys()) {
+    const callRe = new RegExp('\\b' + fn + '\\s*\\(\\s*[\'"]{1}([A-Za-z][A-Za-z0-9_-]*)[\'"]{1}', 'g');
+    for (const m of ui.matchAll(callRe)) addId(m[1], at(ui, m.index));
+}
 if (ids.size < MIN_UI_IDS) {
     console.error('[ui-binding] 仅抽到 ' + ids.size + ' 个 DOM id（低于下限 ' + MIN_UI_IDS + '），id 抽取器已失效');
     process.exit(2);

@@ -69,19 +69,65 @@ for (const f of loadOrder) {
 //   本仓库的 IIFE 模块内部代码常常不缩进（形如 `const api = {...}` 落在第 0 列），
 //   用列 0 判断会把每个模块内部声明都误判成顶层，产生大量假冲突。
 //   深度 0 = 真正的顶层；IIFE 内部深度 ≥1。
+/* 正则字面量的「起始位置」判定（标准启发式）：
+ *   前一个有效字符落在这些里面 ⇒ `/` 是正则开头，不是除号。
+ *   ★ 为什么必须剥正则：`/[,\s*([}\]])/g` 里的 `}` 会被深度计数器当真花括号，
+ *     把 IIFE 体内声明误判成顶层（本仓实测过：nde-robust-json.js 与 memory-center.js
+ *     因此互报 `api` 顶层冲突，而两个 `api` 都在各自 IIFE 里）。 */
+const REGEX_PREV = '(,=:[!&|?{};+-*%<>~^';
+const REGEX_KEYWORDS = ['return', 'typeof', 'case', 'in', 'of', 'new', 'delete', 'void', 'do', 'else', 'yield', 'await'];
+
 function stripLiterals(code) {
     let out = '';
+    let prevSig = '';        // 最近一个「有效字符」（跳过空白）
+    let prevWord = '';       // 最近一个标识符/关键字
+    const isRegexStart = () => {
+        if (prevSig === '') return true;
+        if (REGEX_PREV.includes(prevSig)) return true;
+        return REGEX_KEYWORDS.includes(prevWord);
+    };
     for (let i = 0; i < code.length; i++) {
         const c = code[i], n = code[i + 1];
         if (c === '/' && n === '/') { while (i < code.length && code[i] !== '\n') i++; out += '\n'; continue; }
         if (c === '/' && n === '*') { i += 2; while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i++; i++; out += ' '; continue; }
+        if (c === '/' && isRegexStart()) {
+            /* 剥到收尾的 `/`：字符类里的 `/` 不算收尾，转义跳过。flags 一并吃掉。 */
+            i++;
+            let inClass = false;
+            while (i < code.length) {
+                const d = code[i];
+                if (d === '\\') { i += 2; continue; }
+                if (d === '[') inClass = true;
+                else if (d === ']') inClass = false;
+                else if (d === '/' && !inClass) break;
+                else if (d === '\n') break;          // 未收尾的正则：当作到这里为止，别吞掉整份文件
+                i++;
+            }
+            i++;
+            while (i < code.length && /[a-z]/i.test(code[i])) i++;
+            i--;
+            out += '//R';
+            prevSig = 'R';
+            prevWord = '';
+            continue;
+        }
         if (c === '"' || c === "'" || c === '`') {
             i++;
             while (i < code.length && code[i] !== c) { if (code[i] === '\\') i++; i++; }
             out += '""';
+            prevSig = '"';
+            prevWord = '';
             continue;
         }
         out += c;
+        if (!/\s/.test(c)) {
+            if (/[A-Za-z0-9_$]/.test(c)) {
+                prevWord = /[A-Za-z0-9_$]/.test(prevSig) ? prevWord + c : c;
+            } else {
+                prevWord = '';
+            }
+            prevSig = c;
+        }
     }
     return out;
 }

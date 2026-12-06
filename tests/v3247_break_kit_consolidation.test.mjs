@@ -448,6 +448,11 @@ const REGISTRY = [
     'l22_o7_declared_dormant.test.mjs',
     'l23_o7_receipt_all_paths.test.mjs',
     'l23_o8_view_drive_all.test.mjs',
+    /* [v3.492.0 补登记] P2-17 / P2-18 两档（面板自证 data-view 绑定核对、结构快照回归）
+     *   从 `tests/_break_kit.mjs` 取 `breakOnce`（真源码破坏：面板漏绑 / 结构 hash 冻结被改）。
+     *   落盘时漏登记，B1 的双向差集当场点名；按台账纪律补登，不是放宽判据。 */
+    'v3492_p2_workbench.test.mjs',
+    'v3493_p2_result_jump.test.mjs',
 ];
 /* 本地重写的检测名集（与门禁 C1 同源口径）：只放破坏工具的出口名。
  *   名字表要按「语义是什么」写，不是按「名字像什么」写 —— v3.247.0 首版把

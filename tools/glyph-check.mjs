@@ -36,6 +36,10 @@ import { stripComments } from '../tests/_audit_lib.mjs';
 const EXT = new Set(['.js', '.mjs', '.cjs', '.css', '.html', '.htm', '.svg', '.md', '.json']);
 const JS_EXT = new Set(['.js', '.mjs', '.cjs']);
 const SKIP_DIR = new Set(['node_modules', '.git', '.versions', '.metadata', '.cache', 'data']);
+/* 瞬时探针不是被检面：有的判据会在仓根造 `.tmp_<name>_<ts>.js` 又删掉（v3227 同族），
+ *   并行全量时它恰好存在 -> 读数凭空上升 -> 本门在「单跑必绿、全量偶红」的形态下误报。
+ *   与 v3225 整仓镜像竞态的排除面同口径。 */
+const SKIP_FILE_RE = /^\.tmp_/;
 const DEFAULT_BASELINE = 'tests/audit/glyph_baseline.json';
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{E0020}-\u{E007F}\u{FE0F}\u{200D}\u{20E3}\u{2B50}\u{2B55}\u{231A}\u{231B}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{25FD}\u{25FE}\u{2614}\u{2615}\u{2648}-\u{2653}\u{267F}\u{2693}\u{26A1}\u{26AA}\u{26AB}\u{26BD}\u{26BE}\u{26C4}\u{26C5}\u{26CE}\u{26D4}\u{26EA}\u{26F2}-\u{26F5}\u{26FA}\u{26FD}\u{2705}\u{270A}\u{270B}\u{2728}\u{274C}\u{274E}\u{2753}-\u{2755}\u{2757}\u{2795}-\u{2797}\u{27B0}\u{27BF}]/gu;
 const GLYPH = /[\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{25FF}\u{2600}-\u{27BF}\u{2900}-\u{297F}\u{2B00}-\u{2BFF}\u{3030}\u{303D}\u{3297}\u{3299}\u{2122}\u{2139}\u{24C2}]/gu;
@@ -44,7 +48,7 @@ function* walk(p) {
     let st;
     try { st = fs.statSync(p); } catch { return; }
     if (st.isDirectory()) {
-        for (const name of fs.readdirSync(p)) { if (!SKIP_DIR.has(name)) yield* walk(path.join(p, name)); }
+        for (const name of fs.readdirSync(p)) { if (!SKIP_DIR.has(name) && !SKIP_FILE_RE.test(name)) yield* walk(path.join(p, name)); }
     } else if (EXT.has(path.extname(p).toLowerCase())) {
         yield p;
     }

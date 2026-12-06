@@ -1177,8 +1177,8 @@
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
-    "audit_gated": 81,
-    "audit_probes": 22,
+    "audit_gated": 83,
+    "audit_probes": 20,
     "tiers": {
       "schema": "gate-tiers@1",
       "tiers": [
@@ -1240,7 +1240,7 @@
       "index.js": "4846f64a1017",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "1ae18fc5b7c1",
+      "PLAN.md": "7d03f4a8a868",
       "CHANGELOG.md": "aa73f64d4622",
       "TODO.md": "4c22689432d6",
       "tests/audit/doc_readings.json": "790026b9266d"

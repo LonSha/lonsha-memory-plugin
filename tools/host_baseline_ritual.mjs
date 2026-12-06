@@ -3,8 +3,8 @@
  *   纪律（沿用 r25 起）：抬升只走脚本、算式只此一处、note 必须与末条 history 同源。
  *
  * 用法：
- *   node tools/rebind_host_beast.mjs --version=v3.490.0 --prev=v3.489.0
- *   node tools/rebind_host_beast.mjs --version=v3.490.0 --prev=v3.489.0 --reason='本版做了什么'
+ *   node tools/host_baseline_ritual.mjs --version=v3.490.0 --prev=v3.489.0
+ *   node tools/host_baseline_ritual.mjs --version=v3.490.0 --prev=v3.489.0 --reason='本版做了什么'
  *
  * ★ 为什么参数化：抬版时复制一份脚本改名，会让「算式」出现 N 份副本（本仓已积累三份）。
  *   副本一多，某一份被改过就没人看得出来 —— 而这里算的是**行数上界**，差一行就是闸松紧不同。
@@ -25,7 +25,7 @@ const VER = argOf('version');
 const PREV = argOf('prev');
 const REASON_OVERRIDE = argOf('reason');
 if (!/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(VER) || !/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(PREV)) {
-    console.error('用法：node tools/rebind_host_beast.mjs --version=vX.Y.Z --prev=vA.B.C [--reason=...]');
+    console.error('用法：node tools/host_baseline_ritual.mjs --version=vX.Y.Z --prev=vA.B.C [--reason=...]');
     process.exit(2);
 }
 

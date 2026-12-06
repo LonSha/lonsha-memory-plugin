@@ -40,6 +40,17 @@ const ONE_OFF_PREFIX = /^(_?bump|_?rebind|_?patch|_?remeasure)/;
 /* 显式豁免表：每条必须写清「为什么不接例行任务」与「谁来盯它」。
  * 这里不许写「以后再说」——没有盯法的条目等于把门扔进黑洞。 */
 const ALLOW = [
+  /* 2026-12-06：抬版仪式工具。它取代了 v3485 / v3487 / v3488 三份逐行同构的一次性重绑脚本
+   *   （副本一多，其中一份被改过就没人看得出来，而这里算的是行数上界）。
+   *   为什么不接例行任务：它要人给 --version/--prev/--reason，且会改写宿主行数台账与上限。
+   *   进 CI = 让机器替人签「这次接线没涨体量」——那正是本条要拦住的形态。
+   *   谁来盯：每版抬版由人手工跑，跑完 rebuilds/history 留账；台账本身另有 scan_host_baseline 把关。 */
+  {
+    file: 'host_baseline_ritual.mjs',
+    kind: 'ritual_manual_only',
+    why: '抬版仪式工具：人工带 --version/--prev/--reason 触发，按探针读数重绑宿主基线并留账；' +
+         '会改宿主行数台账与上界，故不进 CI，由每版人工触发 + scan_host_baseline 复核。',
+  },
   /* 2026-12-04：glyph-check.mjs 已从本表移除 —— 它的判据面重建为棘轮并接进 npm script `check:glyph`，
    *   有例行任务跑到的门不需要豁免。改动前的条目（kind: red_unwired_ledgered，理由「按现口径天然红」）
    *   连同样本红台账第 14 条一起关闭，历史留在 tests/audit/preexisting_red_ledger.json 里。 */
@@ -138,7 +149,9 @@ const rows = [];
 const orphans = [];
 for (const t of tools) {
   const r = refs.get(t);
-  const tests = r.filter((p) => p.startsWith('tests/'));
+  /* 与收集面的 isTest **同口径**：可执行文件才算「跑到」；tests/audit/*.json 是读数台账，
+   *   它按定义会写出每个门禁的文件名 —— 把它算成接线，等于让台账替门禁作伪证。 */
+  const tests = r.filter((p) => p.startsWith('tests/') && /\.(mjs|js|cjs)$/.test(p));
   const pkg = r.filter((p) => p === 'package.json');
   const docs = r.filter((p) => p.endsWith('.md'));
   const other = r.filter((p) => !tests.includes(p) && !pkg.includes(p) && !docs.includes(p));

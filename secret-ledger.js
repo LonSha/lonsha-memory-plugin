@@ -57,7 +57,9 @@
       if (!name || (!out.has(key) && out.size >= 8)) continue;
       const source = ['ACTOR','WITNESS','HEARSAY','INFERRED','RUMOR'].includes(raw.source) ? raw.source : 'UNKNOWN';
       const observed = raw.requiresAbilities !== undefined || raw.noticedCue !== undefined;
-      const observation = observed ? { requiresAbilities: raw.requiresAbilities === undefined ? [] : (Array.isArray(raw.requiresAbilities) && raw.requiresAbilities.length <= 8 && raw.requiresAbilities.every(s => typeof s === 'string' && s.trim() && s.length <= 80) ? raw.requiresAbilities.slice() : null), noticedCue: typeof raw.noticedCue === 'string' ? text(raw.noticedCue, 120) : '' } : {};
+      /* 非空判定用 /\S/ 而不是就地裁剪：R3c 禁就地裁剪（那会绕过契约的隐形空白口径，
+       * ZWSP/NBSP/BOM 清不掉）。这里要的是「是不是空白串」，正则更精确且不碰归一义务。 */
+      const observation = observed ? { requiresAbilities: raw.requiresAbilities === undefined ? [] : (Array.isArray(raw.requiresAbilities) && raw.requiresAbilities.length <= 8 && raw.requiresAbilities.every(s => typeof s === 'string' && s.length <= 80 && /\S/.test(s)) ? raw.requiresAbilities.slice() : null), noticedCue: typeof raw.noticedCue === 'string' ? text(raw.noticedCue, 120) : '' } : {};
       out.set(key, { name, source, via: text(raw.via, 40), heardAs: text(raw.heardAs, 180), floor: raw.floor == null ? null : finiteFloor(raw.floor), ...observation });
     }
     return [...out.values()];

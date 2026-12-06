@@ -141,4 +141,10 @@ export const FROZEN_READINGS = [
     /* [v3.490.0] 「深度档案」真宿主读数：`producer_verified: true` 是**实测**的 ——
      *   本轮连跑该探针两次，亲眼见它重写本文件（读数条数 26→29 / 内容随探针改动而变）。 */
     { rel: 'tests/audit/dossier_realhost_readings.json', producer: 'tests/audit/_dossier_realhost_probe.mjs', producer_verified: true },
+    /* [2026-12-06] 「秘密作用域」真宿主读数：与 dossier 同族（同一轮取证产物，带 generatedAt）。
+     *   A1 的覆盖面对账把它点出来：有时间戳却不在本表 => 谁把它当现行读都没人管。
+     *   producer_verified 为 false 是**如实**：本轮不跑该探针 —— 它在 /tmp/st 缺席时会把
+     *   environment-unavailable 写进已提交读数（上一轮就是这么污染出假 NEW 的）。 */
+    { rel: 'tests/audit/secret_scope_realhost_readings.json', producer: 'tests/audit/_secret_scope_realhost_probe.mjs', producer_verified: false,
+        why_unverified: '探针在 /tmp/st 缺席时会把 environment-unavailable 写进已提交读数（曾污染假 NEW），本轮只确认归属不重跑。' },
 ];

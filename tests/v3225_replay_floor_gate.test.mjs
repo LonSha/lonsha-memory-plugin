@@ -245,9 +245,36 @@ test('【G1】★ 版本锚：本套件只在 3.224.0 及以后成立', () => {
  *   镜像就被删掉 —— v311 当场捐到过的假红形态）。 */
 const ORIG = new Map();
 for (const f of [LR, IDX]) ORIG.set(f, read(f));
+/* 镜像的排除面：`.git`（体积）+ **瞬时探针**。
+ *   [v3.490.0] 后两条是实测补的：并行 `node --test` 按文件起子进程，v3227 会在**仓根**创建
+ *   `.tmp_v3227_probe_<ts>.js` 并在用完后立刻删掉；本文件的整仓 cpSync 与它同一时刻跑，
+ *   于是 cpSync 的 lstat 命中一个刚被删掉的名字 ⇒ ENOENT 把整档打成红。
+ *   这类红的特征是「单跑必绿、全量偶红」，且归因指向的路径根本不属于本档 ——
+ *   它污染的不是判据，是**别人留下的瞬时文件**。故排除面按仓内既有命名约定写死，
+ *   而不是靠「大概不会撞」。 */
+const MIRROR_SKIP_SEG = new Set(['.git', '.lonsha-test-tmp']);
+const MIRROR_SKIP_RE = /^\.tmp_/;
+const mirrorFilter = (src) => {
+    const parts = src.split(path.sep);
+    if (parts.some((p) => MIRROR_SKIP_SEG.has(p))) return false;
+    if (MIRROR_SKIP_RE.test(path.basename(src))) return false;
+    return true;
+};
+
 function mirror(mut) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v3225-mir-'));
-    fs.cpSync(ROOT, dir, { recursive: true, filter: (src) => !src.split(path.sep).includes('.git') });
+    /* 再兜一层：即便将来出现别家的瞬时文件，ENOENT 也只重试一次而不把判据打死。
+     *   ★ 只对 ENOENT 重试 —— 其它错误照原样抛（把真缺陷吞成「重试成功」是本仓明令禁止的）。 */
+    for (let attempt = 0; ; attempt += 1) {
+        try {
+            fs.cpSync(ROOT, dir, { recursive: true, filter: mirrorFilter });
+            break;
+        } catch (e) {
+            if (attempt >= 1 || !e || e.code !== 'ENOENT') throw e;
+            fs.rmSync(dir, { recursive: true, force: true });
+            fs.mkdirSync(dir, { recursive: true });
+        }
+    }
     for (const [rel, fn] of Object.entries(mut)) {
         const body = fn(read(rel));
         assert.notEqual(body, read(rel), '破坏未发生（锚点没命中）：' + rel);

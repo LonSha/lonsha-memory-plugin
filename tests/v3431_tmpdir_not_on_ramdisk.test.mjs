@@ -166,15 +166,23 @@ test('A5 ★★ 审计面「71 vs 68」必须是恒等式：差集恰为被套�
    *   ★ 这两个数字是**口径变更的显式闸**：脚本增减必须在此改数并写明来历，
    *   不许让它悄悄跟着磁盘漂 —— 否则恒等式自洽却已失去意义。 */
   /* [v3.487.0] 76 → 79：`tests/audit` 下非 _ 前缀的 .mjs/.cjs 实际枚举到 79 个（本轮实读）。
-   *   这条断言的口径与 `tools/gen_state_report.mjs` 必须同源；差一个就会两边各说一套。 */
-  assert.equal(v.diskGated.length, 79,
-    `审计门禁面应为 79（.mjs∪.cjs 且非 _ 前缀），实测 ${v.diskGated.length}`
+   *   这条断言的口径与 `tools/gen_state_report.mjs` 必须同源；差一个就会两边各说一套。
+   * [v3.490.0] 79 → 83：把两份以 `_` 开头的 dossier 负控制**转正**
+   *   （`scan_dossier_empty_copy_negctl` / `scan_dossier_narrow_negctl`）。它们原先因 `_` 前缀
+   *   被成对检查与本口径**双重无视**，等于那两道门零观测点（scan_fixture_sync E4 当场报出）。
+   *   转正后磁盘 +2。另外 +2 是**本轮实测基线**：HEAD 上本来就是 81 —— 79 → 81 的漂移生于
+   *   v3.463~v3.488 之间（当时新增 gate 未同步本档，正是本条注释警告的形态），不是本轮引入。
+   *   故 79 → 83 = 2（基线漂移补登）+ 2（两份负控制转正）。 */
+  assert.equal(v.diskGated.length, 83,
+    `审计门禁面应为 83（.mjs∪.cjs 且非 _ 前缀），实测 ${v.diskGated.length}`
     + '；若确属新增脚本，请同步 tools/gen_state_report.mjs 与 v3427 的口径');
   /* [v3.487.0] 73 → 76：口径同上一行（磁盘上非 `_` 前缀的 .mjs 实枚举 76 个），
    *   79 − 76 = 3 恰为那三份被套件驱动的 .cjs 探针，恒等式仍成立。
    *   两个数必须一起改：只改一个就会得到「磁盘 79 但 runner 73」的自相矛盾读数。 */
-  assert.equal(v.runnerRan.length, 76,
-    `runner 独立执行的审计脚本应为 76（仅 .mjs），实测 ${v.runnerRan.length}`);
+  /* [v3.490.0] 76 → 80：同上一行的来历（两份 negctl 转正的 .mjs +2，基线漂移补登 .mjs +2）。
+   *   83 − 80 = 3 仍是那三份 .cjs 探针，恒等式不变。 */
+  assert.equal(v.runnerRan.length, 80,
+    `runner 独立执行的审计脚本应为 80（仅 .mjs），实测 ${v.runnerRan.length}`);
 
   assert.deepEqual(v.problems, [],
     '审计面口径自证失败：\n- ' + v.problems.join('\n- '));

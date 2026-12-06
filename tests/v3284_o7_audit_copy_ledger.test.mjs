@@ -128,6 +128,13 @@ const AUDIT_LEDGER = [
      *   键为 len#md5，故不冲突。 */
     ['parseHTML', ['scan_ui_interaction.mjs', 'scan_ui_panel_drive.mjs'], 995, '0d50a373'],
     ['findTagEnd', ['scan_ui_interaction.mjs', 'scan_ui_panel_drive.mjs'], 218, 'bcc29c37'],
+    /* [v3.490.0] `sliceDossier`（348 字符）：两道 dossier 门（空态文案 / 窄屏可读性）各持一份
+     *   **逐字相同**的分支切片器。**刻意各持一份**：两道门互为独立判据，抽出共享模块会让
+     *   「空态门的切片口径改动」直接改写「窄屏门的判定对象」—— 与被判对象同罪的自我指涉；
+     *   而且两道门的负控制各自只复制「自己 + settings-ui.js」就有独立树，
+     *   抽共享件等于给每个夹具树再加一个必须同步复制的依赖。
+     *   ★ 这条是登记，不是放宽：值级漂移（改一处空白/一个字符）B1 照样点名。 */
+    ['sliceDossier', ['scan_dossier_empty_copy.mjs', 'scan_dossier_narrow.mjs'], 348, 'ab6f02ac'],
     ['matchSimple', ['scan_ui_interaction.mjs', 'scan_ui_panel_drive.mjs'], 131, 'e2b7ff1a'],
     /* [v3.474.0 · L23 收口] 十批剥离把 `engine-diagnostic-lines.js` 拆成「装配面 + part-a/b/c」
      *   之后，三档 negctl（v3184 / v3185 / v3186）各自需要同一段「按拆片台账把装配面展开成片」的
