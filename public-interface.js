@@ -124,6 +124,11 @@ function makeReport() {
          *   与 preset/mode 两个会写配置的槽刻意分开：把只读入口和写入口合成一槽，
          *   会让「注册失败」这件事在用户眼里变成「我的配置可能被改坏了」，而其实一个字都没写。 */
         arc: { state: 'absent', reason: null, path: null },
+        /* [v3.490.0] 第七入口：换季继承包。同样只读（算文本，不落盘 —— 落盘归宿主导出面板）。
+         *   与 arc 分开的理由：arc 回答「章节还代表现在的剧情吗」（判据面），
+         *   season 回答「怎么把这些记忆交给新档」（交付面）。两件事的失败后果不同，
+         *   合成一槽会让「导出多了一个僵尸条目」这种事故无处归因。 */
+        season: { state: 'absent', reason: null, path: null },
         global: { state: 'absent', reason: null }
     };
 }
@@ -530,6 +535,98 @@ async function registerChapterArc(report, deps) {
     }
     return report;
 }
+/* ---------- ⑦ 换季继承包：`/lonsha-season`（只算不写） ---------- */
+/**
+ * [v3.490.0] 第七个入口。同 ⑥ 的理由：纯函数模块必须有产品端点认领，否则就是无人消费的库。
+ *   ★ 它**不落盘**：写文件是宿主的导出面板该干的事（要处理路径、编码、覆盖确认、
+ *     下载/分享通道）。这里只回答「导出会得到什么」——字数、条目数、被跳过的实体、
+ *     被截断的字数，外加一段预览。把"算"和"写"分开，是为了让"写坏了"永远不是本模块的锅。
+ */
+async function registerSeasonExport(report, deps) {
+    const slot = report.season;
+    try {
+        const S = (typeof deps.seasonModule === 'function' ? deps.seasonModule() : null);
+        if (!S || typeof S.buildHandoverMarkdown !== 'function' || typeof S.buildWorldInfoJson !== 'function') {
+            slot.state = 'failed'; slot.reason = 'season-export.js 未加载'; return report;
+        }
+        if (typeof deps.arcSourcesOf !== 'function') {
+            slot.state = 'failed'; slot.reason = '宿主未提供 arcSourcesOf（换季包不自行读聊天）'; return report;
+        }
+        let parser = null;
+        try {
+            const mod = await deps.dynamicImport('/scripts/slash-commands/SlashCommandParser.js');
+            parser = mod && mod.SlashCommandParser;
+        } catch (_e) { parser = null; }
+        if (!parser) { slot.state = 'failed'; slot.reason = 'SlashCommandParser 未导出'; return report; }
+
+        const callback = (args, unnamed) => {
+            const argv = (Array.isArray(unnamed) ? unnamed.map((x) => String(x == null ? '' : x)) : [])
+                .concat(String((args && args.value) || '').trim() ? [String(args.value).trim()] : []);
+            const sub = String(argv[0] || 'md').toLowerCase();
+            const nums = argv.slice(1).map((x) => Number(x)).filter((n) => isFinite(n));
+            /* 区间缺省取全量：换季导出的默认语义就是「整个档」，要局部得显式给两个楼层。
+             *   全量区间用一个足够大的上界而不是 chat.length —— 宿主那只口自己会夹住。 */
+            const from = nums.length >= 1 ? nums[0] : 0;
+            const to = nums.length >= 2 ? nums[1] : Number.MAX_SAFE_INTEGER;
+            const graph = deps.arcSourcesOf(from, to) || {};
+            const chapters = (typeof deps.arcChapters === 'function' ? (deps.arcChapters() || []) : []);
+            const usable = chapters.filter((c) => String(c && c.status) === 'ok');
+            const droppedChapters = chapters.length - usable.length;
+            const usage = '用法：/lonsha-season md [起始楼 结束楼] | /lonsha-season worldinfo [起始楼 结束楼]';
+            /* ★ 章节状态的诚实披露：换季包只吃 ok 章节，若有多条 stale/invalid，
+             *   必须在这里说出来（否则用户以为"上一季的章节都继承了"，其实一条没进）。 */
+            const chapterLine = chapters.length
+                ? '章节：可用 ' + usable.length + ' / 共 ' + chapters.length
+                    + (droppedChapters ? '（' + droppedChapters + ' 条非 ok 未进包 —— 它们是旧摘要，不进新档）' : '')
+                : '章节：暂无（总览将退化为重要事件列表）';
+            if (sub === 'md') {
+                const md = S.buildHandoverMarkdown(graph, chapters, typeof deps.seasonOptions === 'function' ? (deps.seasonOptions() || {}) : {});
+                const head = String(md).split('\n').slice(0, 12).join('\n');
+                return [
+                    '换季继承包（Markdown）：' + String(md).length + ' 字',
+                    chapterLine,
+                    '预览：\n' + head,
+                    '（完整文本由宿主的导出通道落盘；本入口只算不写）',
+                    usage
+                ].join('\n');
+            }
+            if (sub === 'worldinfo' || sub === 'wi') {
+                const wi = S.buildWorldInfoJson(graph, chapters, typeof deps.seasonOptions === 'function' ? (deps.seasonOptions() || {}) : {});
+                const parsed = JSON.parse(wi.json);
+                const keys = Object.keys(parsed.entries || {});
+                return [
+                    '换季继承包（世界书 JSON）：' + String(wi.json).length + ' 字节 / ' + wi.entries + ' 条',
+                    chapterLine,
+                    '条目：' + keys.slice(0, 10).map((k) => k + '=' + (parsed.entries[k].comment || '')).join('，')
+                        + (keys.length > 10 ? ' …' : ''),
+                    wi.skipped ? '⚠️ 跳过 ' + wi.skipped + ' 个无名字实体（世界书条目 key 空 = 永不触发的僵尸条目）' : '实体 key 全部非空',
+                    wi.cut ? '⚠️ 有内容被截断共 ' + wi.cut + ' 字（单条上限 ' + S.MAX_ENTRY_CHARS + '）' : '无截断',
+                    '（JSON 由宿主的导出通道落盘；本入口只算不写）',
+                    usage
+                ].join('\n');
+            }
+            throw new TypeError('未知子命令 ' + sub + '（可用：md | worldinfo）');
+        };
+        const canObject = typeof deps.makeCommandObject === 'function' && typeof parser.addCommandObject === 'function';
+        if (canObject) {
+            const cmdObj = deps.makeCommandObject({ name: NS + '-season', callback, resources: ['md', 'worldinfo'] });
+            if (cmdObj) {
+                parser.addCommandObject(cmdObj);
+                slot.state = 'ready'; slot.path = 'addCommandObject'; slot.reason = null; return report;
+            }
+            slot.reason = 'SlashCommand.fromProps 不可用（无法构造命令对象）';
+        }
+        if (typeof parser.addCommand === 'function') {
+            parser.addCommand(NS + '-season', callback, [], '生成换季存档继承包（Markdown / 世界书 JSON，只算不写）', true, false);
+            slot.state = 'ready'; slot.path = 'addCommand'; return report;
+        }
+        slot.state = 'failed'; slot.reason = slot.reason || 'SlashCommandParser 无 addCommandObject/addCommand';
+    } catch (e) {
+        slot.state = 'failed';
+        slot.reason = String((e && e.message) || e);
+    }
+    return report;
+}
 /**
  * 主入口：按依赖注入注册三入口。
  * deps = { snapshot(), coverage(), makeCommandObject?, dynamicImport? }
@@ -569,6 +666,10 @@ async function register(deps = {}) {
      *   纯粹是"同一张注册表、同一次注册动作"。分家只会让宿主多记一个注册点，
      *   却得不到任何边界收益。 */
     await registerChapterArc(report, deps);
+    /* [v3.490.0] 第七个入口 `/lonsha-season`：换季继承包（**只算不写**）。
+     *   与 ⑥ 共用 arcSourcesOf 这只数据口：两者读的是同一份存储，
+     *   分成两个取数口只会有两种结果 —— 要么重复实现，要么两处口径不一致。 */
+    await registerSeasonExport(report, deps);
     register._done = true;
     register._report = report;
     return report;
@@ -582,7 +683,7 @@ function snapshotOf(deps) { return { resources: RESOURCES, apiVersion: API_VERSI
  *   （`register._done`），重复调用不会再注册到新 parser —— 单测若只能走 register，
  *   第二个用例起就拿到 undefined 回调，会写出「假绿」。导出它让「注册动作」可独立驱动。
  *   注意：直接调用它**不置** `_done`，也不改 `register._report`（不带副作用）。 */
-const api = { register, registerPreset, registerMemoryMode, registerChapterArc, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
+const api = { register, registerPreset, registerMemoryMode, registerChapterArc, registerSeasonExport, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof global !== 'undefined' && global) {
     try { global.LonShaPublicInterface = Object.freeze(api); } catch (_e) { /* 忽略 */ }

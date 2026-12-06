@@ -27,7 +27,14 @@ const idxSrc = read(path.join(ROOT, 'index.js'));
 /* [v3.258.0 迁移] A1 第二刀把 OpLog / FloorLedger 等六个工具类外迁到 memory-aux.js；
    「保留面」判据读的 `queryByRef/queryByType/recent` 已随 OpLog 搬家。判据须**跨根级模块**判，
    而不是钉在 index.js —— 钉单文件等于把「哪天再抽一个模块」写死成红。 */
-const ROOT_MODS = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js') && !f.endsWith('.bak'));
+/* [v3.490.0 修] 「产品模块」= 根目录下**非隐藏**的 .js（.bak 备份也不算）。
+ *   ★ 修前只判 `.js` 后缀，于是并行跑别的用例时正在写的临时探针
+ *     （`.tmp_v3227_probe_<ts>.js`、`.l2s.*` 之类）会被算进扫描面；那类文件随后被删，
+ *     readFileSync 直接 ENOENT —— 报出来的却是「死方法定义没删干净」，与事实无关。
+ *   隐藏文件不是产品模块，这是**定义**上的修正，不是把判据放宽：
+ *   产品模块一个都没少（下面 A7 那条仍按同一口径核总数）。 */
+const isProductModule = (f) => f.endsWith('.js') && !f.endsWith('.bak') && !f.startsWith('.');
+const ROOT_MODS = fs.readdirSync(ROOT).filter(isProductModule);
 const modSrc = new Map(ROOT_MODS.map((f) => [f, read(path.join(ROOT, f))]));
 const ledger = read(LEDGER);
 
@@ -53,7 +60,7 @@ function runScan(dir, script) {
 
 /* ══════════ A 处置本身 ══════════ */
 test('v3230 A1. ★★★ 四条方法定义确已删除（跨文件扫描面）', () => {
-    const mods = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js') && !f.endsWith('.bak'));
+    const mods = fs.readdirSync(ROOT).filter(isProductModule);
     for (const n of DISPOSED) {
         for (const f of mods) {
             const src = f === 'index.js' ? idxSrc : read(path.join(ROOT, f));

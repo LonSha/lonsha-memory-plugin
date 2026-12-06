@@ -11908,6 +11908,13 @@ function _collectNewFace() {
                             try { return (typeof window !== 'undefined' && window.LonShaChapterArc) || null; }
                             catch (e) { return null; }
                         },
+                        /* [v3.490.0] 第七入口 `/lonsha-season` 的取库口。独立一条的理由同 ④⑤⑥：
+                         *   扫描器按**全局名字面**认消费方，通用取库函数里出现的名字是变量，
+                         *   会被判「已挂载但零消费」。这一行是 season-export.js 的唯一消费凭据。 */
+                        seasonModule: () => {
+                            try { return (typeof window !== 'undefined' && window.LonShaSeasonExport) || null; }
+                            catch (e) { return null; }
+                        },
                         arcFloors: () => {
                             try {
                                 const chat = window.SillyTavern?.getContext?.()?.chat;
@@ -11962,7 +11969,7 @@ function _collectNewFace() {
                         dynamicImport: (p) => import(/* webpackIgnore: true */ p)
                     });
                     this._publicInterfaceReport = rep;
-                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 章节弧=${rep?.arc?.state || '—'}(${rep?.arc?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
+                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 章节弧=${rep?.arc?.state || '—'}(${rep?.arc?.path || '—'}) 换季包=${rep?.season?.state || '—'}(${rep?.season?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
                     return rep;
                 } catch (e) { errLog(e, 'publicInterface.register'); return null; }
             };

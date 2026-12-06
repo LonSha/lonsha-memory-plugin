@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-06T09:30:38.679Z",
-  "extra_js_count": 479,
+  "generated_at": "2026-12-06T09:51:02.135Z",
+  "extra_js_count": 480,
   "host_injected_count": 269,
-  "total_modules": 480,
+  "total_modules": 481,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 480,
+  "active_count": 481,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -9815,6 +9815,25 @@
           "file": "index.js",
           "count": 1,
           "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "season-export.js": {
+      "module": "season-export.js",
+      "surface": [
+        "LonShaSeasonExport"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []

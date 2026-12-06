@@ -32,8 +32,16 @@ import { fileURLToPath } from 'node:url';
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dir, '..');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const LEDGER = () => JSON.parse(rd('tests/audit/module_consumption_ledger.json'));
-const MANIFEST = () => JSON.parse(rd('manifest.json'));
+const LEDGER_PATH = 'tests/audit/module_consumption_ledger.json';
+const MANIFEST_PATH = 'manifest.json';
+const LEDGER_AT = (rel) => JSON.parse(rd(rel));
+const MANIFEST_AT = (rel) => JSON.parse(rd(rel));
+const LEDGER = () => LEDGER_AT(LEDGER_PATH);
+const MANIFEST = () => MANIFEST_AT(MANIFEST_PATH);
+/** 真仓文件字节快照：负控制结束前后必须一模一样（本文件不再污染共享态）。 */
+const shaOf = (rel) => {
+  try { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch (_e) { return null; }
+};
 
 const WHY_ENUM = ['active', 'zero_consumption', 'load_surface_only', 'docs_probe_only'];
 
@@ -128,18 +136,32 @@ test('③-c 零消费清单与台账自报数字一致（防字段手抄）', ()
 /* ------------------------------------------------------------
  * ④ 负控制：真改台账 / 真改 manifest ⇒ 判据必红
  * ------------------------------------------------------------ */
-function withTampered(file, transform, fn) {
-  const p = path.join(ROOT, file);
-  const original = fs.readFileSync(p, 'utf8');
-  const st = fs.statSync(p);
+/**
+ * [v3.490.0 修] 负控制一律改**副本**，不再就地改真仓文件。
+ *   ★ 原来直接覆写 `tests/audit/module_consumption_ledger.json` / `manifest.json`，
+ *     在 `node --test tests/*.test.mjs` 下是**跨文件竞态**：`--test` 按文件起子进程并行跑，
+ *     别的用例恰好在这个窗口读同一个文件，就会读到「少了一条」的台账或「多了一个幽灵文件」
+ *     的清单，于是报出一条**与它毫无关系**的红。
+ *     实测记录：v21_o3 B5 报「台账里没有这一条（审计盲区）：ledger-entity.js」——
+ *     而 ledger-entity.js 正是本文件 ④-a 删掉的 `extra_js[0]`。同一份代码单跑必绿，
+ *     全量跑偶红，且红在别人身上：这是最难查的一类噪声，必须从源头治。
+ *   负控制要守的性质是「**断言体是活的**」——把篡改后的对象喂给同一条断言，它必须翻红。
+ *   「读的是真路径」这件事由正控（①②③ 全读真文件）负责，不需要靠污染真仓来证明。
+ *   副本写成同目录点文件（.negctl_*），用例结束即删；并额外断言真仓文件前后字节不变。
+ */
+function withTamperedCopy(file, transform, fn) {
+  const before = shaOf(file);
+  const original = fs.readFileSync(path.join(ROOT, file), 'utf8');
   const tampered = transform(original);
   assert.notEqual(tampered, original, `破坏锚点必须命中 ${file}（命中空等于没破坏）`);
+  const tmpRel = path.join('tests', 'audit', '.negctl_' + path.basename(file));
+  const p = path.join(ROOT, tmpRel);
   try {
     fs.writeFileSync(p, tampered, 'utf8');
-    return fn();
+    return fn(tmpRel);
   } finally {
-    fs.writeFileSync(p, original, 'utf8');
-    try { fs.utimesSync(p, st.atime, st.mtime); } catch (_e) { /* 尽力恢复 */ }
+    try { fs.unlinkSync(p); } catch (_e) { /* 尽力清理 */ }
+    assert.equal(shaOf(file), before, `★ 负控制不得改动真仓文件 ${file}（否则会和并行跑的用例互相污染）`);
   }
 }
 
@@ -148,13 +170,13 @@ test('④-a 负控制 — 从台账删掉一个模块条目 ⇒ ② 必须红', 
   const victim = MANIFEST().extra_js[0];
   assert.ok(L0.modules[victim], '对照组：被删的模块原本必须在台账里');
 
-  withTampered('tests/audit/module_consumption_ledger.json', (s) => {
+  withTamperedCopy(LEDGER_PATH, (s) => {
     const d = JSON.parse(s);
     delete d.modules[victim];
     d.total_modules = Object.keys(d.modules).length;
     return JSON.stringify(d, null, 2) + '\n';
-  }, () => {
-    const L = LEDGER();
+  }, (tmp) => {
+    const L = LEDGER_AT(tmp);
     const missing = MANIFEST().extra_js.filter((f) => !L.modules[f]);
     assert.ok(missing.includes(victim), `删掉 ${victim} 后 ② 必须点名它缺失，实测 missing=${missing.length}`);
   });
@@ -164,13 +186,13 @@ test('④-b 负控制 — extra_js 加一个磁盘上不存在的文件 ⇒ ② 
   const ghost = 'this-module-does-not-exist-v21o2.js';
   assert.equal(fs.existsSync(path.join(ROOT, ghost)), false, '对照组：该文件本来就不存在');
 
-  withTampered('manifest.json', (s) => {
+  withTamperedCopy(MANIFEST_PATH, (s) => {
     const d = JSON.parse(s);
     d.extra_js = [...d.extra_js, ghost];
     return JSON.stringify(d, null, 2) + '\n';
-  }, () => {
+  }, (tmp) => {
     const L = LEDGER();
-    const missing = MANIFEST().extra_js.filter((f) => !L.modules[f]);
+    const missing = MANIFEST_AT(tmp).extra_js.filter((f) => !L.modules[f]);
     assert.ok(missing.includes(ghost), `往 extra_js 加幽灵文件后 ② 必须点名它，实测 missing=${missing.length}`);
   });
 });
@@ -192,16 +214,16 @@ test('④-c 负控制 — 篡改台账自报数字 ⇒ ① 必须红（防字段
   /* 对照组：原件必须能过 ①（否则「红」不说明问题） */
   checkDiffAsserts(LEDGER(), MANIFEST());
 
-  withTampered('tests/audit/module_consumption_ledger.json', (s) => {
+  withTamperedCopy(LEDGER_PATH, (s) => {
     const d = JSON.parse(s);
     d.total_modules = d.total_modules + 50;
     return JSON.stringify(d, null, 2) + '\n';
-  }, () => {
+  }, (tmp) => {
     /* total_modules 被 +50 后，① 里**最先命中的**是「差值超界」那条断言（它排在自证断言前）。
      *   两条都是 ① 的真实断言，都算 ① 报红；但必须点名是 ① 的哪一条，不许含糊放过。
      *   ⇒ 用「两条 message 之一」做白名单，并断言确实是 AssertionError。 */
     assert.throws(
-      () => checkDiffAsserts(LEDGER(), MANIFEST()),
+      () => checkDiffAsserts(LEDGER_AT(tmp), MANIFEST()),
       (err) => {
         assert.ok(err instanceof assert.AssertionError, '必须是断言失败，不是别的异常');
         const ok = /超出允许的 0\.\.2/.test(err.message)
@@ -223,13 +245,13 @@ test('④-d 负控制 — 篡改 extra_js_count ⇒ ① 必须红（自报字段
   };
   checkDiffAsserts(LEDGER(), MANIFEST());
 
-  withTampered('tests/audit/module_consumption_ledger.json', (s) => {
+  withTamperedCopy(LEDGER_PATH, (s) => {
     const d = JSON.parse(s);
     d.extra_js_count = d.extra_js_count - 7;
     return JSON.stringify(d, null, 2) + '\n';
-  }, () => {
+  }, (tmp) => {
     assert.throws(
-      () => checkDiffAsserts(LEDGER(), MANIFEST()),
+      () => checkDiffAsserts(LEDGER_AT(tmp), MANIFEST()),
       /extra_js_count 必须等于 manifest.extra_js.length/,
       '篡改 extra_js_count 后 ① 必须点名它与 manifest 不同源'
     );
