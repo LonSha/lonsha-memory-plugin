@@ -1237,10 +1237,10 @@
     "per_file": {
       "manifest.json": "ec6757e3c131",
       "package.json": "82294f3b2581",
-      "index.js": "4846f64a1017",
+      "index.js": "21f4b3bc9746",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "7d03f4a8a868",
+      "PLAN.md": "db42712a04e3",
       "CHANGELOG.md": "aa73f64d4622",
       "TODO.md": "4c22689432d6",
       "tests/audit/doc_readings.json": "790026b9266d"

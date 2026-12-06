@@ -628,6 +628,81 @@ async function registerSeasonExport(report, deps) {
     return report;
 }
 /**
+ * [v3.493.0] 两只 arc 数据口的**唯一实现**（从 index.js 下沉）。
+ *   为什么下沉：入口行数棘轮（L22-O1 R2「只降不涨」）要求 index.js 瘦身，而这两口是纯读逻辑
+ *   （读宿主现场 + 按 floor-ledger 的 fpOf 取内容指纹），与「七入口注册」是同一件事的两半。
+ *   为什么这里不自己取库：本模块的纪律是「不自取依赖、只吃注入」——chat 与 floor-ledger
+ *   都以 thunk 形式注入。两只口**都不抛**（宿主畸形输入不得外抛，与 M4 同规格）。
+ */
+function arcFloorsOf(chatThunk) {
+    try {
+        const chat = typeof chatThunk === 'function' ? chatThunk() : null;
+        if (!Array.isArray(chat)) return [];
+        const out = [];
+        for (let i = 0; i < chat.length; i += 1) if (chat[i]) out.push(i);
+        return out;
+    } catch (_e) { return []; }
+}
+function arcSourcesOf(chatThunk, from, to, ledgerThunk) {
+    try {
+        const chat = typeof chatThunk === 'function' ? chatThunk() : null;
+        if (!Array.isArray(chat)) return { swipes: [], sources: [] };
+        const L = typeof ledgerThunk === 'function' ? ledgerThunk() : null;
+        const swipes = [];
+        const sources = [];
+        const lo = Math.max(0, Number(from) || 0);
+        const hi = Math.min(chat.length - 1, Number(to) || 0);
+        for (let i = lo; i <= hi; i += 1) {
+            const m = chat[i];
+            if (!m) continue;
+            swipes.push({ floorId: i, swipeId: Number(m.swipe_id) || 0 });
+            /* 内容指纹优先取 floor-ledger 的 fpOf（与账本同源，避免两套口径）；模块缺席时留空串 ——
+             *   空串会让指纹变，从而判 stale 而不是判 ok（错的方向必须是「宁可说旧」）。 */
+            sources.push({ floorId: i, fp: (L && typeof L.fpOf === 'function') ? String(L.fpOf(m) || '') : '' });
+        }
+        return { swipes: swipes, sources: sources };
+    } catch (_e) { return { swipes: [], sources: [] }; }
+}
+/**
+ * [v3.493.0] 宿主侧注册入口：把「deps 组装」从 index.js 收进来（原来是 100 余行宿主闭包）。
+ *   `host` 是宿主实例（读 engine / _chapterArcs）；`libs` 是宿主提供的**取库口与日志口**
+ *   （presetModule / modeModule / arcModule / seasonModule / floorLedger / errLog）。
+ *   * 取库口为什么由宿主给而不是这里自己摸 window：接线扫描器按「宿主文件里的全局名字面」认消费方，
+ *     模块自取会让那些模块被判「已挂载但零消费」——那条红的真实含义是「没有宿主代码认领它」。
+ */
+async function registerFromHost(host, libs = {}) {
+    const H = host || {};
+    const L = libs || {};
+    const logErr = typeof L.errLog === 'function' ? L.errLog : function () {};
+    const chatOf = () => (typeof window !== 'undefined' && window.SillyTavern?.getContext?.()?.chat) || null;
+    const deps = {
+        snapshot: () => {
+            try { return (typeof window !== 'undefined' && window.lonsha_memory_bridge_v1 && window.lonsha_memory_bridge_v1.snapshot) || null; }
+            catch (e) { return null; }
+        },
+        coverage: () => {
+            try { return (H.engine && typeof H.engine._floorLedgerCoverage === 'function') ? H.engine._floorLedgerCoverage() : null; }
+            catch (e) { return null; }
+        },
+        presetModule: L.presetModule,
+        modeModule: L.modeModule,
+        arcModule: L.arcModule,
+        seasonModule: L.seasonModule,
+        arcFloors: () => arcFloorsOf(chatOf),
+        arcChapters: () => (Array.isArray(H._chapterArcs) ? H._chapterArcs : []),
+        arcSourcesOf: (from, to) => arcSourcesOf(chatOf, from, to, L.floorLedger),
+        /* config 三薄口**只由宿主注入**（唯一实现在 index.js）：这里刻意不留退路 ——
+         *   补一份「读 host.engine.config」的默认实现就等于第二份真源，而 v3467 E2 的口径是
+         *   「缺注入则入口如实 failed」，不是「悄悄替宿主猜一个」。 */
+        configRead: L.configRead,
+        configWrite: L.configWrite,
+        configSave: L.configSave,
+        dynamicImport: (p) => import(/* @vite-ignore */ p)
+    };
+    return register(deps);
+}
+
+/**
  * 主入口：按依赖注入注册三入口。
  * deps = { snapshot(), coverage(), makeCommandObject?, dynamicImport? }
  * 契约：
@@ -683,7 +758,8 @@ function snapshotOf(deps) { return { resources: RESOURCES, apiVersion: API_VERSI
  *   （`register._done`），重复调用不会再注册到新 parser —— 单测若只能走 register，
  *   第二个用例起就拿到 undefined 回调，会写出「假绿」。导出它让「注册动作」可独立驱动。
  *   注意：直接调用它**不置** `_done`，也不改 `register._report`（不带副作用）。 */
-const api = { register, registerPreset, registerMemoryMode, registerChapterArc, registerSeasonExport, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
+const api = { register, registerPreset, registerMemoryMode, registerChapterArc, registerSeasonExport, registerFromHost,
+    arcFloorsOf, arcSourcesOf, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof global !== 'undefined' && global) {
     try { global.LonShaPublicInterface = Object.freeze(api); } catch (_e) { /* 忽略 */ }

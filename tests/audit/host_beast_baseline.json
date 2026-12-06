@@ -3857,39 +3857,39 @@
       }
     },
     "v3.490.0": {
-      "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
+      "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13543 行，合并面 38947 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
       "readings": {
-        "total_lines": 13650,
-        "surface_lines": 39054,
+        "total_lines": 13543,
+        "surface_lines": 38947,
         "member_count": 1460,
         "duplicate_member_names": 230,
         "top5_lines": 9532,
-        "top5_pct": 24.4,
-        "top40_lines": 20352,
-        "top40_pct": 52.1,
+        "top5_pct": 24.5,
+        "top40_lines": 20328,
+        "top40_pct": 52.2,
         "prefix_rule_coverage_lines": 5403,
-        "prefix_rule_coverage_pct": 13.8,
-        "unclassified_lines": 32487,
+        "prefix_rule_coverage_pct": 13.9,
+        "unclassified_lines": 32380,
         "seam_distinct_modules": 240,
         "seam_reference_sites": 599,
         "seam_call_shape_sites": 820,
-        "members_over_80_lines": 55,
-        "low_coupling_members": 18,
+        "members_over_80_lines": 54,
+        "low_coupling_members": 17,
         "high_coupling_members": 20,
-        "entry_lines": 13650
+        "entry_lines": 13543
       },
       "unchanged": [
         "仍用 host_beast_probe 的同一套成员与行数统计口径。"
       ],
       "not_done": "本次仅重测结构；本探针不验证宿主行为或性能。",
-      "delta_from": "v3.489.0",
+      "delta_from": "v3.490.0",
       "delta": {
-        "total_lines": 110,
-        "surface_lines": 436,
-        "member_count": 21,
-        "top40_lines": 139,
-        "top5_pct": -0.2,
-        "top40_pct": -0.2
+        "total_lines": -107,
+        "surface_lines": -107,
+        "member_count": 0,
+        "top40_lines": -24,
+        "top5_pct": 0.1,
+        "top40_pct": 0.1
       },
       "previous_measurements": [
         {
@@ -3914,6 +3914,29 @@
             "high_coupling_members": 20,
             "entry_lines": 13543
           }
+        },
+        {
+          "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
+          "readings": {
+            "total_lines": 13650,
+            "surface_lines": 39054,
+            "member_count": 1460,
+            "duplicate_member_names": 230,
+            "top5_lines": 9532,
+            "top5_pct": 24.4,
+            "top40_lines": 20352,
+            "top40_pct": 52.1,
+            "prefix_rule_coverage_lines": 5403,
+            "prefix_rule_coverage_pct": 13.8,
+            "unclassified_lines": 32487,
+            "seam_distinct_modules": 240,
+            "seam_reference_sites": 599,
+            "seam_call_shape_sites": 820,
+            "members_over_80_lines": 55,
+            "low_coupling_members": 18,
+            "high_coupling_members": 20,
+            "entry_lines": 13650
+          }
         }
       ]
     }
@@ -3929,34 +3952,34 @@
     "外部引用数 = 该方法名在宿主面**之外**的全部 .js 里出现的次数（不含 tests/）。它只能当**上界**用：同名方法会混在一起（全文同名 160 组，见 corrections）。"
   ],
   "readings": {
-    "total_lines": 13650,
-    "surface_lines": 39054,
+    "total_lines": 13543,
+    "surface_lines": 38947,
     "member_count": 1460,
     "duplicate_member_names": 230,
     "top5_lines": 9532,
-    "top5_pct": 24.4,
-    "top40_lines": 20352,
-    "top40_pct": 52.1,
+    "top5_pct": 24.5,
+    "top40_lines": 20328,
+    "top40_pct": 52.2,
     "prefix_rule_coverage_lines": 5403,
-    "prefix_rule_coverage_pct": 13.8,
-    "unclassified_lines": 32487,
+    "prefix_rule_coverage_pct": 13.9,
+    "unclassified_lines": 32380,
     "seam_distinct_modules": 240,
     "seam_reference_sites": 599,
     "seam_call_shape_sites": 820,
-    "members_over_80_lines": 55,
-    "low_coupling_members": 18,
+    "members_over_80_lines": 54,
+    "low_coupling_members": 17,
     "high_coupling_members": 20,
-    "entry_lines": 13650
+    "entry_lines": 13543
   },
   "domains": [
     {
       "domain": "（未归类）",
       "members": 1361,
-      "lines": 32487,
-      "lines_pct": 83.2,
-      "outside_refs": 33725,
-      "internal_refs": 11588,
-      "outside_ref_share_pct": 74.4
+      "lines": 32380,
+      "lines_pct": 83.1,
+      "outside_refs": 33766,
+      "internal_refs": 11540,
+      "outside_ref_share_pct": 74.5
     },
     {
       "domain": "诊断与导出",
@@ -3971,7 +3994,7 @@
       "domain": "召回与注入",
       "members": 40,
       "lines": 1967,
-      "lines_pct": 5,
+      "lines_pct": 5.1,
       "outside_refs": 220,
       "internal_refs": 109,
       "outside_ref_share_pct": 66.9
@@ -4236,12 +4259,6 @@
       "outside_refs": 0
     },
     {
-      "name": "_registerPublicInterface",
-      "file": "index.js",
-      "lines": 132,
-      "outside_refs": 0
-    },
-    {
       "name": "askMemoryQuestionAsync",
       "file": "engine-report.js",
       "lines": 131,
@@ -4285,12 +4302,18 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
+    },
+    {
+      "name": "fetchWithTimeoutRetry",
+      "file": "index.js",
+      "lines": 108,
+      "outside_refs": 23
     }
   ],
   "split_candidates": {
     "threshold_lines": 80,
-    "total_over_threshold": 55,
-    "low_coupling_non_lifecycle": 18,
+    "total_over_threshold": 54,
+    "low_coupling_non_lifecycle": 17,
     "high_coupling_non_lifecycle": 20,
     "low_coupling_examples": [
       {
@@ -4343,13 +4366,6 @@
         "is_host_lifecycle": false
       },
       {
-        "name": "_registerPublicInterface",
-        "file": "index.js",
-        "lines": 132,
-        "outside_refs": 0,
-        "is_host_lifecycle": false
-      },
-      {
         "name": "_absorbFactVersions",
         "file": "index.js",
         "lines": 124,
@@ -4375,6 +4391,13 @@
         "file": "index.js",
         "lines": 106,
         "outside_refs": 0,
+        "is_host_lifecycle": false
+      },
+      {
+        "name": "typedFactsBlocks",
+        "file": "index.js",
+        "lines": 104,
+        "outside_refs": 2,
         "is_host_lifecycle": false
       }
     ],
@@ -4508,7 +4531,7 @@
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
     "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
+    "note": "[v3.490.0 同版重绑·结构下沉] _registerPublicInterface 的 deps 组装（snapshot / coverage / presetModule / modeModule / arcModule / seasonModule / configRead / configWrite / configSave / dynamicImport）与 arcFloors、arcSourcesOf 两只只读数据口下沉到 public-interface.js 的 registerFromHost / arcFloorsOf / arcSourcesOf，宿主只留四个模块取库口 + floorLedger 取库 + 延迟一拍调用 + 注册日志：入口 13650 -> 13543 行（-107）、合并面 39054 -> 38947 行（-107）、成员 1460 不变（搬的是方法体，成员名仍在宿主）。行上界**不抬，仍为 13898**（余量 355 <= slack 400）、成员上界**不抬，仍为 1490**（余量 30 <= member_slack 30）。这是减法：没有一行业务内联进宿主、也没有新功能面，因此不给增长开口子。",
     "history": [
       {
         "ceiling": 15000,
@@ -5104,18 +5127,24 @@
         "member_ceiling": 1490,
         "milestone_version": "v3.490.0",
         "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13650 行，合并面 39054 行，成员 1460；扫描计划已移出入口。上界 13898 行 / 1490 成员。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1490,
+        "milestone_version": "v3.490.0",
+        "reason": "[v3.490.0 同版重绑·结构下沉] _registerPublicInterface 的 deps 组装（snapshot / coverage / presetModule / modeModule / arcModule / seasonModule / configRead / configWrite / configSave / dynamicImport）与 arcFloors、arcSourcesOf 两只只读数据口下沉到 public-interface.js 的 registerFromHost / arcFloorsOf / arcSourcesOf，宿主只留四个模块取库口 + floorLedger 取库 + 延迟一拍调用 + 注册日志：入口 13650 -> 13543 行（-107）、合并面 39054 -> 38947 行（-107）、成员 1460 不变（搬的是方法体，成员名仍在宿主）。行上界**不抬，仍为 13898**（余量 355 <= slack 400）、成员上界**不抬，仍为 1490**（余量 30 <= member_slack 30）。这是减法：没有一行业务内联进宿主、也没有新功能面，因此不给增长开口子。"
       }
     ],
     "member_ceiling": 1490,
     "member_max_slack": 30,
     "member_note": "v3.315.0–v3.316.0 同上两刀的活跃接线成员（宿主成员 626 → 645），非死代码回流：抬到实测 645 + slack 30"
   },
-  "total_lines": 13650,
+  "total_lines": 13543,
   "member_count": 1460,
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
-  "entry_lines": 13650,
-  "surface_lines": 39054,
+  "entry_lines": 13543,
+  "surface_lines": 38947,
   "members_by_file": {
     "index.js": 929,
     "engine-diagnostic-lines.js": 1,
@@ -5347,12 +5376,6 @@
       "outside_refs": 0
     },
     {
-      "name": "_registerPublicInterface",
-      "file": "index.js",
-      "lines": 132,
-      "outside_refs": 0
-    },
-    {
       "name": "askMemoryQuestionAsync",
       "file": "engine-report.js",
       "lines": 131,
@@ -5396,6 +5419,12 @@
       "name": "_o9Gate",
       "lines": 109,
       "outside_refs": 9
+    },
+    {
+      "name": "fetchWithTimeoutRetry",
+      "file": "index.js",
+      "lines": 108,
+      "outside_refs": 23
     }
   ],
   "surface_files": [

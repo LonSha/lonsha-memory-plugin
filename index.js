@@ -11838,138 +11838,31 @@ function _collectNewFace() {
                 this._settingsUILoadError = (err && err.message) || String(err);
             }
         }
-        /**
-         * [v3.180] 公开接口三入口接线（幂等、绝不抛、失败可归因）。
-         *   本插件此前对外只有 window.lonsha_memory_bridge_v1 一个入口——用户想在聊天里查一眼
-         *   主角档案做不到，卡作者想在 prompt 里引用剧情时钟也做不到（全库 grep
-         *   registerSlashCommand/registerMacro/SlashCommandParser 在产品代码里零命中）。
-         *   注册结果**如实留痕**到 this._publicInterfaceReport：三个入口各自成败，互不连坐。
-         */
+        /* [v3.493.0] 公开接口下沉：注册流程与 arc 数据口在 public-interface.js 的 registerFromHost()；
+         *   入口只留取库口 / config 三薄口（v3467 E3 点名）/ 延后一拍的注册日志（动因：L22-O1 R2 行数棘轮）。 */
         _registerPublicInterface() {
+            const PI = _moduleLib(() => window.LonShaPublicInterface, 'public-interface.js');
+            const libs = {
+                presetModule: () => {
+                    try { return (typeof window !== 'undefined' && window.LonShaGameplayPreset) || null; } catch (e) { return null; }
+                },
+                modeModule: () => { try { return (typeof window !== 'undefined' && window.LonShaMemoryMode) || null; } catch (e) { return null; } },
+                arcModule: () => { try { return (typeof window !== 'undefined' && window.LonShaChapterArc) || null; } catch (e) { return null; } },
+                seasonModule: () => { try { return (typeof window !== 'undefined' && window.LonShaSeasonExport) || null; } catch (e) { return null; } },
+                floorLedger: () => _moduleLib(() => window.LonShaFloorLedger, 'floor-ledger.js'),
+                configRead: () => { try { return (this.engine && this.engine.config && this.engine.config.config) || null; } catch (e) { return null; } },
+                configWrite: (k, v) => { try { if (this.engine && this.engine.config && this.engine.config.config) this.engine.config.config[k] = v; return true; } catch (e) { errLog(e, 'publicInterface.configWrite'); return false; } },
+                configSave: () => { try { if (this.engine && this.engine.config && typeof this.engine.config.saveConfig === 'function') this.engine.config.saveConfig(); } catch (e) { errLog(e, 'publicInterface.configSave'); throw e; } },
+                errLog
+            };
             const run = async () => {
                 try {
-                    const PI = _moduleLib(() => window.LonShaPublicInterface, 'public-interface.js');
-                    if (!PI || typeof PI.register !== 'function') {
-                        this._publicInterfaceReport = {
-                            at: Date.now(),
-                            global: { state: 'absent', reason: 'public-interface.js 未加载' },
-                            slash: { state: 'absent', reason: 'public-interface.js 未加载' },
-                            macro: { state: 'absent', reason: 'public-interface.js 未加载' }
-                        };
-                        console.warn(`[${PLUGIN_NAME}] ⚠️ 公开接口未注册：public-interface.js 未加载（斜杠命令与宏均不可用）`);
-                        return null;
+                    if (!PI || typeof PI.registerFromHost !== 'function') {
+                        this._publicInterfaceReport = { at: Date.now(), global: { state: 'absent', reason: 'public-interface.js 未加载' }, slash: { state: 'absent', reason: 'public-interface.js 未加载' }, macro: { state: 'absent', reason: 'public-interface.js 未加载' } }; console.warn(`[${PLUGIN_NAME}] ⚠️ 公开接口未注册：public-interface.js 未加载（斜杠命令与宏均不可用）`); return null;
                     }
-                    const eng = this.engine;
-                    const rep = await PI.register({
-                        // 快照与覆盖度都取**当下真源**：coverage 是现算读数（不入快照存盘），
-                        //   存进快照就成了历史——这条边界由 public-interface 侧统一处理。
-                        snapshot: () => {
-                            try { return (window.lonsha_memory_bridge_v1 && window.lonsha_memory_bridge_v1.snapshot) || null; }
-                            catch (e) { return null; }
-                        },
-                        coverage: () => {
-                            try { return (eng && typeof eng._floorLedgerCoverage === 'function') ? eng._floorLedgerCoverage() : null; }
-                            catch (e) { return null; }
-                        },
-                        /* [v3.467.0] 预设入口需要写配置，这里注入**三条与设置页同源**的薄口：
-                         *   configRead  → 现算读（不缓存，避免面板显示旧值）
-                         *   configWrite → 逐键写（gameplay-preset 白名单已在模块内守，此处不做键过滤）
-                         *   configSave  → ConfigManager.saveConfig（与设置页点按钮**完全同一条**落盘路径）
-                         *   注入而不让 public-interface 自己 import，是为了让那个模块保持「不依赖宿主模块」。
-                         *   ★ 取库口**只在宿主**（见下 presetModule）：接线扫描器 B4/B5 的消费凭据只认
-                         *     `index.js` 里对模块全局名的直接取值文本，模块自己取会被判「已挂载但零消费」
-                         *     —— 那条红的真实含义是「没有任何宿主代码认领它」，不是台账噪音。
-                         *     （写这条注释时我踩过：把示例记号照抄进注释，会被扫描器当成真引用。） */
-                        presetModule: () => {
-                            try { return (typeof window !== 'undefined' && window.LonShaGameplayPreset) || null; }
-                            catch (e) { return null; }
-                        },
-                        /* [v3.490.0] 第五入口的取库口。与 presetModule 同形（同一套理由，不重复论证），
-                         *   但**必须是独立一条**而不是复用一个"取任意模块"的通用函数：
-                         *   接线扫描器按**全局名字面**认消费方，通用取库函数里出现的名字是变量，
-                         *   会被判成「已挂载但零消费」——那条红的真实含义是「没有宿主代码认领 memory-mode」。
-                         *   ★ 这一行也正是 memory-mode.js 在本仓的唯一消费凭据，不要"优化"掉。 */
-                        modeModule: () => {
-                            try { return (typeof window !== 'undefined' && window.LonShaMemoryMode) || null; }
-                            catch (e) { return null; }
-                        },
-                        /* [v3.490.0] 第六入口 `/lonsha-arc` 的取库口 + 三只**数据口**。
-                         *   为什么数据口由宿主给而不是让 chapter-arc.js 自己读：
-                         *   那模块是纯函数（指纹/判定/裁剪/解析），零 IO 是它的**纪律**（有判据守着）。
-                         *   宿主才知道「聊天在哪、楼层指纹怎么算」，所以这三只口只能在这里实现：
-                         *     · arcFloors()      —— 现存的楼层号（活动路径）；拿不到就返回空数组，
-                         *                           由模块把「无法核验」判成 stale（**不给 green**）；
-                         *     · arcSourcesOf()   —— 某区间的 swipe 路径 + 内容指纹。指纹取 floor-ledger 的
-                         *                           fpOf（角色|页码|正文hash|时间戳），翻页即变，正是 stale 的来源；
-                         *     · arcChapters()    —— 章节表。★ 生产方（压缩管线）本版尚未接入，故返回空表：
-                         *                           让 `/lonsha-arc status` 如实说「暂无章节」，
-                         *                           而不是拿一个假数组假装查过。 */
-                        arcModule: () => {
-                            try { return (typeof window !== 'undefined' && window.LonShaChapterArc) || null; }
-                            catch (e) { return null; }
-                        },
-                        /* [v3.490.0] 第七入口 `/lonsha-season` 的取库口。独立一条的理由同 ④⑤⑥：
-                         *   扫描器按**全局名字面**认消费方，通用取库函数里出现的名字是变量，
-                         *   会被判「已挂载但零消费」。这一行是 season-export.js 的唯一消费凭据。 */
-                        seasonModule: () => {
-                            try { return (typeof window !== 'undefined' && window.LonShaSeasonExport) || null; }
-                            catch (e) { return null; }
-                        },
-                        arcFloors: () => {
-                            try {
-                                const chat = window.SillyTavern?.getContext?.()?.chat;
-                                if (!Array.isArray(chat)) return [];
-                                const out = [];
-                                for (let i = 0; i < chat.length; i += 1) if (chat[i]) out.push(i);
-                                return out;
-                            } catch (e) { errLog(e, 'publicInterface.arcFloors'); return []; }
-                        },
-                        arcChapters: () => {
-                            try { return Array.isArray(this._chapterArcs) ? this._chapterArcs : []; }
-                            catch (e) { errLog(e, 'publicInterface.arcChapters'); return []; }
-                        },
-                        arcSourcesOf: (from, to) => {
-                            try {
-                                const chat = window.SillyTavern?.getContext?.()?.chat;
-                                if (!Array.isArray(chat)) return { swipes: [], sources: [] };
-                                const L = _moduleLib(() => window.LonShaFloorLedger, 'floor-ledger.js');
-                                const swipes = [];
-                                const sources = [];
-                                const lo = Math.max(0, Number(from) || 0);
-                                const hi = Math.min(chat.length - 1, Number(to) || 0);
-                                for (let i = lo; i <= hi; i += 1) {
-                                    const m = chat[i];
-                                    if (!m) continue;
-                                    swipes.push({ floorId: i, swipeId: Number(m.swipe_id) || 0 });
-                                    /* 内容指纹优先取 floor-ledger 的 fpOf（与账本同源，避免两套口径）；
-                                     *   模块缺席时留空串 —— 空串会让指纹变，从而判 stale 而不是判 ok
-                                     *   （错的方向必须是「宁可说旧」，不能是「拿旧账当新剧情」）。 */
-                                    sources.push({ floorId: i, fp: (L && typeof L.fpOf === 'function') ? String(L.fpOf(m) || '') : '' });
-                                }
-                                return { swipes: swipes, sources: sources };
-                            } catch (e) { errLog(e, 'publicInterface.arcSourcesOf'); return { swipes: [], sources: [] }; }
-                        },
-                        configRead: () => {
-                            try { return (this.engine && this.engine.config && this.engine.config.config) || null; }
-                            catch (e) { return null; }
-                        },
-                        configWrite: (k, v) => {
-                            try {
-                                if (this.engine && this.engine.config && this.engine.config.config) this.engine.config.config[k] = v;
-                                return true;
-                            } catch (e) { errLog(e, 'publicInterface.configWrite'); return false; }
-                        },
-                        configSave: () => {
-                            try {
-                                if (this.engine && this.engine.config && typeof this.engine.config.saveConfig === 'function') this.engine.config.saveConfig();
-                            } catch (e) { errLog(e, 'publicInterface.configSave'); throw e; }
-                        },
-                        // 宿主版本差异：斜杠命令两条路径、宏两条路径，由 public-interface 按可用性探测。
-                        //   这里只提供 dynamicImport 原语（宿主模块经 URL 动态载入）。
-                        dynamicImport: (p) => import(/* webpackIgnore: true */ p)
-                    });
+                    const rep = await PI.registerFromHost(this, libs);
                     this._publicInterfaceReport = rep;
-                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 章节弧=${rep?.arc?.state || '—'}(${rep?.arc?.path || '—'}) 换季包=${rep?.season?.state || '—'}(${rep?.season?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
+                    if (rep) console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 章节弧=${rep?.arc?.state || '—'}(${rep?.arc?.path || '—'}) 换季包=${rep?.season?.state || '—'}(${rep?.season?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
                     return rep;
                 } catch (e) { errLog(e, 'publicInterface.register'); return null; }
             };
