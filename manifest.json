@@ -392,6 +392,7 @@
         "unspoken-hesitation-subtext-engine.js",
         "local-ngram-vectorizer.js",
         "gameplay-preset.js",
+        "memory-mode.js",
         "memory-capsule.js",
         "future-letter.js",
         "relation-milestone.js",

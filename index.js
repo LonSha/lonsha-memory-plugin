@@ -11884,6 +11884,15 @@ function _collectNewFace() {
                             try { return (typeof window !== 'undefined' && window.LonShaGameplayPreset) || null; }
                             catch (e) { return null; }
                         },
+                        /* [v3.490.0] 第五入口的取库口。与 presetModule 同形（同一套理由，不重复论证），
+                         *   但**必须是独立一条**而不是复用一个"取任意模块"的通用函数：
+                         *   接线扫描器按**全局名字面**认消费方，通用取库函数里出现的名字是变量，
+                         *   会被判成「已挂载但零消费」——那条红的真实含义是「没有宿主代码认领 memory-mode」。
+                         *   ★ 这一行也正是 memory-mode.js 在本仓的唯一消费凭据，不要"优化"掉。 */
+                        modeModule: () => {
+                            try { return (typeof window !== 'undefined' && window.LonShaMemoryMode) || null; }
+                            catch (e) { return null; }
+                        },
                         configRead: () => {
                             try { return (this.engine && this.engine.config && this.engine.config.config) || null; }
                             catch (e) { return null; }
@@ -11904,7 +11913,7 @@ function _collectNewFace() {
                         dynamicImport: (p) => import(/* webpackIgnore: true */ p)
                     });
                     this._publicInterfaceReport = rep;
-                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
+                    console.log(`[${PLUGIN_NAME}] 公开接口: 斜杠=${rep?.slash?.state || '—'}(${rep?.slash?.path || '—'}) 宏=${rep?.macro?.state || '—'}(${rep?.macro?.path || '—'}) 预设=${rep?.preset?.state || '—'}(${rep?.preset?.path || '—'}) 召回档=${rep?.mode?.state || '—'}(${rep?.mode?.path || '—'}) 全局=${rep?.global?.state || '—'}`);
                     return rep;
                 } catch (e) { errLog(e, 'publicInterface.register'); return null; }
             };

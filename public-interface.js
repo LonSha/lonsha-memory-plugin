@@ -115,6 +115,11 @@ function makeReport() {
         macro: { state: 'absent', reason: null, path: null, parameterized: false },
         /* [v3.467.0] 第四入口：唯一会改配置的入口。独立成败槽 —— 它失败不得让 slash/macro 变红。 */
         preset: { state: 'absent', reason: null, path: null },
+        /* [v3.490.0] 第五入口：召回强度档。与 preset 同样会写配置，但写的是**另一根正交的轴**
+         *   （preset 调题材参数：预算/注入策略/混合权重；mode 调"用不用模型增强、用几个"）。
+         *   两槽分开的理由：它们失败时用户看到的后果不同（preset 坏 = 写法没生效；
+         *   mode 坏 = 召回强度切不动），合成一槽会让"哪一个坏了"无从分辨。 */
+        mode: { state: 'absent', reason: null, path: null },
         global: { state: 'absent', reason: null }
     };
 }
@@ -341,6 +346,94 @@ async function registerPreset(report, deps) {
     }
     return report;
 }
+/* ---------- ⑤ [v3.490.0] 召回强度档斜杠命令：`/lonsha-mode <档位>` ----------
+ *  与 ④ 同构（都会写配置、都靠宿主注入三条口），差别只有两处：
+ *    1) 它调的是 `memory-mode.js`，键集是**另一组**（rerankEnabled / queryRewrite / aiSelectEnabled），
+ *       两根轴正交 —— 同一个题材可以配极速本地，也可以配深度全景；
+ *    2) 它在应用之后**多读一次**：`applyMode` 刻意不报 `modeAfter`（它不持有调用方配置，
+ *       看不见 apply 有没有真写进去），故"现在是哪一档"只能由**宿主**在真写完后再算一遍。
+ *       这不是多余的二次确认，而是把「意图」与「结果」分开：模块报它看得到的，宿主报它写得进去的。
+ *  参数形态：
+ *    `/lonsha-mode`                          列出四档 + 当前落档（先看再改）
+ *    `/lonsha-mode decision_balanced`        直接应用
+ *    `/lonsha-mode decision_balanced --dry`  只预览改写清单，不落盘
+ *   ★ 未知档位一律抛错（不静默回落）：回落会让用户以为切了档而其实没切。 */
+const MODE_DRY_FLAGS = ['--dry', '-n', '--dry-run'];
+async function registerMemoryMode(report, deps) {
+    const slot = report.mode;
+    try {
+        /* 取库口只由宿主注入（理由同 ④：接线扫描器的消费凭据只认宿主代码里对全局名的直接取值，
+         *   模块自己取会被判「已挂载但零消费」）。 */
+        const M = (typeof deps.modeModule === 'function' ? deps.modeModule() : null);
+        if (!M || typeof M.plan !== 'function') { slot.state = 'failed'; slot.reason = 'memory-mode.js 未加载'; return report; }
+        if (typeof deps.configRead !== 'function' || typeof deps.configWrite !== 'function') {
+            slot.state = 'failed'; slot.reason = '宿主未提供 configRead/configWrite（召回档入口不自行写盘）'; return report;
+        }
+        let parser = null;
+        try {
+            const mod = await deps.dynamicImport('/scripts/slash-commands/SlashCommandParser.js');
+            parser = mod && mod.SlashCommandParser;
+        } catch (_e) { parser = null; }
+        if (!parser) { slot.state = 'failed'; slot.reason = 'SlashCommandParser 未导出'; return report; }
+
+        const modeNames = M.list().map((x) => x.id);
+        const callback = (args, unnamed) => {
+            const argv = (Array.isArray(unnamed) ? unnamed.map((x) => String(x == null ? '' : x)) : [])
+                .concat(String((args && args.value) || '').trim() ? [String(args.value).trim()] : []);
+            const dry = argv.some((a) => MODE_DRY_FLAGS.indexOf(a) >= 0);
+            const wanted = argv.filter((a) => MODE_DRY_FLAGS.indexOf(a) < 0).join(' ').trim();
+            const current = deps.configRead() || {};
+            // 无参数 ⇒ 列档 + 报当前落档（把「看」和「改」分成两个动作：不带参数永远不改东西）
+            if (!wanted) {
+                const cur = M.modeOf(current);
+                const desc = M.describe(cur) || { label: cur };
+                return M.list().map((x) => `- ${x.id}（${x.label}）${x.why}\n  ${Object.keys(x.values).map((k) => k + '=' + x.values[k]).join(' ')}`).join('\n')
+                    + '\n当前：' + cur + '（' + desc.label + '）'
+                    + '\n用法：/lonsha-mode <' + modeNames.join('|') + '> [--dry]';
+            }
+            const p = M.plan(wanted, current);
+            if (!p.ok) throw new TypeError(p.reason);   // 未知档：抛给用户看见（不静默）
+            if (dry) {
+                const cl = p.changes.length
+                    ? p.changes.map((c) => '  ' + c.key + ' ' + String(c.from) + '→' + String(c.to)).join('\n')
+                    : '  （当前配置本已是该档，改写 0 键）';
+                return '【预览】召回档 ' + p.id + '（' + p.label + '）将改写 ' + p.changes.length + ' 键：\n' + cl;
+            }
+            const res = M.applyMode(p.id, current, (k, v) => deps.configWrite(k, v));
+            if (!res.ok) throw new TypeError(res.reason || '应用失败');
+            if (typeof deps.configSave === 'function') {
+                try { deps.configSave(); } catch (e) {
+                    // 写入成功但落盘失败必须说清（否则重启后「档位自己变回去了」无从解释）
+                    return M.receiptLine(res) + '\n⚠️ 配置已改但落盘失败：' + String((e && e.message) || e);
+                }
+            }
+            /* 写入后**由宿主**再算一次落档 —— 模块只报 modeBefore，这半步不能省。
+             *   不自查的后果：别处有路径在覆盖这几个键时，回执会坚称"已切到智能裁判"，
+             *   而用户下一轮看到的行为完全是另一档，且没有任何读数能对上。 */
+            const after = M.modeOf(deps.configRead() || {});
+            return M.receiptLine(res)
+                + (after === p.id ? '\n当前：' + after : '\n⚠️ 写入后自查仍是 ' + after + '（期望 ' + p.id + '）—— 有别的路径在改这几个键');
+        };
+        const canObject = typeof deps.makeCommandObject === 'function' && typeof parser.addCommandObject === 'function';
+        if (canObject) {
+            const cmdObj = deps.makeCommandObject({ name: NS + '-mode', callback, resources: modeNames });
+            if (cmdObj) {
+                parser.addCommandObject(cmdObj);
+                slot.state = 'ready'; slot.path = 'addCommandObject'; slot.reason = null; return report;
+            }
+            slot.reason = 'SlashCommand.fromProps 不可用（无法构造命令对象）';
+        }
+        if (typeof parser.addCommand === 'function') {
+            parser.addCommand(NS + '-mode', callback, [], '切换 LonSha 记忆引擎的召回强度档（只改模型增强开关，不碰凭据与预算）', true, false);
+            slot.state = 'ready'; slot.path = 'addCommand'; return report;
+        }
+        slot.state = 'failed'; slot.reason = slot.reason || 'SlashCommandParser 无 addCommandObject/addCommand';
+    } catch (e) {
+        slot.state = 'failed';
+        slot.reason = String((e && e.message) || e);
+    }
+    return report;
+}
 /**
  * 主入口：按依赖注入注册三入口。
  * deps = { snapshot(), coverage(), makeCommandObject?, dynamicImport? }
@@ -370,6 +463,11 @@ async function register(deps = {}) {
      *     · 它的 `apply` 由这里注入，模块自身不碰 config、不碰 localStorage。
      *   独立成败：注册失败只让它自己 state='failed'，连坐不到斜杠/宏（见上两条的既有纪律）。 */
     await registerPreset(report, deps);
+    /* [v3.490.0] 第五个入口 `/lonsha-mode`：召回强度档。
+     *   ★ 它与预设是**两根正交的轴**，为什么仍放在同一个 register 里：
+     *     两者共用同一条「configRead → 逐键 configWrite → configSave」写入路径，
+     *     分家只会造出第二条写入通道（那才是危险的东西）。正交的是**键集**，不是通道。 */
+    await registerMemoryMode(report, deps);
     register._done = true;
     register._report = report;
     return report;
@@ -383,7 +481,7 @@ function snapshotOf(deps) { return { resources: RESOURCES, apiVersion: API_VERSI
  *   （`register._done`），重复调用不会再注册到新 parser —— 单测若只能走 register，
  *   第二个用例起就拿到 undefined 回调，会写出「假绿」。导出它让「注册动作」可独立驱动。
  *   注意：直接调用它**不置** `_done`，也不改 `register._report`（不带副作用）。 */
-const api = { register, registerPreset, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
+const api = { register, registerPreset, registerMemoryMode, lastReport, queryResource, formatResult, macroTable, RESOURCES, API_VERSION, NS, snapshotOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof global !== 'undefined' && global) {
     try { global.LonShaPublicInterface = Object.freeze(api); } catch (_e) { /* 忽略 */ }

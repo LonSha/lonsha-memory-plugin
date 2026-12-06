@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-05T02:00:14.066Z",
-  "extra_js_count": 477,
+  "generated_at": "2026-12-06T09:01:40.682Z",
+  "extra_js_count": 478,
   "host_injected_count": 269,
-  "total_modules": 478,
+  "total_modules": 479,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 478,
+  "active_count": 479,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -2830,15 +2830,15 @@
       "surface": [
         "LonShaEngineEvidenceCenter"
       ],
-      "prod_call_sites": 74,
-      "business_call_sites": 74,
+      "prod_call_sites": 114,
+      "business_call_sites": 114,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
         {
           "file": "index.js",
-          "count": 74,
+          "count": 114,
           "type": "file_binding+exclusive_global"
         }
       ],
@@ -6460,6 +6460,25 @@
           "file": "index.js",
           "count": 1,
           "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "memory-mode.js": {
+      "module": "memory-mode.js",
+      "surface": [
+        "LonShaMemoryMode"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "index.js",
+          "count": 1,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
