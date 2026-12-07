@@ -920,3 +920,226 @@
 .lsu-t-warn { color: var(--ls-warn); }
 .lsu-px-8 { padding: 0 8px; }
 .lsu-mt-14 { margin-top: 14px; }
+
+/* ============================================================
+ * 召回台（[v4.160.0 · L27-O1]）· 布局类，由内联样式上收
+ * ------------------------------------------------------------
+ * 为什么在这里：`recall-console.js` 是 L27-O1 的召回台，原先 17 处内联样式
+ *   只表达布局（flex / padding / 字号），不携带数据 —— 与上面原子类同一形态。
+ *   上收成类后设计债门禁（tools/design-debt-check.mjs）不再计债，
+ *   也让「遮罩/卡片/行」三层的结构在一个地方看得全。
+ * 纪律：只消费 `--ls-*` / `--lt-*`，不新增 token 定义，不写字面色。
+ * ============================================================ */
+.lsu-recall {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+    overflow: auto;
+}
+.lsu-recall-card {
+    max-width: 720px;
+    width: 100%;
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--ls-bg-1);
+    color: var(--ls-text);
+}
+.lsu-recall-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lsu-recall-title {
+    flex: 1 1 auto;
+    font-size: 16px;
+}
+.lsu-recall-x {
+    cursor: pointer;
+    padding: 2px 8px;
+}
+.lsu-recall-hint {
+    font-size: 12px;
+    color: var(--ls-text-3);
+    margin: 6px 0 10px;
+}
+.lsu-recall-group { margin: 8px 0; }
+.lsu-recall-gt {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.lsu-recall-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+.lsu-recall-label {
+    flex: 1 1 auto;
+    cursor: pointer;
+}
+.lsu-recall-cell {
+    font-size: 12px;
+    color: var(--ls-text-3);
+}
+.lsu-recall-ask { margin: 8px 0; }
+.lsu-recall-q {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--ls-line);
+    border-radius: 8px;
+}
+.lsu-recall-actions {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lsu-recall-note {
+    font-size: 12px;
+    color: var(--ls-text-3);
+}
+.lsu-recall-counts {
+    font-size: 12px;
+    color: var(--ls-text-3);
+}
+.lsu-recall-hit {
+    margin: 3px 0;
+    font-size: 13px;
+}
+.lsu-recall-foot {
+    font-size: 12px;
+    color: var(--ls-text-3);
+    margin-top: 8px;
+}
+
+/* ---------- [L27-O18] 玩家页统一骨架（player-page-kit.js） ---------- */
+.lsu-page-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.lsu-page-title {
+    flex: 1 1 auto;
+    font-size: 16px;
+}
+.lsu-page-face {
+    font-size: 12px;
+    color: var(--ls-text-3);
+}
+.lsu-page-face.is-empty,
+.lsu-page-face.is-absent,
+.lsu-page-face.is-error {
+    color: var(--ls-text-3);
+}
+.lsu-page-note {
+    font-size: 12px;
+    color: var(--ls-text-3);
+    margin: 6px 0;
+}
+.lsu-page-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+}
+.lsu-page-kpi {
+    flex: 1 1 120px;
+    background: var(--ls-bg-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+.lsu-page-kv {
+    font-size: 16px;
+}
+.lsu-page-kl {
+    font-size: 12px;
+    color: var(--ls-text-3);
+}
+.lsu-page-sec {
+    margin: 10px 0;
+}
+.lsu-page-st {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.lsu-page-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.lsu-page-table th,
+.lsu-page-table td {
+    text-align: left;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--ls-line-subtle);
+}
+.lsu-page-empty {
+    font-size: 12px;
+    color: var(--ls-text-3);
+    padding: 6px 0;
+}
+.lsu-page-item {
+    font-size: 13px;
+    padding: 3px 0;
+}
+.lsu-page-ih {
+    font-size: 12px;
+    color: var(--ls-text-3);
+    margin-left: 6px;
+}
+.lsu-page-confirm {
+    border: 1px solid var(--ls-line);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 8px 0;
+}
+.lsu-page-ct {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.lsu-page-cb {
+    font-size: 12px;
+    color: var(--ls-text-2);
+}
+.lsu-page-crow {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+/* [L27] 玩家页入口（settings-ui 的「玩家页」页签）：左列清单 + 右侧渲染宿主。
+ *   清单行是可点的，选中项用左侧竖条标出（颜色只走 token，零硬编码）。 */
+.lsu-page-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 10px;
+}
+.lsu-page-pick {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+    background: var(--ls-bg-2);
+    cursor: pointer;
+}
+.lsu-page-pick:hover,
+.lsu-page-pick:focus-visible {
+    background: var(--ls-bg-1);
+}
+.lsu-page-pick.active {
+    border-left-color: var(--ls-accent);
+}
+.lsu-page-host {
+    margin-top: 4px;
+}
+.lsu-page-note.is-absent,
+.lsu-page-note.is-empty,
+.lsu-page-note.is-error {
+    border: 1px solid var(--ls-line-subtle);
+    border-radius: 8px;
+    padding: 8px 10px;
+}

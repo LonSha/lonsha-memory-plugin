@@ -1,4 +1,26 @@
 ## v3.490.0
+### 同版增量：L27 玩家页（O18 骨架 + 注册表 + 玩家入口 + 批次 A/B/C 十五页）
+**为什么先立骨架再铺页**：O18 的口径是「O1 到 O17 的新页面先用骨架写」。若十四个页面各写一套卡片与空态，三页抽出来就有三种形状，玩家每换一页都要重学一次；且每页各写一份 `pick / list / txt` 助手，正是 v3282-B1 点名治过的「同体不同名别名副本」。
+- **`player-page-kit.js`（O18 骨架，`extra_js` 第 482 项）**：四态 `ok / empty / absent / error` 四句标题与三句提示**互不相同**（`absent` 自证「与空了不是一回事」，`error` 自证「不是没有数据」）；`page` / `blank` / `safe` 三个构造器；`judgeModel` 拒收「瘦 ok」（既无 kpi 又无板块）与「没话说的空态」；`pick / asText / asList` 在此**唯一定义**。
+- **`player-pages-a.js` / `-b.js` / `-c.js`（批次 A/B/C，第 483/484/486 项）**：A 批 O2 双池 / O3 双钟 / O4 目标 / O5 脉搏 / O6 世界线；B 批 O7 流水线 / O8 分块 / O9 准入 / O10 手机桥 / O11 取代链 / O12 证据中心；C 批 O13 用量 / O14 通道 / O15 模型 / O16 CSE。每页只声明「取哪个引擎的哪个字段」，形状交给骨架；引擎缺席报 `absent`、引擎在但本聊天无状态报 `empty`，**读到的每个数都来自引擎常量或宿主状态，页面不编数字**。凡引擎没有写入口的（升池 / 结项 / 改判 / 拨钟 / 修链 / 改通道 / 换模型 / 改 CSE 参数），页脚一律写明「本页只读，写回属下一刀」。
+- **`player-page-registry.js`（第 486 项前的注册表）**：`extra_js` 里排在页面之后、`ledger-entity.js` 仍居首位（v3.207 不变量）。注册表是**已交付清单**，不是计划清单 —— 未交付的项不登记，`model()` 对未登记 id 返回 `absent` 并点名「没有登记」，与「一页都没交付」的空态**不同形**。三个来源模块的取值写成**字面量读**（`window.LonShaPlayerPagesA` 等），原因是 `scan_module_wiring` 的 B4 只认源码里的真读，字符串索引会被判成「已挂载但零消费」（本轮真被它抓到，见下）。
+- **入口（`settings-ui.js`，净增 52 行）**：玩家主页动作区加「玩家页」按钮 + `act === 'player-pages'` 分支 + `plugin.showPlayerPages`；入口**不抄第二份 id 列表**（从注册表取），渲染交给骨架，`absent` 与 `empty` 两句分写。宿主侧 `index.js` 只加一行 `openPlayerPage(id, opts)` 委托桩（13545 -> 13545，ratchet 未破）。
+- **样式**：`css/lonsha-ui-kit-ext.css` 补 `.lsu-page-list / .lsu-page-pick / .lsu-page-host` 与三态提示块；零硬编码色（全 `--ls-*` token）、零内联样式、零 `<11px`。
+### 同版修掉的三处真缺陷（都是判据先红、再改代码）
+1. **别名副本（v3282-B1）**：批次 A/B 各写一份 `pick / list / txt`，与骨架的 `asText` 同体不同名 -> B1 当场红。改法不是登记豁免，而是**真去重**：助手移进骨架（新增 `pick`）并由 A/B/C 从 `env.kit` 取，四文件名下只剩骨架一处定义。
+2. **模块接线 B4**：注册表原用 `root[name]` 字符串索引取三个来源模块，B4 判「已挂载但零消费」。改为字面量读；引擎模块（任意全局）仍按名取，保住 O2 的引擎读数通路（这一点由 v4161-P4b 正面钉住）。
+3. **字符图标门**：四个新文件里的星号 / 右箭头 / 左箭头字符让 `check:glyph` 判「带码点的新文件」。全部换成 ASCII（`* / -> / <-`），并把自查时写进 `preexisting_red_ledger` 的一条双线箭头也换掉 —— 门回到 0 上升（EXIT 0）。
+- **台账全部重生**：`extra_js` 485 -> **486**；`seam 台账` / `consumption 台账`（`active_count` 486、`zero_consumption_count` 0、`load_surface_only_count` 0）/ `loading_surface_proof`（485 -> 486 全段 OK）/ `state-report` / `PLAN 体量行` / `write-only` 均由生成器写盘；`dead_code_budget` 两次按「活跃功能增长」带理由 bump（178054 -> 179240 -> 179499，实测 179099 在内）。
+- **判据 `tests/v4161_l27_player_pages.test.mjs` 12 条**：模块同窗装载 / 注册表与模块 id 逐项对齐 / 四态四句不同形 / `judgeModel` 拒收瘦 ok 与无话空态 / **每个已登记页在无引擎状态时只允许 empty 或 absent（不许写成 error，更不许写成 ok）** / **O2 有引擎状态时 kpi 与行数逐字对上那份状态（正面证明不是编的）** / 未登记 id 判 absent 且与空态不同形 / 骨架缺席点名缺哪个文件 / `toText` 四态不同字 / manifest 装截面与顺序 + `ledger-entity.js` 首位 / 入口三处接线且不抄 id 列表 / 入口用的类在样式表里且新增块零硬编码色。
+- **诚实进度（36 项口径）**：本轮交付 **O1 + O18 + O2~O16（共 16 项有页面可点）**；**未交付：O17（拆设置巨兽，要求 `settings-ui.js` 降到 2000 行以下，属独立批次）与 X1~X18 全部 18 项**（计划要求「内核 + 面 + 持久化」三件成对，纯只读页不满足立项标准，故一项都没有拿只读面充数）。
+### 同版增量：L27-O1 召回台（三路开关 + 试召回 + 每条来源）
+第二十七期【引擎有，玩家摸不着】批次 A 的第一项。修前实况（读码）：`engine.recallKernel`（`recall-kernel-v3.js` 的 api）在 `index.js` 里已经挂上，而 `recall()` **全仓零消费者** —— 玩家能看的只有上一轮生成时的「干跑透视镜」只读读数，**不能主动敲一句话试**。
+计划原文写的是「四路来源（向量 / 关键词 / 分层 / 时序）各一行开关与权重滑杆」，实读后**前提第 8 次被改写**：内核只有三路（`ROUTES = ['bm25','ngram','vector']`，分层是存储面、时序是时效判定，都不是召回路线）；融合是等权 RRF（`RRF_K = 60` 常量），`hybridRetrievalOptimizer` 那对 `sparseWeight/denseWeight` 的 `fuseRRF()` 全仓零调用 —— 给它做滑杆就是**假滑杆**（调了不影响任何结果）。**故不做权重滑杆**，页面第一行直接写明「只有三路、没有权重」：没接的东西不做成开关。
+- **新模块 `recall-console.js`**（零依赖纯函数 IIFE，`extra_js` 第 481 项）：`routesOf` / `toggleRoute`（开关只认已知三路，脏值忽略、未知键丢弃）；`ledgerLineOf`（每路**四态**：`hit` / `empty` / `absent` / `disabled`，**「你关掉了」与「这一路没捞到」不同形**）；`resultLineOf`（每条命中**必写来源**：路 + 字段 + 命中词 —— 只写分数等于没说清「为什么是它」）；`trialOf`（没内核 / 没条目 / 空查询 / 内核抛错四种「跑不了」各自说清，**不假装 0 条**）。
+- **接线三处**：`manifest.extra_js` 登记（480 -> 481，`ledger-entity.js` 仍居首位）；`index.js` 一个出口 `openRecallConsole`（单行委托桩，模块不在装载面就如实报 `module-absent` 而不是「点了没反应」，净增 2 行 -> 13545，仍低于拆前 13546）；`settings-ui.js` 玩家主页「召回台」按钮 + `act === 'recall'` 分支（失败走 `toast`，不静默）。
+- **样式**上收到 `css/lonsha-ui-kit-ext.css` 的 `.lsu-recall*` 一类：零硬编码色（全部 `--ls-*` token）、零内联样式、零 `<11px` 字号、零字符图标。
+- **判据**：`tests/v4160_l27_o1_recall_console.test.mjs` 13 条（纯函数面四态 / 来源必写 / 与内核 `ROUTES` 逐字对齐）+ `tests/v4160_l27_o1_recall_console_wiring.test.mjs` 5 条（manifest 登记 / 出口块**真源码执行** / 主页入口 / 负控制：抹掉 manifest 登记必须变红）。
+- **边界（不装作已经完事）**：不碰召回主路径、不做权重、不做四路；面板只读 `graph.nodes` 与 `recallKernel`，不改任何筛选逻辑。四路 / 权重属内核事实缺口，不是本页能编的。
 ### 同版补丁：字符图标门的判据面重建（`check:glyph`）
 `tools/glyph-check.mjs` 的旧口径是「扫描到的任一类码点大于 0 就退 1」。现场实测：扫 1498 个文件，968 个文件命中，17657 个命中行，emoji 1533 个 + 字符图标 23999 个，大头是 `CHANGELOG.md` 的 U+2605 与散文里的 U+2192（箭头当标点用）。这道门因此全仓天然红，既没接 npm script 也没进 `node --test`，只能躺在 `tools/gate-reach-map.mjs` 的 ALLOW 里 —— 与 `check:design` 红了 10 天同族：门写了，但没有任何例行任务会跑到它。
 重建后的口径分三层：其一，全仓逐文件读数冻结进 `tests/audit/glyph_baseline.json`，`--ci` 只在**读数上升**或**出现带码点的新文件**时退 1，下降只提示下调基线；其二，另报一条**出货面剥注释读数**（`index.js` / `ui/` / `css/` 这类会进包的文件，先剥注释）—— 实测 emoji 274 / 字符图标 724 / 108 个文件，注释里写箭头不算用量，这条才是「真的会渲染成图标」的数；其三，`--strict` 保留旧语义，给「新目录零容忍」用。

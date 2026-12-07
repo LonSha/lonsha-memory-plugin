@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 178054,
+  "ceiling": 179499,
   "maxSlack": 400,
-  "note": "[v3.490.0 同版收紧] index.js 的公开接口注册面（_registerPublicInterface，137 行）下沉到 public-interface.js（registerFromHost / arcFloorsOf / arcSourcesOf），入口只留四个模块取库口与注册日志：活跃总量实测 177654 行，按唯一算式贴回 177654 + maxSlack 400 = 178054。这是**收紧不是抬升** —— 下沉让活跃总量净减 9 行（入口 -107，承接模块 +98），原上界 178079 的余量 425 已越过 maxSlack 400。余量过大等于没守，收紧比抬升更严格，不改变判据强度。",
+  "note": "L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。",
   "history": [
     {
       "ceiling": 21000,
@@ -549,7 +549,15 @@
     {
       "ceiling": 178054,
       "reason": "[v3.490.0 同版收紧] index.js 的公开接口注册面（_registerPublicInterface，137 行）下沉到 public-interface.js（registerFromHost / arcFloorsOf / arcSourcesOf），入口只留四个模块取库口与注册日志：活跃总量实测 177654 行，按唯一算式贴回 177654 + maxSlack 400 = 178054。这是**收紧不是抬升** —— 下沉让活跃总量净减 9 行（入口 -107，承接模块 +98），原上界 178079 的余量 425 已越过 maxSlack 400。余量过大等于没守，收紧比抬升更严格，不改变判据强度。"
+    },
+    {
+      "ceiling": 179240,
+      "reason": "L27 玩家页四件（O18 骨架 / 批次 A·B 读数面 / 注册表）+ 召回台一个：全部是活跃功能增长（玩家点得到的页面与入口），非死代码回流。"
+    },
+    {
+      "ceiling": 179499,
+      "reason": "L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。"
     }
   ],
-  "_history_last": "ceiling 178079 -> 178054（实测 177654 + slack 400）：[v3.490.0 同版收紧] index.js 的公开接口注册面（_registerPublicInterface，137 行）下沉到 public-interface.js（registerFromHost / arcFloorsOf / arcSourcesOf），入口只留四个模块取库口与注册日志：活跃总量实测 177654 行，按唯一算式贴回 177654 + maxSlack 400 = 178054。这是**收紧不是抬升** —— 下沉让活跃总量净减 9 行（入口 -107，承接模块 +98），原上界 178079 的余量 425 已越过 maxSlack 400。余量过大等于没守，收紧比抬升更严格，不改变判据强度。"
+  "_history_last": "ceiling 179240 → 179499（实测 179099 + slack 400）：L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。"
 }

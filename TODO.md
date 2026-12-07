@@ -10,6 +10,17 @@
 > 关系温度计 / 来源可信度 / 冲突调解 / 卡片视图 / 玩家手记 / 体检首页 / 就地纠错 / 预算滑杆 / 年表导出。
 > · [优化十八项](.agents/notes/proposed/architecture/2026-12-06-product-optimization-v27.md)
 > · [拓展十八项](.agents/notes/proposed/feature/2026-12-06-product-expansion-v27.md)。
+> **交付记录（v3.490.0 同版 · 批次 A 第一项）：`L27-O1` 召回总控台已交付。**
+> 新模块 `recall-console.js`（三路开关 / 试召回 / 每条命中写来源；**不做权重滑杆**——内核等权 RRF、`fuseRRF()` 零调用，做了就是假滑杆）+ 三处接线（`extra_js` 481 / `index.js` 出口 `openRecallConsole` / 玩家主页入口，失败 `toast` 不静默）。判据 18 条（13 纯函数面 + 5 接线面，含负控制）。
+> 读数：`index.js` 13543 -> **13545** 行（仍低于拆前 13546，ratchet 未破）；`extra_js` 480 -> **481**；`host_beast_baseline` / `seam 台账` / `consumption 台账` / `loading_surface_proof` / `state-report` / `PLAN 体量行` 全部**由生成器重绑**，零手抄。
+> **边界**：不碰召回主路径；不做四路（内核只有三路）与权重（内核无权重机制）。
+> **交付记录（同版 · L27 玩家页）：`O18` 骨架 + `O2~O16` 十五页读数面（A 批 O2~O6 / B 批 O7~O12 / C 批 O13~O16）已交付。**
+> 新模块五件：`player-page-kit.js`（O18 四态骨架 + `page/blank/safe` 构造器 + `judgeModel`，`pick/asText/asList` 唯一定义）、`player-pages-a/b/c.js`（十五页只声明「取哪个引擎的哪个字段」）、`player-page-registry.js`（**已交付清单**：未登记 id 返回 absent 并点名「没有登记」，与空态不同形）。
+> 入口：玩家主页「玩家页」按钮 + `act === 'player-pages'` 分支 + `plugin.showPlayerPages`（settings-ui 净增 52 行）；`index.js` 只加一行 `openPlayerPage(id, opts)`（13545 -> 13545，ratchet 未破）。
+> 判据 `tests/v4161_l27_player_pages.test.mjs` 12 条，其中两条是**正面证明**：无引擎状态时只允许 empty / absent（不许写 ok 更不许写 error）；O2 有状态时 kpi 与行数逐字对上那份状态。
+> 修掉三处真缺陷：A/B 各写一份 `pick/list/txt` 触发 v3282-B1 别名副本（-> 真去重进骨架）；注册表 `root[name]` 索引被 `scan_module_wiring` B4 判「零消费」（-> 字面量读）；四个新文件的字符图标触发 `check:glyph`（-> 全 ASCII）。
+> 台账：`extra_js` 485 -> **486**；seam / consumption（0 零消费）/ loading-surface（486 全段 OK）/ state-report / PLAN 体量行 / write-only 全由生成器写盘；`dead_code_budget` 按「活跃功能增长」两次带理由 bump（179499，实测 179099）。
+> **未交付（如实记账，没用只读面充数）**：`O17`（拆设置巨兽，要求 settings-ui < 2000 行）与 `X1~X18` 十八项（口径是「内核 + 面 + 持久化」三件成对）。
 >
 > ---
 >

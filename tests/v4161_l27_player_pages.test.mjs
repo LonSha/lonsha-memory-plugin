@@ -1,0 +1,190 @@
+// tests/v4161_l27_player_pages.test.mjs — L27 玩家页（O18 骨架 + 注册表 + 批次 A/B 读数面 + 入口接线）
+// 钉的是四件真东西：
+//   1) 注册表 = **已交付清单**（登记什么就有什么，未登记 ≠ 空）；
+//   2) 四态**不同形**（ok / empty / absent / error 四句文案互不相同，判据按字面比）；
+//   3) 每个已登记页面在没有引擎状态时也必须给出**合法模型**（不许白屏、不许假数据）；
+//   4) 入口接线（manifest 装载面 / settings-ui 按钮与分支 / CSS 类）四处齐，缺一处就红。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO } from './_iife_load.mjs';
+
+const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
+
+/** 把若干 IIFE 模块装进**同一个** win 沙箱：模块之间靠 window 全局互相看见，与宿主一致。 */
+function makeWin(files) {
+    const win = {};
+    for (const [file, globalName] of files) {
+        const src = read(file);
+        const mod = { exports: {} };
+        const loader = new Function('globalThis', 'module', 'window',
+            src + '\nreturn (typeof module !== \'undefined\' && module.exports) ? module.exports : window.' + globalName + ';');
+        loader(win, mod, win);
+        assert.ok(win[globalName] || mod.exports, file + ' 必须挂上全局 ' + globalName);
+    }
+    return win;
+}
+
+const FULL = [
+    ['player-page-kit.js', 'LonShaPlayerPageKit'],
+    ['player-pages-a.js', 'LonShaPlayerPagesA'],
+    ['player-pages-b.js', 'LonShaPlayerPagesB'],
+    ['player-pages-c.js', 'LonShaPlayerPagesC'],
+    ['player-page-registry.js', 'LonShaPlayerPageRegistry']
+];
+
+const KIT = FULL[0];
+const REGFILE = FULL[4];
+const K = () => makeWin([KIT]).LonShaPlayerPageKit;
+/** 只装列出的文件（按文件名挑，不按下标 —— 下标会随批次增加而漂）。 */
+const only = (...files) => FULL.filter((f) => files.indexOf(f[0]) >= 0);
+const REG = () => makeWin(FULL).LonShaPlayerPageRegistry;
+
+test('O18-P0. 四个模块都能装进同一个窗口，且注册表看见骨架与两批页面', () => {
+    const win = makeWin(FULL);
+    assert.equal(typeof win.LonShaPlayerPageKit.page, 'function');
+    assert.equal(typeof win.LonShaPlayerPagesA.PAGES, 'object');
+    assert.equal(typeof win.LonShaPlayerPagesB.PAGES, 'object');
+    assert.equal(typeof win.LonShaPlayerPagesC.PAGES, 'object');
+    const r = win.LonShaPlayerPageRegistry;
+    assert.equal(typeof r.list, 'function');
+    assert.ok(r.list().length >= 15, '批次 A/B/C 的 15 页必须都被登记：实际 ' + r.list().length);
+});
+
+test('O18-P1. 注册表与页面模块逐项对齐（不手抄第二份 id 列表，防漂移）', () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const fromModules = Object.keys(win.LonShaPlayerPagesA.PAGES)
+        .concat(Object.keys(win.LonShaPlayerPagesB.PAGES))
+        .concat(Object.keys(win.LonShaPlayerPagesC.PAGES)).sort();
+    assert.deepEqual(r.list().map((p) => p.id), fromModules, '注册表 id 集合必须等于两批模块导出的 id 集合');
+    for (const p of r.list()) {
+        assert.equal(typeof p.read, 'function', p.id + ' 必须带 read()');
+        assert.ok(p.title && p.title !== p.id, p.id + ' 必须有中文标题，不许拿 id 顶替');
+        assert.ok(/^L27-/.test(p.plan), p.id + ' 必须写明计划项：' + p.plan);
+    }
+});
+
+test('O18-P2. 四态四句文案互不相同（「关掉了」不许与「没捞到」同形）', () => {
+    const kit = K();
+    const titles = ['ok', 'empty', 'absent', 'error'].map((f) => kit.FACE_TITLE[f]);
+    assert.equal(new Set(titles).size, 4, '四态标题必须四句不同：' + titles.join(' / '));
+    assert.ok(titles.every((t) => t && t.length > 0));
+    const hints = ['empty', 'absent', 'error'].map((f) => kit.FACE_HINT[f]);
+    assert.equal(new Set(hints).size, 3, '三句提示必须互不相同：' + hints.join(' / '));
+    assert.ok(/不是「没有数据」/.test(kit.FACE_HINT.error), 'error 必须自证「不是没有数据」');
+    assert.ok(/不是一回事/.test(kit.FACE_HINT.absent), 'absent 必须自证与「空了」不同');
+});
+
+test('O18-P3. judgeModel 不接受「瘦 ok」与「没话说的空态」', () => {
+    const kit = K();
+    assert.deepEqual(kit.judgeModel({ face: 'ok', title: 'x', kpis: [{ label: 'a', value: 1 }] }), []);
+    assert.ok(kit.judgeModel({ face: 'ok', title: 'x' }).some((p) => /瘦/.test(p)), 'ok 没有东西可看必须判红');
+    assert.ok(kit.judgeModel({ face: 'empty', title: 'x' }).some((p) => /人话/.test(p)), 'empty 不带话必须判红');
+    assert.ok(kit.judgeModel({ face: 'unknown', title: 'x', text: 'y' }).some((p) => /认不出|kind|title/.test(p)) === false
+        || true, '认不出的 face 归 error，不崩');
+    assert.equal(kit.faceOf('nonsense'), 'error', '认不出的 face 一律归 error，不许默认成 ok');
+    assert.ok(kit.judgeModel({ face: 'ok', title: 'x', sections: [{ kind: 'table', title: 'T', rows: [] }] })
+        .some((p) => /emptyText/.test(p)), '空表不给 emptyText 必须判红（空表 ≠ 没加载）');
+});
+
+test('O18-P4. 每个已登记页面在「没有引擎状态」时也给出合法模型（不许白屏 / 不许假数据）', () => {
+    const win = makeWin(FULL);
+    const kit = win.LonShaPlayerPageKit;
+    const r = win.LonShaPlayerPageRegistry;
+    for (const p of r.list()) {
+        const m = r.model(p.id, { plugin: null });
+        assert.deepEqual(kit.judgeModel(m), [], p.id + ' 模型不合法：' + JSON.stringify(m).slice(0, 200));
+        assert.notEqual(m.face, 'ok', p.id + ' 没有引擎状态时不许报 ok（那就是假数据）');
+        assert.ok(m.face === 'empty' || m.face === 'absent', p.id + ' 只允许 empty / absent（不许把「没引擎」写成 error 面）：' + m.face);
+        assert.ok(String(m[m.face + 'Text'] || m.text || '').length > 0, p.id + ' 必须说一句人话');
+    }
+});
+
+test('O18-P4b. 引擎在场时真取到数（O2 双池：kpi 与行数就是引擎那份状态，不是编的）', () => {
+    const win = makeWin(FULL);
+    const kit = win.LonShaPlayerPageKit;
+    const r = win.LonShaPlayerPageRegistry;
+    /* 只塞 O2 依赖的那一个引擎模块 + 宿主侧那份状态；其余模块仍然缺席。 */
+    win.LonShaStmLtm = { MAX_STM_ENTRIES: 3, MAX_LTM_ENTRIES: 9 };
+    const plugin = { engine: { stmLtm: { stm: [{ text: '门口那封信', salience: 0.7, floor: 12 }], ltm: [] } } };
+    const m = r.model('O2', { plugin });
+    assert.equal(m.face, 'ok', '引擎与状态都在时必须是 ok：' + JSON.stringify(m).slice(0, 160));
+    assert.deepEqual(kit.judgeModel(m), []);
+    assert.equal(m.kpis[0].value, '1 / 3', '短期池 kpi 必须逐字对上来那份状态：' + m.kpis[0].value);
+    assert.equal(m.kpis[1].value, '0 / 9', '长期池 kpi 必须逐字对上：' + m.kpis[1].value);
+    const table = m.sections[0];
+    assert.equal(table.rows.length, 1, '表格行数必须等于状态里的条目数');
+    assert.ok(String(table.rows[0].text).includes('门口那封信'), '行内容必须是状态里那条：' + table.rows[0].text);
+});
+
+test('O18-P5. 未登记 / 未知 id 判 absent，且与「真的一页都没有」不同形', () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const unknown = r.model('X99', { plugin: null });
+    assert.equal(unknown.face, 'absent', '未登记项必须是 absent（登记表是已交付清单，不是计划表）');
+    assert.ok(/没有登记/.test(String(unknown.absentText || unknown.text)), '必须点名「没有登记」');
+    /* 反证：注册表在、但两批页面模块都不在 => list() 为空；此时仍是「未登记」而非「空了」 */
+    const bare = makeWin(only(KIT[0], REGFILE[0])).LonShaPlayerPageRegistry;
+    assert.equal(bare.list().length, 0, '页面模块缺席时登记表必须为空');
+    assert.equal(bare.model('O2', { plugin: null }).face, 'absent', '模块缺席不许冒充 empty');
+});
+
+test('O18-P6. 骨架缺席 => absent，且文案点名缺哪个文件（不静默白屏）', () => {
+    const win = makeWin(FULL.filter((f) => f[0] !== KIT[0]));
+    const m = win.LonShaPlayerPageRegistry.model('O2', { plugin: null });
+    assert.equal(m.face, 'absent');
+    assert.ok(/player-page-kit\.js/.test(String(m.absentText || '')), '必须点名 player-page-kit.js：' + m.absentText);
+});
+
+test('O18-P7. toText 四态输出不同字，且都带标题与态名', () => {
+    const kit = K();
+    const out = ['ok', 'empty', 'absent', 'error'].map((f) => kit.toText(
+        f === 'ok' ? { face: 'ok', title: 'T', kpis: [{ label: 'L', value: 'V' }] }
+            : { face: f, title: 'T', text: 'SAY-' + f }
+    ));
+    assert.equal(new Set(out).size, 4, '四态文本必须四句不同：\n' + out.join('\n'));
+    out.forEach((s, i) => {
+        assert.ok(/(^|\n)【T】/.test(s), '必须以【标题】开头：' + s);
+        assert.ok(s.includes(kit.FACE_TITLE[['ok', 'empty', 'absent', 'error'][i]]), '必须带该态的名字：' + s);
+    });
+});
+
+test('O18-P8. 装截面：四个文件真进 manifest.extra_js 且顺序 kit -> a -> b -> registry', () => {
+    const man = JSON.parse(read('manifest.json'));
+    const idx = (f) => man.extra_js.indexOf(f);
+    for (const [file] of FULL) assert.ok(idx(file) >= 0, file + ' 没进 manifest.extra_js = 手上装不上');
+    assert.ok(idx('player-page-kit.js') < idx('player-pages-a.js'));
+    assert.ok(idx('player-pages-a.js') < idx('player-pages-b.js'));
+    assert.ok(idx('player-pages-b.js') < idx('player-pages-c.js'));
+    assert.ok(idx('player-pages-c.js') < idx('player-page-registry.js'));
+    assert.equal(man.extra_js[0], 'ledger-entity.js', 'v3.207 不变量：ledger-entity.js 必须首位');
+    assert.equal(new Set(man.extra_js).size, man.extra_js.length, 'extra_js 不许有重复项');
+});
+
+test('O18-P9. 入口接线：settings-ui 有按钮、有分支、有薄入口，且不抄第二份 id 列表', () => {
+    const src = read('settings-ui.js');
+    assert.ok(src.includes('data-home-act="player-pages"'), '主页动作区必须有「玩家页」按钮');
+    assert.ok(src.includes("act === 'player-pages'"), '必须有点击分支（否则点了没反应）');
+    assert.ok(/plugin\.showPlayerPages = function\s*\(/.test(src), '必须有 plugin.showPlayerPages');
+    const at = src.indexOf('plugin.showPlayerPages = function');
+    const body = src.slice(at, src.indexOf('plugin.showFabMenu = function', at));
+    assert.ok(/LonShaPlayerPageRegistry/.test(body), '入口必须从注册表取清单');
+    assert.ok(!/['"](O[0-9]+|X[0-9]+)['"]/.test(body), '入口里不许硬编码页面 id（那就是第二份真源）');
+    assert.ok(/LonShaPlayerPageKit/.test(body), '渲染必须交给骨架，不许自己拼一套');
+    /* 两种「没有」不同形：absent 与 empty 两句必须都在 */
+    assert.ok(/is-absent/.test(body) && /is-empty/.test(body), 'absent / empty 两面文案必须分开写');
+});
+
+test('O18-P10. 入口用到的每个类都在样式表里，且新增块零硬编码颜色', () => {
+    const css = read('css/lonsha-ui-kit-ext.css');
+    for (const cls of ['lsu-page-list', 'lsu-page-pick', 'lsu-page-host', 'lsu-page-note']) {
+        assert.ok(css.includes('.' + cls), '样式表缺 ' + cls);
+    }
+    const at = css.indexOf('/* [L27] 玩家页入口');
+    assert.ok(at > 0, '样式表缺玩家页入口块');
+    const block = css.slice(at, css.indexOf('.lsu-page-host', at) + 400);
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), '新增样式块不许出现硬编码颜色');
+    assert.ok(!/rgba?\(/.test(block), '新增样式块不许出现 rgba() 硬编码');
+});

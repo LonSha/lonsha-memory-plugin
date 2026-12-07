@@ -211,6 +211,16 @@
       "fix_direction": "① 改扫描面（剥注释、把 .md 与 ui/vendor 排除或单列一档）—— 这是改判据边界，要人签字；② 真还债（把 UI 文案里的 emoji / 字符图标换成 shared/icons 的 SVG）—— 大头在注释里的箭头，需人工判定哪些是真图标、哪些只是散文。两条都没做，本条目只登记读数。",
       "note": "已在 tools/gate-reach-map.mjs 的 ALLOW 表里写明「不接例行任务」的理由，并被 tests/l23_o5_diag_split.test.mjs H4 钉住（理由必须指回本条目）。",
       "fix": "已修（v3.490.0，owner 签字改判据面）：旧口径「任意码点 > 0 即 rc=1」会把 CHANGELOG 的 U+2605、散文里的 U+2192 一起算成「图标用量」，因此全仓天然红、只能躺在 gate-reach-map 的 ALLOW 里。现重建为「逐文件棘轮 + 出货面剥注释读数」：全仓读数冻结进 tests/audit/glyph_baseline.json（emoji 1533 / 字符图标 23999 / 968 个文件命中），--ci 只在读数上升或出现带码点的新文件时 exit 1；另报「出货面剥注释」读数（emoji 274 / 字符图标 724 / 108 个文件，注释里写箭头不算用量）。并接进 npm script `check:glyph`，从 ALLOW 移除。判据 tests/glyph_gate.test.mjs 6 条（含「上升必红」「注释不算用量」两条负控制）。"
+    },
+    {
+      "files": [
+        "tools/design-debt-check.mjs"
+      ],
+      "symptom": "设计债棘轮红（**存量，非 L27-O1 引入**）：当前 525 色 / 124 !important / 632 内联 / 37 <11px / 30 毛玻璃，基线 .design-debt-baseline.json 停在 2026-12-04 的 459/124/628/36/30。",
+      "evidence": "取证方式：`git worktree add /tmp/l27base HEAD` 后在干净基线树上跑 `node tools/design-debt-check.mjs --ci`，得**完全相同**的读数（525/124/632/37/30，逐文件 perFile 与工作树零差异）-> 两边同红，属存量红。",
+      "why_not_silently_fixed": "不跑 `--update-baseline`：那会把「写死颜色 +66 / 内联 +4 / 小字号 +1」写成新基线，等于把存量债抹平 —— 棘轮只降不升，抬基线必须是人签字动作。",
+      "l27_o1_contribution": "L27-O1 本刀贡献 **0**：`recall-console.js` 零内联样式、零写死颜色、零 <11px；样式全部上收到 css/lonsha-ui-kit-ext.css 的 `.lsu-recall*`（只用 `--ls-*` token）。",
+      "status": "未修（存量）——修它属「逐条判断这个颜色该用哪个 token」的独立批次"
     }
   ],
   "regression_found_and_fixed": [

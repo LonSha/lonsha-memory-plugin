@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 480,
+    "extra_js": 486,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -492,13 +492,19 @@
       "nde-advisory-compass.js",
       "nde-game-prose.js",
       "nde-worldbook-lore.js",
-      "nde-robust-json.js"
+      "nde-robust-json.js",
+      "recall-console.js",
+      "player-page-kit.js",
+      "player-pages-a.js",
+      "player-pages-b.js",
+      "player-pages-c.js",
+      "player-page-registry.js"
     ],
-    "root_js": 493,
+    "root_js": 499,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 675,
+    "test_files": 678,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
@@ -1143,6 +1149,8 @@
       "v4160_forget_export_same_source.test.mjs",
       "v4160_index_persistence.test.mjs",
       "v4160_injection_budget.test.mjs",
+      "v4160_l27_o1_recall_console.test.mjs",
+      "v4160_l27_o1_recall_console_wiring.test.mjs",
       "v4160_multimodal_tiers.test.mjs",
       "v4160_oldhost_chain.test.mjs",
       "v4160_recall_quality_gate.test.mjs",
@@ -1152,6 +1160,7 @@
       "v4161_consensus_review.test.mjs",
       "v4161_cross_modal_lookup.test.mjs",
       "v4161_graph_compare.test.mjs",
+      "v4161_l27_player_pages.test.mjs",
       "v4161_migration_pack.test.mjs",
       "v4161_time_point_browse.test.mjs",
       "v4161_voice_timeline.test.mjs",
@@ -1235,14 +1244,14 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "ec6757e3c131",
+      "manifest.json": "fe7b8492d128",
       "package.json": "82294f3b2581",
-      "index.js": "21f4b3bc9746",
+      "index.js": "481ee8678538",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "8da818317e07",
-      "CHANGELOG.md": "aa73f64d4622",
-      "TODO.md": "b74a79a336b8",
+      "PLAN.md": "9eceb36fc41a",
+      "CHANGELOG.md": "a01869363e24",
+      "TODO.md": "e7c813a2a7c6",
       "tests/audit/doc_readings.json": "790026b9266d"
     }
   },

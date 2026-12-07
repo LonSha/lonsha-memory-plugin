@@ -6448,7 +6448,9 @@
                     <button class="ls-btn" data-home-act="overview"><i class="ls-ico" data-i="book" aria-hidden="true"></i>记忆总览</button>
                     <button class="ls-btn" data-home-act="timeline"><i class="ls-ico" data-i="clock" aria-hidden="true"></i>故事时间线</button>
                     <button class="ls-btn ls-btn-primary" data-home-act="settings"><i class="ls-ico" data-i="gear" aria-hidden="true"></i>设置</button>
+                    <button class="ls-btn" data-home-act="recall"><i class="ls-ico" data-i="search" aria-hidden="true"></i>召回台</button>
                     <button class="ls-btn" data-home-act="workbench"><i class="ls-ico" data-i="book" aria-hidden="true"></i>记忆工作台</button>
+                    <button class="ls-btn" data-home-act="player-pages"><i class="ls-ico" data-i="book" aria-hidden="true"></i>玩家页</button>
                 </div>
                 <div class="ls-hint" style="text-align:center;margin-top:12px;"><span class="lsm-item" data-act="ckpt" style="cursor:pointer;color:var(--ls-text-3);"><i class="ls-ico" data-i="flag" aria-hidden="true"></i>时间检查点</span> · <span class="lsm-item" data-act="update" style="cursor:pointer;color:var(--ls-text-3);"><i class="ls-ico" data-i="refresh" aria-hidden="true"></i>检查更新</span></div>
             `;
@@ -6475,6 +6477,17 @@
                 if (act === 'overview') plugin.showStatsPanel();
                 else if (act === 'timeline') plugin.showBrowser('timeline');
                 else if (act === 'settings') plugin.showSettingsPanel();
+                else if (act === 'recall') {
+                    /* [v4.160.0 · L27-O1] 召回台：能主动敲一句话试召回，并看见每路是
+                     *   「没捞到」还是「你关掉了」。模块缺席就报出来，不装作点了没反应。 */
+                    const r = (typeof plugin.openRecallConsole === 'function') ? plugin.openRecallConsole() : { ok: false, reason: 'no-entry' };
+                    if (!r || r.ok !== true) toast('召回台没起来：' + String((r && r.reason) || '未知'), 'error');
+                }
+                else if (act === 'player-pages') {
+                    /* [L27] 玩家页：清单与取值全在 player-page-registry.js ——
+                     *   那边登记什么这里就出现什么（入口不再抄一份 id 列表，抄一份必然漂一份）。*/
+                    plugin.showPlayerPages();
+                }
                 else if (act === 'workbench') {
                     /* [v3.482.0] 工作台入口（LoreCodex 三栏工作台，只读视图）。
                      *   这里只负责「叫起来」，数据面在 ui/mem-workbench-api.js —— 分工写在
@@ -6491,6 +6504,52 @@
             }));
             ov.querySelector('.lsm-item[data-act="update"]')?.addEventListener('click', () => { closeOverlay('lonsha-home-overlay'); plugin.checkUpdate(); });
             ov.querySelector('.lsm-item[data-act="ckpt"]')?.addEventListener('click', () => { closeOverlay('lonsha-home-overlay'); plugin.showCheckpoints(); });
+        };
+        /**
+         * [L27] **玩家页**（O1~O18 / X1~X18 的玩家出口）：一页里列出 registry 登记过的页面，
+         *   点一项就把它的页面模型交给 O18 骨架渲染（四态由骨架统一画，这里不判态）。
+         *
+         * 为什么入口这么薄：页面清单、引擎取数、四态判定全在
+         *   `player-page-registry.js` / `player-pages-*.js` 里。入口若再抄一份 id 列表，
+         *   就等于给自己造了第二份真源 —— 本仓治过多次「清单漂移」。
+         *
+         * 两种「没有」必须不同形（照 O18 四态口径）：
+         *   · registry 不在装载面 => **absent**（这块能力不在，不是「一页都没有」）；
+         *   · registry 在、登记表是空的 => **empty**（真的一页都还没交付，不是坏了）。
+         * 首次打开直接把第一项渲出来，免得玩家看到一个空壳页不知先点哪。
+         */
+        plugin.showPlayerPages = function() {
+            const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const reg = (typeof window !== 'undefined') ? window.LonShaPlayerPageRegistry : null;
+            const pages = (reg && typeof reg.list === 'function') ? reg.list() : null;
+            const rows = Array.isArray(pages) ? pages : [];
+            let body;
+            if (!reg) {
+                body = '<div class="lsu-page-note is-absent">player-page-registry.js 没进装载面：玩家页这块能力不在（不是「一页都没有」）。</div>';
+            } else if (!rows.length) {
+                body = '<div class="lsu-page-note is-empty">登记表目前是空的：一页都还没交付（是「还没有」，不是「坏了」）。</div>';
+            } else {
+                body = '<div class="lsu-page-list">'
+                    + rows.map(r => '<div class="lsu-page-item lsu-page-pick" data-player-page="' + esc(r.id) + '">'
+                        + '<b>' + esc(r.title) + '</b>'
+                        + '<span class="lsu-page-ih">' + esc(r.id + (r.plan ? ' · ' + r.plan : '')) + '</span></div>').join('')
+                    + '</div><div class="lsu-page-host"></div>';
+            }
+            const ov = makeSheet('lonsha-player-pages-overlay', '玩家页（' + (reg ? rows.length : 0) + '）', body);
+            const host = ov.querySelector('.lsu-page-host');
+            ov.querySelectorAll('[data-player-page]').forEach(el => el.addEventListener('click', () => {
+                const id = String(el.dataset.playerPage || '');
+                const m = (typeof plugin.openPlayerPage === 'function') ? plugin.openPlayerPage(id) : null;
+                if (!m) { toast('玩家页取值口不在（openPlayerPage）', 'error'); return; }
+                ov.querySelectorAll('[data-player-page]').forEach(x => x.classList.toggle('active', x === el));
+                const kit = (typeof window !== 'undefined') ? window.LonShaPlayerPageKit : null;
+                if (host && kit && typeof kit.renderInto === 'function') kit.renderInto(document, host, m);
+                else toast('骨架不在，页面无法成形（player-page-kit.js）', 'error');
+            }));
+            if (host) {
+                const first = ov.querySelector('[data-player-page]');
+                if (first) first.click();
+            }
         };
         plugin.showFabMenu = function() {
             // [v3.423] FAB 直达玩家主页；旧七项菜单退役（功能全部保留在总览/设置内）。

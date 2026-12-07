@@ -1,0 +1,161 @@
+/* ============================================================
+ * player-page-registry.js — [L27] 玩家页注册表：一处登记，宿主与 UI 都从这儿取
+ * ------------------------------------------------------------
+ * 为什么要有它（而不是让 settings-ui 硬编码一堆按钮）：
+ *   36 项若各在 settings-ui 里加一条 if 分支，那只巨兽会再长 300 行，
+ *   且「新加一页要改三处」必然漏一处（manifest / 出口 / 入口）。
+ *   这里把「有哪些页 / 需要哪个引擎 / 中文名叫什么」收成一张表：
+ *     · 宿主只需要一个出口 openPlayerPage(id)；
+ *     · UI 只需要遍历 list() 渲按钮；
+ *     · 判据只需要对表逐项打（表里没有的页面 = 不存在，不会静默漏）。
+ *
+ * * 只登记**真读过数**的页面：本表登记的每一项，其 read() 都真的去取引擎读数，
+ *   取不到按四态如实报（absent / empty / error），绝不返回假数据。
+ *   未交付的项不登记 —— 登记表是「已交付清单」，不是「计划清单」。
+ * ============================================================ */
+(function (root, factory) {
+    const api = factory(root);
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+    if (typeof window !== 'undefined') window.LonShaPlayerPageRegistry = api;
+    if (typeof globalThis !== 'undefined') globalThis.LonShaPlayerPageRegistry = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (root) {
+    'use strict';
+
+    const VERSION = '1.0.0';
+
+    /* 每个来源模块：全局名 -> 取值口（缺席就返回 null，由页面判 absent）。
+     *   [L27] 取值写成**字面量读**（window.LonShaXxx / globalThis.LonShaXxx）而不是 root[name]：
+     *   模块接线审计（scan_module_wiring B4）扫的是「源码里有没有真读这个全局」，
+     *   字符串索引在它眼里等于零消费 —— 那会把「接好了」误判成「静默腐烂」。 */
+    const SOURCES = {
+        kit: {
+            global: 'LonShaPlayerPageKit', file: 'player-page-kit.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerPageKit) return window.LonShaPlayerPageKit;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerPageKit) return globalThis.LonShaPlayerPageKit;
+                return null;
+            }
+        },
+        a: {
+            global: 'LonShaPlayerPagesA', file: 'player-pages-a.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerPagesA) return window.LonShaPlayerPagesA;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerPagesA) return globalThis.LonShaPlayerPagesA;
+                return null;
+            }
+        },
+        c: {
+            global: 'LonShaPlayerPagesC', file: 'player-pages-c.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerPagesC) return window.LonShaPlayerPagesC;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerPagesC) return globalThis.LonShaPlayerPagesC;
+                return null;
+            }
+        },
+        b: {
+            global: 'LonShaPlayerPagesB', file: 'player-pages-b.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerPagesB) return window.LonShaPlayerPagesB;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerPagesB) return globalThis.LonShaPlayerPagesB;
+                return null;
+            }
+        }
+    };
+
+    function modOf(name) {
+        /* 本表内的三个来源模块走**字面量读**（见 SOURCES 注释：B4 只认源码里的真读）。 */
+        const mine = list_sources_by_global(name);
+        const g = mine ? mine.read() : (root && root[name]);
+        return (g && typeof g === 'object') ? g : null;
+    }
+
+    function list_sources_by_global(name) {
+        const keys = Object.keys(SOURCES);
+        for (let i = 0; i < keys.length; i++) {
+            if (SOURCES[keys[i]].global === name) return SOURCES[keys[i]];
+        }
+        return null;
+    }
+
+    /** 取某个来源模块导出面里的 page 定义（模块缺席则该项整体判 absent）。 */
+    function pagesFrom(srcKey) {
+        const src = SOURCES[srcKey];
+        const m = modOf(src.global);
+        if (!m || !m.PAGES) return [];
+        return Object.keys(m.PAGES).map((id) => {
+            const p = m.PAGES[id];
+            return {
+                id: String(p.id || id),
+                title: String(p.title || id),
+                plan: String(p.plan || ''),
+                source: srcKey,
+                engine: p.engine || null,
+                read: p.read
+            };
+        });
+    }
+
+    /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
+    function list() {
+        const out = [];
+        ['a', 'b', 'c'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
+    }
+
+    function get(id) {
+        const key = String(id || '');
+        const hit = list().filter((p) => p.id === key)[0];
+        return hit || null;
+    }
+
+    /**
+     * 渲染一个页面到 host（真 DOM 环境用）。
+     * 返回值一律是「页面模型」——判据可以直接拿它比对四态，不必碰 DOM。
+     */
+    function model(id, opts) {
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        const kit = modOf(SOURCES.kit.global);
+        const page = get(id);
+        if (!kit) {
+            return { face: 'absent', title: String(id || '页面'), absentText: 'player-page-kit.js 没进装载面：骨架不在，页面无法成形。' };
+        }
+        if (!page) {
+            return kit.blank('absent', String(id || '页面'), '这个页面没有登记（未交付的项不进登记表，登记表不是计划表）。');
+        }
+        const env = {
+            kit: kit,
+            plugin: o.plugin || (root && root.LonShaMemory) || null,
+            sampleText: o.sampleText,
+            mod(name) { return modOf(name); }
+        };
+        try {
+            const m = page.read(env);
+            const problems = kit.judgeModel(m);
+            if (problems.length) {
+                return kit.blank('error', page.title, '页面模型不合法：' + problems.join('；'));
+            }
+            return m;
+        } catch (e) {
+            return kit.blank('error', page.title, '取值抛错：' + String((e && e.message) || e));
+        }
+    }
+
+    function render(id, host, opts) {
+        const kit = modOf(SOURCES.kit.global);
+        const m = model(id, opts);
+        if (kit && host && typeof host.appendChild === 'function' && root.document) {
+            kit.renderInto(root.document, host, m);
+        }
+        return m;
+    }
+
+    const api = {
+        VERSION: VERSION,
+        SOURCES: SOURCES,
+        list: list,
+        get: get,
+        model: model,
+        render: render
+    };
+    return api;
+});
