@@ -35,6 +35,8 @@ const FULL = [
     ['query-syntax.js', 'LonShaQuerySyntax'],
     /* X 线共用的持久化写入口（X8「我的问法」/ X15 基线都写它）。 */
     ['player-faces-store.js', 'LonShaPlayerFacesStore'],
+    /* X11 来源可信度内核。 */
+    ['source-credibility.js', 'LonShaSourceCredibility'],
     ['player-pages-x.js', 'LonShaPlayerPagesX'],
     ['player-page-registry.js', 'LonShaPlayerPageRegistry']
 ];
@@ -496,4 +498,74 @@ test('X8-P10. 入口通用化：动作条不含任何页面 id 字面量，且�
     const block = css.slice(css.indexOf('/* [L27-X] 页脚动作条'), css.indexOf('.lsu-page-note.is-absent'));
     assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), '动作条样式块不许硬编码颜色');
     assert.ok(!/rgba?\(/.test(block), '动作条样式块不许 rgba() 硬编码');
+});
+
+/* ---------- X11 来源可信度：内核 + 面 + 写入口 ---------- */
+const CRED = () => makeWin(FULL).LonShaSourceCredibility;
+const recordsX11 = () => [
+    { id: 'a', text: '亲眼看到他把信塞进门缝', source: '亲历' },
+    { id: 'b', text: '听村口大娘说的', source: '转述' },
+    { id: 'c', text: '大概是三年前的事', source: '推测' },
+    { id: 'd', text: '都说那屋闹鬼', source: '传闻' }
+];
+
+test('X11-P1. 内核：来源别名归一 + 仅亲历过滤真剔除转述/传闻 + 证伪硬排除', () => {
+    const C = CRED();
+    assert.equal(C.dimOf('亲眼'), 'firsthand');
+    assert.equal(C.dimOf('hearsay'), 'relayed');
+    assert.equal(C.dimOf('某某'), 'unspecified', '认不出必须归未标注，不静默当亲历');
+    const recs = C.normalizeList(recordsX11());
+    const onlyFirst = C.filter(recs, { onlyFirsthand: true });
+    assert.equal(onlyFirst.length, 1, '仅亲历必须只剩 1 条');
+    assert.equal(onlyFirst[0].id, 'a');
+    assert.ok(!onlyFirst.some((r) => r.source === 'relayed' || r.source === 'rumor'), '结果里不许有转述/传闻');
+    /* 证伪 = 硬排除：credibility 归 0 + refuted，默认召回看不到 */
+    const refuted = C.adjust(recs[1], { kind: 'refute', by: '玩家', why: '目击者否认' });
+    assert.equal(refuted.ok, true);
+    assert.equal(refuted.record.credibility, 0);
+    assert.equal(refuted.record.refuted, true);
+    assert.equal(C.recalledByDefault(refuted.record), false, '证伪后不许再进默认召回');
+    assert.equal(refuted.record.audit.length, 1, '调整必须留痕');
+    assert.equal(refuted.record.audit[0].before, 0.5);
+    assert.equal(refuted.record.audit[0].after, 0);
+    /* 没被证伪时不许凭空少条 */
+    assert.equal(C.filter(recs, {}).length, 4);
+});
+
+test('X11-P2. 页面：来源徽标 + 仅亲历视图 + 调整留痕三块读数来自内核', () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const plugin = { engine: { graph: { nodes: recordsX11() } } };
+    const m = r.model('X11', { plugin });
+    assert.equal(m.face, 'ok', JSON.stringify(m).slice(0, 160));
+    assert.equal(m.kpis[0].value, '4');
+    assert.equal(m.kpis[1].value, '1', '亲历数必须是 1');
+    assert.equal(m.kpis[3].value, '0', '还没证伪过');
+    assert.equal(m.sections[1].rows.length, 1, '仅亲历表只能用 1 行');
+    assert.equal(m.sections[1].rows[0].src, '亲历');
+    assert.equal(m.actions[0].act, 'refute');
+    /* 空态：内核在但没条目 = empty */
+    assert.equal(r.model('X11', { plugin: { engine: { graph: { nodes: [] } } } }).face, 'empty');
+});
+
+test('X11-P3. 写入口：标证伪 -> overrides 落盘，页面第二次就不再把那条当默认召回', async () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const p = fakePlugin();
+    p.engine = { graph: { nodes: recordsX11() } };
+    const res = await r.runAction('X11', 'refute', p, 'b');
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.persisted, true);
+    const saved = win.LonShaPlayerFacesStore.read(p, 'X11');
+    assert.equal(saved.overrides.b.refuted, true);
+    assert.equal(saved.overrides.b.credibility, 0);
+    assert.equal(saved.overrides.b.audit.length, 1, '证伪必须留痕');
+    /* 重画页面：已证伪数 +1，b 的召回列必须变成「已证伪」 */
+    const m = r.model('X11', { plugin: p });
+    assert.equal(m.kpis[3].value, '1');
+    const rowB = m.sections[0].rows.filter((x) => x.id === 'b')[0];
+    assert.match(rowB.tag, /已证伪/);
+    /* 空 id 必须拒（不许默默拿空串去当 id 写） */
+    const bad = await r.runAction('X11', 'refute', p, '   ');
+    assert.equal(bad.reason, 'empty-id');
 });

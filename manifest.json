@@ -499,6 +499,7 @@
     "player-pages-c.js",
     "player-faces-store.js",
     "query-syntax.js",
+    "source-credibility.js",
     "player-pages-x.js",
     "player-page-registry.js"
   ],

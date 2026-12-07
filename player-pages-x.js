@@ -206,14 +206,108 @@
                 if (actId === 'saveQuery') return saveQuery(plugin, value);
                 return Promise.resolve({ ok: false, persisted: false, reason: 'unknown-action' });
             }
+        },
+        /* ---- X11 来源可信度：来源徽标 + 按可信度过滤 + 证伪留痕（内核：source-credibility.js） ---- */
+        'X11': {
+            id: 'X11',
+            title: '来源可信度',
+            plan: 'L27-X11',
+            engine: { global: 'LonShaSourceCredibility', file: 'source-credibility.js' },
+            read(env) {
+                const kit = env.kit;
+                const txt = kit.asText, list = kit.asList, pick = kit.pick;
+                const m = env.mod(this.engine.global);
+                if (!m || typeof m.filter !== 'function') {
+                    return kit.blank('absent', this.title,
+                        'source-credibility.js 没进装载面：来源可信度没有可算的真源。');
+                }
+                const raw = list(pick(stateOf(env, 'records'),
+                    (env.plugin && env.plugin.engine && env.plugin.engine.graph && env.plugin.engine.graph.nodes) || []));
+                if (!raw.length) {
+                    return kit.blank('empty', this.title,
+                        '内核在（source-credibility.js），但这个聊天还没有条目可标来源（是「还没有」，不是「坏了」）。');
+                }
+                /* 把页面写下的调整叠到引擎记录上：id -> {source, credibility, refuted, audit}。 */
+                const S = (env && typeof env.mod === 'function') ? env.mod('LonShaPlayerFacesStore') : null;
+                const save = (S && typeof S.read === 'function' && env.plugin) ? S.read(env.plugin, 'X11') : null;
+                const overrides = (save && save.overrides && typeof save.overrides === 'object') ? save.overrides : {};
+                const all = m.normalizeList(raw).map(function(r) {
+                    const o = (r.id && overrides[r.id]) ? overrides[r.id] : null;
+                    if (!o) return r;
+                    const merged = Object.assign({}, r, { source: m.dimOf(o.source || r.source), credibility: (o.credibility == null ? r.credibility : o.credibility), refuted: o.refuted === true });
+                    merged.audit = r.audit.concat(Array.isArray(o.audit) ? o.audit : []);
+                    return merged;
+                });
+                const sum = m.summary(all);
+                const first = m.filter(all, { onlyFirsthand: true });
+                const rows = all.map(function(r, i) {
+                    return {
+                        n: i + 1, id: r.id, src: m.labelOf(r.source), cred: String(r.credibility),
+                        tag: r.refuted ? '已证伪（不进默认召回）' : (m.recalledByDefault(r) ? '默认召回' : '不进默认召回'),
+                        text: txt(r.text).slice(0, 40)
+                    };
+                });
+                const audits = [];
+                all.forEach(function(r) { (r.audit || []).forEach(function(a) { audits.push({ rec: r.id, kind: String(a.kind), before: String(a.before), after: String(a.after), why: txt(a.why) }); }); });
+                return kit.page({
+                    title: this.title,
+                    kpis: [
+                        { label: '总条数', value: String(sum.total) },
+                        { label: '亲历', value: String(sum.firsthand) },
+                        { label: '平均可信度', value: String(sum.avg) },
+                        { label: '已证伪', value: String(sum.refuted) }
+                    ],
+                    sections: [
+                        {
+                            kind: 'table', title: '条目与来源徽标',
+                            columns: [{ key: 'n', label: '#' }, { key: 'id', label: 'id' }, { key: 'src', label: '来源' }, { key: 'cred', label: '可信度' }, { key: 'tag', label: '召回' }, { key: 'text', label: '摘要' }],
+                            rows: rows, emptyText: '没有条目。'
+                        },
+                        {
+                            kind: 'table', title: '「仅亲历」过滤后（转述 / 推测 / 传闻 / 未标注必须都不在）',
+                            columns: [{ key: 'n', label: '#' }, { key: 'id', label: 'id' }, { key: 'src', label: '来源' }, { key: 'cred', label: '可信度' }],
+                            rows: first.map(function(r, i) { return { n: i + 1, id: r.id, src: m.labelOf(r.source), cred: String(r.credibility) }; }),
+                            emptyText: '一条亲历都没有（那「仅亲历」视图就该是空的，不许拿别的来源充数）。'
+                        },
+                        {
+                            kind: 'list', title: '调整留痕（谁 / 从多少到多少 / 为什么）',
+                            items: audits.map(function(a) { return { text: a.rec + '：' + a.kind + ' ' + a.before + ' -> ' + a.after + (a.why ? ('（' + a.why + '）') : '') }; }),
+                            emptyText: '还没有任何调整（都没动过不等于都可信）。'
+                        }
+                    ],
+                    notes: ['标为证伪是硬排除：credibility 归 0 且不再进默认召回，并写进这条聊天。'],
+                    actions: [{ act: 'refute', label: '把这条标为证伪', kind: 'text', placeholder: '条目 id' }]
+                });
+            },
+            run(plugin, actId, value) {
+                if (actId !== 'refute') return Promise.resolve({ ok: false, persisted: false, reason: 'unknown-action' });
+                return refuteRecord(plugin, String(value == null ? '' : value).trim());
+            }
         }
     };
+
+    /** X11：把一条记录标为证伪（内核 adjust + 写 overrides），返回 persisted。 */
+    function refuteRecord(plugin, id) {
+        const S = storeOf();
+        const C = (root && root.LonShaSourceCredibility) ? root.LonShaSourceCredibility : null;
+        if (!S || typeof S.write !== 'function') return Promise.resolve({ ok: false, persisted: false, reason: 'store-absent' });
+        if (!C || typeof C.adjust !== 'function') return Promise.resolve({ ok: false, persisted: false, reason: 'kernel-absent' });
+        if (!id) return Promise.resolve({ ok: false, persisted: false, reason: 'empty-id' });
+        const rec = { id: id, source: 'relayed' };
+        const r = C.adjust(rec, { kind: 'refute', by: '玩家', why: '页面标注' });
+        if (!r.ok) return Promise.resolve({ ok: false, persisted: false, reason: r.reason });
+        const prev = S.read(plugin, 'X11');
+        const overrides = Object.assign({}, (prev && prev.overrides) || {});
+        const p = overrides[id] || {};
+        overrides[id] = { source: p.source || rec.source, credibility: r.record.credibility, refuted: true, audit: (Array.isArray(p.audit) ? p.audit : []).concat(r.record.audit.slice(-1)) };
+        return S.write(plugin, 'X11', { overrides: overrides });
+    }
 
     function list_of() { return Object.keys(PAGES).map((k) => PAGES[k]); }
 
     return {
         VERSION: VERSION, BATCH: BATCH, PAGES: PAGES, pages: list_of,
         STATE_TEXT: STATE_TEXT, STATE_COLOR: STATE_COLOR,
-        saveQuery: saveQuery, recordHealthBaseline: recordHealthBaseline
+        saveQuery: saveQuery, recordHealthBaseline: recordHealthBaseline, refuteRecord: refuteRecord
     };
 });

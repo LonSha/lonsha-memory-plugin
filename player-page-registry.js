@@ -90,6 +90,14 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerFacesStore) return globalThis.LonShaPlayerFacesStore;
                 return null;
             }
+        },
+        LonShaSourceCredibility: {
+            global: 'LonShaSourceCredibility', file: 'source-credibility.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaSourceCredibility) return window.LonShaSourceCredibility;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaSourceCredibility) return globalThis.LonShaSourceCredibility;
+                return null;
+            }
         }
     };
     function modOf(name) {
