@@ -3,6 +3,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 // [fix] 语义化版本比较：vnum('3.100.0') === 3.1 会破坏 >=3.2x 断言
 function vnum(s) {
@@ -12,7 +15,7 @@ function vnum(s) {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf-8') + String.fromCharCode(10) + fs.readFileSync(new URL('../memory-config.js', import.meta.url), 'utf8');
-const ui = fs.readFileSync(path.join(__dirname, '../settings-ui.js'), 'utf-8');
+const ui = __lsUI(f => fs.readFileSync(path.join(__dirname, '../' + f), 'utf-8'));
 
 // 版本断言（>= v3.27 容灾）
 const vm = src.match(/const VERSION = '([^']+)'/);

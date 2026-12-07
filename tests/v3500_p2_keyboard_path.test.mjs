@@ -29,13 +29,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const require_ = createRequire(import.meta.url);
 const C = require_(path.join(ROOT, 'memory-center.js'));
-const UI = read('settings-ui.js');
+const UI = __lsUI(f => read(f));
 const ENGINE = read('engine-evidence-center.js');
 const INDEX = read('index.js');
 

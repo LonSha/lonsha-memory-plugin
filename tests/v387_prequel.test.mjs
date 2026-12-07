@@ -15,6 +15,9 @@ import assert from 'node:assert';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -199,7 +202,7 @@ test('=== 6. 生成路径/持久化/导入/UI 接线静态检查 ===', () => {
     assert.ok(src.includes('enabled: this.config.config.prequelEnabled !== false'), 'prequelEnabled 门控');
     assert.ok(src.includes('baseChars: Number(this.config.config.injectionBudget) || 3000'), 'injectionBudget 联动');
     // UI 接线
-    const ui = fs.readFileSync(path.join(__dirname, '../settings-ui.js'), 'utf-8');
+    const ui = __lsUI(f => fs.readFileSync(path.join(__dirname, '../' + f), 'utf-8'));
     assert.ok(ui.includes("data-view=\"prequel\""), 'UI 状态卡片');
     assert.ok(ui.includes("viewType === 'prequel'"), 'UI prequel 视图');
     assert.ok(ui.includes("ls-pq-save"), 'UI 保存按钮绑定');

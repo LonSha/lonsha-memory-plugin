@@ -11,7 +11,7 @@ const srcRaw = __hostSurface();
  *   memory-core.js：本文件的类抽取面与静态面改读「入口 + 该模块」合看（语义一字不改，
  *   只换被读的文件面；不放宽：每一条仍须在场）。 */
 const src = srcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-core.js', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const ui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 /* [v3.259.0 A1 第四刀] RelativeTimeHelper 已外迁 memory-books.js：本档③（extractDualTimeTags 解析诊断）
  *   的真源随之搬走。口径同仓内既有范式：语义一字不改，只换被读的文件。 */
 const bkSrc = readFileSync(new URL('../memory-books.js', import.meta.url), 'utf8');
@@ -26,6 +26,9 @@ import { createRequire } from 'node:module';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -154,7 +157,7 @@ test('v3.130 时间标签→时钟校准接线与协议健康统计', () => {
 });
 
 test('v3.136 设置面板导出/导入收口单真源', () => {
-    const ui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+    const ui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
     assert.match(ui, /const data = await this\.engine\.collectExport\(\)/, '导出走 collectExport');
     assert.ok(!ui.includes('summaries: this.engine.summary.export()'), '手写导出清单已废除');
     // [v3.138] CP-L2: UI 导入收编 restoreFromPayload 单真源（键覆盖由单真源保证）

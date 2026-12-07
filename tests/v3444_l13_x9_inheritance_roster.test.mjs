@@ -44,6 +44,9 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { breakSource } from './_break_kit.mjs';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -52,7 +55,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const KER_SRC = read('era-continuation-inheritance-tree.js');
 const DIAG_SRC = readModuleSource('engine-diagnostic-lines.js');
 const HOST_SRC = read('index.js');
-const UI_SRC = read('settings-ui.js');
+const UI_SRC = __lsUI(f => read(f));
 const SL_SRC = read('secret-ledger.js');
 const MANIFEST = JSON.parse(read('manifest.json'));
 const PKG = JSON.parse(read('package.json'));

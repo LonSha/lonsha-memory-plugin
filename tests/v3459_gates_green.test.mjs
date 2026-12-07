@@ -11,6 +11,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -64,7 +67,7 @@ test('幽灵守卫 _activeRestatements 必须有真实写入源', () => {
 });
 
 test('两个曾零引用的宿主方法必须接上产品面', () => {
-    const sui = read('settings-ui.js');
+    const sui = __lsUI(f => read(f));
     for (const [method, btnId] of [['compareAndMergeMigrate', 'ls-migrate-merge'],
         ['evaluateCounterfactualBranch', 'ls-cf-branch']]) {
         assert.ok(sui.includes('this.engine.' + method + '('), method + ' 必须在面板上有真调用点');
@@ -119,7 +122,7 @@ test('PLAN 的排序型节必须唯一现行 + 旧节带陈旧标记 + 登记齐
 });
 
 test('relations 视图不得把「真的没有」说成「没装上」', () => {
-    const sui = read('settings-ui.js');
+    const sui = __lsUI(f => read(f));
     // relations 分支区间内，两块工作台的缺席文案必须是「没装上」，不得写「不可用」
     const start = sui.indexOf("viewType === 'relations'");
     assert.ok(start > 0, 'relations 视图必须可定位');

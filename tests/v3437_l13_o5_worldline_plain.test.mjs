@@ -23,10 +23,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const UI = fs.readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+const UI = __lsUI(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const DL = readModuleSource('engine-diagnostic-lines.js', ROOT);
 const IDX = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
 

@@ -20,6 +20,9 @@ import { readFileSync } from 'node:fs';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -47,7 +50,7 @@ function __hostSurface() {
         + __deleg.join(String.fromCharCode(10));
 }
 const src = __hostSurface() + String.fromCharCode(10) + readFileSync(new URL('../memory-config.js', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const ui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 /* [v3.264.0 A1 第五刀] storage.load 已随 StorageManager 外移 memory-organs.js：
  *   凡「从 index.js 抽 StorageManager 方法」的抽取面改读该模块（语义一字不改）。 */
 const orgSrc = readFileSync(new URL('../memory-organs.js', import.meta.url), 'utf8');

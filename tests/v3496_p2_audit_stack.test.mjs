@@ -18,6 +18,9 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -26,7 +29,7 @@ const require_ = createRequire(import.meta.url);
 const CENTER = read('memory-center.js');
 const ENGINE = read('engine-evidence-center.js');
 const INDEX = read('index.js');
-const UI = read('settings-ui.js');
+const UI = __lsUI(f => read(f));
 const C = require_(path.join(ROOT, 'memory-center.js'));
 
 test('P2-4 A1: 空栈是「确实没有」，不是「判不了」', () => {

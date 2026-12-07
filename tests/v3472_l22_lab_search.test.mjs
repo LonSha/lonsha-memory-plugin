@@ -9,9 +9,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = fs.readFileSync(path.join(root, 'settings-ui.js'), 'utf8');
+const src = __lsUI(f => fs.readFileSync(path.join(root, f), 'utf8'));
 const start = src.indexOf('id="ls-pane-advanced"');
 const end = src.indexOf('<div class="ls-settings-footer"', start);
 assert.ok(start > 0 && end > start, '实验室页签边界必须存在');

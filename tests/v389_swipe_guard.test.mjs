@@ -2,6 +2,9 @@
 import { readFileSync } from 'fs';
 import assert from 'assert';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 /* [v3.204.0] 路径去绝对化：原「本机绝对路径」字面量只在开发机上成立，
  *   任何其他 checkout 位置都必红。「仓库根」按本文件位置推导（tests/ 的上一级）。 */
@@ -12,7 +15,7 @@ const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
  *   否则 extractFn('hash32') 直接砸在「找不到」上（判据失效，不是产品坏）。 */
 const src = readFileSync(`${REPO_ROOT}/index.js`, 'utf8') + String.fromCharCode(10) + readFileSync(new URL('../memory-config.js', import.meta.url), 'utf8')
   + String.fromCharCode(10) + readFileSync(new URL('../index-helpers.js', import.meta.url), 'utf8');
-const sui = readFileSync(`${REPO_ROOT}/settings-ui.js`, 'utf8');
+const sui = __lsUI(f => readFileSync(`${REPO_ROOT}/${f}`, 'utf8'));
 const man = JSON.parse(readFileSync(`${REPO_ROOT}/manifest.json`, 'utf8'));
 
 // ---------- 静态接线检查 ----------

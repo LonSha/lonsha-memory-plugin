@@ -18,6 +18,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -64,7 +67,7 @@ test('v3228 A2. ★★ 扫描面必须含全部根级模块（settings-ui.js 也
     assert.match(scanSrc, /ROOT_MODULES/, '扫描器必须有根级模块面常量');
     assert.match(scanSrc, /MOD_BLOB/, '必须有机读的模块 blob');
     // 行为面：settings-ui.js 里对 engine 侧方法的调用必须在扫描面内被看到
-    const sui = read(path.join(ROOT, 'settings-ui.js'));
+    const sui = __lsUI(f => read(path.join(ROOT, f)));
     assert.ok(/this\.engine\.llm\.fetchModels\(/.test(sui), '基准事实：settings-ui.js 里有 fetchModels 调用');
     const idx = read(path.join(ROOT, 'index.js'));
     /* [v3.264.0 A1 第五刀] fetchModels 已随 LLMCaller 外移 memory-organs.js：
@@ -139,7 +142,7 @@ test('v3228 N1. ★★★ 破坏扫描面（退回只扫 index.js）⇒ A2 判�
     //   但扫描器已不看第二个文件 —— 用行为探针把它复现出来。
     /* [v3.264.0] 定义面真源随 fetchModels 外移：memory-organs.js。 */
     const organs = read(path.join(ROOT, 'memory-organs.js'));
-    const sui = read(path.join(ROOT, 'settings-ui.js'));
+    const sui = __lsUI(f => read(path.join(ROOT, f)));
     // 探针必须**排除定义行**：`async fetchModels(url, key) {` 本身也能被 `name(` 形态命中，
     //   若不排除，探针会把「定义」当成「调用」（本套件首稿就是这样把自己判绿的）。
     const idxNoDef = organs.replace('async fetchModels(url, key) {', '');

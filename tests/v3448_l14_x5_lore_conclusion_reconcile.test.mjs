@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Reconcile from '../lore-version-conclusion-reconcile.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('L14-X5: createLoreReconcileSession and selfCheck', () => {
   const check = Reconcile.loreConclusionReconcileSelfCheck();
@@ -170,7 +173,7 @@ test('L14-X5: cross-layer vertical integration (diagnostic lines, injection pipe
 
   // 3. 验证 settings-ui.js 中的面板消费
   const fs = await import('node:fs');
-  const uiSrc = fs.readFileSync('settings-ui.js', 'utf-8');
+  const uiSrc = __lsUI(f => fs.readFileSync(f, 'utf-8'));
   assert.ok(uiSrc.includes('loreConclusionState'), 'settings-ui must call loreConclusionState');
   assert.ok(uiSrc.includes('_loreConclusionLine'), 'settings-ui must call _loreConclusionLine');
   assert.ok(uiSrc.includes('设定换版与结论更新对照工作台'), 'settings-ui must render lore reconcile title');

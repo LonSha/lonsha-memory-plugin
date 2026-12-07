@@ -3,6 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const _mod = await import('../operation-echo-report.js');
 const lib = (_mod.default ?? _mod);
@@ -77,7 +80,7 @@ test('T7 负控制（结构级）：unknown 与 unaffected 在源码里不得同
 });
 
 test('T8 接线真消费：oplog 面板每行真调 echoForEntry + formatLine', () => {
-    const src = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+    const src = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
     const iView = src.indexOf("viewType === 'oplog'");
     const iNext = src.indexOf("viewType === ", iView + 10);
     const seg = src.slice(iView, iNext > 0 ? iNext : iView + 20000);

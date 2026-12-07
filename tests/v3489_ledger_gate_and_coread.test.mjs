@@ -26,6 +26,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadIife } from './_iife_load.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const R = path.resolve(HERE, '..');
@@ -240,7 +243,7 @@ test('W3 失效：rollbackFloor 调作废、CHAT_CHANGED 调整本作废', () =>
 });
 
 test('W4 界面：row.detail 记录显式查看并拼推荐；推荐失败不影响「看详情」', () => {
-    const ui = read('settings-ui.js');
+    const ui = __lsUI(f => read(f));
     const at = ui.indexOf("plugin._memoryCenterHandlers['row.detail'] = function (ctx) {");
     assert.ok(at > 0);
     const body = ui.slice(at, ui.indexOf("plugin._memoryCenterHandlers['row.edit']", at));
@@ -256,7 +259,7 @@ test('W5 配置：门禁默认 shadow（不是 enforce），且面板可控、�
     const cfg = read('memory-config.js');
     assert.match(cfg, /moneyWriteGateMode: 'shadow'/, '默认必须是影子模式（先看误报率）');
     assert.match(cfg, /coreadRecommendEnabled: true/);
-    const ui = read('settings-ui.js');
+    const ui = __lsUI(f => read(f));
     assert.match(ui, /data-cfg-text="moneyWriteGateMode"/, '档位必须可从面板改（否则旋钮不存在）');
     assert.match(ui, /ck\('coreadRecommendEnabled'/, '共读开关必须可从面板改');
     const policy = JSON.parse(read('config-effect-policy.json'));

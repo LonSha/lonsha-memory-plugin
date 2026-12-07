@@ -19,12 +19,15 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const idxSrc = readFileSync(path.join(ROOT, 'index.js'), 'utf8') + String.fromCharCode(10) + readFileSync(new URL('../memory-config.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-const suiSrc = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+const suiSrc = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf8'));
 
 function vnum(s) {
   const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(s || '').trim());

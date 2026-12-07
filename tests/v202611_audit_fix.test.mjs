@@ -6,6 +6,9 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const require = createRequire(import.meta.url);
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (f) => fs.readFileSync(ROOT + f, 'utf8');
@@ -73,7 +76,7 @@ test('C1 补提取旁路先剥思维链再剥标签（与主链路同语义）',
     assert.ok(after.includes('cleanMessageText'), '剥离后必须再走 cleanMessageText');
 });
 test('C2 批量补齐 chatLookup 不再原样回传 m.mes', () => {
-    const ui = read('settings-ui.js');
+    const ui = __lsUI(f => read(f));
     assert.ok(!ui.includes("completeMissingFloors(s.config.config, s.llm, (f) => String(chat?.[f]?.mes || '')"), '原样回传 m.mes 的旧路径必须已移除');
     assert.ok(ui.includes('_stripThink'), 'chatLookup 必须过思维链剥离');
 });

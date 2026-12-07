@@ -62,7 +62,7 @@ const src = srcRaw + String.fromCharCode(10) + readFileSync(path.join(ROOT, 'mem
 const orgSrc = readFileSync(path.join(ROOT, 'memory-organs.js'), 'utf-8');
 const allSrc = src + String.fromCharCode(10) + orgSrc;
 
-const sui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8');
+const sui = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf-8'));
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf-8'));
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
 /* [v3.258.0 A1 第三刀] DiarySystem / ReflectionSystem / OutlineDirector 已外迁到
@@ -296,6 +296,9 @@ test('[3b] EchoPool: cap=3 and default 10 unchanged', () => {
 /* ============ 4. hybridMerge RRF scoring + alpha weighted mode (real execution) ============ */
 const _mergeSrc = braceSpan(src, src.indexOf('hybridMerge(results) {'));
 import cognitive from '../cognitive-horizon-bucket-filter.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const _mergeFactory = new Function('numOr', 'PLUGIN_NAME', '_cognitiveHorizonLib', 'return { ' + _mergeSrc + ' };');
 function mergeWith(cfg, results) {
     const stub = { config: { config: cfg } };

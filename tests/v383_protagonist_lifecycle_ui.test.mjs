@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -48,7 +51,7 @@ const srcRaw = __hostSurface();
  *   memory-core.js：本文件的类抽取面与静态面改读「入口 + 该模块」合看（语义一字不改，
  *   只换被读的文件面；不放宽：每一条仍须在场）。 */
 const src = srcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-core.js', import.meta.url), 'utf8') + String.fromCharCode(10) + readFileSync(new URL('../engine-report.js', import.meta.url), 'utf8');
-const su = readFileSync(`${REPO_ROOT}/settings-ui.js`, 'utf-8');
+const su = __lsUI(f => readFileSync(`${REPO_ROOT}/${f}`, 'utf-8'));
 
 test('=== 1. A: protagonist 生命周期方法（静态特征） ===', () => {
     assert.ok(src.includes('removeProtagonistByFloor(floor)'), '删楼指针归零方法');

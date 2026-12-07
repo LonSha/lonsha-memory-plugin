@@ -38,6 +38,9 @@ import { stripComments } from './_audit_lib.mjs';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -78,7 +81,7 @@ const NL = String.fromCharCode(10);
 /** 版本序（仅本档 E 段当版锚点用）：3.261.0 → 3261000。 */
 const vnum = (v) => String(v).split('.').map(Number).reduce((a, b) => a * 1000 + b, 0);
 const IDX = __hostSurface();
-const UI_SRC = read('settings-ui.js');
+const UI_SRC = __lsUI(f => read(f));
 const FI_SRC = read('floor-identity.js');
 const AA_SRC = read('archive-audit.js');
 const SELF = read('tests/v3263_floor_identity_archive_audit.test.mjs');

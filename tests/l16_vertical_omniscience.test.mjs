@@ -8,6 +8,9 @@ import vm from 'node:vm';
 import artifact from '../recall-artifact.js';
 import books from '../memory-books.js';
 import core from '../memory-core.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('回响与去重副本保留知情边界，旧回响无法证明归属，不重播', () => {
   const src = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
@@ -143,7 +146,7 @@ test('L16-O1 全链路垂直贯通测试: Settings UI / index.js / diagnostic-li
   assert.ok(pipeSrc.includes('buildAntiOmniscienceSealHeader'), '流水线必须构造防全知封口锁');
 
   // 3. Settings UI 必须呈现防全知面板
-  const uiSrc = fs.readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+  const uiSrc = __lsUI(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   assert.ok(uiSrc.includes('防全知视界隔离与认知边界四桶动态滤镜'), 'Settings UI 必须包含防全知面板卡片');
   assert.ok(uiSrc.includes('_cognitiveHorizonLine'), 'Settings UI 必须调用 _cognitiveHorizonLine 诊断行');
 

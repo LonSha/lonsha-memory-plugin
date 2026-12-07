@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = __hostSurface();
-const ui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const ui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 /* [v3.258.0 A1 第二刀] Mutex 已抽为 memory-aux.js：真执行面读模块文件（宿主仍内联声明由 v3259 A 段钉住）。 */
 const auxSrc = readFileSync(new URL('../memory-aux.js', import.meta.url), 'utf8');
 import { createRequire } from 'node:module';
@@ -20,6 +20,9 @@ import { loadBroken } from './_negative_util.mjs';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {

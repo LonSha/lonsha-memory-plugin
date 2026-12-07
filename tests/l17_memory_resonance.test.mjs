@@ -6,6 +6,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -83,7 +86,7 @@ test('L17-O3 全链路垂直贯通 + 真 buildInjection 回写 + 存档对称 + 
   const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const idx = read('index.js'), rec = read('engine-recall.js'), pipe = read('engine-injection-pipeline.js');
   const pers = read('engine-persistence-ops.js'), diag = readModuleSource('engine-diagnostic-lines.js');
-  const ui = read('settings-ui.js'), cfg = read('memory-config.js'), reg = read('config-effect-registry.js');
+  const ui = __lsUI(f => read(f)), cfg = read('memory-config.js'), reg = read('config-effect-registry.js');
   const mf = JSON.parse(read('manifest.json'));
 
   // [v3.459.0] 出生版本是下限，不锁未来发布；三源版本仍必须互等。

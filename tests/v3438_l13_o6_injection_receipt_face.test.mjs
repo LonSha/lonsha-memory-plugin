@@ -16,6 +16,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -24,7 +27,7 @@ const require = requireFromRoot;   // 方法体内 `require('./injection-router.
 const IR = require(path.join(ROOT, 'injection-router.js'));
 
 const PIPE = read('engine-injection-pipeline.js');
-const UI = read('settings-ui.js');
+const UI = __lsUI(f => read(f));
 
 /* ══════════════ 锚点（字面量只在此声明一次；判据函数不得引用这些串） ══════════════ */
 const A_BLOCK_SRC = 'const _blockSrc = [];';

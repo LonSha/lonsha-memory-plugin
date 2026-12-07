@@ -4,6 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const require_ = createRequire(import.meta.url);
 const MO = require_(new URL('../memory-organs.js', import.meta.url).pathname);
 /* [v3.279.0 O7] 抽取面改为**真模块装载**：修前本档从 memory-organs.js 源码抠 `async save` 方法体
@@ -21,7 +24,7 @@ globalThis.window = {
 const srcI = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
 /* [v3.264.0 A1 第五刀] StorageManager 已外移 memory-organs.js：「从 index.js 抽 save 方法」的抽取面改读该模块（语义一字不改）。 */
 const orgSrc = readFileSync(new URL('../memory-organs.js', import.meta.url), 'utf8');
-const srcS = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const srcS = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 let pass = 0;
 const ok = (msg) => { pass++; console.log('ok: ' + msg); };
 

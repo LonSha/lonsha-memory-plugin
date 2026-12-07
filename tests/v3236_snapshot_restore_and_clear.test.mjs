@@ -38,6 +38,9 @@ import { breakFile } from './_break_kit.mjs';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -69,7 +72,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const idx = read(path.join(ROOT, 'memory-config.js')) + String.fromCharCode(10) + read(path.join(ROOT, 'engine-persistence-ops.js')) + String.fromCharCode(10) + read(path.join(ROOT, 'index.js')) + String.fromCharCode(10) + read(path.join(ROOT, 'engine-self-check.js')) + String.fromCharCode(10) + read(path.join(ROOT, 'engine-execution-pipeline.js')); // [v3.267.0/v3.367.0/v3.368.0/v3.421.0] 合看外移模块（持久化集群在前：抽取方法体命中真实现；执行管线在末：定期快照分支的锚点调用点住在那里）
-const ui = read(path.join(ROOT, 'settings-ui.js'));
+const ui = __lsUI(f => read(path.join(ROOT, f)));
 
 /** 取一段源码（起点字面量 → 终点字面量）。**不**用正则：本仓的锚点里全是括号与引号。 */
 function blockOf(src, startLit, endLit) {
@@ -397,7 +400,7 @@ test('v3236 N3. ★★★ 破坏单真源（面板换回手抄 import）⇒ A1 �
     const FROM = '_fr = await engine.restoreSnapshotFlow(chatId, floor);';
     const TO = '_fr = ' + 'engine' + '.graph.import(data.graph) || await engine.restoreSnapshotFlow(chatId, floor);';
     withMirror((dir) => { breakFile(dir, 'settings-ui.js', FROM, TO); }, (dir) => {
-        const broken = read(path.join(dir, 'settings-ui.js'));
+        const broken = __lsUI(f => read(path.join(dir, f)));
         assert.throws(() => assertSnapshotRestoreSingleSource(broken, __hostSurface()),
             /不得再手抄/, '单真源判据必须抓到（否则 A1 是空跑）');
     });

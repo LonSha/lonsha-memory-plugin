@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const DiagMod = await import('../engine-diagnostic-lines.js');
 const Diagnostic = DiagMod.default || DiagMod;
 const PipeMod = await import('../engine-injection-pipeline.js');
 const pipelineLib = PipeMod.default || PipeMod;
-const settingsUiSource = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const settingsUiSource = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
 function createDummyEngine(overrides = {}) {
     return {

@@ -6,6 +6,9 @@ import assert from 'node:assert';
 import { readFileSync } from 'fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 /* [v3.204.0] 路径去绝对化：原「本机绝对路径」字面量只在开发机上成立，
  *   任何其他 checkout 位置都必红。「仓库根」按本文件位置推导（tests/ 的上一级）。 */
@@ -71,7 +74,7 @@ test('【4】默认关短路：statusAwareQuotaEnabled 非 true 恒返回 1', ()
 
 // ================= 5. UI 登记 + v3113 白名单消解 =================
 test('【5】settings-ui 登记两开关 + 卡覆盖白名单', () => {
-    const sui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8');
+    const sui = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf-8'));
     assert.ok(sui.includes("ck('swipeAwareRecallEnabled'"), 'swipe 开关 UI 登记');
     assert.ok(sui.includes("ck('ledgerAwareQuotaEnabled'"), '台账开关 UI 登记');
     // 卡覆盖白名单（_applyCardOverrides 的 CARD_CFG_KEYS）

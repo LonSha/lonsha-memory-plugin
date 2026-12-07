@@ -6,6 +6,9 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -13,7 +16,7 @@ const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const require_ = createRequire(import.meta.url);
 const CENTER_SOURCE = read('memory-center.js');
 const ORGANS_SOURCE = read('memory-organs.js');
-const UI_SOURCE = read('settings-ui.js');
+const UI_SOURCE = __lsUI(f => read(f));
 const INDEX_SOURCE = read('index.js');
 const EC_SOURCE = read('engine-evidence-center.js');
 const C = require_(path.join(ROOT, 'memory-center.js'));

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Relay from '../knowledge-relay-chain.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('L14-X1: createRelayChain validates root origin inputs', () => {
     assert.equal(Relay.createRelayChain({}).ok, false);
@@ -215,7 +218,7 @@ test('L14-X1: cross-layer vertical integration (diagnostics, injection pipeline,
 
     // 3. Settings UI integration verification
     const fs = await import('fs');
-    const settingsUiSrc = fs.readFileSync('settings-ui.js', 'utf8');
+    const settingsUiSrc = __lsUI(f => fs.readFileSync(f, 'utf8'));
     assert.ok(settingsUiSrc.includes("s.knowledgeRelayState"), 'settings-ui 必须调用 knowledgeRelayState');
     assert.ok(settingsUiSrc.includes("s._knowledgeRelayLine"), 'settings-ui 必须调用 _knowledgeRelayLine');
     assert.ok(settingsUiSrc.includes("消息多跳转告链"), 'settings-ui 必须渲染工作台标题');

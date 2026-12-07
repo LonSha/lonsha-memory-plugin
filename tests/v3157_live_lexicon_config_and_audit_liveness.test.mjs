@@ -10,6 +10,9 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 /* [v3.204.0] 路径去绝对化：原「本机绝对路径」字面量只在开发机上成立，
  *   任何其他 checkout 位置都必红。「仓库根」按本文件位置推导（tests/ 的上一级）。 */
@@ -29,7 +32,7 @@ const face = src;
 const orgSrc = readFileSync(path.join(ROOT, 'memory-organs.js'), 'utf-8');
 const orgClass = (name) => { const at = orgSrc.indexOf('class ' + name + ' {'); if (at < 0) throw new Error('missing class ' + name); const body = orgSrc.slice(at, orgSrc.indexOf('\n}', at) + 2); return body; };
 
-const sui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8');
+const sui = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf-8'));
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf-8'));
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
 const AUDIT = path.join(ROOT, 'tests/audit/scan_config_liveness.mjs');

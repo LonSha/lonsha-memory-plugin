@@ -6,6 +6,9 @@ import Tracker from '../scene-state-tracker.js';
 import PresenceGuard from '../presence-routing-guard.js';
 import Diag from '../engine-diagnostic-lines.js';
 import pipelineLib from '../engine-injection-pipeline.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('v3446: scene-state-tracker pure functions & tri-state presence', () => {
     const initial = Tracker.createDefaultSceneState();
@@ -144,7 +147,7 @@ test('v3446: diagnostic lines & injection pipeline integration', () => {
     assert.ok(!injection.includes('Bob的秘密账册'), 'Bob不在场时其私密记忆必须被在场门禁阻断防偷窥');
 
     // 3. Settings UI integration verification
-    const settingsUiSrc = fs.readFileSync('settings-ui.js', 'utf8');
+    const settingsUiSrc = __lsUI(f => fs.readFileSync(f, 'utf8'));
     assert.ok(settingsUiSrc.includes('s.sceneStateTrackerState'), 'settings-ui 必须挂接 sceneStateTrackerState');
     assert.ok(settingsUiSrc.includes('s._sceneStateTrackerLine'), 'settings-ui 必须挂接 _sceneStateTrackerLine');
     assert.ok(settingsUiSrc.includes('物理现场快照 (L0 Scene State)'), 'settings-ui 必须渲染现场快照卡片');

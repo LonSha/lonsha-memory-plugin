@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Compare from '../past-event-narration-compare.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('L14-X2: createNarrationCompareSession initializes baseline evidence', () => {
     assert.equal(Compare.createNarrationCompareSession({}).ok, false);
@@ -157,7 +160,7 @@ test('L14-X2: vertical integration across diagnostics, injection, and settings U
 
     // 3. Settings UI integration verification
     const fs = await import('fs');
-    const settingsUiSrc = fs.readFileSync('settings-ui.js', 'utf8');
+    const settingsUiSrc = __lsUI(f => fs.readFileSync(f, 'utf8'));
     assert.ok(settingsUiSrc.includes("s.narrationCompareState"), 'settings-ui 必须调用 narrationCompareState');
     assert.ok(settingsUiSrc.includes("s._narrationCompareLine"), 'settings-ui 必须调用 _narrationCompareLine');
     assert.ok(settingsUiSrc.includes("往事讲述多方对照"), 'settings-ui 必须渲染工作台标题');

@@ -10,11 +10,14 @@ import { createRequire as __createRequire } from 'node:module';
 const __POPS = __createRequire(import.meta.url)('../engine-persistence-ops.js');
 const ARCHIVE_ORIGIN_DEPS = [__POPS.archiveOriginVerdictOf, __POPS.ARCHIVE_ORIGIN_KEY];
 import { readFileSync } from 'node:fs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const src = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
 /* [十二批外提同步] restoreFromPayload / collectExport / ARCHIVE_TOP_LEVEL_KEYS 已随持久化面
  *   外提进 engine-persistence-ops.js（入口只剩单行委派），判据改从该模块抠方法体。 */
 const psrc = readFileSync(new URL('../engine-persistence-ops.js', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+const ui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 function extractBraced(marker, which) {
     const body = (which === 'persistence') ? psrc : src;
     const start = body.indexOf(marker);

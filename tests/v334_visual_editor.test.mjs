@@ -1,6 +1,9 @@
 // v3.34 记忆可视化面板与编辑管理 测试
 import fs from 'node:fs';
-const uiSrc = fs.readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf8');
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
+const uiSrc = __lsUI(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 const idxSrc = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
 const mftSrc = fs.readFileSync(new URL('../manifest.json', import.meta.url), 'utf8');
 let pass = 0, fail = 0;

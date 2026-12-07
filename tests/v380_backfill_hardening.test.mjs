@@ -2,6 +2,9 @@ import { readFileSync } from 'fs';
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 /* [v3.204.0] 路径去绝对化：原「本机绝对路径」字面量只在开发机上成立，
  *   任何其他 checkout 位置都必红。「仓库根」按本文件位置推导（tests/ 的上一级）。 */
@@ -78,7 +81,7 @@ test('=== 4. C: addManualSummary 逻辑复刻（storyTime 可选） ===', () => 
 test('=== 5. 回归防护 ===', () => {
     assert.ok(src.includes('[v3.80]'), 'v3.80 标记');
     // 旧调用兼容（UI 的 addManualSummary(f, t) 两参调用仍可用——在 settings-ui.js）
-    const su = readFileSync(`${REPO_ROOT}/settings-ui.js`, 'utf-8');
+    const su = __lsUI(f => readFileSync(`${REPO_ROOT}/${f}`, 'utf-8'));
     assert.ok(su.includes('addManualSummary(f, t)'), '旧两参调用保留');
     // completeMissingFloors 签名保留
     assert.ok(src.includes('async completeMissingFloors(config, llm, chatLookup, maxBatch = 5)'), '管线签名保留');

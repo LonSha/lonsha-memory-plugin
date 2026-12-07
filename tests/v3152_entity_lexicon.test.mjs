@@ -17,6 +17,9 @@ import { createRequire } from 'node:module';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -265,7 +268,7 @@ test('【6】提取产物登记词典（surface 化，查询端单真源）', ()
 
 // ================= 7. 开关登记 settings-ui + 配置白名单消解 =================
 test('【7】settings-ui 登记 + v3113 白名单消解', () => {
-    const sui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8');
+    const sui = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf-8'));
     for (const k of ['termLexiconEnabled', 'bm25LexiconNormalizeEnabled', 'statusAwareQuotaEnabled']) {
         assert.ok(sui.includes(`ck('${k}'`), `ck() 登记: ${k}`);
     }

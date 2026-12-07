@@ -28,6 +28,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const require = createRequire(import.meta.url);
 const ROOT = new URL('..', import.meta.url);
@@ -228,7 +231,7 @@ test('v3487 10. 装配面函数名录已登记（否则拆片判据会把新行�
         assert.ok(frozen.includes('_coreApi.' + fn + ' = ' + fn), '未挂上冻结 api：' + fn);
     }
     /* 面板必须给人话出路，不能把串档读成「存档是空的」 */
-    const ui = read('settings-ui.js');
+    const ui = __lsUI(f => read(f));
     assert.ok(ui.includes("archive-origin-mismatch"), '面板未识别串档错误码');
     assert.ok(ui.includes('allowCrossChat: true'), '面板拦下后没有显式授权通路（等于死路）');
 });

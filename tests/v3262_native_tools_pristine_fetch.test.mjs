@@ -35,6 +35,9 @@ import { stripComments } from './_audit_lib.mjs';
 import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
 function __hostSurface() {
@@ -302,7 +305,7 @@ test('v3262 C. 接线面：六处接线 + 三配置键 + 面板 + 自检行 + �
     assert.match(CFG_SRC, /nativeToolExtractEnabled:\s*false/, 'nativeToolExtractEnabled 默认须为 false（实验）');
     assert.match(CFG_SRC, /nativeToolMaxRounds:\s*3/, 'nativeToolMaxRounds 默认须为 3');
     // 面板两行（settings-ui）
-    const UI = read('settings-ui.js');
+    const UI = __lsUI(f => read(f));
     assert.ok(UI.includes("ck('pristineFetchEnabled'"), 'settings-ui 缺 pristineFetchEnabled 控件');
     assert.ok(UI.includes("ck('nativeToolExtractEnabled'"), 'settings-ui 缺 nativeToolExtractEnabled 控件');
     // [v3.261.0 补] nativeToolMaxRounds 当时只有「默认值在场」断言，没有「可达性」断言 ——

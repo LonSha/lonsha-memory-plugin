@@ -6,6 +6,9 @@ import assert from 'node:assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(REPO, 'event-chain.js'), 'utf8');
@@ -15,7 +18,7 @@ const idxSrc = fs.readFileSync(path.join(REPO, 'index.js'), 'utf8') + String.fro
  *   （host 侧只留兼容挂载点与退路声明；合看不放宽，每条仍须存在）。 */
 const orgSrc = fs.readFileSync(path.join(REPO, 'memory-organs.js'), 'utf8');
 const llmFace = idxSrc + String.fromCharCode(10) + orgSrc;
-const suiSrc = fs.readFileSync(path.join(REPO, 'settings-ui.js'), 'utf8');
+const suiSrc = __lsUI(f => fs.readFileSync(path.join(REPO, f), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(REPO, 'manifest.json'), 'utf8'));
 
 function vnum(s) {

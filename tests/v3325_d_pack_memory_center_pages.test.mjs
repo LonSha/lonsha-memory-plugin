@@ -36,6 +36,9 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { breakOnce } from './_break_kit.mjs';
 import { stripComments } from './_audit_lib.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const R = path.resolve(HERE, '..');
 const require_ = createRequire(import.meta.url);
@@ -45,7 +48,7 @@ const MOD_SRC = read(MOD);
 const SELF_REL = 'tests/v3325_d_pack_memory_center_pages.test.mjs';
 const SELF = read(SELF_REL);
 const IDX = read('index.js');
-const UI = read('settings-ui.js');
+const UI = __lsUI(f => read(f));
 const MF = JSON.parse(read('manifest.json'));
 const PKG = JSON.parse(read('package.json'));
 const C = require_(path.join(R, MOD));

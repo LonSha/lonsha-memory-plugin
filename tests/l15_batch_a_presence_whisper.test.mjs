@@ -12,6 +12,9 @@ import PresenceGuard from '../presence-routing-guard.js';
 import Diag from '../engine-diagnostic-lines.js';
 import pipelineLib from '../engine-injection-pipeline.js';
 import SB from '../scene-book.js';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 test('L15-O1: scene snapshot persistence, export/import and rollback', () => {
     const initial = Tracker.createDefaultSceneState();
@@ -123,7 +126,7 @@ test('L15-O1 & L15-X1: cross-layer vertical integration (diagnostic, UI, pipelin
     assert.match(diagLine, /地下秘密档案馆/);
 
     // 2. Settings UI integration
-    const settingsUiSrc = fs.readFileSync(path.join(rootDir, 'settings-ui.js'), 'utf8');
+    const settingsUiSrc = __lsUI(f => fs.readFileSync(path.join(rootDir, f), 'utf8'));
     assert.ok(settingsUiSrc.includes('scState.isPersisted'), 'settings-ui 必须渲染落盘标记');
 
     // 3. Negative control: Mutate whisper scope check and verify assertion fails

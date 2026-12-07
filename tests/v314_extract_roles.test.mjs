@@ -11,11 +11,14 @@ const src = srcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-c
 // [v3.184] 提取提示词填充改走 fuzzy-patch（占位符宽容匹配）。本测试用 new Function 抽方法体
 //   执行，方法体现在引用 _moduleLib 取库 —— 故必须把取库口一起注入，否则抽取体里 _moduleLib 未定义。
 import { createRequire } from 'module';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const _require = createRequire(import.meta.url);
 const FP_LIB = _require('../fuzzy-patch.js');
 // 抽取体写 self 读数的落点（模块级共享，各 TC 块都能用）
 const __readSink = {};
-const sui = readFileSync(new URL('../settings-ui.js', import.meta.url), 'utf-8');
+const sui = __lsUI(f => readFileSync(new URL('../' + f, import.meta.url), 'utf-8'));
 let pass = 0;
 const ok = (m) => { pass++; console.log('ok: ' + m); };
 const fail = (m) => { console.error('FAIL: ' + m); process.exit(1); };

@@ -15,6 +15,9 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { breakSource } from './_break_kit.mjs';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -23,7 +26,7 @@ const readRoot = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const MODULE_SRC = readRoot('counterfactual-experiment-bench.js');
 const DIAG_SRC = readModuleSource('engine-diagnostic-lines.js');
 const HOST_SRC = readRoot('index.js');
-const UI_SRC = readRoot('settings-ui.js');
+const UI_SRC = __lsUI(f => readRoot(f));
 
 function loadBenchInVM(src = MODULE_SRC) {
     const sandbox = { globalThis: {}, module: { exports: {} }, window: {} };

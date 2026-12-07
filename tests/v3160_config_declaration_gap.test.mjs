@@ -9,6 +9,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOST_MODULES, hostSurface } from './_audit_lib.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = REPO_ROOT;
 const hs = hostSurface(ROOT, { fs: { readFileSync, existsSync: (p) => true }, path });
@@ -31,7 +34,7 @@ const allCarrierCode = [hs.raw].concat(allCarrierFiles.map(f => {
 const srcRaw = readFileSync(path.join(ROOT, 'index.js'), 'utf-8');
 const src = srcRaw + String.fromCharCode(10) + allCarrierCode;
 const faceText = allCarrierCode;
-const sui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8');
+const sui = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf-8'));
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf-8'));
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
 function vnum(s) {

@@ -36,6 +36,9 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { breakOnce } from './_break_kit.mjs';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const R = path.resolve(HERE, '..');
 const read = (rel) => fs.readFileSync(path.join(R, rel), 'utf8');
@@ -510,7 +513,7 @@ function hostJudgeFaces(src, dlSrc) {
 /** 判据 C7：配置旋钮两跳可达（默认块声明 + UI 控件 + 真消费），口径与 scan_config_liveness 一致。 */
 function hostJudgeConfigKnob(src) {
     const cfg = read('memory-config.js');
-    const ui = read('settings-ui.js');
+    const ui = __lsUI(f => read(f));
     if (!/extractionProfile:\s*'balanced'/.test(cfg)) throw new Error('默认块未声明 extractionProfile（子配置将是 undefined）');
     if (ui.indexOf('data-cfg-text="extractionProfile"') < 0) throw new Error('UI 无控件（用户改不到 ⇒ 档位不可配）');
     /* 两跳可达的第一跳：键在**方法体内**被提及（不是只在注释里）。 */

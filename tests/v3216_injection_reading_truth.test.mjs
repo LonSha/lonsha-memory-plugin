@@ -48,10 +48,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { stripComments } from './_audit_lib.mjs';
 import { breakSource } from './_break_kit.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const R = process.cwd();
 const idxSrc = (fs.existsSync(path.join(R, 'engine-injection-pipeline.js')) ? fs.readFileSync(path.join(R, 'engine-injection-pipeline.js'), 'utf8') + '\n' : '') + fs.readFileSync(path.join(R, 'index.js'), 'utf8') + (fs.existsSync(path.join(R, 'engine-self-check.js')) ? '\n' + fs.readFileSync(path.join(R, 'engine-self-check.js'), 'utf8') : '');
-const uiSrc = fs.readFileSync(path.join(R, 'settings-ui.js'), 'utf8');
+const uiSrc = __lsUI(f => fs.readFileSync(path.join(R, f), 'utf8'));
 const require_ = createRequire(import.meta.url);
 
 /* ───────────────── 源码提取（花括号配平；不做文本猜测） ───────────────── */

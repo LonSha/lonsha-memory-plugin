@@ -28,6 +28,9 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { breakOnce } from './_break_kit.mjs';
 import { readModuleSource } from './_module_sources.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const R = path.resolve(HERE, '..');
@@ -38,7 +41,7 @@ const vnum = (v) => Number(String(v).split('.').map((x, i) => (i === 0 ? x : x.p
 const IDX = read('index.js');
 const DL = readModuleSource('engine-diagnostic-lines.js');
 const SC = read('engine-self-check.js');
-const UI = read('settings-ui.js');
+const UI = __lsUI(f => read(f));
 const MF = JSON.parse(read('manifest.json'));
 const SELF = read(path.join('tests', 'v3428_l12_o1_kernel_wiring.test.mjs'));
 

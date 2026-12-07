@@ -27,6 +27,9 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { breakText } from './_break_kit.mjs';
+/* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
+const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const req = createRequire(import.meta.url);
@@ -40,7 +43,7 @@ const idxSrcRaw = readFileSync(path.join(ROOT, 'index.js'), 'utf8') + String.fro
  *   只换被读的文件面；不放宽：每一条仍须在场）。 */
 const recSrc = existsSync(new URL('../engine-recall.js', import.meta.url)) ? readFileSync(new URL('../engine-recall.js', import.meta.url), 'utf8') : '';
 const idxSrc = idxSrcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-core.js', import.meta.url), 'utf8') + String.fromCharCode(10) + recSrc;
-const uiSrc = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+const uiSrc = __lsUI(f => readFileSync(path.join(ROOT, f), 'utf8'));
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 const A = req(MOD);
 
