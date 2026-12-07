@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 179499,
+  "ceiling": 179613,
   "maxSlack": 400,
-  "note": "L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。",
+  "note": "L27-X15 玩家面（记忆体检：映射 memory-health-board 的 board() 判定）：活跃功能增长。",
   "history": [
     {
       "ceiling": 21000,
@@ -557,7 +557,11 @@
     {
       "ceiling": 179499,
       "reason": "L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。"
+    },
+    {
+      "ceiling": 179613,
+      "reason": "L27-X15 玩家面（记忆体检：映射 memory-health-board 的 board() 判定）：活跃功能增长。"
     }
   ],
-  "_history_last": "ceiling 179240 → 179499（实测 179099 + slack 400）：L27 批次 C（O13 用量 / O14 通道 / O15 模型 / O16 CSE 读数面）：活跃功能增长，非死代码回流。"
+  "_history_last": "ceiling 179499 → 179613（实测 179213 + slack 400）：L27-X15 玩家面（记忆体检：映射 memory-health-board 的 board() 判定）：活跃功能增长。"
 }

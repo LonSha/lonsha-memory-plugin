@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T15:04:30.238Z",
-  "extra_js_count": 486,
+  "generated_at": "2026-12-07T15:16:14.223Z",
+  "extra_js_count": 487,
   "host_injected_count": 271,
-  "total_modules": 487,
+  "total_modules": 488,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 487,
+  "active_count": 488,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -6356,8 +6356,8 @@
       "surface": [
         "LonShaMemoryHealthBoard"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 7,
+      "business_call_sites": 5,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -6366,6 +6366,11 @@
           "file": "index.js",
           "count": 3,
           "type": "exclusive_global"
+        },
+        {
+          "file": "player-pages-x.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
         }
       ],
       "load_surface_callers": [
@@ -8317,6 +8322,25 @@
       "module": "player-pages-c.js",
       "surface": [
         "LonShaPlayerPagesC"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "player-pages-x.js": {
+      "module": "player-pages-x.js",
+      "surface": [
+        "LonShaPlayerPagesX"
       ],
       "prod_call_sites": 6,
       "business_call_sites": 6,

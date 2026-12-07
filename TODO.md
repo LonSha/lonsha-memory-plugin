@@ -20,6 +20,7 @@
 > 判据 `tests/v4161_l27_player_pages.test.mjs` 12 条，其中两条是**正面证明**：无引擎状态时只允许 empty / absent（不许写 ok 更不许写 error）；O2 有状态时 kpi 与行数逐字对上那份状态。
 > 修掉三处真缺陷：A/B 各写一份 `pick/list/txt` 触发 v3282-B1 别名副本（-> 真去重进骨架）；注册表 `root[name]` 索引被 `scan_module_wiring` B4 判「零消费」（-> 字面量读）；四个新文件的字符图标触发 `check:glyph`（-> 全 ASCII）。
 > 台账：`extra_js` 485 -> **486**；seam / consumption（0 零消费）/ loading-surface（486 全段 OK）/ state-report / PLAN 体量行 / write-only 全由生成器写盘；`dead_code_budget` 按「活跃功能增长」两次带理由 bump（179499，实测 179099）。
+> **X 线起步**：`player-pages-x.js` 交付 `X15` 的**面**（等级 / 损坏 / 悬空三块读数来自 `memory-health-board.js` 的 `board()`，无基线判黄不判绿）；内核已有且是真源，**持久化写入口未接线** -> 故 `X15` 不记交付完成。
 > **未交付（如实记账，没用只读面充数）**：`O17`（拆设置巨兽，要求 settings-ui < 2000 行）与 `X1~X18` 十八项（口径是「内核 + 面 + 持久化」三件成对）。
 >
 > ---

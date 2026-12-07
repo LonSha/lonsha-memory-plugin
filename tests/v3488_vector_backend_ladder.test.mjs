@@ -243,7 +243,8 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
    *   / player-page-registry.js（玩家页注册表）。四个都必须真进装载面：注册表读的是 window 全局，
    *   只在 Node 里 require 得到、手上装不上，玩家点开「玩家页」就只会看到 absent。 */
   /* [L27-O13~O16] 485 -> 486：+1 = player-pages-c.js（批次 C 读数面：用量 / 通道 / 模型 / CSE）。 */
-  assert.equal(man.extra_js.length, 486, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
+  /* [L27-X15] 486 -> 487：+1 = player-pages-x.js（X 线玩家面起步：记忆体检）。 */
+  assert.equal(man.extra_js.length, 487, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

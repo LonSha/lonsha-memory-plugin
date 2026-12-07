@@ -31,11 +31,12 @@ const FULL = [
     ['player-pages-a.js', 'LonShaPlayerPagesA'],
     ['player-pages-b.js', 'LonShaPlayerPagesB'],
     ['player-pages-c.js', 'LonShaPlayerPagesC'],
+    ['player-pages-x.js', 'LonShaPlayerPagesX'],
     ['player-page-registry.js', 'LonShaPlayerPageRegistry']
 ];
 
 const KIT = FULL[0];
-const REGFILE = FULL[4];
+const REGFILE = FULL[FULL.length - 1];
 const K = () => makeWin([KIT]).LonShaPlayerPageKit;
 /** 只装列出的文件（按文件名挑，不按下标 —— 下标会随批次增加而漂）。 */
 const only = (...files) => FULL.filter((f) => files.indexOf(f[0]) >= 0);
@@ -49,7 +50,7 @@ test('O18-P0. 四个模块都能装进同一个窗口，且注册表看见骨架
     assert.equal(typeof win.LonShaPlayerPagesC.PAGES, 'object');
     const r = win.LonShaPlayerPageRegistry;
     assert.equal(typeof r.list, 'function');
-    assert.ok(r.list().length >= 15, '批次 A/B/C 的 15 页必须都被登记：实际 ' + r.list().length);
+    assert.ok(r.list().length >= 16, '批次 A/B/C + X15 的 16 页必须都被登记：实际 ' + r.list().length);
 });
 
 test('O18-P1. 注册表与页面模块逐项对齐（不手抄第二份 id 列表，防漂移）', () => {
@@ -57,7 +58,8 @@ test('O18-P1. 注册表与页面模块逐项对齐（不手抄第二份 id 列�
     const r = win.LonShaPlayerPageRegistry;
     const fromModules = Object.keys(win.LonShaPlayerPagesA.PAGES)
         .concat(Object.keys(win.LonShaPlayerPagesB.PAGES))
-        .concat(Object.keys(win.LonShaPlayerPagesC.PAGES)).sort();
+        .concat(Object.keys(win.LonShaPlayerPagesC.PAGES))
+        .concat(Object.keys(win.LonShaPlayerPagesX.PAGES)).sort();
     assert.deepEqual(r.list().map((p) => p.id), fromModules, '注册表 id 集合必须等于两批模块导出的 id 集合');
     for (const p of r.list()) {
         assert.equal(typeof p.read, 'function', p.id + ' 必须带 read()');
@@ -158,7 +160,8 @@ test('O18-P8. 装截面：四个文件真进 manifest.extra_js 且顺序 kit -> 
     assert.ok(idx('player-page-kit.js') < idx('player-pages-a.js'));
     assert.ok(idx('player-pages-a.js') < idx('player-pages-b.js'));
     assert.ok(idx('player-pages-b.js') < idx('player-pages-c.js'));
-    assert.ok(idx('player-pages-c.js') < idx('player-page-registry.js'));
+    assert.ok(idx('player-pages-c.js') < idx('player-pages-x.js'));
+    assert.ok(idx('player-pages-x.js') < idx('player-page-registry.js'));
     assert.equal(man.extra_js[0], 'ledger-entity.js', 'v3.207 不变量：ledger-entity.js 必须首位');
     assert.equal(new Set(man.extra_js).size, man.extra_js.length, 'extra_js 不许有重复项');
 });
@@ -187,4 +190,62 @@ test('O18-P10. 入口用到的每个类都在样式表里，且新增块零硬�
     const block = css.slice(at, css.indexOf('.lsu-page-host', at) + 400);
     assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), '新增样式块不许出现硬编码颜色');
     assert.ok(!/rgba?\(/.test(block), '新增样式块不许出现 rgba() 硬编码');
+});
+
+/* ---------- X 线起步：X15 记忆体检（页面只是映射，判定全部来自 memory-health-board.js） ---------- */
+function winWithHealth() {
+    const win = makeWin(FULL);
+    const src = read('memory-health-board.js');
+    const mod = { exports: {} };
+    const api = new Function('globalThis', 'module', 'window', src + '\nreturn (typeof module !== "undefined" && module.exports) ? module.exports : window.LonShaMemoryHealthBoard;')(win, mod, win);
+    /* 该模块的 UMD 尾走的是 module 分支（有 module 就不挂 window），故手工挂上 —— 宿主里是注册脚本按名挂。 */
+    win.LonShaMemoryHealthBoard = api;
+    return win;
+}
+
+test('X15-P1. 有基线且干净时：等级取引擎判定，损坏 / 悬空两表各自说「干净」', () => {
+    const win = winWithHealth();
+    const r = win.LonShaPlayerPageRegistry;
+    const plugin = { engine: { records: [{ id: 'a', text: '门口那封信' }], relations: [], healthBaseline: { count: 1 } } };
+    const m = r.model('X15', { plugin });
+    assert.equal(m.face, 'ok', '引擎在、有记录时必须 ok：' + JSON.stringify(m).slice(0, 160));
+    assert.equal(m.kpis[0].value, '1', '总条数必须等于记录条数');
+    assert.equal(m.kpis[3].value, '绿', '无损坏且未超阈值时等级必须是绿：' + m.kpis[3].value);
+    assert.equal(m.sections[0].rows.length, 0);
+    assert.match(String(m.sections[0].emptyText), /干净/, '干净的表必须说明是干净的（不是空着）');
+});
+
+test('X15-P2. 损坏优先于增长：一条空正文 / 一条悬空引用都必须被点名，等级转红', () => {
+    const win = winWithHealth();
+    const r = win.LonShaPlayerPageRegistry;
+    const plugin = { engine: {
+        records: [{ id: 'a', text: '有正文' }, { id: 'b', text: '' }],
+        relations: [{ from: 'a', to: 'ghost' }],
+        healthBaseline: { count: 1 }
+    } };
+    const m = r.model('X15', { plugin });
+    assert.equal(m.face, 'ok');
+    assert.equal(m.kpis[3].value, '红', '有损坏时必须转红（不许被「增长正常」盖过去）');
+    assert.equal(m.sections[0].rows.length, 1, '空正文那条必须被点名');
+    assert.equal(m.sections[0].rows[0].id, 'b');
+    assert.equal(m.sections[1].rows.length, 1, '悬空引用必须被点名');
+    assert.equal(m.sections[1].rows[0].to, 'ghost');
+});
+
+test('X15-P3. 无基线时判 unknown 而不是 ok（没量过不等于健康），且页面如实写「无基线」', () => {
+    const win = winWithHealth();
+    const r = win.LonShaPlayerPageRegistry;
+    const plugin = { engine: { records: [{ id: 'a', text: 'x' }], relations: [] } };
+    const m = r.model('X15', { plugin });
+    assert.equal(m.face, 'ok');
+    assert.equal(m.kpis[3].value, '黄', 'unknown 必须是黄，不许绿');
+    assert.equal(m.kpis[1].value, '无基线');
+    assert.equal(m.kpis[2].value, '无基线');
+});
+
+test('X15-P4. 引擎缺席 => absent 并点名 memory-health-board.js（不假装体检过了）', () => {
+    const win = makeWin(FULL);
+    const m = win.LonShaPlayerPageRegistry.model('X15', { plugin: { engine: { records: [{ id: 'a', text: 'x' }] } } });
+    assert.equal(m.face, 'absent');
+    assert.ok(/memory-health-board\.js/.test(String(m.absentText || m.text)), '必须点名缺哪个文件：' + m.absentText);
 });

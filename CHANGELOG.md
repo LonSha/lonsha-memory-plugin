@@ -12,6 +12,7 @@
 3. **字符图标门**：四个新文件里的星号 / 右箭头 / 左箭头字符让 `check:glyph` 判「带码点的新文件」。全部换成 ASCII（`* / -> / <-`），并把自查时写进 `preexisting_red_ledger` 的一条双线箭头也换掉 —— 门回到 0 上升（EXIT 0）。
 - **台账全部重生**：`extra_js` 485 -> **486**；`seam 台账` / `consumption 台账`（`active_count` 486、`zero_consumption_count` 0、`load_surface_only_count` 0）/ `loading_surface_proof`（485 -> 486 全段 OK）/ `state-report` / `PLAN 体量行` / `write-only` 均由生成器写盘；`dead_code_budget` 两次按「活跃功能增长」带理由 bump（178054 -> 179240 -> 179499，实测 179099 在内）。
 - **判据 `tests/v4161_l27_player_pages.test.mjs` 12 条**：模块同窗装载 / 注册表与模块 id 逐项对齐 / 四态四句不同形 / `judgeModel` 拒收瘦 ok 与无话空态 / **每个已登记页在无引擎状态时只允许 empty 或 absent（不许写成 error，更不许写成 ok）** / **O2 有引擎状态时 kpi 与行数逐字对上那份状态（正面证明不是编的）** / 未登记 id 判 absent 且与空态不同形 / 骨架缺席点名缺哪个文件 / `toText` 四态不同字 / manifest 装截面与顺序 + `ledger-entity.js` 首位 / 入口三处接线且不抄 id 列表 / 入口用的类在样式表里且新增块零硬编码色。
+- **X 线起步（只到「面」这一件）**：`player-pages-x.js`（第 487 项）把 `memory-health-board.js` 的 `board()` 判定映射成玩家页「记忆体检」——等级取引擎原文（`broken / growing / anomaly / unknown / ok` -> 红 / 黄 / 绿），损坏与悬空两张表逐条点名，无基线时如实写「无基线 / 黄」而**不判绿**（没量过不等于健康）。页脚写明「本页只读：基线写入口未接线」，故 **X15 不算立项通过**，只记「面已交付」。
 - **诚实进度（36 项口径）**：本轮交付 **O1 + O18 + O2~O16（共 16 项有页面可点）**；**未交付：O17（拆设置巨兽，要求 `settings-ui.js` 降到 2000 行以下，属独立批次）与 X1~X18 全部 18 项**（计划要求「内核 + 面 + 持久化」三件成对，纯只读页不满足立项标准，故一项都没有拿只读面充数）。
 ### 同版增量：L27-O1 召回台（三路开关 + 试召回 + 每条来源）
 第二十七期【引擎有，玩家摸不着】批次 A 的第一项。修前实况（读码）：`engine.recallKernel`（`recall-kernel-v3.js` 的 api）在 `index.js` 里已经挂上，而 `recall()` **全仓零消费者** —— 玩家能看的只有上一轮生成时的「干跑透视镜」只读读数，**不能主动敲一句话试**。

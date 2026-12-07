@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 486,
+    "extra_js": 487,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -498,9 +498,10 @@
       "player-pages-a.js",
       "player-pages-b.js",
       "player-pages-c.js",
+      "player-pages-x.js",
       "player-page-registry.js"
     ],
-    "root_js": 499,
+    "root_js": 500,
     "missing_in_manifest": []
   },
   "gates": {
@@ -1244,14 +1245,14 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "fe7b8492d128",
+      "manifest.json": "2eeb86d8828a",
       "package.json": "82294f3b2581",
       "index.js": "481ee8678538",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "9eceb36fc41a",
-      "CHANGELOG.md": "a01869363e24",
-      "TODO.md": "e7c813a2a7c6",
+      "PLAN.md": "9e4b9945745d",
+      "CHANGELOG.md": "77116344edd9",
+      "TODO.md": "534ccab19407",
       "tests/audit/doc_readings.json": "790026b9266d"
     }
   },
