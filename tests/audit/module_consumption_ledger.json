@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T15:16:14.223Z",
-  "extra_js_count": 487,
+  "generated_at": "2026-12-07T15:32:20.920Z",
+  "extra_js_count": 488,
   "host_injected_count": 271,
-  "total_modules": 488,
+  "total_modules": 489,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 488,
+  "active_count": 489,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -8794,6 +8794,30 @@
           "file": "index.js",
           "count": 1,
           "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "query-syntax.js": {
+      "module": "query-syntax.js",
+      "surface": [
+        "LonShaQuerySyntax"
+      ],
+      "prod_call_sites": 9,
+      "business_call_sites": 9,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 7,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "player-pages-x.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
         }
       ],
       "load_surface_callers": []

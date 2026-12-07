@@ -70,8 +70,26 @@
         }
     };
 
+    /* 内核模块（页面拿它们做判定，本身不是页面模块）：同样写成**字面量读**。
+     *   理由与 SOURCES 相同 —— 注册表用 root[name] 字符串索引取内核时，
+     *   scan_module_wiring B4 会把「接了内核」看成「零消费」，于是判成静默腐烂。
+     *   这里只登记页面真依赖的内核；表外的名字仍回落 root[name]（引擎自己的按名取通路不变）。 */
+    const ENGINES = {
+        LonShaQuerySyntax: {
+            global: 'LonShaQuerySyntax', file: 'query-syntax.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaQuerySyntax) return window.LonShaQuerySyntax;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaQuerySyntax) return globalThis.LonShaQuerySyntax;
+                return null;
+            }
+        }
+    };
     function modOf(name) {
-        /* 本表内的三个来源模块走**字面量读**（见 SOURCES 注释：B4 只认源码里的真读）。 */
+        /* 内核（ENGINES）与来源模块（SOURCES）都走**字面量读**（见上两条注释：B4 只认源码里的真读）。 */
+        if (typeof name === 'string' && Object.prototype.hasOwnProperty.call(ENGINES, name)) {
+            const g = ENGINES[name].read();
+            return (g && typeof g === 'object') ? g : null;
+        }
         const mine = list_sources_by_global(name);
         const g = mine ? mine.read() : (root && root[name]);
         return (g && typeof g === 'object') ? g : null;
@@ -160,6 +178,7 @@
     const api = {
         VERSION: VERSION,
         SOURCES: SOURCES,
+        ENGINES: ENGINES,
         list: list,
         get: get,
         model: model,

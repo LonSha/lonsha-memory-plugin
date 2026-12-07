@@ -497,6 +497,7 @@
         "player-pages-a.js",
         "player-pages-b.js",
         "player-pages-c.js",
+        "query-syntax.js",
         "player-pages-x.js",
         "player-page-registry.js"
     ],

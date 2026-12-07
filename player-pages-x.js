@@ -97,6 +97,65 @@
                     notes: ['本页只读：基线（建立 / 按天历史）的**写入口尚未接线**，故 X15 只到「面」这一件；内核是真源（memory-health-board.js），持久化待接。']
                 });
             }
+        },
+
+        /* ---- X8 查询语法：解析预览 + 语法错误定位（内核：query-syntax.js） ---- */
+        'X8': {
+            id: 'X8',
+            title: '查询语法',
+            plan: 'L27-X8',
+            engine: { global: 'LonShaQuerySyntax', file: 'query-syntax.js' },
+            read(env) {
+                const kit = env.kit;
+                const txt = kit.asText, list = kit.asList, pick = kit.pick;
+                const m = env.mod(this.engine.global);
+                if (!m || typeof m.parse !== 'function') {
+                    return kit.blank('absent', this.title,
+                        'query-syntax.js 没进装载面：查询语法没有可解析的真源。');
+                }
+                /* 草稿来自两处：宿主给的样本文本，或这条聊天里存着的草稿状态。 */
+                const draft = txt(pick((env && env.sampleText), pick(stateOf(env, 'queryDraft'), '')));
+                if (!draft.trim()) {
+                    return kit.blank('empty', this.title,
+                        '解析器在（query-syntax.js），但还没有待解析的查询（是「还没有」，不是「坏了」）。写法示例：角色:小明 时间:上周 来源:亲历');
+                }
+                const p = m.parse(draft);
+                const terms = list(pick(p.terms, [])).map((t, i) => ({
+                    n: i + 1, dim: txt(t.dim), raw: txt(t.raw), value: txt(t.value), at: txt(t.at)
+                }));
+                const errs = list(pick(p.errors, [])).map((e, i) => ({ n: i + 1, at: txt(e.at), why: txt(e.why) }));
+                const saved = list(pick(stateOf(env, 'savedQueries'), []));
+                const head = (typeof m.describe === 'function') ? m.describe(p) : '';
+                return kit.page({
+                    title: this.title,
+                    kpis: [
+                        { label: '词项数', value: String(terms.length) },
+                        { label: '自由文本', value: p.freeText ? txt(p.freeText) : '（无）' },
+                        { label: '解析结果', value: p.ok === true ? '可用' : '写错了' },
+                        { label: '已存问法', value: String(saved.length) }
+                    ],
+                    sections: [
+                        { kind: 'list', title: '这一问会被怎么理解', items: [{ text: txt(head) }], emptyText: '解析器没给说明。' },
+                        {
+                            kind: 'table', title: '词项（维度 / 原文 / 取值 / 位置，位置是 1 基）',
+                            columns: [{ key: 'n', label: '#' }, { key: 'dim', label: '维度' }, { key: 'raw', label: '原文' }, { key: 'value', label: '取值' }, { key: 'at', label: '位置' }],
+                            rows: terms, emptyText: '没有结构化词项：整句按自然语言查。'
+                        },
+                        {
+                            kind: 'table', title: '语法错误（有几条就列几条，不截断）',
+                            columns: [{ key: 'n', label: '#' }, { key: 'at', label: '位置' }, { key: 'why', label: '原因' }],
+                            rows: errs, emptyText: '没有语法错误（这一问解析干净）。'
+                        },
+                        {
+                            kind: 'table', title: '我的问法（宿主存的）',
+                            columns: [{ key: 'n', label: '#' }, { key: 'label', label: '名称' }, { key: 'q', label: '查询' }],
+                            rows: saved.map((q, i) => ({ n: i + 1, label: txt(pick(q.label, q.name)), q: txt(pick(q.query, q.text)) })),
+                            emptyText: '还没有存下的问法（存入口在宿主，本页只读）。'
+                        }
+                    ],
+                    notes: ['本页只读：把这一问「存成我的问法」走宿主既有的保存查询通道，属下一刀。']
+                });
+            }
         }
     };
 

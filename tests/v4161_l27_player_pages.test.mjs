@@ -31,6 +31,8 @@ const FULL = [
     ['player-pages-a.js', 'LonShaPlayerPagesA'],
     ['player-pages-b.js', 'LonShaPlayerPagesB'],
     ['player-pages-c.js', 'LonShaPlayerPagesC'],
+    /* X8 页面要读内核：内核不在同一窗口时页面会判 absent —— 想测「没草稿」的 empty 就必须先装内核。 */
+    ['query-syntax.js', 'LonShaQuerySyntax'],
     ['player-pages-x.js', 'LonShaPlayerPagesX'],
     ['player-page-registry.js', 'LonShaPlayerPageRegistry']
 ];
@@ -248,4 +250,84 @@ test('X15-P4. 引擎缺席 => absent 并点名 memory-health-board.js（不假�
     const m = win.LonShaPlayerPageRegistry.model('X15', { plugin: { engine: { records: [{ id: 'a', text: 'x' }] } } });
     assert.equal(m.face, 'absent');
     assert.ok(/memory-health-board\.js/.test(String(m.absentText || m.text)), '必须点名缺哪个文件：' + m.absentText);
+});
+
+/* ---------- X8 查询语法：内核解析 + 页面映射（两种「没有」必须不同形） ---------- */
+test('X8-P1. 内核：维度别名归一、词项保原文与位置，URL 不算维度', () => {
+    const win = makeWin(FULL);
+    const src = read('query-syntax.js');
+    const mod = { exports: {} };
+    const api = new Function('globalThis', 'module', 'window', src + '\nreturn (typeof module !== "undefined" && module.exports) ? module.exports : window.LonShaQuerySyntax;')(win, mod, win);
+    win.LonShaQuerySyntax = api;
+    assert.equal(api.dimOf('人物'), 'character', '别名必须归一到同一维度');
+    assert.equal(api.dimOf('who'), 'character');
+    assert.equal(api.dimOf('乱七八糟'), null, '不认识的维度必须返回 null（不许静默归类）');
+    const a = api.parse('角色:小明 时间:上周');
+    assert.equal(a.ok, true);
+    assert.deepEqual(a.terms.map((t) => t.dim), ['character', 'time']);
+    assert.equal(a.terms[0].raw, '角色', '必须保住玩家写的原文');
+    assert.equal(a.terms[0].at, 1, '位置是 1 基');
+    const u = api.parse('http://example.com/x');
+    assert.equal(u.ok, true, 'URL 里的冒号不许被当成维度错误：' + JSON.stringify(u.errors));
+    assert.equal(u.errors.length, 0);
+    assert.match(u.freeText, /http/, 'URL 必须原样留在自由文本里');
+});
+
+test('X8-P2. 内核：写错三种形态各自点名，且「解析失败」与「查无结果」不同形', () => {
+    const win = makeWin(FULL);
+    const src = read('query-syntax.js');
+    const mod = { exports: {} };
+    const api = new Function('globalThis', 'module', 'window', src + '\nreturn (typeof module !== "undefined" && module.exports) ? module.exports : window.LonShaQuerySyntax;')(win, mod, win);
+    win.LonShaQuerySyntax = api;
+    const bad = api.parse('foo:bar');
+    assert.equal(bad.ok, false, '不认识的维度必须判错（不许当自由文本放过）');
+    assert.match(bad.errors[0].why, /foo/, '必须点名那个维度：' + bad.errors[0].why);
+    const empty = api.parse('角色:');
+    assert.equal(empty.ok, false, '空值必须判错（空值会让查询悄悄变宽）');
+    const quote = api.parse('角色:"小明');
+    assert.equal(quote.ok, false, '未闭合引号必须判错');
+    assert.match(quote.errors[0].why, /引号/, quote.errors[0].why);
+    assert.match(api.countLine(bad, 0), /不是「库里没有」/, '解析失败的话术必须自证不是查无结果');
+    assert.match(api.countLine(api.parse('角色:小明'), 0), /一条都没捞到/, '语法对但 0 条才是「没捞到」');
+});
+
+test('X8-P3. 页面：草稿解析出词项与预览，语法错逐条列出（不截断）', () => {
+    const win = makeWin(FULL);
+    const api = (function () {
+        const src = read('query-syntax.js');
+        const mod = { exports: {} };
+        const a = new Function('globalThis', 'module', 'window', src + '\nreturn (typeof module !== "undefined" && module.exports) ? module.exports : window.LonShaQuerySyntax;')(win, mod, win);
+        win.LonShaQuerySyntax = a;
+        return a;
+    })();
+    const r = win.LonShaPlayerPageRegistry;
+    const m = r.model('X8', { plugin: null, sampleText: '角色:小明 时间:上周 来源:亲历' });
+    assert.equal(m.face, 'ok');
+    assert.equal(m.kpis[0].value, '3', '词项数必须是 3');
+    assert.equal(m.kpis[2].value, '可用');
+    assert.equal(m.sections[1].rows.length, 3);
+    assert.equal(m.sections[1].rows[0].dim, 'character');
+    assert.equal(m.sections[2].rows.length, 0, '这一问没有语法错');
+    const bad = r.model('X8', { plugin: null, sampleText: 'foo:1 bar:2' });
+    assert.equal(bad.kpis[2].value, '写错了', '写错必须在 kpi 上看得见');
+    assert.equal(bad.sections[2].rows.length, 2, '两条错都必须列出来（不截断）');
+});
+
+test('X8-P4. 页面四态：没草稿是 empty（不是坏），内核缺席是 absent（不是空）', () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const noDraft = r.model('X8', { plugin: null });
+    assert.equal(noDraft.face, 'empty');
+    assert.match(String(noDraft.emptyText || ''), /还没有待解析/, '必须说「还没有」：' + noDraft.emptyText);
+    /* 内核缺席：把 query-syntax 全局摘掉后重建注册表 */
+    const bare = {};
+    for (const [f, gname] of FULL) {
+        if (f === 'player-pages-x.js') continue;
+        const src = read(f);
+        const mod = { exports: {} };
+        new Function('globalThis', 'module', 'window', src)(bare, mod, bare);
+    }
+    assert.equal(bare.LonShaPlayerPageRegistry.model('X8', { plugin: null }).face, 'absent',
+        '没有 query-syntax.js 时 X8 必须判 absent（不许画成空页）');
+    assert.equal(bare.LonShaPlayerPageRegistry.model('X15', { plugin: null }).face, 'absent');
 });
