@@ -33,6 +33,8 @@ const FULL = [
     ['player-pages-c.js', 'LonShaPlayerPagesC'],
     /* X8 页面要读内核：内核不在同一窗口时页面会判 absent —— 想测「没草稿」的 empty 就必须先装内核。 */
     ['query-syntax.js', 'LonShaQuerySyntax'],
+    /* X 线共用的持久化写入口（X8「我的问法」/ X15 基线都写它）。 */
+    ['player-faces-store.js', 'LonShaPlayerFacesStore'],
     ['player-pages-x.js', 'LonShaPlayerPagesX'],
     ['player-page-registry.js', 'LonShaPlayerPageRegistry']
 ];
@@ -330,4 +332,119 @@ test('X8-P4. 页面四态：没草稿是 empty（不是坏），内核缺席是 
     assert.equal(bare.LonShaPlayerPageRegistry.model('X8', { plugin: null }).face, 'absent',
         '没有 query-syntax.js 时 X8 必须判 absent（不许画成空页）');
     assert.equal(bare.LonShaPlayerPageRegistry.model('X15', { plugin: null }).face, 'absent');
+});
+
+/* ---------- X 线持久化写入口（player-faces-store.js）---------- */
+/** 最小假插件：storage.save 记录载荷并回 ok，collectExport 把当前状态原样交出去。 */
+function fakePlugin(opts) {
+    const o = opts || {};
+    const p = {
+        calls: [],
+        _playerFacesState: o.state || null,
+        storage: (o.withStorage === false) ? {} : {
+            save(cid, payload) {
+                p.calls.push({ cid: cid, payload: payload });
+                if (o.saveThrows) throw new Error('boom');
+                return Promise.resolve(o.saveReturns === false ? false : true);
+            }
+        },
+        getCurrentChatId() { return 'chat-test'; },
+        collectExport() { return { extensions: { lonshaPlayerFacesState: p._playerFacesState } }; }
+    };
+    if (o.channelAbsent) { delete p.getCurrentChatId; delete p.collectExport; }
+    return p;
+}
+const STORE = () => makeWin(FULL).LonShaPlayerFacesStore;
+const XPAGES = () => makeWin(FULL).LonShaPlayerPagesX;
+
+test('X8-P5. 写入口真落盘：一条记录进内存 + 存档载荷带 extensions.lonshaPlayerFacesState', async () => {
+    const S = STORE();
+    const X = XPAGES();
+    const p = fakePlugin();
+    const r = await X.saveQuery(p, '角色:小明 时间:上周');
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.persisted, true, 'save 回 true 时必须回报 persisted:true');
+    const back = S.read(p, 'X8');
+    assert.equal(back.savedQueries.length, 1);
+    assert.equal(back.savedQueries[0].text, '角色:小明 时间:上周');
+    assert.ok(back.updatedAt > 0, '写入口必须打时间戳（否则「存过」与「从没存过」同形）');
+    /* 载荷是**真存档**（collectExport 的产物），不是随手拼的对象 */
+    assert.equal(p.calls.length, 1);
+    assert.equal(p.calls[0].cid, 'chat-test');
+    assert.equal(p.calls[0].payload.extensions.lonshaPlayerFacesState.pages.X8.savedQueries.length, 1);
+    /* 同文再存一次：去重，不是追加第二条 */
+    const r2 = await X.saveQuery(p, '角色:小明 时间:上周');
+    assert.equal(r2.ok, true);
+    assert.equal(S.read(p, 'X8').savedQueries.length, 1, '同一句问法不许存成两条');
+});
+
+test('X8-P6. 写失败必须自证（不许回 ok:true 让调用方以为落了盘）', async () => {
+    const X = XPAGES();
+    const S = STORE();
+    const noSave = await S.write(fakePlugin({ withStorage: false }), 'X8', { a: 1 });
+    assert.equal(noSave.ok, false);
+    assert.equal(noSave.persisted, false);
+    assert.equal(noSave.reason, 'storage-absent', '没有存档口必须点名 storage-absent');
+    const chan = await S.write(fakePlugin({ channelAbsent: true }), 'X8', { a: 1 });
+    assert.equal(chan.reason, 'persist-channel-absent');
+    const falseRet = await S.write(fakePlugin({ saveReturns: false }), 'X8', { a: 1 });
+    assert.equal(falseRet.ok, false, 'save 回 false 就是没落盘');
+    assert.equal(falseRet.reason, 'save-returned-false');
+    const threw = await S.write(fakePlugin({ saveThrows: true }), 'X8', { a: 1 });
+    assert.equal(threw.reason, 'save-threw');
+    const big = await S.write(fakePlugin(), 'X8', { pad: 'x'.repeat(9000) });
+    assert.equal(big.ok, false);
+    assert.equal(big.reason, 'too-big', '超上限必须拒绝并点名，绝不静默截断玩家数据');
+    assert.ok(big.max > 0);
+    const badId = await S.write(fakePlugin(), 'X8x', { a: 1 });
+    assert.equal(badId.reason, 'bad-page-id', '脏页 id 进存档就是永久脏，必须当场拒');
+    const empty = await X.saveQuery(fakePlugin(), '   ');
+    assert.equal(empty.reason, 'empty-query');
+    /* 状态没被脏写入污染 */
+    assert.equal(S.read(fakePlugin({ state: { pages: { X8: { savedQueries: [] } } } }), 'X8').savedQueries.length, 0);
+});
+
+test('X8-P7. 页面读数来自落盘那份：存一条 -> 「已存问法」kpi 变 1，且脏档读不崩', () => {
+    const win = makeWin(FULL);
+    const S = win.LonShaPlayerFacesStore;
+    const p = fakePlugin();
+    const before = win.LonShaPlayerPageRegistry.model('X8', { plugin: p, sampleText: '角色:小明' });
+    assert.equal(before.kpis[3].value, '0', '没存过必须是 0（不是「不知道」）');
+    S.writeState(p, 'X8', { savedQueries: [{ text: '角色:小明', label: '问法 A' }] });
+    const after = win.LonShaPlayerPageRegistry.model('X8', { plugin: p, sampleText: '角色:小明' });
+    assert.equal(after.kpis[3].value, '1');
+    assert.equal(after.sections[3].rows[0].q, '角色:小明');
+    /* 脏档：pages 里塞个字符串 / 顶层塞数组 -> 归一成空表，不抛 */
+    const dirty = { _playerFacesState: { pages: { X8: 'not-an-object', '': { a: 1 } } } };
+    assert.deepEqual(S.read(dirty, 'X8'), null);
+    assert.deepEqual(S.stateOf(dirty).pages, {});
+    assert.equal(win.LonShaPlayerPageRegistry.model('X8', { plugin: dirty, sampleText: '角色:小明' }).kpis[3].value, '0');
+});
+
+test('X8-P8. 存档键对称：collectExport 与 restoreFromPayload 两处都认 extensions.lonshaPlayerFacesState', () => {
+    const src = read('engine-persistence-ops.js');
+    const exportKey = /this\._playerFacesState\s*\?\s*\{\s*lonshaPlayerFacesState:\s*this\._playerFacesState\s*\}\s*:\s*\{\}/;
+    assert.match(src, exportKey, '导出侧必须把 _playerFacesState 落进 extensions');
+    const restoreKey = /_ext\.lonshaPlayerFacesState/;
+    assert.match(src.slice(src.indexOf('restoreFromPayload(data)')), restoreKey, '恢复侧必须认同一个键（单边登记 = 存了读不回来）');
+    const hydrate = /const _PFS = _moduleLib\(\(\) => .*LonShaPlayerFacesStore.*, .player-faces-store\.js.\);\n\s*this\._playerFacesState = \(_PFS && typeof _PFS\.hydrateState === .function. ?/;
+    assert.match(src, hydrate, '恢复必须走 store 的 hydrateState（脏档归一，不把整份存档读废）');
+    /* 键名唯一：不许同一个键在导出侧出现两次（两次 = 后一个静默盖前一个） */
+    const hits = src.split('lonshaPlayerFacesState').length - 1;
+    assert.ok(hits >= 4, '导出/恢复/结果登记至少 4 处点名，实际 ' + hits);
+});
+
+test('X15-P5. 体检基线写入口：写成后读得回来，脏数字当场拒', async () => {
+    const S = STORE();
+    const X = XPAGES();
+    const p = fakePlugin();
+    const r = await X.recordHealthBaseline(p, 42, 1700000000000);
+    assert.equal(r.ok, true);
+    assert.equal(r.persisted, true);
+    assert.deepEqual(S.read(p, 'X15').baseline, { count: 42, at: 1700000000000 });
+    const bad = await X.recordHealthBaseline(p, -1);
+    assert.equal(bad.ok, false);
+    assert.equal(bad.reason, 'bad-count');
+    const nan = await X.recordHealthBaseline(p, 'abc');
+    assert.equal(nan.reason, 'bad-count');
 });

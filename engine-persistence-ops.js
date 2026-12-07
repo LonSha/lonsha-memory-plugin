@@ -440,6 +440,10 @@
                      * 不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键。hydrate 侧用 dossier-store.hydrateState 重建，
                      * 于是「老存档没有这个键」与「这个键被写坏了」都不会抛 —— 本仓点名的「一读就崩」形态。 */
                     this._dossierState ? { lonshaDossierState: this._dossierState } : {},
+                    /* [L27-X 线] 玩家面状态（X8「我的问法」等玩家亲手写下的东西）随聊天落盘。
+                     *   走既有 extensions 命名空间（不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键）；
+                     *   写入口在 player-faces-store.js，值是纯 JSON，不需要 _stateForSave 变换。 */
+                    this._playerFacesState ? { lonshaPlayerFacesState: this._playerFacesState } : {},
                     /* [v3.487.0] 存档来源身份戳：**现场生成、且放在最后一个实参**，
                      *   于是即便 _archiveExtensions 里残留了上一份戳，也会被这里盖掉。
                      *   （恢复侧还会主动剥掉它，两道防线是刻意的：戳失真过一次就很难查。）*/
@@ -631,6 +635,19 @@
                 const _bag = Object.assign({}, _ext);
                 delete _bag[ARCHIVE_ORIGIN_KEY];
                 this._archiveExtensions = Object.assign({}, this._archiveExtensions || {}, _bag);
+            }
+            /* [L27-X 线] 玩家面状态恢复（upgrade-on-read：脏形状归一成空表，不把整份存档读废）。
+             *   与 collectExport 逐键对称；恢复不上就**如实记进 failed**，不静默假装玩家没写过。 */
+            if (!dry && _ext && _ext.lonshaPlayerFacesState) {
+                try {
+                    const _PFS = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaPlayerFacesStore : null), 'player-faces-store.js');
+                    this._playerFacesState = (_PFS && typeof _PFS.hydrateState === 'function')
+                        ? _PFS.hydrateState(_ext.lonshaPlayerFacesState) : null;
+                    res.restored.push('extensions.lonshaPlayerFacesState');
+                } catch (e) {
+                    res.failed.push({ key: 'extensions.lonshaPlayerFacesState', error: String(e?.message || e) });
+                    errLog(e, 'restoreFromPayload.playerFacesState');
+                }
             }
             /* [v3.455.0 · V17] 共振状态恢复（upgrade-on-read 宽容解析，与 collectExport 逐键对称）。
              *   失败必须点名、跳过必须计数 —— 不静默吞成「空状态」，否则诊断行会把「没恢复」读成「没用过」。 */

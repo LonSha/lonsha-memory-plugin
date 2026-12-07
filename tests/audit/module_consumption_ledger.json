@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T15:32:20.920Z",
-  "extra_js_count": 488,
+  "generated_at": "2026-12-07T15:39:14.217Z",
+  "extra_js_count": 489,
   "host_injected_count": 271,
-  "total_modules": 489,
+  "total_modules": 490,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 489,
+  "active_count": 490,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -8227,6 +8227,35 @@
         {
           "file": "settings-ui.js",
           "count": 2,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "player-faces-store.js": {
+      "module": "player-faces-store.js",
+      "surface": [
+        "LonShaPlayerFacesStore"
+      ],
+      "prod_call_sites": 13,
+      "business_call_sites": 13,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "engine-persistence-ops.js",
+          "count": 2,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "player-page-registry.js",
+          "count": 7,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "player-pages-x.js",
+          "count": 4,
           "type": "exclusive_global"
         }
       ],

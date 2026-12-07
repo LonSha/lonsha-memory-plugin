@@ -82,6 +82,14 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaQuerySyntax) return globalThis.LonShaQuerySyntax;
                 return null;
             }
+        },
+        LonShaPlayerFacesStore: {
+            global: 'LonShaPlayerFacesStore', file: 'player-faces-store.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerFacesStore) return window.LonShaPlayerFacesStore;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerFacesStore) return globalThis.LonShaPlayerFacesStore;
+                return null;
+            }
         }
     };
     function modOf(name) {

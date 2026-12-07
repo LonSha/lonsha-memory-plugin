@@ -6,8 +6,9 @@
  *     · 内核：已有且为真源 —— `memory-health-board.js` 的 `board()` / `tiles()`
  *       （四态 `broken / growing / anomaly / unknown / ok`，损坏优先于增长，
  *        没有基线一律判 unknown 而不是 ok）。本页不重算任何判定，只做映射。
- *     · 持久化：基线（`baseline.count/at`）与按天历史点本页**只读**；
- *       写入口（「建立基线」动作）尚未接线，故页脚写明「本页只读」。
+ *     · 持久化：写入口已在 `player-faces-store.js`（X 线共用；走 extensions.lonshaPlayerFacesState
+ *       随聊天落盘，`writeAndRecord` 一条即落盘并回报 persisted），本文件只把它包成
+ *       `recordHealthBaseline()` / `saveQuery()` 两个**具名动作**，页面上的按钮属下一刀。
  *   * 因此本项**不算 X15 交付完成**：登记表里登记的是「本页已交付」，
  *      而不是「X15 已立项通过」。这一点必须让读台账的人看得见。
  * ============================================================ */
@@ -44,6 +45,30 @@
         return null;
     }
 
+    /* X 线共用的写入口（真源在 player-faces-store.js；这里只做字面量取，别的地方不许再抄一份状态形状）。 */
+    const storeOf = () => (root && root.LonShaPlayerFacesStore) ? root.LonShaPlayerFacesStore : null;
+    /**
+     * X15：把一次体检结果记成基线（`{count, at}`）。
+     *   为什么必须走 store 而不是自己塞 state：写失败要能回 `persisted:false` ——
+     *   「记了」与「没记」在页面上必须不同形，否则玩家会以为基线已在、下次体检判绿。
+     */
+    function recordHealthBaseline(plugin, count, at) {
+        const S = storeOf();
+        if (!S || typeof S.write !== 'function') return Promise.resolve({ ok: false, persisted: false, reason: 'store-absent' });
+        const n = Number(count);
+        if (!Number.isFinite(n) || n < 0) return Promise.resolve({ ok: false, persisted: false, reason: 'bad-count' });
+        return S.write(plugin, 'X15', { baseline: { count: Math.floor(n), at: Number(at) || Date.now() } });
+    }
+    /** X8：把一句查询存成「我的问法」（去重靠原文，保留最近 20 条）。 */
+    function saveQuery(plugin, text, opts) {
+        const S = storeOf();
+        if (!S || typeof S.writeAndRecord !== 'function') return Promise.resolve({ ok: false, persisted: false, reason: 'store-absent' });
+        const t = String(text == null ? '' : text).trim();
+        if (!t) return Promise.resolve({ ok: false, persisted: false, reason: 'empty-query' });
+        const o = (opts && typeof opts === 'object') ? opts : {};
+        return S.writeAndRecord(plugin, 'X8', 'savedQueries',
+            { text: t, label: String(o.label || ('问法 ' + (new Date()).toLocaleDateString())) }, { cap: 20, keyField: 'text' });
+    }
     const PAGES = {
         'X15': {
             id: 'X15',
@@ -124,7 +149,12 @@
                     n: i + 1, dim: txt(t.dim), raw: txt(t.raw), value: txt(t.value), at: txt(t.at)
                 }));
                 const errs = list(pick(p.errors, [])).map((e, i) => ({ n: i + 1, at: txt(e.at), why: txt(e.why) }));
-                const saved = list(pick(stateOf(env, 'savedQueries'), []));
+                /* 已存问法：**只认落盘那份**（player-faces-store 的 X8 页），读不到才回落宿主旧键。
+                 *   为什么不先读 stateOf：宿主那条 `savedQueries` 在存档里并不存在（零写入点），
+                 *   先读它会让「没存过」和「存过但没落盘」同形。 */
+                const S = (env && typeof env.mod === 'function') ? env.mod('LonShaPlayerFacesStore') : null;
+                const persisted = (S && typeof S.read === 'function' && env.plugin) ? S.read(env.plugin, 'X8') : null;
+                const saved = list(pick(persisted && persisted.savedQueries, pick(stateOf(env, 'savedQueries'), [])));
                 const head = (typeof m.describe === 'function') ? m.describe(p) : '';
                 return kit.page({
                     title: this.title,
@@ -150,10 +180,10 @@
                             kind: 'table', title: '我的问法（宿主存的）',
                             columns: [{ key: 'n', label: '#' }, { key: 'label', label: '名称' }, { key: 'q', label: '查询' }],
                             rows: saved.map((q, i) => ({ n: i + 1, label: txt(pick(q.label, q.name)), q: txt(pick(q.query, q.text)) })),
-                            emptyText: '还没有存下的问法（存入口在宿主，本页只读）。'
+                            emptyText: '还没有存下的问法（是「还没存」，不是「存不进去」）。'
                         }
                     ],
-                    notes: ['本页只读：把这一问「存成我的问法」走宿主既有的保存查询通道，属下一刀。']
+                    notes: ['写入口已接线（LonShaPlayerFacesStore.writeAndRecord -> extensions.lonshaPlayerFacesState 随聊天落盘）；页面上的「存这一问」按钮属下一刀。']
                 });
             }
         }
@@ -161,5 +191,9 @@
 
     function list_of() { return Object.keys(PAGES).map((k) => PAGES[k]); }
 
-    return { VERSION: VERSION, BATCH: BATCH, PAGES: PAGES, pages: list_of, STATE_TEXT: STATE_TEXT, STATE_COLOR: STATE_COLOR };
+    return {
+        VERSION: VERSION, BATCH: BATCH, PAGES: PAGES, pages: list_of,
+        STATE_TEXT: STATE_TEXT, STATE_COLOR: STATE_COLOR,
+        saveQuery: saveQuery, recordHealthBaseline: recordHealthBaseline
+    };
 });
