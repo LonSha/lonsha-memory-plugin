@@ -15,7 +15,7 @@ const srcRaw = readFileSync(`${REPO_ROOT}/index.js`, 'utf-8');
  *   memory-core.js：本文件的类抽取面与静态面改读「入口 + 该模块」合看（语义一字不改，
  *   只换被读的文件面；不放宽：每一条仍须在场）。 */
 const src = srcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-core.js', import.meta.url), 'utf8');
-const su = readFileSync(`${REPO_ROOT}/settings-ui.js`, 'utf-8');
+const su = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map((f) => readFileSync(`${REPO_ROOT}/${f}`, 'utf-8')).join('\n'); /* [O17] */
 
 /* [v3.279.0 O7] 抽取面改为**真模块装载**：修前本档从源码抠 SummarySystem 类体 + new Function 重放，
  *   那是与 memory-core.js 真类**并行的第二实现**（类外符号靠注入，漂移了本档绿着而真类已坏）。

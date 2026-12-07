@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T16:26:29.727Z",
-  "extra_js_count": 492,
+  "generated_at": "2026-12-07T17:24:05.884Z",
+  "extra_js_count": 495,
   "host_injected_count": 271,
-  "total_modules": 493,
+  "total_modules": 496,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 493,
+  "active_count": 496,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -1875,7 +1875,7 @@
           "type": "file_binding+exclusive_global+exclusive_global"
         },
         {
-          "file": "settings-ui.js",
+          "file": "settings-page-settings.js",
           "count": 2,
           "type": "exclusive_global"
         }
@@ -7917,7 +7917,7 @@
       "why": "active",
       "callers": [
         {
-          "file": "settings-ui.js",
+          "file": "settings-page-memory.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -8225,8 +8225,13 @@
           "type": "exclusive_global"
         },
         {
+          "file": "settings-page-settings.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
           "file": "settings-ui.js",
-          "count": 2,
+          "count": 1,
           "type": "exclusive_global"
         }
       ],
@@ -10292,6 +10297,63 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "settings-page-memory.js": {
+      "module": "settings-page-memory.js",
+      "surface": [
+        "LonShaSettingsPageMemory"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "settings-ui.js",
+          "count": 2,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "settings-page-overview.js": {
+      "module": "settings-page-overview.js",
+      "surface": [
+        "LonShaSettingsPageOverview"
+      ],
+      "prod_call_sites": 3,
+      "business_call_sites": 3,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "settings-ui.js",
+          "count": 3,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "settings-page-settings.js": {
+      "module": "settings-page-settings.js",
+      "surface": [
+        "LonShaSettingsPageSettings"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "settings-ui.js",
+          "count": 2,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
     },
     "settings-ui.js": {
       "module": "settings-ui.js",

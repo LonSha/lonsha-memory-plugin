@@ -28,7 +28,7 @@ import { analyze } from './audit/scan_ui_view_reach.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const UI = fs.readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+const UI = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'); /* [O17] */
 
 /* 锚点（唯一声明处；判据函数不引用这些串） */
 const A_CARD_TIMELINE = 'data-view="timeline"';

@@ -22,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const require = createRequire(import.meta.url);
 const LENS = require(path.join(root, 'recall-dryrun-lens.js'));
-const UI = read('settings-ui.js');
+const UI = read('settings-ui.js') + '\n' + read('settings-page-overview.js') + '\n' + read('settings-page-memory.js') + '\n' + read('settings-page-settings.js'); /* [O17] 骨架先行，保证 showRecallDryRunLens 在 showBrowser 之前（v3485 切片边界） */
 const IDX = read('index.js');
 const REC = read('engine-recall.js');
 

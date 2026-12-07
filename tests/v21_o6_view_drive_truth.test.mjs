@@ -13,7 +13,7 @@ import { analyze } from './audit/scan_ui_view_reach.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI_PATH = path.join(ROOT, 'settings-ui.js');
-const UI = fs.readFileSync(UI_PATH, 'utf8');
+const UI = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'); /* [O17] 面板函数体已搬到页文件，读拼接源 */
 const viewList = () => analyze(UI).views.map((v) => v.view);
 
 /* ── 万能引擎桩：任何属性链都回答「安全空值」，视图取数永不炸出面板 ──

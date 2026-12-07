@@ -13,8 +13,11 @@ scene-state-tracker.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 presence-routing-guard.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 evidence-source-locator.js	yes	yes	engine-diagnostic-lines-part-b.js	host-seam
 config-effect-registry.js	yes	yes	none	host-seam
-player-continuity.js	yes	yes	dashboard-shell.js;player-continuity-ui.js	host-seam
+player-continuity.js	yes	yes	dashboard-shell.js;player-continuity-ui.js;settings-page-settings.js	host-seam
 player-continuity-ui.js	yes	yes	dashboard-shell.js	host-seam
+settings-page-overview.js	yes	yes	none	host-seam
+settings-page-memory.js	yes	yes	none	host-seam
+settings-page-settings.js	yes	yes	none	host-seam
 settings-ui.js	yes	yes	none	host-seam
 lonsha-icons.js	yes	yes	dashboard-shell.js;dashboard-v2.js	host-seam
 dashboard-shell.js	yes	yes	dashboard-v2.js	host-seam
@@ -26,7 +29,7 @@ memory-supersede.js	yes	yes	player-pages-b.js	host-seam
 story-clock-parse.js	yes	yes	player-pages-a.js	host-seam
 world-clock-reader.js	yes	yes	world-ledger-reader.js	host-seam
 world-ledger-reader.js	yes	yes	none	host-seam
-cse-engine.js	yes	yes	optional-engine-registry.js;player-pages-c.js	host-seam
+cse-engine.js	yes	yes	optional-engine-registry.js;player-pages-c.js;settings-page-settings.js	host-seam
 optional-engine-registry.js	yes	yes	none	host-seam
 counterfactual-firewall-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 dynamic-covenant-consequence-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
@@ -318,7 +321,7 @@ trauma-defense-depth-read.js	yes	no	memory-symphony-orchestrator.js	module-inter
 rumor-trace-back.js	yes	no	memory-symphony-orchestrator.js	module-internal
 shared-routine-evidence.js	yes	no	memory-symphony-orchestrator.js	module-internal
 worldline-draft-audit.js	yes	no	engine-diagnostic-lines-part-a.js	module-internal
-operation-echo-report.js	yes	yes	none	host-seam
+operation-echo-report.js	yes	no	settings-page-memory.js	module-internal
 topic-absence-explain.js	yes	yes	none	host-seam
 latent-plot-foreshadowing-engine.js	yes	yes	memory-symphony-orchestrator.js	host-seam
 tacit-intimacy-code-engine.js	yes	yes	memory-symphony-orchestrator.js	host-seam

@@ -44,7 +44,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const DIAG_SRC = readModuleSource('engine-diagnostic-lines.js');
 const HOST_SRC = read('index.js');
-const UI_SRC = read('settings-ui.js');
+const UI_SRC = read('settings-page-overview.js') + '\n' + read('settings-page-memory.js') + '\n' + read('settings-page-settings.js') + '\n' + read('settings-ui.js'); /* [O17] */
 const ORG_SRC = read('memory-organs.js');
 const MANIFEST = JSON.parse(read('manifest.json'));
 const PKG = JSON.parse(read('package.json'));

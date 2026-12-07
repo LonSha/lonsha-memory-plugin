@@ -33,7 +33,7 @@ const ROOT = path.resolve(HERE, '..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const require_ = createRequire(import.meta.url);
 const CENTER = read('memory-center.js');
-const UI = read('settings-ui.js');
+const UI = read('settings-page-overview.js') + '\n' + read('settings-page-memory.js') + '\n' + read('settings-page-settings.js') + '\n' + read('settings-ui.js'); /* [O17] */
 const C = require_(path.join(ROOT, 'memory-center.js'));
 const Q = require_(path.join(ROOT, 'evidence-query.js'));
 const W = require_(path.join(ROOT, 'evidence-workbench.js'));

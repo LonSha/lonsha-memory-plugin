@@ -46,7 +46,11 @@ const ROOT = path.resolve(HERE, '..');
 const SELF = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8');
 const UI_REL = 'settings-ui.js';
 const GATE_REL = path.join('tests', 'audit', 'scan_ui_runtime.mjs');
-const UI = fs.readFileSync(path.join(ROOT, UI_REL), 'utf8');
+/* [O17] 设置巨兽拆分后，面板函数体搬到了页文件：源码定位用「页文件 + 骨架」拼接源；
+ *   runGateOn 逐文件套变异（只有锚点恰中 1 次的那份被改坏，其余保原样），把四份都写进临时树。 */
+const FILE_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const UI_RAW = fs.readFileSync(path.join(ROOT, UI_REL), 'utf8');
+const UI = FILE_PAGES.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\n' + UI_RAW;
 const GATE_SRC = fs.readFileSync(path.join(ROOT, GATE_REL), 'utf8');
 
 let pass = 0, fail = 0;
@@ -70,7 +74,13 @@ function runGateOn(mut) {
     try {
         fs.mkdirSync(path.join(dir, 'tests', 'audit'), { recursive: true });
         fs.copyFileSync(path.join(ROOT, GATE_REL), path.join(dir, GATE_REL));
-        fs.writeFileSync(path.join(dir, UI_REL), mut(UI));
+        /* [O17] 面板体拆到页文件：对「骨架 + 三页」逐份套变异。breakSource 锚点不在的那份会抛（命中 0 次即拒绝），接住并保原样；只有命中恰 1 次那份被改坏。 */
+        for (const rel of [UI_REL].concat(FILE_PAGES)) {
+            const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+            let out;
+            try { out = mut(src); } catch (_e) { out = src; }
+            fs.writeFileSync(path.join(dir, rel), out);
+        }
         const r = spawnSync(process.execPath, [path.join(dir, GATE_REL)], {
             encoding: 'utf8', cwd: dir, timeout: 180000,
         });

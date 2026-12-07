@@ -56,8 +56,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 
 /* ---------- 0. 结构预检（fail-closed） ---------- */
 const UI_PATH = path.join(ROOT, 'settings-ui.js');
+/* [L27-O17] 设置巨兽拆分后：settings-ui.js 只留骨架，三个大面板（状态总览 / 记忆浏览器 / 设置面板）
+ *   抽到独立页文件、各自往 window.LonShaSettingsPages 上挂工厂，骨架 mount 在依赖就绪后取回函数。
+ *   本门禁把「页文件 + 骨架」按运行时同一装载序拼起来再跑，等价于宿主先加载页文件、再加载骨架。 */
+const PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
 let ui = '';
-try { ui = fs.readFileSync(UI_PATH, 'utf8'); } catch (_e) { ui = ''; }
+try {
+    ui = PAGE_FILES.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
+        + '\n' + fs.readFileSync(UI_PATH, 'utf8');
+} catch (_e) { ui = ''; }
 const MIN_UI_BYTES = 20000;
 if (ui.length < MIN_UI_BYTES) {
     console.error('[ui-runtime] 输入退化（settings-ui.js ' + ui.length + ' 字节 < ' + MIN_UI_BYTES + '），审计脚本需同步结构变化');
