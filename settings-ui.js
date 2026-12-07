@@ -6537,14 +6537,60 @@
             }
             const ov = makeSheet('lonsha-player-pages-overlay', '玩家页（' + (reg ? rows.length : 0) + '）', body);
             const host = ov.querySelector('.lsu-page-host');
+            const kit = (typeof window !== 'undefined') ? window.LonShaPlayerPageKit : null;
+            /**
+             * [L27-X] **能做的才画**：页面模型自带 `actions` 就照着画，没有就一格不画 ——
+             *   画一个点了不生效的按钮，比没有按钮更坏（本仓治过的「假按钮」形态）。
+             *   页面 id 与动作名全部来自模型/注册表，入口里**不写任何 id 字面量**
+             *   （写了就等于第二份真源，O18-P9 那条判据盯的就是这个）。
+             *   写失败走 `persisted`：没落盘就明说没落盘，不写成「已保存」。
+             */
+            const paintActions = function(target, id, m) {
+                if (!target || !id) return;
+                const acts = (m && Array.isArray(m.actions)) ? m.actions : [];
+                if (!acts.length) return;
+                const bar = document.createElement('div');
+                bar.className = 'lsu-page-actions';
+                acts.forEach(function(a) {
+                    const fields = [];
+                    if (a.kind === 'text') {
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.className = 'lsu-page-input';
+                        inp.placeholder = String(a.placeholder || '');
+                        fields.push(inp);
+                    }
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'lsu-page-btn';
+                    btn.textContent = String(a.label || '执行');
+                    btn.addEventListener('click', () => {
+                        /* 按钮类动作的值由页面对当前读数自己决定（模型里给 value），
+                         *   文本框类才读输入框 —— 入口不猜语义。 */
+                        const value = fields.length ? fields[0].value : a.value;
+                        reg.runAction(id, a.act, plugin, value).then(function(r) {
+                            if (r && r.persisted === true) { toast('已写进这条聊天：' + String(a.label || ''), 'success'); refresh(id); }
+                            else toast('没有落盘：' + String((r && r.reason) || '未知'), 'error');
+                        }, function(e) { toast('写不进去：' + String((e && e.message) || e), 'error'); });
+                    });
+                    fields.forEach(function(f) { bar.appendChild(f); });
+                    bar.appendChild(btn);
+                });
+                target.appendChild(bar);
+            };
+            const refresh = function(id) {
+                const m = (typeof plugin.openPlayerPage === 'function') ? plugin.openPlayerPage(id) : null;
+                if (!m) { toast('玩家页取值口不在（openPlayerPage）', 'error'); return null; }
+                if (host && kit && typeof kit.renderInto === 'function') {
+                    kit.renderInto(document, host, m);
+                    paintActions(host, id, m);
+                } else toast('骨架不在，页面无法成形（player-page-kit.js）', 'error');
+                return m;
+            };
             ov.querySelectorAll('[data-player-page]').forEach(el => el.addEventListener('click', () => {
                 const id = String(el.dataset.playerPage || '');
-                const m = (typeof plugin.openPlayerPage === 'function') ? plugin.openPlayerPage(id) : null;
-                if (!m) { toast('玩家页取值口不在（openPlayerPage）', 'error'); return; }
+                if (!refresh(id)) return;
                 ov.querySelectorAll('[data-player-page]').forEach(x => x.classList.toggle('active', x === el));
-                const kit = (typeof window !== 'undefined') ? window.LonShaPlayerPageKit : null;
-                if (host && kit && typeof kit.renderInto === 'function') kit.renderInto(document, host, m);
-                else toast('骨架不在，页面无法成形（player-page-kit.js）', 'error');
             }));
             if (host) {
                 const first = ov.querySelector('[data-player-page]');

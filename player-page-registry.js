@@ -124,7 +124,8 @@
                 plan: String(p.plan || ''),
                 source: srcKey,
                 engine: p.engine || null,
-                read: p.read
+                read: p.read,
+                run: p.run || null
             };
         });
     }
@@ -174,6 +175,19 @@
         }
     }
 
+    /**
+     * 跑一个页面自己声明的动作（写入口已接通的那几项才有）。
+     *   为什么由注册表转发：入口不知道「哪一页归哪个模块」，让入口按 id 硬编码分支，
+     *   就是自己造第二份页面清单；这里按注册表里登记的 run 转手，页面加减不用改入口。
+     */
+    function runAction(id, actId, plugin, value) {
+        const page = get(id);
+        if (!page || typeof page.run !== 'function') {
+            return Promise.resolve({ ok: false, persisted: false, reason: 'action-absent' });
+        }
+        try { return Promise.resolve(page.run(plugin, String(actId || ''), value)); }
+        catch (e) { return Promise.resolve({ ok: false, persisted: false, reason: 'action-threw', detail: String((e && e.message) || e) }); }
+    }
     function render(id, host, opts) {
         const kit = modOf(SOURCES.kit.global);
         const m = model(id, opts);
@@ -190,6 +204,7 @@
         list: list,
         get: get,
         model: model,
+        runAction: runAction,
         render: render
     };
     return api;

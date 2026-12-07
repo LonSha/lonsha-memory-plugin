@@ -237,7 +237,11 @@
             title: asText(s.title),
             kpis: asList(s.kpis),
             sections: asList(s.sections),
-            notes: asList(s.notes)
+            notes: asList(s.notes),
+            /* [L27-X] 页面可自报**可操作动作**（写入口已接线的那几页才有）：
+             *   入口照着画，骨架不解释语义。没声明就是空表 —— 「只读页」与「忘了接」在这里同形，
+             *   但页面若忘了接，判据会盯住（X8-P9 要求有写入口的页必须自报）。 */
+            actions: asList(s.actions)
         };
     }
     /** blank(face, title, text, notes) -> empty / absent / error 三态模型（三个必须分开调）。 */

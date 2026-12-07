@@ -1,6 +1,6 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T15:39:14.217Z",
+  "generated_at": "2026-12-07T15:47:55.227Z",
   "extra_js_count": 489,
   "host_injected_count": 271,
   "total_modules": 490,
@@ -8237,8 +8237,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 13,
-      "business_call_sites": 13,
+      "prod_call_sites": 15,
+      "business_call_sites": 15,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8255,7 +8255,7 @@
         },
         {
           "file": "player-pages-x.js",
-          "count": 4,
+          "count": 6,
           "type": "exclusive_global"
         }
       ],

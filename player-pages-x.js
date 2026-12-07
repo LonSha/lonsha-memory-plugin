@@ -86,7 +86,11 @@
                 /* 三条输入全是宿主侧既有的东西：条目、关系、基线。取不到就给 null，由引擎自己判 unknown。 */
                 const records = list(pick(stateOf(env, 'records'), (env.plugin && env.plugin.engine && env.plugin.engine.graph && env.plugin.engine.graph.nodes) || []));
                 const relations = list(pick(stateOf(env, 'relations'), []));
-                const baseline = pick(stateOf(env, 'healthBaseline'), null);
+                /* 基线**先认落盘那份**（store 的 X15 页）：页面上「记作基线」写的就是它。
+                 *   读不到才回落宿主旧键 —— 否则按钮写了、页面还按旧键判「无基线」，等于白写。 */
+                const S = (env && typeof env.mod === 'function') ? env.mod('LonShaPlayerFacesStore') : null;
+                const persisted = (S && typeof S.read === 'function' && env.plugin) ? S.read(env.plugin, 'X15') : null;
+                const baseline = pick(persisted && persisted.baseline, pick(stateOf(env, 'healthBaseline'), null));
                 if (!records.length) {
                     return kit.blank('empty', this.title,
                         '体检引擎在（memory-health-board.js），但这个聊天还没有条目可量（是「还没有」，不是「坏了」）。');
@@ -119,8 +123,19 @@
                             emptyText: '引擎没给动作。'
                         }
                     ],
-                    notes: ['本页只读：基线（建立 / 按天历史）的**写入口尚未接线**，故 X15 只到「面」这一件；内核是真源（memory-health-board.js），持久化待接。']
+                    notes: ['基线可写：「把当前条数记作基线」走 LonShaPlayerFacesStore（extensions.lonshaPlayerFacesState 随聊天落盘），下次体检按它判增长；按天历史点仍属下一刀。'],
+                    /* [L27-X] 可做的动作由**页面自己声明**（入口只照着画）：入口若硬编码页面 id，
+                     *   就等于给自己造了第二份真源（本仓治过的「清单漂移」）。 */
+                    actions: [{ act: 'recordBaseline', label: '把当前条数记作基线', kind: 'button' }]
                 });
+            },
+            run(plugin, actId, value) {
+                if (actId === 'recordBaseline') {
+                    const n = Number(value);
+                    if (!Number.isFinite(n) || n < 0) return Promise.resolve({ ok: false, persisted: false, reason: 'bad-count' });
+                    return recordHealthBaseline(plugin, n);
+                }
+                return Promise.resolve({ ok: false, persisted: false, reason: 'unknown-action' });
             }
         },
 
@@ -183,8 +198,13 @@
                             emptyText: '还没有存下的问法（是「还没存」，不是「存不进去」）。'
                         }
                     ],
-                    notes: ['写入口已接线（LonShaPlayerFacesStore.writeAndRecord -> extensions.lonshaPlayerFacesState 随聊天落盘）；页面上的「存这一问」按钮属下一刀。']
+                    notes: ['写入口已接线（LonShaPlayerFacesStore.writeAndRecord -> extensions.lonshaPlayerFacesState 随聊天落盘）：下面那个按钮写的就是这一条。'],
+                    actions: [{ act: 'saveQuery', label: '存成我的问法', kind: 'text', placeholder: '角色:小明 时间:上周 来源:亲历' }]
                 });
+            },
+            run(plugin, actId, value) {
+                if (actId === 'saveQuery') return saveQuery(plugin, value);
+                return Promise.resolve({ ok: false, persisted: false, reason: 'unknown-action' });
             }
         }
     };

@@ -1136,6 +1136,37 @@
 .lsu-page-host {
     margin-top: 4px;
 }
+/* [L27-X] 页脚动作条：只有「写入口已接线」的页（X8 / X15）才会出现。
+ *   颜色只走 token，零硬编码（与上面的玩家页入口块同口径）。 */
+.lsu-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+.lsu-page-input {
+    flex: 1 1 220px;
+    min-width: 120px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--ls-line-subtle);
+    background: var(--ls-bg-2);
+    color: var(--ls-text);
+}
+.lsu-page-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ls-line-subtle);
+    background: var(--ls-bg-2);
+    color: var(--ls-text);
+    cursor: pointer;
+}
+.lsu-page-btn:hover,
+.lsu-page-btn:focus-visible {
+    background: var(--ls-bg-1);
+    border-color: var(--ls-accent);
+}
 .lsu-page-note.is-absent,
 .lsu-page-note.is-empty,
 .lsu-page-note.is-error {

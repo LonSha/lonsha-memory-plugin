@@ -186,7 +186,7 @@ test('O18-P9. 入口接线：settings-ui 有按钮、有分支、有薄入口，
 
 test('O18-P10. 入口用到的每个类都在样式表里，且新增块零硬编码颜色', () => {
     const css = read('css/lonsha-ui-kit-ext.css');
-    for (const cls of ['lsu-page-list', 'lsu-page-pick', 'lsu-page-host', 'lsu-page-note']) {
+    for (const cls of ['lsu-page-list', 'lsu-page-pick', 'lsu-page-host', 'lsu-page-note', 'lsu-page-actions', 'lsu-page-input', 'lsu-page-btn']) {
         assert.ok(css.includes('.' + cls), '样式表缺 ' + cls);
     }
     const at = css.indexOf('/* [L27] 玩家页入口');
@@ -447,4 +447,53 @@ test('X15-P5. 体检基线写入口：写成后读得回来，脏数字当场拒
     assert.equal(bad.reason, 'bad-count');
     const nan = await X.recordHealthBaseline(p, 'abc');
     assert.equal(nan.reason, 'bad-count');
+});
+
+/* ---------- X 线「可操作面」：动作由页面自己声明，入口只照着画 ---------- */
+test('X8-P9. 动作声明与转手：页面给 actions，注册表 runAction 真落到写入口', async () => {
+    const win = makeWin(FULL);
+    const reg = win.LonShaPlayerPageRegistry;
+    const p = fakePlugin();
+    /* 有写入口的那两页必须自报动作（否则入口画不出按钮，等于面还是只读） */
+    const x8 = reg.model('X8', { plugin: p, sampleText: '角色:小明' });
+    assert.equal(x8.actions.length, 1, 'X8 必须自报一个动作：' + JSON.stringify(x8.actions));
+    assert.equal(x8.actions[0].act, 'saveQuery');
+    assert.equal(x8.actions[0].kind, 'text', '要输一句查询，所以是文本框动作');
+    assert.ok(x8.actions[0].placeholder, '文本框必须给写法示例');
+    const r = await reg.runAction('X8', 'saveQuery', p, '角色:小明 时间:上周');
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X8').savedQueries[0].text, '角色:小明 时间:上周');
+    /* 认不出的动作必须点名，不许静默当成功 */
+    const bad = await reg.runAction('X8', 'no-such-act', p, 'x');
+    assert.equal(bad.ok, false);
+    assert.equal(bad.reason, 'unknown-action');
+    /* 没有写入口的页：动作转手必须回 action-absent（不是假装做了） */
+    const noRun = await reg.runAction('O2', 'saveQuery', p, 'x');
+    assert.equal(noRun.reason, 'action-absent');
+});
+
+test('X15-P6. 体检页也自报动作，且按钮值来自它自己那一格读数', () => {
+    const win = winWithHealth();
+    const r = win.LonShaPlayerPageRegistry;
+    const plugin = { engine: { records: [{ id: 'a', text: '门口那封信' }], relations: [] } };
+    const m = r.model('X15', { plugin });
+    assert.equal(m.actions.length, 1);
+    assert.equal(m.actions[0].act, 'recordBaseline');
+    assert.equal(m.actions[0].kind, 'button');
+});
+
+test('X8-P10. 入口通用化：动作条不含任何页面 id 字面量，且样式表有这三个类', () => {
+    const src = read('settings-ui.js');
+    const at = src.indexOf('plugin.showPlayerPages = function');
+    const body = src.slice(at, src.indexOf('plugin.showFabMenu = function', at));
+    assert.ok(/lsu-page-actions/.test(body), '入口必须画动作条');
+    assert.ok(/reg\.runAction\(/.test(body), '动作必须经注册表转手（入口不知道哪页归哪个模块）');
+    assert.ok(/persisted === true/.test(body), '只有真落盘才许报「已写进这条聊天」');
+    assert.ok(!/['"](O[0-9]+|X[0-9]+)['"]/.test(body), '入口里不许出现页面 id 字面量（那是第二份真源）');
+    const css = read('css/lonsha-ui-kit-ext.css');
+    for (const cls of ['lsu-page-actions', 'lsu-page-input', 'lsu-page-btn']) assert.ok(css.includes('.' + cls), '样式表缺 ' + cls);
+    const block = css.slice(css.indexOf('/* [L27-X] 页脚动作条'), css.indexOf('.lsu-page-note.is-absent'));
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), '动作条样式块不许硬编码颜色');
+    assert.ok(!/rgba?\(/.test(block), '动作条样式块不许 rgba() 硬编码');
 });
