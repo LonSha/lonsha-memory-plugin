@@ -78,7 +78,14 @@ function __hostSurface() {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+/* [L27-O17] 设置面已拆分：页面源码在三页文件里，读 settings-ui.js 时按装载序拼接。
+ *   合成夹具树无页文件时按空串跳过，保持夹具语义。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const __readRaw = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = (f) => (f === 'settings-ui.js'
+    ? __UI_PAGES.map((x) => { try { return __readRaw(x); } catch (_e) { return ''; } }).filter(Boolean)
+        .concat([__readRaw('settings-ui.js')]).join(String.fromCharCode(10))
+    : __readRaw(f));
 const at = (rel) => pathToFileURL(path.join(ROOT, rel)).href;
 
 const LR = 'ledger-replay.js';

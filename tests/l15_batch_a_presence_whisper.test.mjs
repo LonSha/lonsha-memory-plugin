@@ -13,7 +13,7 @@ import Diag from '../engine-diagnostic-lines.js';
 import pipelineLib from '../engine-injection-pipeline.js';
 import SB from '../scene-book.js';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 
 test('L15-O1: scene snapshot persistence, export/import and rollback', () => {

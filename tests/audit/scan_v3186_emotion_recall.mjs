@@ -43,7 +43,9 @@ const npRaw = fs.readFileSync(path.join(ROOT, FILES.np), 'utf8');
 const idxRaw = fs.readFileSync(path.join(ROOT, FILES.idx), 'utf8');
 const cfgPath = path.join(ROOT, 'memory-config.js');
 const cfgRaw = fs.existsSync(cfgPath) ? fs.readFileSync(cfgPath, 'utf8') : '';
-const suiRaw = fs.readFileSync(path.join(ROOT, FILES.sui), 'utf8');
+/* [L27-O17] 设置面已拆分：设置面板控件已迁到页文件，按装载序拼接后再查控件。 */
+const suiRaw = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'].map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(path.join(ROOT, FILES.sui), 'utf8')]).join(String.fromCharCode(10));
 const mf = JSON.parse(fs.readFileSync(path.join(ROOT, FILES.mf), 'utf8'));
 
 // 形态判据一律在剥注释后的文本上下结论（注释里写「已接消费者」不算接上）。

@@ -25,7 +25,11 @@ import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+/* [L27-O17] 「设置面退化」的负控制必须把**整张面**弄退化：只砸骨架、页文件还在时，
+ *   控件与配置键仍从页文件里抽得到 —— 那样测的就不是 fail-closed，而是「页文件替骨架兜底」。 */
+function blankUiPages(dir) { for (const f of UI_PAGE_FILES) writeFileSync(path.join(dir, f), ''); }
 
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
@@ -240,7 +244,9 @@ async function runInScratch(mutate) {
          *   12.2 万行（真值 10.6 万）而越界翻红 —— 夹具形状失真，判据没错。
          *   模块已按 manifest 逐个物化，入口就该写**真入口字节**。 */
         writeFileSync(path.join(dir, 'index.js'), readFileSync(path.join(ROOT, 'index.js'), 'utf-8'));
-        writeFileSync(path.join(dir, 'settings-ui.js'), sui);
+        /* [L27-O17] 健康树写**真骨架字节**：`sui` 是「页文件 + 骨架」拼接源，
+         *   写进 settings-ui.js 会让页文件被计两次（实测 dead_code_budget 多出 5704 行）。 */
+        writeFileSync(path.join(dir, 'settings-ui.js'), readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf-8'));
         /* [v3.293.0] 根级**人读面**也要物化：v3.285.0 起 scan_doc_truthfulness /
          *   scan_plan_currency 读 README.md / PLAN.md / CHANGELOG.md，
          *   scan_version_guard 的 V6/V7 读 CHANGELOG 顶节与 TODO「最近更新」。
@@ -343,6 +349,7 @@ test('[2b] the two formerly exit-less scanners now block on a degenerate tree', 
     const r = await runInScratch((dir) => {
         writeFileSync(path.join(dir, 'index.js'), '// gone\n');
         writeFileSync(path.join(dir, 'settings-ui.js'), '// gone\n');
+        blankUiPages(dir);
         return ['scan_resilience.mjs', 'scan_wiring.mjs', 'scan_config_liveness.mjs'];
     });
     for (const [f, r2] of Object.entries(r)) {
@@ -351,7 +358,10 @@ test('[2b] the two formerly exit-less scanners now block on a degenerate tree', 
 });
 test('[2c] a truncated UI file is caught even though its size is over the floor', async () => {
     const r = await runInScratch((dir) => {
-        writeFileSync(path.join(dir, 'settings-ui.js'), sui.split('\n').slice(0, 200).join('\n'));
+        /* 体积过下限、控件全消失：用「大体积无控件」的等价夹具（拆分后面板源码已不在骨架里，
+         *   单纯截断骨架不再等于「控件消失」）。页文件同时清空 => 整张设置面退化。 */
+        writeFileSync(path.join(dir, 'settings-ui.js'), '// ui truncated\n' + 'x'.repeat(30000));
+        blankUiPages(dir);
         return ['scan_wiring.mjs'];
     });
     assert.strictEqual(r['scan_wiring.mjs'].status, 2, 'wiring must notice the vanished controls');
@@ -419,6 +429,7 @@ test('[2e] the liveness probe refuses to certify "0 dead configs" from a collaps
     assert.ok(thinUi.length >= 20000, 'the fixture does clear the byte floor');
     const r = await runInScratch((dir) => {
         writeFileSync(path.join(dir, 'settings-ui.js'), thinUi);
+        blankUiPages(dir);
         return ['scan_config_liveness.mjs'];
     });
     assert.strictEqual(r['scan_config_liveness.mjs'].status, 2,

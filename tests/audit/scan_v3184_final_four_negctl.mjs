@@ -40,7 +40,9 @@ function splitParts(name) {
     if (!m) return [];
     return fs.readdirSync(SRC).filter((f) => f.startsWith(m[1] + '-part-') && f.endsWith('.js')).sort();
 }
-const FILES = [...new Set(['relation-disclosure.js', 'node-rollup.js', 'fuzzy-patch.js', 'changeset.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js']
+/* [L27-O17] 设置面已拆分：门禁读「页文件 + 骨架」拼接源，夹具名册必须同源带上三个页文件。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const FILES = [...new Set(['relation-disclosure.js', 'node-rollup.js', 'fuzzy-patch.js', 'changeset.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js'].concat(UI_PAGE_FILES)
     .concat(HOST_MODULES)
     .reduce((acc, f) => acc.concat([f], splitParts(f)), ['tests/audit/module_split_ledger.json']))];
 
@@ -232,8 +234,9 @@ group('R6-配置键未声明',
     'R6 默认配置块未声明 relationDisclosureEnabled');
 
 // ── R6 UI 控件被摘 ──
+/* [L27-O17] fuzzyPatchEnabled 控件随「设置面板」迁到 settings-page-settings.js（源码逐字同源）。 */
 group('R6-UI 控件被摘',
-    'settings-ui.js',
+    'settings-page-settings.js',
     "${ck('fuzzyPatchEnabled',",
     "${ckx('fuzzyPatchEnabled',",
     'R6 设置面板缺控件 fuzzyPatchEnabled');

@@ -442,6 +442,23 @@ const LEDGER = [
         '取 `document` 的取口（非浏览器环境如实 null，调用方据此报 absent 而不是崩）。\n'
         + '四份呈现件各持一份：这是**环境取口**，不是业务原语 —— 每份件都要能在 jsdom / 真浏览器 /\n'
         + '无 DOM 三种环境各自判定，收拢等于让「环境探测」依赖另一个模块先被装载。'],
+    /* [v3.490.0 · O17] 设置面拆分带出的两个**玩家面取口原语**副本（判据当版点名，非手抄）：
+     *   B1 实测报「stateOf#78882dca」（四份 player-pages-*）与「asText#31188d5a」
+     *   （player-page-kit.js / recall-console.js）。玩家面是**逐页独立的零依赖 IIFE**：
+     *   每页都要能被单独挂载（玩家关掉某页/面板按需渲染），且宿主状态读法必须四页同口径
+     *   （`plugin.engine[key]` 与 `extensionSettings[key]` 的两级回落，缺失如实 null）。
+     *   收拢成「引 player-page-kit 的一份」等于给玩家面加一条「对方先挂载」的隐式前置 ——
+     *   正是本仓反过的跨模块静默读旧值形态，故按同族登记而不是合并。 */
+    ['stateOf', ['player-pages-a.js', 'player-pages-c.js', 'player-pages-x.js', 'player-pages-x2.js'], '78882dca',
+        '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null（两级回落）。\n'
+        + '**为什么留四份**：玩家面四页各自零依赖 IIFE，装载时机互不包含（关一页不影响其他页），\n'
+        + '且「读不到 => 如实 null」这条降级路径不能依赖兄弟页在场。\n'
+        + '* 本簇由 O17 拆分当版 B1 当场点名（此前未登记）。'],
+    ['asText', ['player-page-kit.js', 'recall-console.js'], '31188d5a',
+        '文本兜底原语（null/undefined => 空串，其余 String()）。\n'
+        + '**为什么留两份**：player-page-kit 是玩家面公共件、recall-console 是开发者面独立面，\n'
+        + '两者装载时机互不包含（召回控制台可缺席而玩家面在）—— 同族理由见上。\n'
+        + '* 本簇由 O17 拆分当版 B1 当场点名（此前未登记）。'],
 ];
 
 /* ---- 破坏锚点（逐条取自真源，禁改；本档须逐字持有） ---- */

@@ -47,7 +47,11 @@ const idx = faceCode.get(ENTRY) || '';
 const faceText = idx + String.fromCharCode(10)
     + FACE.filter((f) => f !== ENTRY).map((f) => faceCode.get(f) || '').join(String.fromCharCode(10));
 const faceBytes = faceText.length;
-const ui = fs.readFileSync('settings-ui.js', 'utf8');
+/* [L27-O17] 设置巨兽拆分：面板源码迁到三个页文件，这里按装载序拼接「页文件 + 骨架」。
+ *   抽取面与下限（MIN_UI_BYTES / MIN_UI_KEYS / data-cfg 存在性）一律不动 —— 只换读取源。 */
+const ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync('settings-ui.js', 'utf8')]).join(String.fromCharCode(10));
 /* ---------- 0. 结构预检（v3.159 补：此前 UI 侧退化成空文件会报「UI 呈现键 0 / 死配置 0」并 exit 0） ---------- */
 // 为什么要有这一段：本脚本的下游全部推理都以「从 UI 里抽到了键」为输入。
 //   若 UI 文件退化（空文件 / 结构改名 / 抽取正则失配），键集为空 -> 无键可查 -> 死配置 0 -> 「通过」。
@@ -58,7 +62,7 @@ const FIXTURE_MODE = process.env.LONSHA_AUDIT_FIXTURE === '1';
 const MIN_UI_KEYS = FIXTURE_MODE ? 1 : 100;   // 当前实测 144；退化阈值取一半以下，避免正常增删误报
 const MIN_UI_BYTES = 20000;
 if (!FIXTURE_MODE && (ui.length < MIN_UI_BYTES || !ui.includes('data-cfg'))) {
-    console.error('[config-liveness] settings-ui.js 退化（' + ui.length + ' 字节，含 data-cfg=' + ui.includes('data-cfg') + '），无法抽取 UI 配置键，审计脚本需同步结构变化');
+    console.error('[config-liveness] 设置面（settings-ui.js + 三个页文件）退化（' + ui.length + ' 字节，含 data-cfg=' + ui.includes('data-cfg') + '），无法抽取 UI 配置键，审计脚本需同步结构变化');
     process.exit(2);
 }
 if (!FIXTURE_MODE && idx.length < 100000) {

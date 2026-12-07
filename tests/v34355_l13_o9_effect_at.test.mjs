@@ -10,6 +10,10 @@ const registryFile = path.join(ROOT, 'config-effect-registry.js');
 const generatorFile = path.join(ROOT, 'tools/gen_config_effect_registry.mjs');
 const policyFile = path.join(ROOT, 'config-effect-policy.json');
 const uiFile = path.join(ROOT, 'settings-ui.js');
+/* [L27-O17] 设置巨兽拆分：settings-ui.js 只剩骨架，三个面板搬到页文件。
+ *   本测试经此读设置面，故按运行时装载序拼接「页文件 + 骨架」。
+ *   合成夹具树里没有页文件时按空串处理，保持夹具语义不变。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
 const configFile = path.join(ROOT, 'memory-config.js');
 
 function loadRegistry(file = registryFile) {
@@ -21,7 +25,9 @@ function defaultKeys() {
     return Object.keys(require(configFile).ConfigManager ? new (require(configFile).ConfigManager)().config : {});
 }
 function uiKeys() {
-    const ui = fs.readFileSync(uiFile, 'utf8');
+    const __uiRaw = () => fs.readFileSync(uiFile, 'utf8');
+    const ui = __UI_PAGES.map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+        .join(String.fromCharCode(10)) + String.fromCharCode(10) + __uiRaw();
     const out = new Set();
     for (const m of ui.matchAll(/data-cfg(?:-num|-text)?="([A-Za-z_][A-Za-z0-9_]*)"/g)) out.add(m[1]);
     for (const m of ui.matchAll(/ck\(\s*'([A-Za-z_][A-Za-z0-9_]*)'/g)) out.add(m[1]);
@@ -75,7 +81,9 @@ test('O9 policy is the generator source and generated registry matches it', () =
 });
 
 test('O9 settings save path consumes the registry and does not embed a second table', () => {
-    const ui = fs.readFileSync(uiFile, 'utf8');
+    const __uiRaw = () => fs.readFileSync(uiFile, 'utf8');
+    const ui = __UI_PAGES.map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+        .join(String.fromCharCode(10)) + String.fromCharCode(10) + __uiRaw();
     assert.match(ui, /LonShaMemoryConfigEffects/);
     assert.match(ui, /buildEffectFeedback/);
     assert.match(ui, /设置已保存：/);

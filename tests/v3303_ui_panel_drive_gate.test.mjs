@@ -43,7 +43,14 @@ const ROOT = path.resolve(HERE, '..');
 const SCAN_REL = path.join('tests', 'audit', 'scan_ui_panel_drive.mjs');
 const SCAN = path.join(ROOT, SCAN_REL);
 const UI_REL = 'settings-ui.js';
-const readRoot = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+/* [L27-O17] 设置面已拆分：页面源码在三个页文件里，按装载序拼接后取「设置面真源」。
+ *   合成仓只物化 settings-ui.js 时页文件缺失按空串处理（等价于只放骨架的夹具）。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const __readRootRaw = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const readRoot = (rel) => (rel === 'settings-ui.js'
+    ? __UI_PAGES.map((f) => { try { return __readRootRaw(f); } catch (_e) { return ''; } }).join(String.fromCharCode(10))
+        + String.fromCharCode(10) + __readRootRaw('settings-ui.js')
+    : __readRootRaw(rel));
 const scanSrc = () => readRoot(SCAN_REL);
 const ok = (m) => console.log('  ✓ ' + m);
 const NL = String.fromCharCode(10);

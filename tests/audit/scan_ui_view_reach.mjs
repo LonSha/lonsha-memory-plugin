@@ -30,7 +30,12 @@ const UI = path.join(ROOT, 'settings-ui.js');
 const MIN_VIEWS = 20;
 
 export function analyze(text) {
-    const src = text == null ? fs.readFileSync(UI, 'utf8') : String(text);
+    /* [L27-O17] 设置面已拆分：拼接「页文件 + 骨架」后分析，视图盘面与拆分前同源。 */
+    const src = text == null
+        ? ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+            .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+            .filter(Boolean).concat([fs.readFileSync(UI, 'utf8')]).join(String.fromCharCode(10))
+        : String(text);
     const lines = src.split('\n');
 
     /* 渲染分支真源：`viewType === 'x'`（只作口径记录，不参与可达判定）。 */

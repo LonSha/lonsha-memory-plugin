@@ -15,7 +15,11 @@
 import fs from 'fs';
 
 const idx = fs.readFileSync('index.js', 'utf8');
-const ui = fs.readFileSync('settings-ui.js', 'utf8');
+/* [L27-O17] 设置巨兽拆分：面板源码搬到三个页文件，这里按运行时装载序拼接「页文件 + 骨架」。
+ *   只换读取源，抽取正则与所有下限不动。 */
+const ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync('settings-ui.js', 'utf8')]).join(String.fromCharCode(10));
 /* [v3.267.0 A1 第七刀] 默认配置块随 ConfigManager 外移 memory-config.js ⇒ 合看面定位。
  *   E3/E4 要读的真源（默认值字面量）现在在模块里；只读入口会读到退路的 `this.config = {};`，
  *   于是「每个滑杆键都有默认值」会集体假红（E4）。 */

@@ -44,7 +44,9 @@ function splitParts(name) {
     if (!m) return [];
     return fs.readdirSync(SRC).filter((f) => f.startsWith(m[1] + '-part-') && f.endsWith('.js')).sort();
 }
-const FILES = [...new Set(['narrative-pulse.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js']
+/* [L27-O17] 门禁读「页文件 + 骨架」拼接源，夹具名册必须同源带上三个页文件。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const FILES = [...new Set(['narrative-pulse.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js'].concat(UI_PAGE_FILES)
     .concat(HOST_MODULES)
     .reduce((acc, f) => acc.concat([f], splitParts(f)), ['tests/audit/module_split_ledger.json']))];
 let pass = 0, fail = 0;
@@ -117,7 +119,8 @@ const ANCHORS = [
     ['engine-recall.js', 'const _er = EL.recallByOppositeEmotion({ queryText: query.text, docs: _emoDocs });'],
     ['memory-config.js', 'emotionOppositeRecall: false'],
     ['engine-self-check.js', "['情绪反向', line + (idle ? ' ⚠️' : '')]"],
-    ['settings-ui.js', "ck('emotionOppositeRecall'"],
+    /* [L27-O17] 控件随设置面板迁到 settings-page-settings.js：锚点跟着实现走，否则「恰中 1 次」恒假。 */
+    ['settings-page-settings.js', "ck('emotionOppositeRecall'"],
     ['narrative-pulse.js', 'for (const p of (EMOTION_OPPOSITES[w] || [])) out.add(p);'],
     ['narrative-pulse.js', 'let dominant = null, best = 0;'],
 ];
@@ -194,7 +197,8 @@ mutate('memory-config.js', 'emotionOppositeRecall: false', 'emotionOppositeRecal
     'N-R6a 默认值被改成 true', 'R6 默认值不符');
 
 // ── N-R6b UI 控件缺失 ⇒ 必须翻红 ──
-mutate('settings-ui.js', "ck('emotionOppositeRecall'", "ck('emotionOppositeRecallXXX'",
+/* [L27-O17] 该控件已随设置面板迁到 settings-page-settings.js。 */
+mutate('settings-page-settings.js', "ck('emotionOppositeRecall'", "ck('emotionOppositeRecallXXX'",
     'N-R6b 删掉 UI 控件', 'R6 无 UI 控件');
 
 // ── N-R6c 行为证伪：主导维判定被做哑 ⇒ 机制不再触发 ⇒ 必须翻红 ──

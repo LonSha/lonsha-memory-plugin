@@ -147,7 +147,10 @@ if (isMain) {
      *   前者去修文案/样式，后者去查装载面。故这里 exit 2，不学 exit 1。 */
     let ui = '';
     try {
-        ui = readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8');
+        ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+            .map((f) => { try { return readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+            .filter(Boolean).concat([readFileSync(path.join(ROOT, 'settings-ui.js'), 'utf8')])
+            .join(String.fromCharCode(10));
     } catch (e) {
         console.error('[STRUCTURAL DRIFT] 读不到 ' + path.join(ROOT, 'settings-ui.js')
             + '：' + String((e && e.message) || e) + ' —— 本门不具证明力（exit 2，不是 0 也不是 1）');

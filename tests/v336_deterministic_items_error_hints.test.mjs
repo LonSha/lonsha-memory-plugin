@@ -1,7 +1,7 @@
 // v3.36 确定性物品重放 + 结构化错误诊断人话库 测试
 import fs from 'node:fs';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 const idxSrc = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8') + '\n' + (fs.existsSync(new URL('../engine-recall.js', import.meta.url)) ? fs.readFileSync(new URL('../engine-recall.js', import.meta.url), 'utf8') : '');
 const suiSrc = __lsUI(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));

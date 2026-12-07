@@ -12,7 +12,7 @@ const src = srcRaw + String.fromCharCode(10) + readFileSync(new URL('../memory-c
 //   执行，方法体现在引用 _moduleLib 取库 —— 故必须把取库口一起注入，否则抽取体里 _moduleLib 未定义。
 import { createRequire } from 'module';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 const _require = createRequire(import.meta.url);
 const FP_LIB = _require('../fuzzy-patch.js');

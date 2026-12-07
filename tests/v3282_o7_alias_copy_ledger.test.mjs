@@ -15,7 +15,7 @@
 //       _numOrNull / numOrNull        index.js ↔ snapshot-checkpoint.js （258 字符）
 //       floorOrNull / toNum           ledger-replay.js ↔ archive-shift.js （208）
 //       RESIDENT_FALLBACK / _MARKERS  cost-ledger.js ↔ index.js （159，跨行数组）
-//       keys / pFields                index.js ↔ settings-ui.js （64）
+//       keys / pFields                index.js ↔ settings-page-memory.js （64；O17 后随面板迁页文件）
 //       _trunc / truncateText         unified-recall.js ↔ ai-select.js （61）
 //       _num / _num0                  cost-forecast.js ↔ projection-pipeline.js （60，箭头）
 //       _text / txt                   sleep-awaken.js ↔ world-ledger-reader.js （56）
@@ -74,7 +74,7 @@ import { hostSurface as __hostSurfaceRaw } from './_audit_lib.mjs';
 import __hostPath from 'node:path';
 import { fileURLToPath as __hostFu } from 'node:url';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 /* 写成函数声明而不是 const 箭头：读取语句常落在文件前几行，而 import 段可能在它下面。
  *   声明提升是唯一与语句顺序无关的写法（const 会撞 TDZ，实测 4 档因此新红）。 */
@@ -135,7 +135,9 @@ const ALIAS_LEDGER = [
     ['meth', ['_numOrNull', 'numOrNull'], ['engine-persistence-ops.js', 'snapshot-checkpoint.js'], 258, '2ea9877b'],
     ['fn', ['floorOrNull', 'toNum'], ['archive-shift.js', 'ledger-replay.js'], 208, 'b3a7cfaf'],
     ['tab', ['RESIDENT_FALLBACK', 'RESIDENT_MARKERS'], ['cost-ledger.js', 'engine-injection-pipeline.js'], 159, '61d3358a'],
-    ['tab', ['keys', 'pFields'], ['engine-execution-pipeline.js', 'index.js', 'settings-ui.js'], 64, '0b16baa8'],
+    /* [O17] pFields 随「记忆浏览器」面板迁到 settings-page-memory.js（settings-ui.js 只剩骨架），
+     *   簇名与体 md5 未变、成员文件变一处 —— 台账按新页文件布局校正。 */
+    ['tab', ['keys', 'pFields'], ['engine-execution-pipeline.js', 'index.js', 'settings-page-memory.js'], 64, '0b16baa8'],
     ['fn', ['_trunc', 'truncateText'], ['ai-select.js', 'unified-recall.js'], 61, 'f7c9c6b4'],
     ['arr', ['_num', '_num0'], ['cost-forecast.js', 'projection-pipeline.js'], 60, '885d07fc'],
     ['fn', ['_text', 'txt'], ['sleep-awaken.js', 'world-ledger-reader.js'], 56, 'c590df35'],
@@ -275,7 +277,7 @@ const A_NUM = 'function numOrNull(v) ';                                    // sn
  *   簇成员集合原地不动（C2 静默假绿）。 */
 const A_NUM2 = '        _numOrNull(v) ';                                   // engine-persistence-ops.js（meth，另一成员）
 const A_TO = '    function toNum(v) ';                                     // archive-shift.js（fn）
-const A_PF = "const pFields = ['gender'";                                  // settings-ui.js（tab）
+const A_PF = "const pFields = ['gender'";                                  // settings-page-memory.js（tab）
 const A_SELF_LEN = 'assert.ok(self.length > 6000';
 const A_SELF_LEDGER = 'const ALIAS_LEDGER = [';
 
@@ -512,13 +514,13 @@ test('v3282 B1. ★★★ 登记别名簇逐字副本与登记表双向一致（
 
 test('v3282 B2. ★★ 漂移可归因（成员缩水会点名，不是「有一簇不一样」）', () => {
     const mods = readAll();
-    /* 把 settings-ui.js 的 pFields 改掉一个字符 —— 该文件必须从 keys/pFields 那一簇掉出去 */
-    mods['settings-ui.js'] = breakSource(mods['settings-ui.js'], A_PF,
+    /* 把 settings-page-memory.js 的 pFields 改掉一个字符 —— 该文件必须从 keys/pFields 那一簇掉出去 */
+    mods['settings-page-memory.js'] = breakSource(mods['settings-page-memory.js'], A_PF,
         "const pFields = ['genderX'", 'v3282_b2');
     const problems = judge(mods, ALIAS_LEDGER);
     assert.ok(problems.some((p) => p.includes('pFields')), '必须点名 pFields：' + problems.join(' | '));
-    assert.ok(problems.some((p) => p.includes('settings-ui.js')), '归因必须点名掉出去的成员：' + problems.join(' | '));
-    ok('改 settings-ui.js 的 pFields 一处字面量 ⇒ judge 点名该簇成员集合变化');
+    assert.ok(problems.some((p) => p.includes('settings-page-memory.js')), '归因必须点名掉出去的成员：' + problems.join(' | '));
+    ok('改 settings-page-memory.js 的 pFields 一处字面量 ⇒ judge 点名该簇成员集合变化');
 });
 
 /* ══════════════ C. 真源码破坏（三向） ══════════════ */

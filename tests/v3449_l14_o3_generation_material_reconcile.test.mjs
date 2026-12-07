@@ -4,7 +4,7 @@ import Plan from '../generation-memory-plan.js';
 import Reconcile from '../generation-material-reconcile.js';
 import fs from 'node:fs';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');

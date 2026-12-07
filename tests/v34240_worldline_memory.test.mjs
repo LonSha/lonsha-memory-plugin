@@ -36,7 +36,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { readModuleSource, anchorOwners, runSourceInVm } from './_module_sources.mjs';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));

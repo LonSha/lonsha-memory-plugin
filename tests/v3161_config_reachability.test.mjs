@@ -24,7 +24,7 @@ const srcRaw = readFileSync(path.join(ROOT, 'index.js'), 'utf-8');
  *   本文件的类抽取面 / 静态面改读「入口 + memory-config.js」合看（语义一字不改、不放宽）。 */
 import { HOST_MODULES, hostSurface } from './_audit_lib.mjs';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 const hs = hostSurface(ROOT, { fs: { readFileSync, existsSync: (p) => true }, path });
 const extraCarrierFiles = ['memory-ledgers.js', 'memory-aux.js', 'narrative-generators.js', 'memory-books.js', 'memory-organs.js', 'memory-config.js'];

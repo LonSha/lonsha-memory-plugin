@@ -53,7 +53,9 @@ for (const k of ['rd', 'nr', 'fp', 'cs', 'idx', 'sui', 'mf', 'mem', 'cfg']) {
     }
 }
 const idxRaw = fs.readFileSync(path.join(ROOT, FILES.idx), 'utf8');
-const sui = fs.readFileSync(path.join(ROOT, FILES.sui), 'utf8');
+/* [L27-O17] 设置面已拆分：设置面板控件已随面板迁到页文件，按装载序拼接后再查控件。 */
+const sui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'].map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(path.join(ROOT, FILES.sui), 'utf8')]).join(String.fromCharCode(10));
 // 形态判据一律在剥注释后的文本上下结论（注释里写「已收口」不算收口）。
 /* [v3.370.1] 四模块消费点（关系披露/图谱汇总/提示词填充/行级变更）随诊断行与 selfCheck 表
  *   逐批外移到 engine-*.js：宿主消费面合看由 hostSurface 统一产出。

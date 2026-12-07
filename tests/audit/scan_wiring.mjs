@@ -6,7 +6,11 @@
  */
 import fs from 'fs';
 const idx = fs.readFileSync('index.js', 'utf8');
-const ui = fs.readFileSync('settings-ui.js', 'utf8');
+/* [L27-O17] 设置巨兽拆分：面板源码搬到三个页文件，这里按运行时装载序拼接「页文件 + 骨架」。
+ *   只换读取源，抽取正则与所有下限不动。 */
+const ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync('settings-ui.js', 'utf8')]).join(String.fromCharCode(10));
 const lines = idx.split('\n');
 /* [v3.267.0 A1 第七刀] 配置面改读「入口 + memory-config.js」合看。
  *   为什么只扩配置面、不动方法面（A5/A7）与持久化面（A8）：ConfigManager 整类外移后，

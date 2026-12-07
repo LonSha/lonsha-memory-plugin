@@ -829,7 +829,7 @@
       "field": "_sleepAwakenSt",
       "class": "test-only-read",
       "write": "2 处：engine-recall.js:862, engine-recall.js:864",
-      "read": "产品侧无读取点；仅测试提及：tests/v3235_sleep_awaken.test.mjs:244",
+      "read": "产品侧无读取点；仅测试提及：tests/v3235_sleep_awaken.test.mjs:247",
       "reason": "只被测试读：产品侧 0 处提及，只有 1 处测试引用 ⇒ 产品路径上不读它，「测试绿」不等于「产品在用」。处置口径见 class。",
       "evidence": {
         "write_sites": 2,

@@ -37,7 +37,12 @@ const SCAN_REL = path.join('tests', 'audit', 'scan_ui_panel_drive.mjs');
 const SCAN = path.join(ROOT, SCAN_REL);
 const UI_REL = 'settings-ui.js';
 const TEST_REL = path.join('tests', 'v3428_l12_o4_face_three_states.test.mjs');
-const readRoot = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+/* [L27-O17] 设置巨兽拆分：settings-ui.js 只剩骨架，三个面板搬到页文件。
+ *   本测试经此 helper 读设置面，故按运行时装载序拼接「页文件 + 骨架」——等价于宿主先加载页文件。
+ *   合成夹具树里没有页文件时按空串处理，保持夹具语义不变。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const __readRootRaw = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const readRoot = (rel) => (rel === 'settings-ui.js' ? __UI_PAGES.map((f) => { try { return __readRootRaw(f); } catch (_e) { return ''; } }).join(String.fromCharCode(10)) + String.fromCharCode(10) + __readRootRaw('settings-ui.js') : __readRootRaw(rel));
 const ok = (m) => console.log('  ✓ ' + m);
 const NL = String.fromCharCode(10);
 const UI_SRC = readRoot(UI_REL);

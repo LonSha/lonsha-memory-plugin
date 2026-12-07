@@ -39,6 +39,9 @@ const TARGET = 0.20;
 const UI_WORDS = [
   'panel', 'ui', 'console', 'dashboard', 'orb', 'shell', 'nav',
   'theme', 'skin', 'card', 'tree', 'sheet', 'view', 'board',
+  /* [L27-O17] 设置巨兽拆分后，面板源码落在 settings-page-*.js 上（文件名不再含 ui/panel/view）。
+   *   词表漏算会让读数**虚低**（口径本就说「宁可多算」），故把 settings 收进来。 */
+  'settings',
 ];
 
 function linesOf(file) {

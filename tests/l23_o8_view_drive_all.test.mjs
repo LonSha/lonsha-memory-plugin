@@ -26,6 +26,11 @@ import { breakOnce } from './_break_kit.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VIZ_PATH = path.join(ROOT, 'modules_combined.js');
 const UI_PATH = path.join(ROOT, 'settings-ui.js');
+/* [L27-O17] 设置面已拆分：浏览器视图源码在三页文件 + 骨架里，按装载序拼接后枚举。
+ *   视图分支（`viewType === 'x'`）散在页文件与骨架两处，只读骨架会塌成 2 个（假塌陷）。 */
+const UI_SRC_FOR_ANALYZE = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(UI_PATH, 'utf8')]).join(String.fromCharCode(10));
 const LEDGER_PATH = path.join(ROOT, 'tests', 'audit', 'view_drive_ledger.json');
 const VIZ_SRC = fs.readFileSync(VIZ_PATH, 'utf8');
 
@@ -115,7 +120,7 @@ const VIZ_VIEWS = ['renderGraphView', 'renderTimelineView', 'renderStatsView', '
  *   当时只加了视图、没同步这张台账 —— 本条当场报「台账必须同步：29」。
  *   按本条自己的纪律，改数并写明来历，不让磁盘自己漂。 */
 test('A1 视图面枚举：settings-ui 29 + viz 面板 4 = 33，且枚举是扫出来的不是写死的', () => {
-    const settings = analyze(fs.readFileSync(UI_PATH, 'utf8')).views.map((v) => v.view);
+    const settings = analyze(UI_SRC_FOR_ANALYZE).views.map((v) => v.view);
     assert.equal(settings.length, 29, 'settings-ui 浏览器视图数变了（29）⇒ 台账必须同步：' + settings.length);
     const declared = (VIZ_SRC.match(/(render[A-Za-z0-9_]*View)\s*\(/g) || [])
         .map((x) => x.replace(/\s*\($/, ''))
@@ -190,7 +195,7 @@ test('B5 29 个 settings-ui 视图由 v21_o6 驱动，且驱动清单来自 anal
     const src = fs.readFileSync(path.join(ROOT, 'tests', 'v21_o6_view_drive_truth.test.mjs'), 'utf8');
     assert.match(src, /viewList\(\)/, 'v21_o6 必须遍历 analyze 出来的清单（写死列表会漏掉新视图）');
     assert.match(src, /data-face-state|data-ls-face/, 'v21_o6 必须断言机器可读面态');
-    assert.equal(analyze(fs.readFileSync(UI_PATH, 'utf8')).views.length, 29);
+    assert.equal(analyze(UI_SRC_FOR_ANALYZE).views.length, 29);
 });
 
 test('C1 入口事实如实登记：实例化 1 处但「打开面板」0 处 ⇒ 台账必须写清这两条（不假装可达）', () => {

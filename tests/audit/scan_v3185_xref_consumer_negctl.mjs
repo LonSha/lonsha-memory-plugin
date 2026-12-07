@@ -39,7 +39,10 @@ function splitParts(name) {
     if (!m) return [];
     return fs.readdirSync(SRC).filter((f) => f.startsWith(m[1] + '-part-') && f.endsWith('.js')).sort();
 }
-const FILES = [...new Set(['crosslink.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js']
+/* [L27-O17] 设置面已拆分：门禁读「页文件 + 骨架」拼接源，夹具名册必须同源带上三个页文件
+ *   （scan_fixture_sync 的 E2：门禁会读的每个文件都要在夹具里）。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const FILES = [...new Set(['crosslink.js', 'index.js', 'settings-ui.js', 'manifest.json', 'memory-config.js'].concat(UI_PAGE_FILES)
     .concat(HOST_MODULES)
     .reduce((acc, f) => acc.concat([f], splitParts(f)), ['tests/audit/module_split_ledger.json']))];
 let pass = 0, fail = 0;
@@ -140,7 +143,8 @@ mutate('memory-config.js', 'crosslinkRecallBoost: false', 'crosslinkRecallBoost:
     'N-R6a 默认值被改成 true', 'R6 默认值不符');
 
 // ── N-R6b UI 控件缺失 ⇒ 必须翻红 ──
-mutate('settings-ui.js', "ck('crosslinkRecallBoost'", "ck('crosslinkRecallBoostXXX'",
+/* [L27-O17] 该控件随「设置面板」一起搬到了 settings-page-settings.js（源码逐字同源）。 */
+mutate('settings-page-settings.js', "ck('crosslinkRecallBoost'", "ck('crosslinkRecallBoostXXX'",
     'N-R6b 删掉 UI 控件', 'R6 无 UI 控件');
 
 // ── N-R1 模块存活：crosslink 被截断成空壳 ⇒ 必须翻红 ──

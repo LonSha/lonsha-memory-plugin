@@ -43,6 +43,12 @@ const FIXTURE_MODE = process.env.LONSHA_AUDIT_FIXTURE === '1';
 const ROOT = process.env.LONSHA_AUDIT_ROOT || process.cwd();
 const SHIM_OWNER = path.join(ROOT, 'tests', 'audit', 'scan_ui_interaction.mjs');
 const UI = path.join(ROOT, 'settings-ui.js');
+/* [L27-O17] 世界线编辑器所在的设置面板已搬到 settings-page-settings.js；按装载序拼接「页文件 + 骨架」，
+ *   保证本门读到的仍是同一份面板源码，下限 FLOOR_UI 不动。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const readUiJoined = () => UI_PAGE_FILES
+    .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(UI, 'utf8')]).join(String.fromCharCode(10));
 const defects = [];
 const notes = [];
 /* ★ [v3.429.0 自纠] drift 必须先把**已发现**的缺陷吐出来再退出 2。
@@ -108,9 +114,9 @@ const HOST = {
     worldlineJumpDraft(...a) { return DL.worldlineJumpDraft(this, ...a); },
 };
 
-const uiSrc = fs.readFileSync(UI, 'utf8');
+const uiSrc = readUiJoined();
 const FLOOR_UI = FIXTURE_MODE ? 1 : 20000;
-if (uiSrc.length < FLOOR_UI) drift('settings-ui.js 只有 ' + uiSrc.length + ' 字节（下限 ' + FLOOR_UI + '）⇒ 输入退化');
+if (uiSrc.length < FLOOR_UI) drift('设置面（settings-ui.js + 三个页文件）只有 ' + uiSrc.length + ' 字节（下限 ' + FLOOR_UI + '）⇒ 输入退化');
 
 /** 起一个装了 UI 的环境；`cfg` 是要灌进引擎的配置。 */
 function boot(cfg, floor) {

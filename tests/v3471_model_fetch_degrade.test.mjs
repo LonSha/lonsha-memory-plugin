@@ -26,7 +26,12 @@ import { fileURLToPath } from 'node:url';
 import { breakSource } from './_break_kit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+/* [L27-O17] 设置巨兽拆分：settings-ui.js 只剩骨架，三个面板搬到页文件。
+ *   本测试经此 helper 读设置面，故按运行时装载序拼接「页文件 + 骨架」——等价于宿主先加载页文件。
+ *   合成夹具树里没有页文件时按空串处理，保持夹具语义不变。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const __readRaw = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => (rel === 'settings-ui.js' ? __UI_PAGES.map((f) => { try { return __readRaw(f); } catch (_e) { return ''; } }).join(String.fromCharCode(10)) + String.fromCharCode(10) + __readRaw('settings-ui.js') : __readRaw(rel));
 const MOD_REL = 'memory-organs.js';
 const UI_REL = 'settings-ui.js';
 const IDX_REL = 'index.js';

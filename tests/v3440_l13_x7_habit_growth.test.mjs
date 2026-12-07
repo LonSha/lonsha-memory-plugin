@@ -42,7 +42,13 @@ const ORGANS = path.join(ROOT, 'memory-organs.js');
 const K = require(KERNEL);
 const diagSrc = readModuleSource('engine-diagnostic-lines.js'); // [L23-O5] 诊断层已拆片：源码断言必须读聚合面（装配面+三片），否则断言的是“被搬走的空壳”
 const hostSrc = fs.readFileSync(HOST, 'utf8');
-const uiSrc = fs.readFileSync(UI, 'utf8');
+/* [L27-O17] 设置巨兽拆分：settings-ui.js 只剩骨架，三个面板搬到页文件。
+ *   本测试经此读设置面，故按运行时装载序拼接「页文件 + 骨架」。
+ *   合成夹具树里没有页文件时按空串处理，保持夹具语义不变。 */
+const __UI_PAGES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const __uiRaw = () => fs.readFileSync(UI, 'utf8');
+const uiSrc = __UI_PAGES.map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .join(String.fromCharCode(10)) + String.fromCharCode(10) + __uiRaw();
 const organsSrc = fs.readFileSync(ORGANS, 'utf8');
 
 /* ── 锚点（各只声明一次；判据函数不引用这些串） ── */

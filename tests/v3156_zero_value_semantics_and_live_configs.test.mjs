@@ -297,7 +297,7 @@ test('[3b] EchoPool: cap=3 and default 10 unchanged', () => {
 const _mergeSrc = braceSpan(src, src.indexOf('hybridMerge(results) {'));
 import cognitive from '../cognitive-horizon-bucket-filter.js';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 const _mergeFactory = new Function('numOr', 'PLUGIN_NAME', '_cognitiveHorizonLib', 'return { ' + _mergeSrc + ' };');
 function mergeWith(cfg, results) {

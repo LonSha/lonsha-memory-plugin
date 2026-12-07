@@ -54,7 +54,11 @@ const numEnv = (k) => {
 };
 const FLOOR_UI = numEnv('LONSHA_AUDIT_MIN_UI_BYTES') || (FIXTURE_MODE ? 1 : 20000);
 
-const ui = fs.readFileSync(UI, 'utf8');
+/* [L27-O17] 设置巨兽拆分：面板源码搬到三个页文件，这里按运行时装载序拼接「页文件 + 骨架」。
+ *   只换读取源，抽取正则与所有下限不动。 */
+const ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(UI, 'utf8')]).join(String.fromCharCode(10));
 if (ui.length < FLOOR_UI) drift('settings-ui.js 只有 ' + ui.length + ' 字节（下限 ' + FLOOR_UI + '）⇒ 输入退化，拒绝给结论');
 
 /* 面下限：具名控件与可操作控件的非零下限（枚举塌陷时「0 缺陷」是空对空） */

@@ -20,6 +20,11 @@ const REPO = path.resolve(HERE, '..', '..');
 const GATE_REL = 'tests/audit/scan_dossier_narrow.mjs';
 const GATE = path.join(REPO, GATE_REL);
 const UI = path.join(REPO, 'settings-ui.js');
+/* [L27-O17] 设置面已拆分：dossier 视图源码已随浏览器面板迁到页文件，按装载序拼接「页文件 + 骨架」后再切分支（源码逐字同源）。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+const readUiFace = () => UI_PAGE_FILES
+    .map((f) => { try { return fs.readFileSync(path.join(REPO, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(UI, 'utf8')]).join(String.fromCharCode(10));
 
 for (const p of [GATE, UI]) {
     if (!fs.existsSync(p)) {
@@ -64,6 +69,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dossier-narrow-negctl-'));
 const problems = [];
 const rows = [];
 const uiBefore = fs.readFileSync(UI);
+const uiFaceBefore = readUiFace();
 
 /* 夹具目录名必须是 ASCII：门禁的 ROOT 是 `new URL(import.meta.url).pathname` 派生的，
  *   而 pathname **不做百分号解码** —— 用中文目录名时 ROOT 会变成 %E5%8E%9F... 而与真目录对不上，
@@ -75,12 +81,17 @@ try {
         const dir = path.join(root, 'case-' + (caseNo++));
         fs.mkdirSync(path.join(dir, 'tests', 'audit'), { recursive: true });
         fs.copyFileSync(GATE, path.join(dir, GATE_REL));
+        /* [L27-O17] 页文件必须物化（scan_fixture_sync 的 E2 要求「夹具照全门禁会读的每个文件」）。
+         *   写成空串：破坏已整体写进骨架，页文件再给内容会把破坏冲淡（joined 里两份内容）。 */
+        for (const f of UI_PAGE_FILES) fs.writeFileSync(path.join(dir, f), '');
 
         const uiDest = path.join(dir, 'settings-ui.js');
         if (steps.length === 1 && steps[0][0] === '__DELETE__') {
             if (fs.existsSync(uiDest)) fs.rmSync(uiDest);
         } else {
-            let src = fs.readFileSync(UI, 'utf8');
+            /* 破坏作用在**整张设置面**上，再整体写回骨架（页文件不拷入临时树）=>
+             *   子门禁读到的就是被破坏的那份面，与拆分前逐字节等价。 */
+            let src = readUiFace();
             let ok = true;
             for (const [anchor, repl, hits] of steps) {
                 const got = src.split(anchor).length - 1;
@@ -110,7 +121,7 @@ try {
     fs.rmSync(root, { recursive: true, force: true });
 }
 
-if (!fs.readFileSync(UI).equals(uiBefore)) {
+if (!fs.readFileSync(UI).equals(uiBefore) || readUiFace() !== uiFaceBefore) {
     problems.push('真仓库 settings-ui.js 在负控制跑批中被改动 —— 破坏必须只发生在临时树里（K3 破了）');
 }
 

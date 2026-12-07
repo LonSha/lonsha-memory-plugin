@@ -248,7 +248,10 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
      + source-credibility.js（X11 来源可信度内核）。 */
   /* [L27-X 线第二册] 490 -> 492：+2 = x-engines.js（X1~X7/X9/X10/X12~X14/X16~X18 共 15 个纯函数内核）
      + player-pages-x2.js（15 页玩家面）。 */
-  assert.equal(man.extra_js.length, 492, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
+  /* [L27-O17] 492 -> 495：+3 = settings-page-overview.js / settings-page-memory.js / settings-page-settings.js。
+   *   设置巨兽（7581 行）拆成「骨架 + 三页文件」，三个页文件必须真进装载面：骨架 mount 时
+   *   取的是 window.LonShaSettingsPage* 三个工厂，页文件没装上 => 设置面板整页 absent。 */
+  assert.equal(man.extra_js.length, 495, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

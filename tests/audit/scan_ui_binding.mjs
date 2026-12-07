@@ -32,11 +32,17 @@
 import fs from 'fs';
 
 const src = fs.readFileSync('index.js', 'utf8');
-const ui = fs.readFileSync('settings-ui.js', 'utf8');
+/* [L27-O17] 渲染控件面已拆分到三个页文件（状态总览 / 记忆浏览器 / 设置面板），
+ *   这里按装载序拼接「页文件 + 骨架」——面板源码逐字未变，控件抽取面因此保持不变。
+ *   页文件缺失时按空串处理（夹具通道只物化 settings-ui.js）。 */
+const ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+    .map((f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync('settings-ui.js', 'utf8')]).join(String.fromCharCode(10));
 /* [v3.267.0 A1 第七刀] **声明面**改读「入口 + memory-config.js」合看。
  *   A3（幽灵控件）判的是「被绑定的键是否在默认块里声明」，而默认块已随 ConfigManager 外移；
  *   声明面若只读入口，全部控件都会被判成幽灵（假红）。
- *   渲染控件面仍只读 settings-ui.js；入口体量守卫仍看 src（它是「输入退化」守卫，不是声明面）。 */
+ *   渲染控件面读「settings-ui.js + 三个页文件」拼接源（L27-O17 拆分后，面板源码原样在页文件里）；
+ *   入口体量守卫仍看 src（它是「输入退化」守卫，不是声明面）。 */
 const cfgModSrc = (function () {
     try { return fs.readFileSync('memory-config.js', 'utf8'); }
     catch (_e) { return ''; }
@@ -51,7 +57,7 @@ const MIN_UI_CTRLS = FIXTURE_MODE ? 1 : 30;
 const MIN_DECLARED = FIXTURE_MODE ? 1 : 100;
 const MIN_UI_IDS = FIXTURE_MODE ? 1 : 20;
 if (src.length < MIN_IDX_BYTES || ui.length < MIN_UI_BYTES) {
-    console.error('[ui-binding] 输入退化（index.js ' + src.length + ' 字节 / settings-ui.js ' + ui.length + ' 字节），审计脚本需同步结构变化');
+    console.error('[ui-binding] 输入退化（index.js ' + src.length + ' 字节 / 设置面（settings-ui.js + 三个页文件）' + ui.length + ' 字节），审计脚本需同步结构变化');
     process.exit(2);
 }
 

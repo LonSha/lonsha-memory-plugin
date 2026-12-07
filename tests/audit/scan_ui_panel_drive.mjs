@@ -81,14 +81,22 @@ import vm from 'node:vm';
 
 const ROOT = process.env.LONSHA_AUDIT_ROOT || process.cwd();
 const UI_PATH = path.join(ROOT, 'settings-ui.js');
+/* [L27-O17] 设置巨兽已拆分：三大面板（状态总览 / 记忆浏览器 / 设置面板）搬到独立页文件，骨架只做装配。
+ *   本门按运行时同一装载序「页文件 + 骨架」拼接后再跑，看的仍是同一份面板源码 ——
+ *   既不因拆分失明，也不下调 MIN_UI_BYTES 等任何下限。 */
+const UI_PAGE_FILES = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'];
+/* 页文件缺失时按空串处理：合成夹具树（负控制只物化 settings-ui.js）仍须能判，塌成 0 字节的仍是「输入退化」而非「本门能判」。 */
+const readUiJoined = () => UI_PAGE_FILES
+    .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } })
+    .filter(Boolean).concat([fs.readFileSync(UI_PATH, 'utf8')]).join(String.fromCharCode(10));
 
 const drift = (m) => { console.error('[ui-panel-drive] ' + m + '（结构漂移/探测器失效）'); process.exit(2); };
 
 let ui = '';
-try { ui = fs.readFileSync(UI_PATH, 'utf8'); } catch (_e) { ui = ''; }
+try { ui = readUiJoined(); } catch (_e) { ui = ''; }
 const MIN_UI_BYTES = Number(process.env.LONSHA_AUDIT_MIN_UI_BYTES || 20000);
 if (ui.length < MIN_UI_BYTES) {
-    drift('settings-ui.js ' + ui.length + ' 字节（下限 ' + MIN_UI_BYTES + '）⇒ 输入退化，拒绝给结论');
+    drift('设置面（settings-ui.js + 三个页文件）' + ui.length + ' 字节（下限 ' + MIN_UI_BYTES + '）⇒ 输入退化，拒绝给结论');
 }
 
 /* ══════════ 最小 DOM shim（同 U/V 两层规格；本仓零依赖纪律）══════════ */

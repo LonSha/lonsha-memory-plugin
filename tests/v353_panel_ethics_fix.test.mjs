@@ -18,7 +18,7 @@ import { fileURLToPath as __hostFu } from 'node:url';
 /* [v3.474.0] 真模块装载需要的两件：ROOT（仓根 URL 形态）与 require（ESM 里取 CJS 模块）。 */
 import { createRequire as __createRequire } from 'node:module';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 const require = __createRequire(import.meta.url);
 const ROOT = new URL('..', import.meta.url).pathname;

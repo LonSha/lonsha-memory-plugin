@@ -191,7 +191,10 @@ test('L14-X3: vertical integration - diagnostic lines, injection pipeline, and s
   assert.ok(diagSrc.includes('characterReinterpretationState'), 'diagnostic exports state function');
   assert.ok(diagSrc.includes('_characterReinterpretationLine'), 'diagnostic exports line function');
 
-  const uiSrc = await fs.readFile(new URL('../settings-ui.js', import.meta.url), 'utf8');
+  /* [L27-O17] 设置面已拆分：拼接「页文件 + 骨架」，读到的仍是同一份面板源码。 */
+  const __uiPage = async (f) => { try { return await fs.readFile(new URL('../' + f, import.meta.url), 'utf8'); } catch (_e) { return ''; } };
+  const uiSrc = (await Promise.all(['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js'].map(__uiPage))).join(String.fromCharCode(10))
+    + String.fromCharCode(10) + await fs.readFile(new URL('../settings-ui.js', import.meta.url), 'utf8');
   assert.ok(uiSrc.includes('viewType === \'relations\''), 'ui checks relations view');
   assert.ok(uiSrc.includes('data-face="reinterpretation"'), 'ui contains reinterpretation workbench face');
 

@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
  *   故这是**换真源不是降判据**；stripComments 换成真源是变强（真源认字符串与正则字面量，本地版不认）。 */
 import { stripComments, bodyOf } from '../tests/_audit_lib.mjs';
 /* [O17] settings-ui.js 已拆成 3 个页文件；源码定位改用「页文件 + 骨架」拼接源，面板源码逐字同源，计数语义不变。 */
-const __lsUI = (__rf) => ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n');
+function __lsUI(__rf) { return ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js', 'settings-ui.js'].map(__rf).join('\n'); }
 
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

@@ -77,7 +77,12 @@ const drift = (m) => {
 };
 
 let ui = '';
-try { ui = fs.readFileSync(UI_PATH, 'utf8'); } catch (_e) { ui = ''; }
+/* [L27-O17] 设置巨兽拆分：面板源码搬到三个页文件，这里按运行时装载序拼接「页文件 + 骨架」。
+ *   只换读取源，抽取正则与所有下限不动。 */
+try {
+    ui = ['settings-page-overview.js', 'settings-page-memory.js', 'settings-page-settings.js']
+        .map((f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (_e) { return ''; } }).filter(Boolean).concat([fs.readFileSync(UI_PATH, 'utf8')]).join(String.fromCharCode(10));
+} catch (_e) { ui = ''; }
 if (ui.length < MIN_UI_BYTES) {
     drift('settings-ui.js ' + ui.length + ' 字节（下限 ' + MIN_UI_BYTES + '）⇒ 输入退化，拒绝给结论');
 }
