@@ -37,7 +37,11 @@ const FULL = [
     ['player-faces-store.js', 'LonShaPlayerFacesStore'],
     /* X11 来源可信度内核。 */
     ['source-credibility.js', 'LonShaSourceCredibility'],
+    /* X 线第二册内核库（X1~X7/X9/X10/X12~X14/X16~X18 的纯函数内核）。 */
+    ['x-engines.js', 'LonShaXEngines'],
     ['player-pages-x.js', 'LonShaPlayerPagesX'],
+    /* X 线第二册 15 页玩家面。 */
+    ['player-pages-x2.js', 'LonShaPlayerPagesX2'],
     ['player-page-registry.js', 'LonShaPlayerPageRegistry']
 ];
 
@@ -65,7 +69,8 @@ test('O18-P1. 注册表与页面模块逐项对齐（不手抄第二份 id 列�
     const fromModules = Object.keys(win.LonShaPlayerPagesA.PAGES)
         .concat(Object.keys(win.LonShaPlayerPagesB.PAGES))
         .concat(Object.keys(win.LonShaPlayerPagesC.PAGES))
-        .concat(Object.keys(win.LonShaPlayerPagesX.PAGES)).sort();
+        .concat(Object.keys(win.LonShaPlayerPagesX.PAGES))
+        .concat(Object.keys(win.LonShaPlayerPagesX2.PAGES)).sort();
     assert.deepEqual(r.list().map((p) => p.id), fromModules, '注册表 id 集合必须等于两批模块导出的 id 集合');
     for (const p of r.list()) {
         assert.equal(typeof p.read, 'function', p.id + ' 必须带 read()');
@@ -568,4 +573,209 @@ test('X11-P3. 写入口：标证伪 -> overrides 落盘，页面第二次就不�
     /* 空 id 必须拒（不许默默拿空串去当 id 写） */
     const bad = await r.runAction('X11', 'refute', p, '   ');
     assert.equal(bad.reason, 'empty-id');
+});
+
+/* ---------- X 线第二册：X1~X7 / X9 / X10 / X12~X14 / X16~X18 内核 + 面 + 写入口 ---------- */
+const XE = () => makeWin(FULL).LonShaXEngines;
+test('X-line2-P0. 15 个新页全部登记，且引擎缺席判 absent（不冒充 empty）', () => {
+    const win = makeWin(FULL);
+    const r = win.LonShaPlayerPageRegistry;
+    const ids = r.list().map((p) => p.id);
+    for (const id of ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X9', 'X10', 'X12', 'X13', 'X14', 'X16', 'X17', 'X18']) assert.ok(ids.indexOf(id) >= 0, id + ' 必须被登记');
+    const win2 = makeWin(only('player-page-kit.js', 'player-pages-x.js', 'player-pages-x2.js', 'player-page-registry.js'));
+    const r2 = win2.LonShaPlayerPageRegistry;
+    assert.equal(r2.model('X1', { plugin: { engine: { graph: { nodes: [{ id: 'a' }] } } } }).face, 'absent', 'x-engines 缺席必须判 absent');
+});
+test('X1-P1. 折旧：半衰期越短老条目系数越低，页面 ok，设半衰期真落盘', async () => {
+    const E = XE();
+    const c50 = E.depreciation.coefficient({ id: 'a', lastTurn: 0, refCount: 0 }, { nowTurn: 100, halfLife: 50 });
+    const c20 = E.depreciation.coefficient({ id: 'a', lastTurn: 0, refCount: 0 }, { nowTurn: 100, halfLife: 20 });
+    assert.equal(c50, 0.25);
+    assert.ok(c20 < c50, '半衰期短则系数更低');
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: [{ id: 'a', lastTurn: 0, text: '老' }, { id: 'b', lastTurn: 95, text: '新' }] }, nowTurn: 100 };
+    assert.equal(r.model('X1', { plugin: p }).kpis[0].value, '2');
+    assert.equal(r.model('X1', { plugin: p }).sections[0].rows[0].id, 'b', '新条目应排第一');
+    const res = await r.runAction('X1', 'setHalfLife', p, '20');
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X1').halfLife, 20);
+    assert.equal(r.model('X1', { plugin: p }).kpis[1].value, '20');
+});
+test('X2-P1. 未说出口：列出未表达，转成正式后从列表消失且真落盘', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', text: '其实我喜欢你', expressed: false, to: '小明' }, { id: 'b', text: '说了的话', expressed: true }];
+    assert.equal(E.unsaid.list(recs).length, 1);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs } };
+    assert.equal(r.model('X2', { plugin: p }).kpis[0].value, '1');
+    const res = await r.runAction('X2', 'express', p, 'a');
+    assert.equal(res.persisted, true);
+    assert.equal(r.model('X2', { plugin: p }).kpis[0].value, '0', '转换后未说出口应 -1');
+});
+test('X3-P1. 剧情债务：逾期/待偿/已偿分类，销账回已偿档', async () => {
+    const E = XE();
+    assert.equal(E.debt.classify({ dueTurn: 5 }, 10), 'overdue');
+    assert.equal(E.debt.classify({ dueTurn: 15 }, 10), 'pending');
+    assert.equal(E.debt.classify({ dueTurn: 5, paid: true }, 10), 'paid');
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: [{ id: 'd1', dueTurn: 5, subject: '他', cond: '三天归还' }] }, nowTurn: 10 };
+    assert.equal(r.model('X3', { plugin: p }).kpis[0].value, '1', '逾期=1');
+    const res = await r.runAction('X3', 'settle', p, 'd1:已归还');
+    assert.equal(res.persisted, true);
+    const m2 = r.model('X3', { plugin: p });
+    assert.equal(m2.kpis[0].value, '0');
+    assert.equal(m2.kpis[2].value, '1', '已偿=1');
+});
+test('X4-P1. 时间胶囊：未到解封轮内容遮住，到点显现，可提前解封落盘', async () => {
+    const E = XE();
+    assert.equal(E.timecapsule.isLocked({ sealTurn: 10 }, 9), true);
+    assert.equal(E.timecapsule.isLocked({ sealTurn: 10 }, 10), false);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: [{ id: 'c1', sealTurn: 10, text: '秘密' }] }, nowTurn: 9 };
+    const m = r.model('X4', { plugin: p });
+    assert.equal(m.kpis[1].value, '1', '未解封 1 条');
+    assert.match(m.sections[0].rows[0].text, /遮住/);
+    const res = await r.runAction('X4', 'unseal', p, 'c1');
+    assert.equal(res.persisted, true);
+    assert.equal(r.model('X4', { plugin: p }).kpis[1].value, '0');
+});
+test('X5-P1. 回放：切片逐轮一致，存书签真落盘', async () => {
+    const E = XE();
+    const tl = [{ turn: 1, injectedIds: ['a'] }, { turn: 2, injectedIds: ['a', 'b'] }, { turn: 3, injectedIds: ['b'], reply: '好' }];
+    assert.equal(E.replay.slice(tl, 2, 3).length, 2);
+    assert.deepEqual(E.replay.slice(tl, 3, 3)[0].injectedIds, ['b']);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { timeline: tl };
+    assert.equal(r.model('X5', { plugin: p }).kpis[0].value, '3');
+    const res = await r.runAction('X5', 'bookmark', p, '2~3');
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X5').bookmarks.length, 1);
+    assert.equal(r.model('X5', { plugin: p }).kpis[1].value, '1');
+});
+test('X6-P1. 归档隔离：跨域不可见，复制到新域真落盘且计数对', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', domain: 'default' }, { id: 'b', domain: 'default' }, { id: 'c', domain: 'archiveB' }];
+    assert.equal(E.isolation.visible(recs, 'default').length, 2);
+    assert.equal(E.isolation.copyTo(recs, ['a'], 'archiveB').count, 1);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs }, domain: 'default' };
+    assert.equal(r.model('X6', { plugin: p }).kpis[1].value, '2');
+    const res = await r.runAction('X6', 'copy', p, 'archiveB');
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X6').lastCopy.count, 3);
+});
+test('X7-P1. 注入透明窗：token 合计 = 引擎计数，被砍条目单列', async () => {
+    const E = XE();
+    const round = { turn: 5, injected: [{ id: 'a', tokens: 10 }, { id: 'b', tokens: 20 }], cut: ['c'] };
+    assert.equal(E.injectwindow.sumTokens(round), 30);
+    assert.deepEqual(E.injectwindow.cut(round), ['c']);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry;
+    const m = r.model('X7', { plugin: { engine: { rounds: [round] } } });
+    assert.equal(m.face, 'ok');
+    assert.equal(m.kpis[2].value, '30');
+    assert.equal(m.kpis[3].value, '1');
+});
+test('X9-P1. 双时点对比：新增+消失=对称差，导出真落盘', async () => {
+    const E = XE();
+    const A = [{ id: 'a', value: '1' }, { id: 'b', value: '2' }];
+    const B = [{ id: 'a', value: '1' }, { id: 'c', value: '3' }];
+    const d = E.compare.diff(A, B);
+    assert.equal(d.added.length, 1); assert.equal(d.removed.length, 1); assert.equal(d.changed.length, 0);
+    assert.equal(E.compare.symmetricDiffCount(d), 2);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { snapshots: { a: A, b: B } };
+    const m = r.model('X9', { plugin: p });
+    assert.equal(m.kpis[3].value, '2');
+    const res = await r.runAction('X9', 'export', p);
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X9').exported, true);
+});
+test('X10-P1. 关系温度：冲突拉低温度且趋势标降，记录温度点落盘', async () => {
+    const E = XE();
+    const inter = [{ type: 'intimate' }, { type: 'intimate' }, { type: 'conflict' }, { type: 'conflict' }, { type: 'conflict' }];
+    const r0 = E.temperature.compute(inter);
+    assert.equal(r0.temperature, 30);
+    assert.equal(r0.trend, '降');
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { interactions: inter };
+    assert.equal(r.model('X10', { plugin: p }).kpis[1].value, '降');
+    const res = await r.runAction('X10', 'record', p);
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X10').points.length, 1);
+});
+test('X12-P1. 冲突调解：检出冲突对，调解后从待办消失且真落盘', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', subject: '他', attr: '年龄', value: '20' }, { id: 'b', subject: '他', attr: '年龄', value: '30' }];
+    assert.equal(E.conflict.detect(recs).length, 1);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs } };
+    assert.equal(r.model('X12', { plugin: p }).kpis[0].value, '1');
+    const res = await r.runAction('X12', 'resolve', p, 'keepA');
+    assert.equal(res.persisted, true);
+    const m2 = r.model('X12', { plugin: p });
+    assert.equal(m2.kpis[0].value, '0');
+    assert.equal(m2.kpis[1].value, '1', '已调解=1');
+});
+test('X13-P1. 卡片视图：按主体聚合，条数一致，改排布落盘后仍是改后', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', subject: '小明', text: 'x', people: ['甲'], storyTime: 1 }, { id: 'b', subject: '小明', text: 'y', storyTime: 5 }, { id: 'c', subject: '小红', text: 'z' }];
+    const cards = E.cards.build(recs);
+    assert.equal(cards.length, 2);
+    assert.equal(cards.filter((c) => c.title === '小明')[0].count, 2);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs } };
+    assert.equal(r.model('X13', { plugin: p }).kpis[2].value, '3');
+    const res = await r.runAction('X13', 'setLayout', p, 'flow');
+    assert.equal(res.persisted, true);
+    assert.equal(r.model('X13', { plugin: p }).kpis[1].value, '流式');
+});
+test('X14-P1. 玩家手记：写手记真落盘，条数一致', async () => {
+    const E = XE();
+    assert.equal(E.notes.attach([], 'm1', '备注', 1).length, 1);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    assert.equal(r.model('X14', { plugin: p }).kpis[0].value, '0');
+    const res = await r.runAction('X14', 'addNote', p, 'm1:这条其实是他妹妹');
+    assert.equal(res.persisted, true);
+    assert.equal(r.model('X14', { plugin: p }).kpis[0].value, '1');
+});
+test('X16-P1. 就地纠错：同一幂等键第二次不产生重复修订行', async () => {
+    const E = XE();
+    const first = E.correction.applyCorrection({ revisions: [] }, { text: 'x' }, 'k1', 1);
+    assert.equal(first.duplicate, false);
+    assert.equal(first.rec.revisions.length, 1);
+    const second = E.correction.applyCorrection({ revisions: first.rec.revisions }, { text: 'y' }, 'k1', 2);
+    assert.equal(second.duplicate, true);
+    assert.equal(second.rec.revisions.length, 1, '同 key 不重复落');
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    await r.runAction('X16', 'correct', p, 'm1:k1:新正文');
+    const again = await r.runAction('X16', 'correct', p, 'm1:k1:再改一次');
+    assert.equal(again.duplicate, true);
+    assert.equal(r.model('X16', { plugin: p }).kpis[1].value, '1', '修订行仍 1');
+});
+test('X17-P1. 注入预算：条数/token 双上限取先到者，滑杆值落盘', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', tokens: 10 }, { id: 'b', tokens: 20 }, { id: 'c', tokens: 30 }];
+    assert.equal(E.budget.apply(recs, { maxCount: 2 }).count, 2);
+    assert.equal(E.budget.apply(recs, { maxTokens: 25 }).count, 1);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs } };
+    assert.equal(r.model('X17', { plugin: p }).kpis[2].value, '3', '默认全注入');
+    const res = await r.runAction('X17', 'setBudget', p, '1');
+    assert.equal(res.persisted, true);
+    assert.equal(r.model('X17', { plugin: p }).kpis[2].value, '1', '拉低后只注入 1 条');
+});
+test('X18-P1. 记忆年表：按时间排序并合并同事件，切格式落盘', async () => {
+    const E = XE();
+    const recs = [{ id: 'a', storyTime: 5, event: 'e1', text: 't1' }, { id: 'b', storyTime: 1, event: 'e2', text: 't2' }, { id: 'c', storyTime: 5, event: 'e1', text: 't3' }];
+    const entries = E.timeline.build(recs, {});
+    assert.equal(entries.length, 2, '同事件合并成 1 条');
+    assert.equal(entries[0].time, 1, '按时间升序');
+    assert.equal(entries[1].texts.length, 2);
+    assert.ok(E.timeline.toMarkdown(entries).indexOf('- **') === 0);
+    const win = makeWin(FULL); const r = win.LonShaPlayerPageRegistry; const p = fakePlugin();
+    p.engine = { graph: { nodes: recs } };
+    assert.equal(r.model('X18', { plugin: p }).kpis[0].value, '2');
+    const res = await r.runAction('X18', 'export', p, 'markdown');
+    assert.equal(res.persisted, true);
+    assert.equal(win.LonShaPlayerFacesStore.read(p, 'X18').format, 'markdown');
 });

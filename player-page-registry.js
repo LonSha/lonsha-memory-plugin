@@ -52,6 +52,14 @@
                 return null;
             }
         },
+        x2: {
+            global: 'LonShaPlayerPagesX2', file: 'player-pages-x2.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerPagesX2) return window.LonShaPlayerPagesX2;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerPagesX2) return globalThis.LonShaPlayerPagesX2;
+                return null;
+            }
+        },
         c: {
             global: 'LonShaPlayerPagesC', file: 'player-pages-c.js',
             read() {
@@ -88,6 +96,14 @@
             read() {
                 if (typeof window !== 'undefined' && window.LonShaPlayerFacesStore) return window.LonShaPlayerFacesStore;
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerFacesStore) return globalThis.LonShaPlayerFacesStore;
+                return null;
+            }
+        },
+        LonShaXEngines: {
+            global: 'LonShaXEngines', file: 'x-engines.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaXEngines) return window.LonShaXEngines;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaXEngines) return globalThis.LonShaXEngines;
                 return null;
             }
         },
@@ -141,7 +157,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

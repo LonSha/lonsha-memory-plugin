@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-07T15:58:18.750Z",
-  "extra_js_count": 490,
+  "generated_at": "2026-12-07T16:26:29.727Z",
+  "extra_js_count": 492,
   "host_injected_count": 271,
-  "total_modules": 491,
+  "total_modules": 493,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 491,
+  "active_count": 493,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -8237,8 +8237,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 16,
-      "business_call_sites": 16,
+      "prod_call_sites": 18,
+      "business_call_sites": 18,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8256,6 +8256,11 @@
         {
           "file": "player-pages-x.js",
           "count": 7,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "player-pages-x2.js",
+          "count": 2,
           "type": "exclusive_global"
         }
       ],
@@ -8370,6 +8375,25 @@
       "module": "player-pages-x.js",
       "surface": [
         "LonShaPlayerPagesX"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "player-pages-x2.js": {
+      "module": "player-pages-x2.js",
+      "surface": [
+        "LonShaPlayerPagesX2"
       ],
       "prod_call_sites": 6,
       "business_call_sites": 6,
@@ -12082,6 +12106,30 @@
         {
           "file": "index.js",
           "count": 4,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "x-engines.js": {
+      "module": "x-engines.js",
+      "surface": [
+        "LonShaXEngines"
+      ],
+      "prod_call_sites": 49,
+      "business_call_sites": 49,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 7,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "player-pages-x2.js",
+          "count": 42,
           "type": "file_binding+exclusive_global"
         }
       ],

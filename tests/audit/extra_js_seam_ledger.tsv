@@ -484,8 +484,10 @@ player-page-kit.js	yes	yes	player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
-player-faces-store.js	yes	yes	player-page-registry.js;player-pages-x.js	host-seam
+player-faces-store.js	yes	yes	player-page-registry.js;player-pages-x.js;player-pages-x2.js	host-seam
 query-syntax.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
+x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
 player-pages-x.js	yes	no	player-page-registry.js	module-internal
+player-pages-x2.js	yes	no	player-page-registry.js	module-internal
 player-page-registry.js	yes	yes	none	host-seam

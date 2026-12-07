@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 180404,
+  "ceiling": 181438,
   "maxSlack": 400,
-  "note": "L27-X11 来源可信度内核(source-credibility.js)+页面+写入口：活跃功能增长，非死代码回流",
+  "note": "L27-X 线第二册：x-engines.js(15内核)+player-pages-x2.js(15页) 活跃功能增长；文件重写后实测回落至 181038，收紧至 181038+400=181438（收紧非抬升）",
   "history": [
     {
       "ceiling": 21000,
@@ -573,7 +573,11 @@
     {
       "ceiling": 180404,
       "reason": "L27-X11 来源可信度内核(source-credibility.js)+页面+写入口：活跃功能增长，非死代码回流"
+    },
+    {
+      "ceiling": 181438,
+      "reason": "L27-X 线第二册：x-engines.js(15内核)+player-pages-x2.js(15页) 活跃功能增长；文件重写后实测回落至 181038，收紧至 181038+400=181438（收紧非抬升）"
     }
   ],
-  "_history_last": "ceiling 180077 → 180404（实测 180004 + slack 400）：L27-X11 来源可信度内核(source-credibility.js)+页面+写入口：活跃功能增长，非死代码回流"
+  "_history_last": "ceiling 180404 → 181438（实测 181038 + slack 400，收紧）：L27-X 线第二册：x-engines.js(15内核)+player-pages-x2.js(15页) 活跃功能增长"
 }

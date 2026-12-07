@@ -246,7 +246,9 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
   /* [L27-X15] 486 -> 487：+1 = player-pages-x.js（X 线玩家面起步：记忆体检）。 */
   /* [L27-X 线] 487 -> 489 -> 490：query-syntax.js（查询语法内核）+ player-faces-store.js（持久化写入口）
      + source-credibility.js（X11 来源可信度内核）。 */
-  assert.equal(man.extra_js.length, 490, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
+  /* [L27-X 线第二册] 490 -> 492：+2 = x-engines.js（X1~X7/X9/X10/X12~X14/X16~X18 共 15 个纯函数内核）
+     + player-pages-x2.js（15 页玩家面）。 */
+  assert.equal(man.extra_js.length, 492, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

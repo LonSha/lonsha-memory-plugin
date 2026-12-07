@@ -500,7 +500,9 @@
     "player-faces-store.js",
     "query-syntax.js",
     "source-credibility.js",
+    "x-engines.js",
     "player-pages-x.js",
+    "player-pages-x2.js",
     "player-page-registry.js"
   ],
   "extra_css": [
