@@ -530,3 +530,4 @@ relation-temperature-page.js	yes	no	player-page-registry.js	module-internal
 time-capsule-page.js	yes	no	player-page-registry.js	module-internal
 graph-explore-page.js	yes	no	player-page-registry.js	module-internal
 chronicle-page.js	yes	no	player-page-registry.js	module-internal
+memory-card-page.js	yes	no	player-page-registry.js	module-internal
