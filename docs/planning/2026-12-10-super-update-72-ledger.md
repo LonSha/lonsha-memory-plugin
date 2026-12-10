@@ -30,7 +30,7 @@ Source notes:
 | BA5 | Import adjudication | done | five verdicts / conflict preview / per-row decisions / batch policy (keep-local/use-pack/keep-both) / execution receipt / whole-batch undo point + Q5 page | 88c2122 |
 | BA6 | Export and migration | done | checksum / volume split / restore preflight / empty-slot drill / rollback point / manifest export + Q6 page | 8ae74aa |
 | BA7 | Archive isolation | done | per-chat accounts (chatId+epoch identity) / boundary declaration / cross-chat detection / legacy migration / isolation summary / out-of-bound alert + Q7 page | 707aba9 |
-| BA8 | True deletion | todo | — | — |
+| BA8 | True deletion | done | single delete (3 levels) / by source / by floor / all-path invalidation (4 readings) / delete receipt / redacted export with residue self-check + Q8 page | e75a04b |
 | BA9 | Right to forget | todo | — | — |
 | BA10 | Accessibility | todo | — | — |
 | BA11 | Player page governance | todo | — | — |
