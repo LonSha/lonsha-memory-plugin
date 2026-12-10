@@ -491,7 +491,7 @@ player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
 player-faces-store.js	yes	yes	accessibility-page.js;archive-deletion-page.js;archive-isolation-page.js	host-seam
 query-syntax.js	yes	no	player-page-registry.js;player-pages-x.js;query-syntax-page.js	module-internal
-source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
+source-credibility.js	yes	no	credibility-page.js;player-page-registry.js;player-pages-x.js	module-internal
 x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
 player-pages-x.js	yes	no	player-page-registry.js	module-internal
 player-pages-x2.js	yes	no	player-page-registry.js	module-internal
@@ -535,3 +535,4 @@ conflict-mediation-page.js	yes	no	player-page-registry.js	module-internal
 injection-transparency-page.js	yes	no	player-page-registry.js	module-internal
 budget-slider-page.js	yes	no	player-page-registry.js	module-internal
 memory-health-check-page.js	yes	no	player-page-registry.js	module-internal
+credibility-page.js	yes	no	player-page-registry.js	module-internal

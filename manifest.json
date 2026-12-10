@@ -547,7 +547,8 @@
     "conflict-mediation-page.js",
     "injection-transparency-page.js",
     "budget-slider-page.js",
-    "memory-health-check-page.js"
+    "memory-health-check-page.js",
+    "credibility-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
