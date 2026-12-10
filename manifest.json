@@ -524,7 +524,8 @@
         "i18n-runtime-page.js",
         "import-pipeline-page.js",
         "import-adjudication-page.js",
-        "export-migration-page.js"
+        "export-migration-page.js",
+        "archive-isolation-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",
