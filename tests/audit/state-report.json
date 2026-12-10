@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 541,
+    "extra_js": 542,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -553,13 +553,14 @@
       "archive-overview-page.js",
       "migration-wizard-page.js",
       "cross-archive-copy-page.js",
-      "query-workbench-page.js"
+      "query-workbench-page.js",
+      "memory-share-page.js"
     ],
-    "root_js": 554,
+    "root_js": 555,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 718,
+    "test_files": 719,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1278,6 +1279,7 @@
       "v4206_l29_ea14_migration_wizard.test.mjs",
       "v4207_l29_ea15_cross_archive_copy.test.mjs",
       "v4208_l29_ea16_query_workbench.test.mjs",
+      "v4209_l29_ea17_memory_share.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
@@ -1339,7 +1341,7 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "974942ec03d6",
+      "manifest.json": "b0e49fbdaecc",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
