@@ -530,7 +530,8 @@
         "forgetting-right-page.js",
         "accessibility-page.js",
         "page-governance-page.js",
-        "dossier-visibility-page.js"
+        "dossier-visibility-page.js",
+        "perf-baseline-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

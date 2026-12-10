@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:34:09.126Z",
-  "extra_js_count": 519,
+  "generated_at": "2026-12-10T18:36:39.409Z",
+  "extra_js_count": 520,
   "host_injected_count": 272,
-  "total_modules": 520,
+  "total_modules": 521,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 520,
+  "active_count": 521,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -8412,13 +8412,32 @@
       ],
       "load_surface_callers": []
     },
+    "perf-baseline-page.js": {
+      "module": "perf-baseline-page.js",
+      "surface": [
+        "perf-baseline-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "perf-regression-gate.js": {
       "module": "perf-regression-gate.js",
       "surface": [
         "LonShaPerfRegressionGate"
       ],
-      "prod_call_sites": 11,
-      "business_call_sites": 11,
+      "prod_call_sites": 12,
+      "business_call_sites": 12,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8427,6 +8446,11 @@
           "file": "engine-quality-hosting.js",
           "count": 4,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "perf-baseline-page.js",
+          "count": 1,
+          "type": "exclusive_global"
         },
         {
           "file": "player-pages-quality.js",
@@ -8663,8 +8687,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 71,
-      "business_call_sites": 71,
+      "prod_call_sites": 72,
+      "business_call_sites": 72,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
