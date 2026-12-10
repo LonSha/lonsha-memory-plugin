@@ -534,7 +534,8 @@
     "perf-baseline-page.js",
     "param-calibration-page.js",
     "query-syntax-page.js",
-    "worldline-readability-page.js"
+    "worldline-readability-page.js",
+    "correction-entry-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

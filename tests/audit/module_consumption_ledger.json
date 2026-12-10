@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:44:56.333Z",
-  "extra_js_count": 523,
+  "generated_at": "2026-12-10T18:47:53.566Z",
+  "extra_js_count": 524,
   "host_injected_count": 272,
-  "total_modules": 524,
+  "total_modules": 525,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 524,
+  "active_count": 525,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1475,6 +1475,25 @@
       "callers": [
         {
           "file": "memory-organs.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "correction-entry-page.js": {
+      "module": "correction-entry-page.js",
+      "surface": [
+        "correction-entry-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -6559,12 +6578,17 @@
       "surface": [
         "LonShaCorrectionLoop"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 7,
+      "business_call_sites": 5,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "correction-entry-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 3,
@@ -8711,8 +8735,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 75,
-      "business_call_sites": 75,
+      "prod_call_sites": 76,
+      "business_call_sites": 76,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8730,6 +8754,11 @@
         {
           "file": "archive-isolation-page.js",
           "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "correction-entry-page.js",
+          "count": 1,
           "type": "exclusive_global"
         },
         {
@@ -8769,11 +8798,6 @@
         },
         {
           "file": "injection-explain-page.js",
-          "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "page-governance-page.js",
           "count": 4,
           "type": "exclusive_global"
         }
