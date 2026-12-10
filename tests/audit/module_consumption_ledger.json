@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:30:18.387Z",
-  "extra_js_count": 518,
+  "generated_at": "2026-12-10T18:34:09.126Z",
+  "extra_js_count": 519,
   "host_injected_count": 272,
-  "total_modules": 519,
+  "total_modules": 520,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 519,
+  "active_count": 520,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -2409,6 +2409,25 @@
         },
         {
           "file": "engine-persistence-ops.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "dossier-visibility-page.js": {
+      "module": "dossier-visibility-page.js",
+      "surface": [
+        "dossier-visibility-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -8644,8 +8663,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 70,
-      "business_call_sites": 70,
+      "prod_call_sites": 71,
+      "business_call_sites": 71,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8663,6 +8682,11 @@
         {
           "file": "archive-isolation-page.js",
           "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "dossier-visibility-page.js",
+          "count": 1,
           "type": "exclusive_global"
         },
         {
@@ -8704,11 +8728,6 @@
           "file": "page-governance-page.js",
           "count": 4,
           "type": "exclusive_global"
-        },
-        {
-          "file": "player-page-registry.js",
-          "count": 7,
-          "type": "file_binding+exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -8909,8 +8928,8 @@
       "surface": [
         "LonShaPlayerUiA11y"
       ],
-      "prod_call_sites": 11,
-      "business_call_sites": 11,
+      "prod_call_sites": 12,
+      "business_call_sites": 12,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8918,6 +8937,11 @@
         {
           "file": "accessibility-page.js",
           "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "dossier-visibility-page.js",
+          "count": 1,
           "type": "exclusive_global"
         },
         {

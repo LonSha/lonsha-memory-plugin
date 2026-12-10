@@ -529,7 +529,8 @@
         "archive-deletion-page.js",
         "forgetting-right-page.js",
         "accessibility-page.js",
-        "page-governance-page.js"
+        "page-governance-page.js",
+        "dossier-visibility-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",
