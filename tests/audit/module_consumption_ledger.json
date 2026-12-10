@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:57:49.354Z",
-  "extra_js_count": 526,
+  "generated_at": "2026-12-10T19:02:48.017Z",
+  "extra_js_count": 527,
   "host_injected_count": 272,
-  "total_modules": 527,
+  "total_modules": 528,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 527,
+  "active_count": 528,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -6992,8 +6992,8 @@
       "surface": [
         "LonShaMemoryPortability"
       ],
-      "prod_call_sites": 15,
-      "business_call_sites": 15,
+      "prod_call_sites": 17,
+      "business_call_sites": 17,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -7012,6 +7012,11 @@
           "file": "player-pages-quality.js",
           "count": 7,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "replay-bookmarks-page.js",
+          "count": 2,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -8754,8 +8759,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 78,
-      "business_call_sites": 78,
+      "prod_call_sites": 79,
+      "business_call_sites": 79,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10362,6 +10367,25 @@
       "callers": [
         {
           "file": "index.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "replay-bookmarks-page.js": {
+      "module": "replay-bookmarks-page.js",
+      "surface": [
+        "replay-bookmarks-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }

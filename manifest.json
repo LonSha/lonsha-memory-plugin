@@ -537,7 +537,8 @@
     "worldline-readability-page.js",
     "correction-entry-page.js",
     "legacy-entry-closeout-page.js",
-    "replay-page.js"
+    "replay-page.js",
+    "replay-bookmarks-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
