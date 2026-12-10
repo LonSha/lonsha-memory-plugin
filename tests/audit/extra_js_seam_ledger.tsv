@@ -410,7 +410,7 @@ memory-causal-chain-replay.js	yes	yes	memory-trace-surface.js	host-seam
 memory-bias-surface.js	yes	yes	memory-trace-surface.js	host-seam
 commitment-followthrough.js	yes	yes	memory-trace-surface.js	host-seam
 forgetting-explanation.js	yes	yes	memory-trace-surface.js	host-seam
-memory-conflict-bench.js	yes	yes	memory-trace-surface.js	host-seam
+memory-conflict-bench.js	yes	yes	conflict-mediation-page.js;memory-trace-surface.js	host-seam
 memory-revision-history.js	yes	yes	memory-trace-surface.js	host-seam
 memory-capacity-watermark.js	yes	yes	memory-trace-surface.js	host-seam
 cross-session-continuation.js	yes	yes	memory-trace-surface.js	host-seam
@@ -531,3 +531,4 @@ time-capsule-page.js	yes	no	player-page-registry.js	module-internal
 graph-explore-page.js	yes	no	player-page-registry.js	module-internal
 chronicle-page.js	yes	no	player-page-registry.js	module-internal
 memory-card-page.js	yes	no	player-page-registry.js	module-internal
+conflict-mediation-page.js	yes	no	player-page-registry.js	module-internal

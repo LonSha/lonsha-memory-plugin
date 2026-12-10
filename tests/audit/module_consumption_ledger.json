@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:16:20.761Z",
-  "extra_js_count": 532,
+  "generated_at": "2026-12-10T19:18:00.972Z",
+  "extra_js_count": 533,
   "host_injected_count": 272,
-  "total_modules": 533,
+  "total_modules": 534,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 533,
+  "active_count": 534,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1475,6 +1475,25 @@
       "callers": [
         {
           "file": "engine-injection-pipeline.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "conflict-mediation-page.js": {
+      "module": "conflict-mediation-page.js",
+      "surface": [
+        "conflict-mediation-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -6581,12 +6600,17 @@
       "surface": [
         "LonShaMemoryConflictBench"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 5,
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "conflict-mediation-page.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 3,
@@ -8826,8 +8850,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 84,
-      "business_call_sites": 84,
+      "prod_call_sites": 85,
+      "business_call_sites": 85,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8849,6 +8873,11 @@
         },
         {
           "file": "chronicle-page.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "conflict-mediation-page.js",
           "count": 1,
           "type": "exclusive_global"
         },
@@ -8884,11 +8913,6 @@
         },
         {
           "file": "i18n-runtime-page.js",
-          "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "import-adjudication-page.js",
           "count": 4,
           "type": "exclusive_global"
         }

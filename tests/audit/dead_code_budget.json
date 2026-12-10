@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 194076,
+  "ceiling": 194479,
   "maxSlack": 400,
-  "note": "L29-EA7 memory card page: card/slots/unrecorded/contrast/time/export",
+  "note": "L29-EA8 conflict mediation page: list/options/guard/verdict/pending/export",
   "history": [
     {
       "ceiling": 21000,
@@ -685,7 +685,11 @@
     {
       "ceiling": 194076,
       "reason": "L29-EA7 memory card page: card/slots/unrecorded/contrast/time/export"
+    },
+    {
+      "ceiling": 194479,
+      "reason": "L29-EA8 conflict mediation page: list/options/guard/verdict/pending/export"
     }
   ],
-  "_history_last": "ceiling 193664 → 194076（实测 193676 + slack 400）：L29-EA7 memory card page: card/slots/unrecorded/contrast/time/export"
+  "_history_last": "ceiling 194076 → 194479（实测 194079 + slack 400）：L29-EA8 conflict mediation page: list/options/guard/verdict/pending/export"
 }
