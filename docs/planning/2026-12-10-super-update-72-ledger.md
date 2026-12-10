@@ -25,7 +25,7 @@ Source notes:
 |---|---|---|---|---|
 | BA1 | Recall quality loop | done | attribution four reasons / per-route table / baseline diff (unmeasured) / param compare (incomparable) / wrong-book dedupe+cap / report text + Q1 four-state page with two persisted write actions | c0d9690 |
 | BA2 | Injection explainability | done | receipt six quantities / source attribution / per-block trim reason / budget occupancy / cache hit (absent vs miss) / retirement reason (absent vs empty) + Q2 page with pin action | 5347086 |
-| BA3 | Bilingual runtime | todo | — | — |
+| BA3 | Bilingual runtime | done | language switch (unknown-lang rejected) / two-level fallback chain / missing-key marker [[missing:lang:key]] / key inventory / persisted choice (store over engine) / gap export + Q3 page | d3b8f73 |
 | BA4 | Import pipeline | todo | — | — |
 | BA5 | Import adjudication | todo | — | — |
 | BA6 | Export and migration | todo | — | — |
