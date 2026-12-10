@@ -535,7 +535,8 @@
     "param-calibration-page.js",
     "query-syntax-page.js",
     "worldline-readability-page.js",
-    "correction-entry-page.js"
+    "correction-entry-page.js",
+    "legacy-entry-closeout-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:47:53.566Z",
-  "extra_js_count": 524,
+  "generated_at": "2026-12-10T18:52:17.938Z",
+  "extra_js_count": 525,
   "host_injected_count": 272,
-  "total_modules": 525,
+  "total_modules": 526,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 525,
+  "active_count": 526,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -5730,6 +5730,25 @@
       ],
       "load_surface_callers": []
     },
+    "legacy-entry-closeout-page.js": {
+      "module": "legacy-entry-closeout-page.js",
+      "surface": [
+        "legacy-entry-closeout-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "life-epilogue-retrospective-synthesizer.js": {
       "module": "life-epilogue-retrospective-synthesizer.js",
       "surface": [
@@ -8735,8 +8754,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 76,
-      "business_call_sites": 76,
+      "prod_call_sites": 77,
+      "business_call_sites": 77,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",

@@ -1399,11 +1399,20 @@
             if (gate) return Object.assign(out, { reason: gate.reason, confirm: gate.confirm });
         }
         try {
+            /* [L29-BA18 旧入口收口] 这里原先写的是 `slot.deleteMemory ?.(...)`（可选链直调）：
+             *   宿主 slot 上根本没有这个方法时，可选链给出 undefined，于是
+             *   `undefined === true` 为假，reason 就落 `not-found`。
+             *   那是本仓反复治的那笔老账：「判不了」被写成「没有」——面板会对玩家说
+             *   「这条已经没有了」，而真相是「这个宿主没提供删除能力」。
+             *   改成先查方法面：没有实现就明说 `memory-delete-absent` /
+             *   `memory-restore-absent`，不再退化成 not-found。 */
             if (o.undo === true) {
-                const ok = slot.restoreMemory?.(p.char, p.id);
+                if (typeof slot.restoreMemory !== 'function') { out.reason = 'memory-restore-absent'; return out; }
+                const ok = slot.restoreMemory(p.char, p.id);
                 out.ok = ok === true; out.changed = out.ok; out.reason = out.ok ? 'restored' : 'not-found'; return out;
             }
-            const ok = slot.deleteMemory?.(p.char, p.id, { deletedBy: 'memory-center', reason: 'manual-forget' });
+            if (typeof slot.deleteMemory !== 'function') { out.reason = 'memory-delete-absent'; return out; }
+            const ok = slot.deleteMemory(p.char, p.id, { deletedBy: 'memory-center', reason: 'manual-forget' });
             out.ok = ok === true; out.changed = out.ok; out.reason = out.ok ? 'forgotten' : 'not-found';
             if (out.ok) out.undo = { char: p.char, id: p.id };
             return out;
