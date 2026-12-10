@@ -527,7 +527,8 @@
         "export-migration-page.js",
         "archive-isolation-page.js",
         "archive-deletion-page.js",
-        "forgetting-right-page.js"
+        "forgetting-right-page.js",
+        "accessibility-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

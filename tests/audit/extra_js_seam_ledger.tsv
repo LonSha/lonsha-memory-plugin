@@ -489,7 +489,7 @@ player-page-kit.js	yes	yes	player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
-player-faces-store.js	yes	yes	archive-deletion-page.js;archive-isolation-page.js;export-migration-page.js	host-seam
+player-faces-store.js	yes	yes	accessibility-page.js;archive-deletion-page.js;archive-isolation-page.js	host-seam
 query-syntax.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
@@ -502,7 +502,7 @@ graph-view-model.js	yes	no	player-pages-quality.js	module-internal
 i18n-runtime.js	yes	no	i18n-runtime-page.js;player-pages-quality.js	module-internal
 memory-portability.js	yes	no	export-migration-page.js;import-pipeline-page.js;player-pages-quality.js	module-internal
 perf-regression-gate.js	yes	no	engine-quality-hosting.js;player-pages-quality.js	module-internal
-player-ui-a11y.js	yes	no	player-pages-quality.js	module-internal
+player-ui-a11y.js	yes	no	accessibility-page.js;player-pages-quality.js	module-internal
 echo-engines.js	yes	no	player-pages-super.js	module-internal
 player-pages-super.js	yes	no	player-page-registry.js	module-internal
 player-pages-quality.js	yes	no	player-page-registry.js	module-internal
@@ -515,3 +515,4 @@ export-migration-page.js	yes	no	player-page-registry.js	module-internal
 archive-isolation-page.js	yes	no	player-page-registry.js	module-internal
 archive-deletion-page.js	yes	no	player-page-registry.js	module-internal
 forgetting-right-page.js	yes	no	player-page-registry.js	module-internal
+accessibility-page.js	yes	no	player-page-registry.js	module-internal
