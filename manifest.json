@@ -521,7 +521,8 @@
         "player-pages-quality.js",
         "recall-quality-loop.js",
         "injection-explain-page.js",
-        "i18n-runtime-page.js"
+        "i18n-runtime-page.js",
+        "import-pipeline-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

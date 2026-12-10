@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:02:38.347Z",
-  "extra_js_count": 510,
+  "generated_at": "2026-12-10T18:06:12.263Z",
+  "extra_js_count": 511,
   "host_injected_count": 272,
-  "total_modules": 511,
+  "total_modules": 512,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 511,
+  "active_count": 512,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -4886,6 +4886,25 @@
       ],
       "load_surface_callers": []
     },
+    "import-pipeline-page.js": {
+      "module": "import-pipeline-page.js",
+      "surface": [
+        "LonShaImportPipelinePage"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "inband-extraction-parser.js": {
       "module": "inband-extraction-parser.js",
       "surface": [
@@ -6782,12 +6801,17 @@
       "surface": [
         "LonShaMemoryPortability"
       ],
-      "prod_call_sites": 7,
-      "business_call_sites": 7,
+      "prod_call_sites": 11,
+      "business_call_sites": 11,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "import-pipeline-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "player-pages-quality.js",
           "count": 7,
@@ -8467,8 +8491,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 38,
-      "business_call_sites": 38,
+      "prod_call_sites": 42,
+      "business_call_sites": 42,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8480,6 +8504,11 @@
         },
         {
           "file": "i18n-runtime-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "import-pipeline-page.js",
           "count": 4,
           "type": "exclusive_global"
         },

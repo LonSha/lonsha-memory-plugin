@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 185643,
+  "ceiling": 185854,
   "maxSlack": 400,
-  "note": "L29-BA3 双语运行时：新增 i18n-runtime-page.js（约 195 行，被 player-page-registry 真消费），组合既有 i18n-runtime 内核，属功能增长",
+  "note": "L29-BA4 导入管线：新增 import-pipeline-page.js（约 203 行，被 player-page-registry 真消费），组合既有 memory-portability 与 memory-migrate-pack 内核，属功能增长",
   "history": [
     {
       "ceiling": 21000,
@@ -597,7 +597,11 @@
     {
       "ceiling": 185643,
       "reason": "L29-BA3 双语运行时：新增 i18n-runtime-page.js（约 195 行，被 player-page-registry 真消费），组合既有 i18n-runtime 内核，属功能增长"
+    },
+    {
+      "ceiling": 185854,
+      "reason": "L29-BA4 导入管线：新增 import-pipeline-page.js（约 203 行，被 player-page-registry 真消费），组合既有 memory-portability 与 memory-migrate-pack 内核，属功能增长"
     }
   ],
-  "_history_last": "ceiling 185440 → 185643（实测 185243 + slack 400）：L29-BA3 双语运行时：新增 i18n-runtime-page.js（约 195 行，被 player-page-registry 真消费），组合既有 i18n-runtime 内核，属功能增长"
+  "_history_last": "ceiling 185643 → 185854（实测 185454 + slack 400）：L29-BA4 导入管线：新增 import-pipeline-page.js（约 203 行，被 player-page-registry 真消费），组合既有 memory-portability 与 memory-migrate-pack 内核，属功能增长"
 }
