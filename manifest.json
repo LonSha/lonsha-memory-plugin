@@ -551,7 +551,8 @@
     "credibility-page.js",
     "archive-overview-page.js",
     "migration-wizard-page.js",
-    "cross-archive-copy-page.js"
+    "cross-archive-copy-page.js",
+    "query-workbench-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

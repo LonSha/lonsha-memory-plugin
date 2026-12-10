@@ -324,6 +324,14 @@
                 return null;
             }
         },
+        qw: {
+            global: 'LonShaQueryWorkbenchPage', file: 'query-workbench-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaQueryWorkbenchPage) return window.LonShaQueryWorkbenchPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaQueryWorkbenchPage) return globalThis.LonShaQueryWorkbenchPage;
+                return null;
+            }
+        },
         cor: {
             global: 'LonShaCorrectionEntryPage', file: 'correction-entry-page.js',
             read() {
@@ -437,7 +445,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

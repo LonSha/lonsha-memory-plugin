@@ -405,7 +405,7 @@ catalog-registration.js	yes	yes	none	host-seam
 load-surface-disposition.js	yes	yes	none	host-seam
 frozen-freshness.js	yes	yes	none	host-seam
 write-only-scan.js	yes	yes	none	host-seam
-recall-ranking-explain.js	yes	yes	memory-trace-surface.js	host-seam
+recall-ranking-explain.js	yes	yes	memory-trace-surface.js;query-workbench-page.js	host-seam
 memory-causal-chain-replay.js	yes	yes	memory-trace-surface.js	host-seam
 memory-bias-surface.js	yes	yes	memory-trace-surface.js	host-seam
 commitment-followthrough.js	yes	yes	memory-trace-surface.js	host-seam
@@ -539,3 +539,4 @@ credibility-page.js	yes	no	player-page-registry.js	module-internal
 archive-overview-page.js	yes	no	player-page-registry.js	module-internal
 migration-wizard-page.js	yes	no	player-page-registry.js	module-internal
 cross-archive-copy-page.js	yes	no	player-page-registry.js	module-internal
+query-workbench-page.js	yes	no	player-page-registry.js	module-internal

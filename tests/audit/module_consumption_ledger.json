@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:38:34.942Z",
-  "extra_js_count": 540,
+  "generated_at": "2026-12-10T19:40:50.634Z",
+  "extra_js_count": 541,
   "host_injected_count": 272,
-  "total_modules": 541,
+  "total_modules": 542,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 541,
+  "active_count": 542,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -9008,8 +9008,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 92,
-      "business_call_sites": 92,
+      "prod_call_sites": 93,
+      "business_call_sites": 93,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9783,8 +9783,8 @@
       "surface": [
         "LonShaQuerySyntax"
       ],
-      "prod_call_sites": 10,
-      "business_call_sites": 10,
+      "prod_call_sites": 12,
+      "business_call_sites": 12,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9803,6 +9803,30 @@
           "file": "query-syntax-page.js",
           "count": 1,
           "type": "exclusive_global"
+        },
+        {
+          "file": "query-workbench-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "query-workbench-page.js": {
+      "module": "query-workbench-page.js",
+      "surface": [
+        "query-workbench-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []
@@ -10299,8 +10323,8 @@
       "surface": [
         "LonShaRecallRankingExplain"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 5,
+      "prod_call_sites": 7,
+      "business_call_sites": 7,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10314,6 +10338,11 @@
           "file": "memory-trace-surface.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "query-workbench-page.js",
+          "count": 2,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
