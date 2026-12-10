@@ -34,7 +34,7 @@ Source notes:
 | BA9 | Right to forget | done | scope preview (whitelist, unknown rejected) / impact list / tiered execution / execution receipt / redacted export with residue check / audit trail + Q9 page | 95667af |
 | BA10 | Accessibility | done | narrow/medium/wide tiers / keyboard path (4 cases + HTML coverage holes) / aria gaps per node / focus return + order / dual-theme contrast / 44px targets + Q10 page | 880a8f7 |
 | BA11 | Player page governance | done | four-state coverage probe / per-page model vs registry / registry list-vs-SOURCES mutual coverage / entry consistency (manifest vs SOURCES.file) / side-chain attribution for non-registry pages / blocker persistence + Q11 page | a89fd2a |
-| BA12 | Dossier visibility | todo | — | — |
+| BA12 | Dossier visibility | done | column spec from live census (80 cols vs planned 57, gap named) / cross-kind search with kind filter and zero-hit copy / empty-column marking with fill rate and identity-only rows named / edit preview (identity rename rejected, unknown dropped, overlong clipped) / export with readable-vs-blank rows and no internal paths / narrow card layout (kernel tiers, 44px, no guessing without width) + Q12 page | 6cac3fb |
 | BA13 | Performance baseline | todo | — | — |
 | BA14 | Parameter calibration | todo | — | — |
 | BA15 | Query parsing | todo | — | — |
