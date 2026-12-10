@@ -111,7 +111,7 @@ echo-ledger.js	yes	yes	none	host-seam
 evidence-workbench.js	yes	yes	none	host-seam
 evidence-query.js	yes	yes	engine-diagnostic-lines-part-a.js;memory-tools-api.js	host-seam
 cost-forecast.js	yes	yes	player-pages-c.js	host-seam
-injection-receipt.js	yes	yes	injection-explain-page.js	host-seam
+injection-receipt.js	yes	yes	injection-explain-page.js;injection-transparency-page.js	host-seam
 projection-pipeline.js	yes	yes	player-pages-b.js	host-seam
 native-fact-admission.js	yes	yes	memory-tools-api.js;player-pages-b.js	host-seam
 schema-migration.js	yes	yes	none	host-seam
@@ -532,3 +532,4 @@ graph-explore-page.js	yes	no	player-page-registry.js	module-internal
 chronicle-page.js	yes	no	player-page-registry.js	module-internal
 memory-card-page.js	yes	no	player-page-registry.js	module-internal
 conflict-mediation-page.js	yes	no	player-page-registry.js	module-internal
+injection-transparency-page.js	yes	no	player-page-registry.js	module-internal

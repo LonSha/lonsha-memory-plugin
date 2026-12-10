@@ -544,7 +544,8 @@
     "graph-explore-page.js",
     "chronicle-page.js",
     "memory-card-page.js",
-    "conflict-mediation-page.js"
+    "conflict-mediation-page.js",
+    "injection-transparency-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:18:00.972Z",
-  "extra_js_count": 533,
+  "generated_at": "2026-12-10T19:22:20.842Z",
+  "extra_js_count": 534,
   "host_injected_count": 272,
-  "total_modules": 534,
+  "total_modules": 535,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 534,
+  "active_count": 535,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -5330,8 +5330,8 @@
       "surface": [
         "LonShaInjectionReceipt"
       ],
-      "prod_call_sites": 12,
-      "business_call_sites": 12,
+      "prod_call_sites": 14,
+      "business_call_sites": 14,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -5349,6 +5349,11 @@
         {
           "file": "injection-explain-page.js",
           "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "injection-transparency-page.js",
+          "count": 2,
           "type": "exclusive_global"
         }
       ],
@@ -5372,6 +5377,25 @@
         },
         {
           "file": "material-pack.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "injection-transparency-page.js": {
+      "module": "injection-transparency-page.js",
+      "surface": [
+        "injection-transparency-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -8850,8 +8874,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 85,
-      "business_call_sites": 85,
+      "prod_call_sites": 86,
+      "business_call_sites": 86,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
