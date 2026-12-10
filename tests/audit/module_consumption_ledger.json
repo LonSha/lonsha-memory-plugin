@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T17:58:44.441Z",
-  "extra_js_count": 509,
+  "generated_at": "2026-12-10T18:02:38.347Z",
+  "extra_js_count": 510,
   "host_injected_count": 272,
-  "total_modules": 510,
+  "total_modules": 511,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 510,
+  "active_count": 511,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -4819,17 +4819,41 @@
         }
       ]
     },
+    "i18n-runtime-page.js": {
+      "module": "i18n-runtime-page.js",
+      "surface": [
+        "LonShaI18nRuntimePage"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "i18n-runtime.js": {
       "module": "i18n-runtime.js",
       "surface": [
         "LonShaI18nRuntime"
       ],
-      "prod_call_sites": 7,
-      "business_call_sites": 7,
+      "prod_call_sites": 11,
+      "business_call_sites": 11,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "i18n-runtime-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "player-pages-quality.js",
           "count": 7,
@@ -8443,8 +8467,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 34,
-      "business_call_sites": 34,
+      "prod_call_sites": 38,
+      "business_call_sites": 38,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8453,6 +8477,11 @@
           "file": "engine-persistence-ops.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "i18n-runtime-page.js",
+          "count": 4,
+          "type": "exclusive_global"
         },
         {
           "file": "injection-explain-page.js",

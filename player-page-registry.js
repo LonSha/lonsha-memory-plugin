@@ -92,6 +92,14 @@
                 return null;
             }
         },
+        i18n: {
+            global: 'LonShaI18nRuntimePage', file: 'i18n-runtime-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaI18nRuntimePage) return window.LonShaI18nRuntimePage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaI18nRuntimePage) return globalThis.LonShaI18nRuntimePage;
+                return null;
+            }
+        },
         super: {
             global: 'LonShaPlayerPagesSuper', file: 'player-pages-super.js',
             read() {
@@ -189,7 +197,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
