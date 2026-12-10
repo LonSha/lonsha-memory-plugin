@@ -541,7 +541,8 @@
     "replay-bookmarks-page.js",
     "relation-temperature-page.js",
     "time-capsule-page.js",
-    "graph-explore-page.js"
+    "graph-explore-page.js",
+    "chronicle-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:12:13.639Z",
-  "extra_js_count": 530,
+  "generated_at": "2026-12-10T19:14:09.294Z",
+  "extra_js_count": 531,
   "host_injected_count": 272,
-  "total_modules": 531,
+  "total_modules": 532,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 531,
+  "active_count": 532,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1098,6 +1098,25 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "chronicle-page.js": {
+      "module": "chronicle-page.js",
+      "surface": [
+        "chronicle-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "circadian-shared-routine-engine.js": {
       "module": "circadian-shared-routine-engine.js",
@@ -7369,12 +7388,17 @@
       "surface": [
         "LonShaMemoryTimeline"
       ],
-      "prod_call_sites": 4,
-      "business_call_sites": 4,
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "chronicle-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 4,
@@ -8783,8 +8807,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 82,
-      "business_call_sites": 82,
+      "prod_call_sites": 83,
+      "business_call_sites": 83,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8802,6 +8826,11 @@
         {
           "file": "archive-isolation-page.js",
           "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "chronicle-page.js",
+          "count": 1,
           "type": "exclusive_global"
         },
         {
@@ -8841,11 +8870,6 @@
         },
         {
           "file": "import-adjudication-page.js",
-          "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "import-pipeline-page.js",
           "count": 4,
           "type": "exclusive_global"
         }

@@ -391,7 +391,7 @@ memory-capsule.js	yes	yes	none	host-seam
 future-letter.js	yes	yes	none	host-seam
 relation-milestone.js	yes	yes	none	host-seam
 memory-checkup.js	yes	yes	none	host-seam
-memory-timeline.js	yes	yes	none	host-seam
+memory-timeline.js	yes	yes	chronicle-page.js	host-seam
 memory-map.js	yes	yes	none	host-seam
 sleep-consolidation.js	yes	yes	sleep-consolidation-graph-pruner.js	host-seam
 memory-archive-pack.js	yes	yes	none	host-seam
@@ -529,3 +529,4 @@ replay-bookmarks-page.js	yes	no	player-page-registry.js	module-internal
 relation-temperature-page.js	yes	no	player-page-registry.js	module-internal
 time-capsule-page.js	yes	no	player-page-registry.js	module-internal
 graph-explore-page.js	yes	no	player-page-registry.js	module-internal
+chronicle-page.js	yes	no	player-page-registry.js	module-internal
