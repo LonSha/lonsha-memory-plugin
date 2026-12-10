@@ -127,7 +127,7 @@ memory-books.js	yes	yes	none	host-seam
 native-tools.js	yes	yes	memory-organs.js	host-seam
 pristine-fetch.js	yes	no	memory-organs.js	module-internal
 floor-identity.js	yes	yes	none	host-seam
-archive-audit.js	yes	yes	none	host-seam
+archive-audit.js	yes	yes	archive-overview-page.js	host-seam
 memory-organs.js	yes	yes	none	host-seam
 memory-core.js	yes	yes	none	host-seam
 memory-config.js	yes	yes	dev-console-v3.js	host-seam
@@ -536,3 +536,4 @@ injection-transparency-page.js	yes	no	player-page-registry.js	module-internal
 budget-slider-page.js	yes	no	player-page-registry.js	module-internal
 memory-health-check-page.js	yes	no	player-page-registry.js	module-internal
 credibility-page.js	yes	no	player-page-registry.js	module-internal
+archive-overview-page.js	yes	no	player-page-registry.js	module-internal

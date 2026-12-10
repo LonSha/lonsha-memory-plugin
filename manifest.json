@@ -548,7 +548,8 @@
     "injection-transparency-page.js",
     "budget-slider-page.js",
     "memory-health-check-page.js",
-    "credibility-page.js"
+    "credibility-page.js",
+    "archive-overview-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
