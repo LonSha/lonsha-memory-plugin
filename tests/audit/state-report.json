@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 528,
+    "extra_js": 529,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -540,13 +540,14 @@
       "legacy-entry-closeout-page.js",
       "replay-page.js",
       "replay-bookmarks-page.js",
-      "relation-temperature-page.js"
+      "relation-temperature-page.js",
+      "time-capsule-page.js"
     ],
-    "root_js": 541,
+    "root_js": 542,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 705,
+    "test_files": 706,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1252,6 +1253,7 @@
       "v4193_l29_ea1_replay.test.mjs",
       "v4194_l29_ea2_replay_bookmarks.test.mjs",
       "v4195_l29_ea3_relation_temperature.test.mjs",
+      "v4196_l29_ea4_time_capsule.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
@@ -1313,7 +1315,7 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "bcf22cdf29b9",
+      "manifest.json": "758ab5640879",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
