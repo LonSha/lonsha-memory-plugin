@@ -1,0 +1,102 @@
+# Super update ledger — 72 packages, 432 points
+
+Baseline: lonsha `cf55d5e` / ruby-phone `2b97abc`.
+
+Rules: a package is `done` only when all six sub-capabilities work end to end; `half` means three to five with the missing ones named; `todo` means fewer than three. Gates, ledgers, and audit scripts are per-package defaults and never consume a slot. No new app is added in ruby-phone; no new pure kernel is added in lonsha.
+
+Source notes:
+- lonsha 36 packages: `.agents/notes/proposed/architecture/2026-12-10-l29-super-update-72-packages.md`
+- ruby-phone 36 packages: `.agents/notes/proposed/architecture/2026-12-10-r28-super-update-72-packages.md`
+
+## Batch plan
+
+| Batch | Content | Packages |
+|---|---|---|
+| 1 | Boundary A1-A6 + Boundary B1-B6 | 12 |
+| 2 | Boundary A7-A12 + Boundary B7-B12 | 12 |
+| 3 | Boundary A13-A18 + Boundary B13-B18 | 12 |
+| 4 | Expansion A1-A6 + Expansion B1-B6 | 12 |
+| 5 | Expansion A7-A12 + Expansion B7-B12 | 12 |
+| 6 | Expansion A13-A18 + Expansion B13-B18 | 12 |
+
+## lonsha — 36 packages
+
+| # | Package | State | Done sub-capabilities | Commit |
+|---|---|---|---|---|
+| BA1 | Recall quality loop | todo | — | — |
+| BA2 | Injection explainability | todo | — | — |
+| BA3 | Bilingual runtime | todo | — | — |
+| BA4 | Import pipeline | todo | — | — |
+| BA5 | Import adjudication | todo | — | — |
+| BA6 | Export and migration | todo | — | — |
+| BA7 | Archive isolation | todo | — | — |
+| BA8 | True deletion | todo | — | — |
+| BA9 | Right to forget | todo | — | — |
+| BA10 | Accessibility | todo | — | — |
+| BA11 | Player page governance | todo | — | — |
+| BA12 | Dossier visibility | todo | — | — |
+| BA13 | Performance baseline | todo | — | — |
+| BA14 | Parameter calibration | todo | — | — |
+| BA15 | Query parsing | todo | — | — |
+| BA16 | Worldline readability | todo | — | — |
+| BA17 | Correction entry | todo | — | — |
+| BA18 | Legacy entry closeout | todo | — | — |
+| EA1 | Historical injection replay | todo | — | — |
+| EA2 | Replay bookmarks | todo | — | — |
+| EA3 | Relationship temperature | todo | — | — |
+| EA4 | Time capsule | todo | — | — |
+| EA5 | Graph exploration | todo | — | — |
+| EA6 | Memory chronicle | todo | — | — |
+| EA7 | Memory card | todo | — | — |
+| EA8 | Conflict mediation | todo | — | — |
+| EA9 | Injection transparency | todo | — | — |
+| EA10 | Budget slider | todo | — | — |
+| EA11 | Memory health check | todo | — | — |
+| EA12 | Credibility | todo | — | — |
+| EA13 | Multi-archive overview | todo | — | — |
+| EA14 | Migration wizard | todo | — | — |
+| EA15 | Cross-archive copy | todo | — | — |
+| EA16 | Query workbench | todo | — | — |
+| EA17 | Memory sharing | todo | — | — |
+| EA18 | Cognitive dual time | todo | — | — |
+
+## ruby-phone — 36 packages
+
+| # | Package | State | Done sub-capabilities | Commit |
+|---|---|---|---|---|
+| BO1 | moments social | todo | — | — |
+| BO2 | investigation board | todo | — | — |
+| BO3 | darknet trading | todo | — | — |
+| BO4 | audio playback | todo | — | — |
+| BO5 | network connectivity | todo | — | — |
+| BO6 | security scan | todo | — | — |
+| BO7 | hardware monitor | todo | — | — |
+| BO8 | caphealth weekly | todo | — | — |
+| BO9 | accessdesk visitors | todo | — | — |
+| BO10 | sullydesk tickets | todo | — | — |
+| BO11 | ledger budget | todo | — | — |
+| BO12 | tarot log | todo | — | — |
+| BO13 | lexiscore progress | todo | — | — |
+| BO14 | freehome layout | todo | — | — |
+| BO15 | keyboard setup | todo | — | — |
+| BO16 | asset portfolio | todo | — | — |
+| BO17 | memory browser | todo | — | — |
+| BO18 | long-list stability | todo | — | — |
+| EO1 | Full backup | todo | — | — |
+| EO2 | Multilingual runtime | todo | — | — |
+| EO3 | Home widget | todo | — | — |
+| EO4 | Lock screen | todo | — | — |
+| EO5 | Notification centre | todo | — | — |
+| EO6 | Global search | todo | — | — |
+| EO7 | Cross-app undo | todo | — | — |
+| EO8 | Clipboard | todo | — | — |
+| EO9 | File manager | todo | — | — |
+| EO10 | Permission centre | todo | — | — |
+| EO11 | Offline queue | todo | — | — |
+| EO12 | Startup performance | todo | — | — |
+| EO13 | Media memory | todo | — | — |
+| EO14 | State bus | todo | — | — |
+| EO15 | Data health check | todo | — | — |
+| EO16 | Theme system | todo | — | — |
+| EO17 | Accessibility | todo | — | — |
+| EO18 | Quick actions | todo | — | — |
