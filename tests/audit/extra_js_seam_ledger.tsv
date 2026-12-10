@@ -390,7 +390,7 @@ season-export.js	yes	yes	none	host-seam
 memory-capsule.js	yes	yes	none	host-seam
 future-letter.js	yes	yes	none	host-seam
 relation-milestone.js	yes	yes	none	host-seam
-memory-checkup.js	yes	yes	none	host-seam
+memory-checkup.js	yes	yes	memory-health-check-page.js	host-seam
 memory-timeline.js	yes	yes	chronicle-page.js	host-seam
 memory-map.js	yes	yes	none	host-seam
 sleep-consolidation.js	yes	yes	sleep-consolidation-graph-pruner.js	host-seam
@@ -449,7 +449,7 @@ memory-visual-panel.js	yes	yes	graph-explore-page.js;optional-engine-registry.js
 preset-pack.js	yes	yes	optional-engine-registry.js	host-seam
 relation-timeline-view.js	yes	yes	optional-engine-registry.js	host-seam
 conflict-advice.js	yes	yes	optional-engine-registry.js	host-seam
-memory-health-board.js	yes	yes	optional-engine-registry.js;player-pages-x.js	host-seam
+memory-health-board.js	yes	yes	memory-health-check-page.js;optional-engine-registry.js;player-pages-x.js	host-seam
 batch-op-ledger.js	yes	yes	optional-engine-registry.js	host-seam
 recall-explainer.js	yes	yes	optional-engine-registry.js	host-seam
 maintenance-schedule.js	yes	yes	v4-panel-bridge.js	host-seam
@@ -534,3 +534,4 @@ memory-card-page.js	yes	no	player-page-registry.js	module-internal
 conflict-mediation-page.js	yes	no	player-page-registry.js	module-internal
 injection-transparency-page.js	yes	no	player-page-registry.js	module-internal
 budget-slider-page.js	yes	no	player-page-registry.js	module-internal
+memory-health-check-page.js	yes	no	player-page-registry.js	module-internal
