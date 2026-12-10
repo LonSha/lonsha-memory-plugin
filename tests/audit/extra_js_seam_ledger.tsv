@@ -524,3 +524,4 @@ query-syntax-page.js	yes	no	player-page-registry.js	module-internal
 worldline-readability-page.js	yes	no	player-page-registry.js	module-internal
 correction-entry-page.js	yes	no	player-page-registry.js	module-internal
 legacy-entry-closeout-page.js	yes	no	player-page-registry.js	module-internal
+replay-page.js	yes	no	player-page-registry.js	module-internal
