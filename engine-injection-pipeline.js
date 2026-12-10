@@ -182,6 +182,14 @@
         }
         return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaKnowledgeRelayChain : null), 'knowledge-relay-chain.js');
     };
+    let _characterMemoryReplayLib = function () {
+        const mod = (typeof window !== 'undefined' ? window.LonShaCharacterMemoryReplay : null);
+        if (mod) return mod;
+        if (typeof require !== 'undefined') {
+            try { return require('./character-memory-replay.js'); } catch (_) {}
+        }
+        return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaCharacterMemoryReplay : null), 'character-memory-replay.js');
+    };
     let _sceneTrackerLib = function () {
         const mod = (typeof window !== 'undefined' ? window.LonShaSceneStateTracker : null);
         if (mod) return mod;
@@ -263,6 +271,7 @@
         if (typeof deps._loreConclusionReconcileLib === 'function') _loreConclusionReconcileLib = deps._loreConclusionReconcileLib;
         if (typeof deps._narrationCompareLib === 'function') _narrationCompareLib = deps._narrationCompareLib;
         if (typeof deps._knowledgeRelayLib === 'function') _knowledgeRelayLib = deps._knowledgeRelayLib;
+        if (typeof deps._characterMemoryReplayLib === 'function') _characterMemoryReplayLib = deps._characterMemoryReplayLib;
         if (typeof deps._repairResponseLib === 'function') _repairResponseLib = deps._repairResponseLib;
         if (typeof deps._eraHandoffDraftLib === 'function') _eraHandoffDraftLib = deps._eraHandoffDraftLib;
         if (typeof deps._revisitScheduleLib === 'function') _revisitScheduleLib = deps._revisitScheduleLib;
@@ -700,6 +709,7 @@
             }
         }
         buildInjection(recalled, turnSpeaker) {
+            recalled = Array.isArray(recalled) ? recalled : [];
             const activeChar = turnSpeaker ?? (this._currentSpeaker || this._sceneState?.focusCharacter || '');
             // [v3.215.0] R2-A：本轮逐块读数草稿**无条件归零**（含空召回早返回路径）。
             //   修前：读数由调用方在 `if (inj2)` 里写，于是「本轮 0 块」与「本轮还没跑」
@@ -714,6 +724,7 @@
              *   那么「本轮召回为空」就会带着上一轮的 kept/stages 一起被读出去 ——
              *   正是 R2-A 治过的「同形」在回执面的翻版。 */
             this._injectionTraceDraft = null;
+            this._lastCharacterMemoryReplay = null;
             // [L10-O7] 私密知情权安全围栏硬过滤
             try {
                 const Fence = _privyFenceLib();
@@ -748,7 +759,27 @@
                     }
                 }
             } catch (e) { errLog(e, 'buildInjection.cognitiveHorizon'); }
-            if (!recalled?.length) return '';
+            let _characterReplayText = '';
+            try {
+                const Replay = _characterMemoryReplayLib();
+                const world = this.worldProg || {};
+                const povs = this.pov && typeof this.pov.export === 'function' ? this.pov.export() : [];
+                const replay = Replay && typeof Replay.buildReplay === 'function'
+                    ? Replay.buildReplay({
+                        povs,
+                        traces: world.knowledgeTraces,
+                        secrets: world.secretLedger,
+                        relayChains: Array.isArray(this._relayChains) ? this._relayChains : (this._relayChain ? [this._relayChain] : [])
+                    }, {
+                        viewer: activeChar,
+                        at: typeof this.getCurrentFloor === 'function' ? this.getCurrentFloor() : this._currentFloor,
+                        maxChars: Math.max(0, Math.min(1800, Math.floor(Number(this.config.config.injectionBudget) || 3000)))
+                    })
+                    : { state: 'module-absent', text: '' };
+                this._lastCharacterMemoryReplay = replay;
+                if (replay && replay.state === 'ok' && typeof replay.text === 'string') _characterReplayText = replay.text;
+            } catch (e) { errLog(e, 'buildInjection.characterMemoryReplay'); }
+            if (!recalled?.length && !_characterReplayText) return '';
             let NOTE = _antiOmniHeader || '〔记忆系统私密简报｜仅你可见〕以下内容帮助保持剧情连贯;严禁在回复正文中复述、罗列或提及本节内容。';
             // [v3.457.0 · V19-O3] 编排指令合流：若交响编排产出了防混淆高阶指令，将其优雅融入私密简报头部
             if (typeof this._lastSymphonyDirectives === 'string' && this._lastSymphonyDirectives.trim() && this.config.config.antiConfusionDirectivesEnabled !== false) {
@@ -865,7 +896,7 @@
              *   硬拆只会得到一份看起来精确、实则编造的归属表。
              *   故：自有块的源逐一记数（禁用 ⇒ 恒 0，可断言）；融合源记在 `fused`
              *   并指向召回侧读数（`recallPerSource`），不假装构建期可分。 */
-            const _OWNED_SOURCES = ['lockedFacts', 'cse', 'narrativePulse', 'scene', 'npcTier', 'typedFacts', 'protagonist', 'npcTies'];
+            const _OWNED_SOURCES = ['lockedFacts', 'cse', 'narrativePulse', 'scene', 'npcTier', 'typedFacts', 'protagonist', 'npcTies', 'characterMemoryReplay'];
             const _FUSED_SOURCES = ['vector', 'suspense', 'worldProgress', 'timeTagAnchor', 'itemLedger', 'emotionOppositeRecall'];
             // ===== A. 静态锚定前缀区 (Static Cache Anchor Zone - Prompt Cache Guard) =====
             // [v3.46] 宏观世界线·纪元史记 (Grand Chronicle)
@@ -934,6 +965,9 @@
             } else { _countSource('npcTier', 0); }
 
             // ===== B. 动态易变尾部区 (Volatile Dynamic Zone) =====
+            // Derived role cognition is volatile: one atomic block, normal budget and receipts.
+            if (_characterReplayText) blocks.push(_characterReplayText);
+            _countSource('characterMemoryReplay', _characterReplayText ? 1 : 0);
             // [v3.211] 类型化事实入注入：消费 memory-type.js 的 routeForType / typedBuckets / policyOfType。
             //   修前实测：这三个出口在全仓**零调用点** —— 类型系统把事实分了九类、每类定了可见性与
             //   生命周期，但注入管线里一个类型化块都没有，于是「世界规则」「事件结果」「叙事线索」

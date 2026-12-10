@@ -369,11 +369,20 @@
 
     class PovMemory {
         constructor() { this.povs = []; }
-        add(owner, content, floor) {
+        add(owner, content, floor, metadata) {
             if (!owner || !content) return null;
+            const experienceRef = String(metadata?.experienceRef || '').trim().slice(0, 120);
+            const addExperienceRef = (pov) => {
+                if (!experienceRef) return;
+                const refs = Array.isArray(pov.experienceRefs) ? pov.experienceRefs : [];
+                if (!refs.includes(experienceRef)) refs.push(experienceRef);
+                pov.experienceRefs = refs.slice(-20);
+                if (!pov.experienceRef) pov.experienceRef = experienceRef;
+            };
             const exist = this.povs.find(p => p.owner === owner && p.content === content);
-            if (exist) { exist.floor = floor; exist.timestamp = Date.now(); exist.count = (exist.count || 0) + 1; return exist; }
+            if (exist) { exist.floor = floor; exist.timestamp = Date.now(); exist.count = (exist.count || 0) + 1; addExperienceRef(exist); return exist; }
             const p = {id: 'pov_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6), owner, content, floor, timestamp: Date.now(), count: 1};
+            addExperienceRef(p);
             this.povs.push(p);
             if (this.povs.length > 200) this.povs.shift();
             return p;

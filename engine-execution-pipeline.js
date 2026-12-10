@@ -223,7 +223,7 @@
                     for (const p of extracted.pov_memories) {
                         if (p?.owner && p?.content) {
                             const owner = this.resolveCharacterName(p.owner);
-                            this.pov.add(owner, String(p.content).trim(), message.index || 0);
+                            this.pov.add(owner, String(p.content).trim(), message.index || 0, { experienceRef: p.experienceRef });
                             this.opLog?.log('pov', 'add', owner, message.index || 0, String(p.content).slice(0, 40));  // [v3.58] P20
                             povCount++;
                         }
@@ -231,7 +231,7 @@
                     // 事件里标了 scope:pov 的也收进 POV 池
                     for (const ev of (extracted?.events || [])) {
                         if (ev?.scope === 'pov' && ev?.owner && ev?.description) {
-                            this.pov.add(this.resolveCharacterName(ev.owner), String(ev.description).trim(), message.index || 0);
+                            this.pov.add(this.resolveCharacterName(ev.owner), String(ev.description).trim(), message.index || 0, { experienceRef: ev.experienceRef });
                             povCount++;
                         }
                     }
@@ -626,6 +626,19 @@
                                         via: raw.via || raw.channel || '',
                                         from: raw.source || '',
                                         evidenceKey: raw.evidenceKey || raw.evidence || '',
+                                        ...(raw.povId ? { povId: raw.povId } : {}),
+                                        ...(raw.povRef ? { povRef: raw.povRef } : {}),
+                                        ...(raw.memoryRef ? { memoryRef: raw.memoryRef } : {}),
+                                        ...(raw.experienceRef ? { experienceRef: raw.experienceRef } : {}),
+                                        ...(raw.relayFactId ? { relayFactId: raw.relayFactId } : {}),
+                                        ...(raw.relayId ? { relayId: raw.relayId } : {}),
+                                        ...(raw.relayRequired === true ? { relayRequired: true } : {}),
+                                        ...(raw.requiresSecret === true ? { requiresSecret: true } : {}),
+                                        ...(raw.hasSecret === true ? { hasSecret: true } : {}),
+                                        ...(raw.validFromFloor != null ? { validFromFloor: raw.validFromFloor } : {}),
+                                        ...(raw.validUntilFloor != null ? { validUntilFloor: raw.validUntilFloor } : {}),
+                                        ...(raw.isCancelled === true ? { isCancelled: true } : {}),
+                                        ...(raw.status ? { status: raw.status } : {}),
                                         floor: wpFloor,
                                         identity: raw.identity || (raw.disguise ? 'surface' : 'unspecified'),
                                         corrects: raw.corrects || '',
