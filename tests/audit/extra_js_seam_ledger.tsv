@@ -533,3 +533,4 @@ chronicle-page.js	yes	no	player-page-registry.js	module-internal
 memory-card-page.js	yes	no	player-page-registry.js	module-internal
 conflict-mediation-page.js	yes	no	player-page-registry.js	module-internal
 injection-transparency-page.js	yes	no	player-page-registry.js	module-internal
+budget-slider-page.js	yes	no	player-page-registry.js	module-internal
