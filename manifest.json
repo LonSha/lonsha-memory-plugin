@@ -523,7 +523,8 @@
         "injection-explain-page.js",
         "i18n-runtime-page.js",
         "import-pipeline-page.js",
-        "import-adjudication-page.js"
+        "import-adjudication-page.js",
+        "export-migration-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

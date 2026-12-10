@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 186025,
+  "ceiling": 186224,
   "maxSlack": 400,
-  "note": "L29-BA5 导入裁决：新增 import-adjudication-page.js（约 163 行，被 player-page-registry 真消费），组合既有 memory-migrate-pack 内核，属功能增长",
+  "note": "BA6 export-migration-page",
   "history": [
     {
       "ceiling": 21000,
@@ -605,7 +605,11 @@
     {
       "ceiling": 186025,
       "reason": "L29-BA5 导入裁决：新增 import-adjudication-page.js（约 163 行，被 player-page-registry 真消费），组合既有 memory-migrate-pack 内核，属功能增长"
+    },
+    {
+      "ceiling": 186224,
+      "reason": "BA6 export-migration-page"
     }
   ],
-  "_history_last": "ceiling 185854 → 186025（实测 185625 + slack 400）：L29-BA5 导入裁决：新增 import-adjudication-page.js（约 163 行，被 player-page-registry 真消费），组合既有 memory-migrate-pack 内核，属功能增长"
+  "_history_last": "ceiling 186025 → 186224（实测 185824 + slack 400）：BA6 export-migration-page"
 }

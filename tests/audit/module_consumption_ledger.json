@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:13:03.930Z",
-  "extra_js_count": 512,
+  "generated_at": "2026-12-10T18:16:31.791Z",
+  "extra_js_count": 513,
   "host_injected_count": 272,
-  "total_modules": 513,
+  "total_modules": 514,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 513,
+  "active_count": 514,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -3792,6 +3792,25 @@
       ],
       "load_surface_callers": []
     },
+    "export-migration-page.js": {
+      "module": "export-migration-page.js",
+      "surface": [
+        "LonShaExportMigrationPage"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "extra-js-retirement.js": {
       "module": "extra-js-retirement.js",
       "surface": [
@@ -4969,8 +4988,8 @@
         "LonShaMemory",
         "lonsha_memory_bridge_v1"
       ],
-      "prod_call_sites": 100,
-      "business_call_sites": 100,
+      "prod_call_sites": 101,
+      "business_call_sites": 101,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -5001,6 +5020,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "export-migration-page.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
           "file": "fact-correction-transaction.js",
           "count": 5,
           "type": "file_binding"
@@ -5029,11 +5053,6 @@
           "file": "memory-giant-file-split-plan.js",
           "count": 1,
           "type": "file_binding"
-        },
-        {
-          "file": "memory-organs.js",
-          "count": 7,
-          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -6820,12 +6839,17 @@
       "surface": [
         "LonShaMemoryPortability"
       ],
-      "prod_call_sites": 11,
-      "business_call_sites": 11,
+      "prod_call_sites": 15,
+      "business_call_sites": 15,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "export-migration-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "import-pipeline-page.js",
           "count": 4,
@@ -8510,8 +8534,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 46,
-      "business_call_sites": 46,
+      "prod_call_sites": 50,
+      "business_call_sites": 50,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8520,6 +8544,11 @@
           "file": "engine-persistence-ops.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "export-migration-page.js",
+          "count": 4,
+          "type": "exclusive_global"
         },
         {
           "file": "i18n-runtime-page.js",
