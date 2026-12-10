@@ -163,7 +163,7 @@ impact-preview.js	yes	yes	none	host-seam
 hypothesis-workspace.js	yes	yes	docs/planning/2026-10-22-product-probe-v6.mjs	host-seam
 research-collection.js	yes	yes	none	host-seam
 experience-rebuild.js	yes	yes	none	host-seam
-dual-time.js	yes	yes	player-pages-a.js	host-seam
+dual-time.js	yes	yes	cognitive-dual-time-page.js;player-pages-a.js	host-seam
 evidence-solver.js	yes	yes	none	host-seam
 resolution-ladder.js	yes	yes	none	host-seam
 scene-orchestrator.js	yes	yes	none	host-seam
@@ -541,3 +541,4 @@ migration-wizard-page.js	yes	no	player-page-registry.js	module-internal
 cross-archive-copy-page.js	yes	no	player-page-registry.js	module-internal
 query-workbench-page.js	yes	no	player-page-registry.js	module-internal
 memory-share-page.js	yes	no	player-page-registry.js	module-internal
+cognitive-dual-time-page.js	yes	no	player-page-registry.js	module-internal

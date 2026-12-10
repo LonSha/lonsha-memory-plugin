@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:44:33.584Z",
-  "extra_js_count": 542,
+  "generated_at": "2026-12-10T19:47:19.734Z",
+  "extra_js_count": 543,
   "host_injected_count": 272,
-  "total_modules": 543,
+  "total_modules": 544,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 543,
+  "active_count": 544,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1179,6 +1179,25 @@
         },
         {
           "file": "memory-symphony-orchestrator.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "cognitive-dual-time-page.js": {
+      "module": "cognitive-dual-time-page.js",
+      "surface": [
+        "cognitive-dual-time-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -2696,12 +2715,17 @@
       "surface": [
         "LonShaDualTime"
       ],
-      "prod_call_sites": 7,
-      "business_call_sites": 7,
+      "prod_call_sites": 9,
+      "business_call_sites": 9,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "cognitive-dual-time-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        },
         {
           "file": "engine-qa-tools.js",
           "count": 2,
@@ -9027,8 +9051,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 94,
-      "business_call_sites": 94,
+      "prod_call_sites": 95,
+      "business_call_sites": 95,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9064,6 +9088,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "cognitive-dual-time-page.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
           "file": "conflict-mediation-page.js",
           "count": 1,
           "type": "exclusive_global"
@@ -9087,11 +9116,6 @@
           "file": "dossier-visibility-page.js",
           "count": 1,
           "type": "exclusive_global"
-        },
-        {
-          "file": "engine-persistence-ops.js",
-          "count": 2,
-          "type": "file_binding+exclusive_global"
         }
       ],
       "load_surface_callers": []

@@ -553,7 +553,8 @@
     "migration-wizard-page.js",
     "cross-archive-copy-page.js",
     "query-workbench-page.js",
-    "memory-share-page.js"
+    "memory-share-page.js",
+    "cognitive-dual-time-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
