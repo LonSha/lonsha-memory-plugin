@@ -64,7 +64,7 @@ Source notes:
 
 | # | Package | State | Done sub-capabilities | Commit |
 |---|---|---|---|---|
-| BO1 | moments social | todo | — | — |
+| BO1 | moments social | done | publish keeps text, author, time and an id that never repeats, rejecting empty text and a reused id by name / delete removes the post, leaves a tombstone and returns a receipt with the remaining count, while an unknown id answers not-found instead of pretending success / like is a toggle so the same person twice ends at zero, and an actor-less call records nobody / comment carries author, text and time and refuses empty text, missing author, unknown post and a post the viewer cannot see as four separate reasons / visibility has three tiers and an unrecognised tier falls closed to private with a downgrade flag, with public, friends-list and author-only each asserted, and a feed never leaks the likes or comments of a post the viewer cannot see / persistence round-trips byte-stable, drops four kinds of dirty posts with a counted report, normalises an unknown tier to private, and a broken JSON returns an empty state marked bad-json instead of throwing; apps/moments/moments-social-face.js + ecosystem wiring (20 tests). Baseline note: ruby-phone E2 bare Date.now() test is pre-existing red on three unrelated committed files | 127aad7 |
 | BO2 | investigation board | todo | — | — |
 | BO3 | darknet trading | todo | — | — |
 | BO4 | audio playback | todo | — | — |
