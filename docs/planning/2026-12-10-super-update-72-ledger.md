@@ -32,7 +32,7 @@ Source notes:
 | BA7 | Archive isolation | done | per-chat accounts (chatId+epoch identity) / boundary declaration / cross-chat detection / legacy migration / isolation summary / out-of-bound alert + Q7 page | 707aba9 |
 | BA8 | True deletion | done | single delete (3 levels) / by source / by floor / all-path invalidation (4 readings) / delete receipt / redacted export with residue self-check + Q8 page | e75a04b |
 | BA9 | Right to forget | done | scope preview (whitelist, unknown rejected) / impact list / tiered execution / execution receipt / redacted export with residue check / audit trail + Q9 page | 95667af |
-| BA10 | Accessibility | todo | — | — |
+| BA10 | Accessibility | done | narrow/medium/wide tiers / keyboard path (4 cases + HTML coverage holes) / aria gaps per node / focus return + order / dual-theme contrast / 44px targets + Q10 page | 880a8f7 |
 | BA11 | Player page governance | todo | — | — |
 | BA12 | Dossier visibility | todo | — | — |
 | BA13 | Performance baseline | todo | — | — |
