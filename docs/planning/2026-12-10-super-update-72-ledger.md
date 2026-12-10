@@ -27,7 +27,7 @@ Source notes:
 | BA2 | Injection explainability | done | receipt six quantities / source attribution / per-block trim reason / budget occupancy / cache hit (absent vs miss) / retirement reason (absent vs empty) + Q2 page with pin action | 5347086 |
 | BA3 | Bilingual runtime | done | language switch (unknown-lang rejected) / two-level fallback chain / missing-key marker [[missing:lang:key]] / key inventory / persisted choice (store over engine) / gap export + Q3 page | d3b8f73 |
 | BA4 | Import pipeline | done | worldbook import / external pack import / checksum verify / pack version verify / reconcile five-bucket mapping preview / named rejection + Q4 page with save-preview | 8c71f12 |
-| BA5 | Import adjudication | todo | — | — |
+| BA5 | Import adjudication | done | five verdicts / conflict preview / per-row decisions / batch policy (keep-local/use-pack/keep-both) / execution receipt / whole-batch undo point + Q5 page | 88c2122 |
 | BA6 | Export and migration | todo | — | — |
 | BA7 | Archive isolation | todo | — | — |
 | BA8 | True deletion | todo | — | — |
