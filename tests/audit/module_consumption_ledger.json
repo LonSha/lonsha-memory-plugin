@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T17:53:43.216Z",
-  "extra_js_count": 508,
+  "generated_at": "2026-12-10T17:58:44.441Z",
+  "extra_js_count": 509,
   "host_injected_count": 272,
-  "total_modules": 509,
+  "total_modules": 510,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 509,
+  "active_count": 510,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -5005,6 +5005,25 @@
       ],
       "load_surface_callers": []
     },
+    "injection-explain-page.js": {
+      "module": "injection-explain-page.js",
+      "surface": [
+        "LonShaInjectionExplain"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "injection-panel.js": {
       "module": "injection-panel.js",
       "surface": [
@@ -5054,8 +5073,8 @@
       "surface": [
         "LonShaInjectionReceipt"
       ],
-      "prod_call_sites": 8,
-      "business_call_sites": 8,
+      "prod_call_sites": 12,
+      "business_call_sites": 12,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -5069,6 +5088,11 @@
           "file": "index.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "injection-explain-page.js",
+          "count": 4,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -8419,8 +8443,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 30,
-      "business_call_sites": 30,
+      "prod_call_sites": 34,
+      "business_call_sites": 34,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8429,6 +8453,11 @@
           "file": "engine-persistence-ops.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "injection-explain-page.js",
+          "count": 4,
+          "type": "exclusive_global"
         },
         {
           "file": "player-page-registry.js",

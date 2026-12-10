@@ -111,7 +111,7 @@ echo-ledger.js	yes	yes	none	host-seam
 evidence-workbench.js	yes	yes	none	host-seam
 evidence-query.js	yes	yes	engine-diagnostic-lines-part-a.js;memory-tools-api.js	host-seam
 cost-forecast.js	yes	yes	player-pages-c.js	host-seam
-injection-receipt.js	yes	yes	none	host-seam
+injection-receipt.js	yes	yes	injection-explain-page.js	host-seam
 projection-pipeline.js	yes	yes	player-pages-b.js	host-seam
 native-fact-admission.js	yes	yes	memory-tools-api.js;player-pages-b.js	host-seam
 schema-migration.js	yes	yes	none	host-seam
@@ -489,7 +489,7 @@ player-page-kit.js	yes	yes	player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
-player-faces-store.js	yes	yes	player-page-registry.js;player-pages-quality.js;player-pages-super.js	host-seam
+player-faces-store.js	yes	yes	injection-explain-page.js;player-page-registry.js;player-pages-quality.js	host-seam
 query-syntax.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
@@ -507,3 +507,4 @@ echo-engines.js	yes	no	player-pages-super.js	module-internal
 player-pages-super.js	yes	no	player-page-registry.js	module-internal
 player-pages-quality.js	yes	no	player-page-registry.js	module-internal
 recall-quality-loop.js	yes	no	player-page-registry.js	module-internal
+injection-explain-page.js	yes	no	player-page-registry.js	module-internal
