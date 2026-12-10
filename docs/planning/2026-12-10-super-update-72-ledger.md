@@ -36,7 +36,7 @@ Source notes:
 | BA11 | Player page governance | done | four-state coverage probe / per-page model vs registry / registry list-vs-SOURCES mutual coverage / entry consistency (manifest vs SOURCES.file) / side-chain attribution for non-registry pages / blocker persistence + Q11 page | a89fd2a |
 | BA12 | Dossier visibility | done | column spec from live census (80 cols vs planned 57, gap named) / cross-kind search with kind filter and zero-hit copy / empty-column marking with fill rate and identity-only rows named / edit preview (identity rename rejected, unknown dropped, overlong clipped) / export with readable-vs-blank rows and no internal paths / narrow card layout (kernel tiers, 44px, no guessing without width) + Q12 page | 6cac3fb |
 | BA13 | Performance baseline | done | median sampling via kernel measure (reps, skipped probes counted) / percentile readings from raw samples (p50/p95/max/spread, absent without samples) / 1.5x line with absolute ms floor via kernel verdict / baseline-missing rejected as unmeasured / report persistence / trend from stored history (one point is not a trend) + Q13 page | 597edf4 |
-| BA14 | Parameter calibration | todo | — | — |
+| BA14 | Parameter calibration | done | A/B side-by-side from kernel view (values, defaults, deviation counts) / diff table listing only real differences / impact-reading diff via budgetReading / replay (same config twice, digest must match) / saved plan with one-click rollback (no plan means no rollback) / read-only boundary with named violations + Q14 page | 1e3b0f4 |
 | BA15 | Query parsing | todo | — | — |
 | BA16 | Worldline readability | todo | — | — |
 | BA17 | Correction entry | todo | — | — |
