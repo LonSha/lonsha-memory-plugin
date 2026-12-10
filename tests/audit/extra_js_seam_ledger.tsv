@@ -485,7 +485,7 @@ nde-game-prose.js	yes	yes	none	host-seam
 nde-worldbook-lore.js	yes	yes	none	host-seam
 nde-robust-json.js	yes	yes	none	host-seam
 recall-console.js	yes	yes	none	host-seam
-player-page-kit.js	yes	yes	player-page-registry.js	host-seam
+player-page-kit.js	yes	yes	page-governance-page.js;player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
@@ -495,7 +495,7 @@ source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-in
 x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
 player-pages-x.js	yes	no	player-page-registry.js	module-internal
 player-pages-x2.js	yes	no	player-page-registry.js	module-internal
-player-page-registry.js	yes	yes	none	host-seam
+player-page-registry.js	yes	yes	page-governance-page.js	host-seam
 recall-gold-bench.js	yes	no	engine-quality-hosting.js;player-pages-super.js	module-internal
 injection-cache-ledger.js	yes	yes	player-pages-super.js	host-seam
 graph-view-model.js	yes	no	player-pages-quality.js	module-internal
@@ -516,3 +516,4 @@ archive-isolation-page.js	yes	no	player-page-registry.js	module-internal
 archive-deletion-page.js	yes	no	player-page-registry.js	module-internal
 forgetting-right-page.js	yes	no	player-page-registry.js	module-internal
 accessibility-page.js	yes	no	player-page-registry.js	module-internal
+page-governance-page.js	yes	no	player-page-registry.js	module-internal

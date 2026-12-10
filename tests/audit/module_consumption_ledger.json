@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:26:28.471Z",
-  "extra_js_count": 517,
+  "generated_at": "2026-12-10T18:30:18.387Z",
+  "extra_js_count": 518,
   "host_injected_count": 272,
-  "total_modules": 518,
+  "total_modules": 519,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 518,
+  "active_count": 519,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -8321,6 +8321,25 @@
       ],
       "load_surface_callers": []
     },
+    "page-governance-page.js": {
+      "module": "page-governance-page.js",
+      "surface": [
+        "page-governance-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "parallel-ledger.js": {
       "module": "parallel-ledger.js",
       "surface": [
@@ -8625,8 +8644,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 66,
-      "business_call_sites": 66,
+      "prod_call_sites": 70,
+      "business_call_sites": 70,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8682,14 +8701,14 @@
           "type": "exclusive_global"
         },
         {
+          "file": "page-governance-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
           "file": "player-page-registry.js",
           "count": 7,
           "type": "file_binding+exclusive_global"
-        },
-        {
-          "file": "player-pages-quality.js",
-          "count": 4,
-          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -8699,12 +8718,17 @@
       "surface": [
         "LonShaPlayerPageKit"
       ],
-      "prod_call_sites": 7,
-      "business_call_sites": 7,
+      "prod_call_sites": 11,
+      "business_call_sites": 11,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "page-governance-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "player-page-registry.js",
           "count": 6,
@@ -8723,8 +8747,8 @@
       "surface": [
         "LonShaPlayerPageRegistry"
       ],
-      "prod_call_sites": 3,
-      "business_call_sites": 3,
+      "prod_call_sites": 7,
+      "business_call_sites": 7,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8733,6 +8757,11 @@
           "file": "index.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "page-governance-page.js",
+          "count": 4,
+          "type": "exclusive_global"
         },
         {
           "file": "settings-ui.js",
