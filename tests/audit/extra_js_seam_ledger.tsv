@@ -537,3 +537,4 @@ budget-slider-page.js	yes	no	player-page-registry.js	module-internal
 memory-health-check-page.js	yes	no	player-page-registry.js	module-internal
 credibility-page.js	yes	no	player-page-registry.js	module-internal
 archive-overview-page.js	yes	no	player-page-registry.js	module-internal
+migration-wizard-page.js	yes	no	player-page-registry.js	module-internal

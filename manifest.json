@@ -549,7 +549,8 @@
     "budget-slider-page.js",
     "memory-health-check-page.js",
     "credibility-page.js",
-    "archive-overview-page.js"
+    "archive-overview-page.js",
+    "migration-wizard-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
