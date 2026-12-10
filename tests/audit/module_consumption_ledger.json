@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:21:21.156Z",
-  "extra_js_count": 515,
+  "generated_at": "2026-12-10T18:24:24.352Z",
+  "extra_js_count": 516,
   "host_injected_count": 272,
-  "total_modules": 516,
+  "total_modules": 517,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 516,
+  "active_count": 517,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -4347,6 +4347,25 @@
       ],
       "load_surface_callers": []
     },
+    "forgetting-right-page.js": {
+      "module": "forgetting-right-page.js",
+      "surface": [
+        "forgetting-right-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "frozen-archive-blocks.js": {
       "module": "frozen-archive-blocks.js",
       "surface": [
@@ -5031,8 +5050,8 @@
         "LonShaMemory",
         "lonsha_memory_bridge_v1"
       ],
-      "prod_call_sites": 103,
-      "business_call_sites": 103,
+      "prod_call_sites": 104,
+      "business_call_sites": 104,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -5083,6 +5102,11 @@
           "type": "file_binding"
         },
         {
+          "file": "forgetting-right-page.js",
+          "count": 1,
+          "type": "file_binding"
+        },
+        {
           "file": "memory-books.js",
           "count": 4,
           "type": "exclusive_global"
@@ -5090,11 +5114,6 @@
         {
           "file": "memory-config.js",
           "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "memory-core.js",
-          "count": 4,
           "type": "exclusive_global"
         }
       ],
@@ -6546,14 +6565,19 @@
       "surface": [
         "LonShaForgetCascade"
       ],
-      "prod_call_sites": 9,
-      "business_call_sites": 7,
+      "prod_call_sites": 13,
+      "business_call_sites": 11,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
         {
           "file": "archive-deletion-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "forgetting-right-page.js",
           "count": 4,
           "type": "exclusive_global"
         },
@@ -8582,8 +8606,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 58,
-      "business_call_sites": 58,
+      "prod_call_sites": 62,
+      "business_call_sites": 62,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8605,6 +8629,11 @@
         },
         {
           "file": "export-migration-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "forgetting-right-page.js",
           "count": 4,
           "type": "exclusive_global"
         },
@@ -8641,11 +8670,6 @@
         {
           "file": "player-pages-super.js",
           "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "player-pages-x.js",
-          "count": 7,
           "type": "exclusive_global"
         }
       ],
@@ -8972,14 +8996,19 @@
       "surface": [
         "LonShaForgettingProof"
       ],
-      "prod_call_sites": 9,
-      "business_call_sites": 7,
+      "prod_call_sites": 13,
+      "business_call_sites": 11,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
         {
           "file": "archive-deletion-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "forgetting-right-page.js",
           "count": 4,
           "type": "exclusive_global"
         },
