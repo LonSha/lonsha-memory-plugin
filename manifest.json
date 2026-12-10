@@ -531,7 +531,8 @@
         "accessibility-page.js",
         "page-governance-page.js",
         "dossier-visibility-page.js",
-        "perf-baseline-page.js"
+        "perf-baseline-page.js",
+        "param-calibration-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

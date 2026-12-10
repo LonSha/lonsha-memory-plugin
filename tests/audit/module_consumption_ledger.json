@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:36:39.409Z",
-  "extra_js_count": 520,
+  "generated_at": "2026-12-10T18:38:50.044Z",
+  "extra_js_count": 521,
   "host_injected_count": 272,
-  "total_modules": 521,
+  "total_modules": 522,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 521,
+  "active_count": 522,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -8383,6 +8383,25 @@
       ],
       "load_surface_callers": []
     },
+    "param-calibration-page.js": {
+      "module": "param-calibration-page.js",
+      "surface": [
+        "param-calibration-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "past-event-narration-compare.js": {
       "module": "past-event-narration-compare.js",
       "surface": [
@@ -8687,8 +8706,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 72,
-      "business_call_sites": 72,
+      "prod_call_sites": 73,
+      "business_call_sites": 73,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10908,8 +10927,8 @@
       "surface": [
         "LonShaSettingsConsole"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 6,
+      "business_call_sites": 4,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10917,6 +10936,11 @@
         {
           "file": "index.js",
           "count": 3,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "param-calibration-page.js",
+          "count": 1,
           "type": "exclusive_global"
         }
       ],
