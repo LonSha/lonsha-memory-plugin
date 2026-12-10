@@ -31,7 +31,7 @@ Source notes:
 | BA6 | Export and migration | done | checksum / volume split / restore preflight / empty-slot drill / rollback point / manifest export + Q6 page | 8ae74aa |
 | BA7 | Archive isolation | done | per-chat accounts (chatId+epoch identity) / boundary declaration / cross-chat detection / legacy migration / isolation summary / out-of-bound alert + Q7 page | 707aba9 |
 | BA8 | True deletion | done | single delete (3 levels) / by source / by floor / all-path invalidation (4 readings) / delete receipt / redacted export with residue self-check + Q8 page | e75a04b |
-| BA9 | Right to forget | todo | — | — |
+| BA9 | Right to forget | done | scope preview (whitelist, unknown rejected) / impact list / tiered execution / execution receipt / redacted export with residue check / audit trail + Q9 page | 95667af |
 | BA10 | Accessibility | todo | — | — |
 | BA11 | Player page governance | todo | — | — |
 | BA12 | Dossier visibility | todo | — | — |
