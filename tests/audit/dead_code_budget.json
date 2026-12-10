@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 184127,
+  "ceiling": 185124,
   "maxSlack": 400,
-  "note": "L28 双计划 36 项：A 线七个内核 + B 线 echo-engines 八子内核 + B9~B18 十页 + T 册六页，合计新增 4 个活跃文件（echo-engines / player-pages-super / player-pages-quality / 七个 A 线内核）约 2640 行。均为被玩家面真消费的活跃代码（seam 台账 orphan 已由 5 降为 0），不属于死代码回流。",
+  "note": "L29-BA1 召回质量闭环：新增 recall-quality-loop.js（353 行，被 player-page-registry 真消费）与上一提交的 character-memory-replay.js（353 行，被宿主真接线）；均为功能增长，非死代码回流",
   "history": [
     {
       "ceiling": 21000,
@@ -585,7 +585,11 @@
     {
       "ceiling": 184127,
       "reason": "L28 双计划 36 项：A 线七个内核 + B 线 echo-engines 八子内核 + B9~B18 十页 + T 册六页，合计新增 4 个活跃文件（echo-engines / player-pages-super / player-pages-quality / 七个 A 线内核）约 2640 行。均为被玩家面真消费的活跃代码（seam 台账 orphan 已由 5 降为 0），不属于死代码回流。"
+    },
+    {
+      "ceiling": 185124,
+      "reason": "L29-BA1 召回质量闭环：新增 recall-quality-loop.js（353 行，被 player-page-registry 真消费）与上一提交的 character-memory-replay.js（353 行，被宿主真接线）；均为功能增长，非死代码回流"
     }
   ],
-  "_history_last": "ceiling 181490 → 184127（实测 183727 + slack 400）：L28 双计划 36 项：A 线七个内核 + B 线 echo-engines 八子内核 + B9~B18 十页 + T 册六页，合计新增 4 个活跃文件（echo-engines / player-pages-super / player-pages-quality / 七个 A 线内核）约 2640 行。均为被玩家面真消费的活跃代码（seam 台账 orphan 已由 5 降为 0），不属于死代码回流。"
+  "_history_last": "ceiling 184127 → 185124（实测 184724 + slack 400）：L29-BA1 召回质量闭环：新增 recall-quality-loop.js（353 行，被 player-page-registry 真消费）与上一提交的 character-memory-replay.js（353 行，被宿主真接线）；均为功能增长，非死代码回流"
 }

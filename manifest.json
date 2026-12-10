@@ -518,7 +518,8 @@
         "player-ui-a11y.js",
         "echo-engines.js",
         "player-pages-super.js",
-        "player-pages-quality.js"
+        "player-pages-quality.js",
+        "recall-quality-loop.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",

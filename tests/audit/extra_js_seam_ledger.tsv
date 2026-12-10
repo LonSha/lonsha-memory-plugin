@@ -188,6 +188,8 @@ engine-qa-tools.js	yes	yes	none	host-seam
 engine-repair-ops.js	yes	yes	none	host-seam
 engine-story-annual.js	yes	yes	none	host-seam
 engine-self-check.js	yes	yes	none	host-seam
+pov-projection.js	yes	yes	character-memory-replay.js	host-seam
+character-memory-replay.js	yes	yes	none	host-seam
 engine-persistence-ops.js	yes	yes	none	host-seam
 engine-injection-pipeline.js	yes	yes	none	host-seam
 engine-quality-hosting.js	yes	yes	none	host-seam
@@ -221,7 +223,7 @@ multi-perspective-theater-bench.js	yes	no	memory-symphony-orchestrator.js	module
 era-continuation-inheritance-tree.js	yes	yes	none	host-seam
 era-handoff-draft.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 relationship-repair-response.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
-knowledge-relay-chain.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
+knowledge-relay-chain.js	yes	yes	character-memory-replay.js;engine-diagnostic-lines-part-c.js	host-seam
 past-event-narration-compare.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 character-reinterpretation-versions.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 lore-version-conclusion-reconcile.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
@@ -273,7 +275,7 @@ memory-season.js	yes	yes	none	host-seam
 meaning-map.js	yes	yes	none	host-seam
 memory-work-mode.js	yes	yes	none	host-seam
 conflict-adjudication-bench.js	yes	yes	none	host-seam
-temporal-validity-workflow.js	yes	yes	none	host-seam
+temporal-validity-workflow.js	yes	yes	character-memory-replay.js	host-seam
 memory-archaeology.js	yes	yes	none	host-seam
 memory-budget-orchestrator.js	yes	yes	none	host-seam
 memory-readable-workbench.js	yes	yes	none	host-seam
@@ -293,7 +295,6 @@ fact-replay-pipeline.js	yes	yes	none	host-seam
 inband-extraction-parser.js	yes	yes	none	host-seam
 worldline-memory.js	yes	yes	player-pages-a.js	host-seam
 memory-lineage-replay.js	yes	yes	none	host-seam
-pov-projection.js	yes	yes	none	host-seam
 round-entry-snapshot.js	yes	yes	optional-engine-registry.js	host-seam
 memory-migrate-pack.js	yes	yes	none	host-seam
 engine-orchestration-ripple-bus.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
@@ -505,3 +506,4 @@ player-ui-a11y.js	yes	no	player-pages-quality.js	module-internal
 echo-engines.js	yes	no	player-pages-super.js	module-internal
 player-pages-super.js	yes	no	player-page-registry.js	module-internal
 player-pages-quality.js	yes	no	player-page-registry.js	module-internal
+recall-quality-loop.js	yes	no	player-page-registry.js	module-internal

@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-09T22:55:58.977Z",
-  "extra_js_count": 506,
+  "generated_at": "2026-12-10T17:53:43.216Z",
+  "extra_js_count": 508,
   "host_injected_count": 272,
-  "total_modules": 507,
+  "total_modules": 509,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 507,
+  "active_count": 509,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -954,6 +954,25 @@
         {
           "file": "index.js",
           "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "character-memory-replay.js": {
+      "module": "character-memory-replay.js",
+      "surface": [
+        "character-memory-replay"
+      ],
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "engine-injection-pipeline.js",
+          "count": 2,
           "type": "file_binding"
         }
       ],
@@ -5237,12 +5256,17 @@
       "surface": [
         "knowledge-relay-chain"
       ],
-      "prod_call_sites": 4,
-      "business_call_sites": 4,
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "character-memory-replay.js",
+          "count": 1,
+          "type": "file_binding"
+        },
         {
           "file": "engine-diagnostic-lines-part-c.js",
           "count": 1,
@@ -8395,8 +8419,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 26,
-      "business_call_sites": 26,
+      "prod_call_sites": 30,
+      "business_call_sites": 30,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8429,6 +8453,11 @@
         {
           "file": "player-pages-x2.js",
           "count": 2,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "recall-quality-loop.js",
+          "count": 4,
           "type": "exclusive_global"
         }
       ],
@@ -8658,12 +8687,17 @@
       "surface": [
         "pov-projection"
       ],
-      "prod_call_sites": 1,
-      "business_call_sites": 1,
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "character-memory-replay.js",
+          "count": 1,
+          "type": "file_binding"
+        },
         {
           "file": "engine-diagnostic-lines.js",
           "count": 1,
@@ -9567,6 +9601,25 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "recall-quality-loop.js": {
+      "module": "recall-quality-loop.js",
+      "surface": [
+        "LonShaRecallQualityLoop"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
     },
     "recall-ranking-explain.js": {
       "module": "recall-ranking-explain.js",
@@ -11415,12 +11468,17 @@
       "surface": [
         "temporal-validity-workflow"
       ],
-      "prod_call_sites": 1,
-      "business_call_sites": 1,
+      "prod_call_sites": 2,
+      "business_call_sites": 2,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "character-memory-replay.js",
+          "count": 1,
+          "type": "file_binding"
+        },
         {
           "file": "index.js",
           "count": 1,
