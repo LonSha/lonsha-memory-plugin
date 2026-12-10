@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:36:02.173Z",
-  "extra_js_count": 539,
+  "generated_at": "2026-12-10T19:38:34.942Z",
+  "extra_js_count": 540,
   "host_injected_count": 272,
-  "total_modules": 540,
+  "total_modules": 541,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 540,
+  "active_count": 541,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1902,6 +1902,25 @@
       "module": "credibility-page.js",
       "surface": [
         "credibility-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "cross-archive-copy-page.js": {
+      "module": "cross-archive-copy-page.js",
+      "surface": [
+        "cross-archive-copy-page"
       ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
@@ -7188,12 +7207,17 @@
       "surface": [
         "LonShaMemoryPortability"
       ],
-      "prod_call_sites": 17,
-      "business_call_sites": 17,
+      "prod_call_sites": 19,
+      "business_call_sites": 19,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "cross-archive-copy-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        },
         {
           "file": "export-migration-page.js",
           "count": 4,
@@ -8984,8 +9008,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 91,
-      "business_call_sites": 91,
+      "prod_call_sites": 92,
+      "business_call_sites": 92,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9036,6 +9060,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "cross-archive-copy-page.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
           "file": "dossier-visibility-page.js",
           "count": 1,
           "type": "exclusive_global"
@@ -9044,11 +9073,6 @@
           "file": "engine-persistence-ops.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
-        },
-        {
-          "file": "export-migration-page.js",
-          "count": 4,
-          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
