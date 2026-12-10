@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:02:48.017Z",
-  "extra_js_count": 527,
+  "generated_at": "2026-12-10T19:06:31.320Z",
+  "extra_js_count": 528,
   "host_injected_count": 272,
-  "total_modules": 528,
+  "total_modules": 529,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 528,
+  "active_count": 529,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -8759,8 +8759,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 79,
-      "business_call_sites": 79,
+      "prod_call_sites": 80,
+      "business_call_sites": 80,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10242,6 +10242,25 @@
         {
           "file": "engine-injection-pipeline.js",
           "count": 2,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "relation-temperature-page.js": {
+      "module": "relation-temperature-page.js",
+      "surface": [
+        "relation-temperature-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
           "type": "file_binding"
         }
       ],

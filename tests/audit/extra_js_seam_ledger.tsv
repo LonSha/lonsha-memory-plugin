@@ -526,3 +526,4 @@ correction-entry-page.js	yes	no	player-page-registry.js	module-internal
 legacy-entry-closeout-page.js	yes	no	player-page-registry.js	module-internal
 replay-page.js	yes	no	player-page-registry.js	module-internal
 replay-bookmarks-page.js	yes	no	player-page-registry.js	module-internal
+relation-temperature-page.js	yes	no	player-page-registry.js	module-internal
