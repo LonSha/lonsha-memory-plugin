@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:06:12.263Z",
-  "extra_js_count": 511,
+  "generated_at": "2026-12-10T18:13:03.930Z",
+  "extra_js_count": 512,
   "host_injected_count": 272,
-  "total_modules": 512,
+  "total_modules": 513,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 512,
+  "active_count": 513,
   "modules": {
     "active-reminiscence-epiphany-engine.js": {
       "module": "active-reminiscence-epiphany-engine.js",
@@ -4886,6 +4886,25 @@
       ],
       "load_surface_callers": []
     },
+    "import-adjudication-page.js": {
+      "module": "import-adjudication-page.js",
+      "surface": [
+        "LonShaImportAdjudicationPage"
+      ],
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "import-pipeline-page.js": {
       "module": "import-pipeline-page.js",
       "surface": [
@@ -8491,8 +8510,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 42,
-      "business_call_sites": 42,
+      "prod_call_sites": 46,
+      "business_call_sites": 46,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8504,6 +8523,11 @@
         },
         {
           "file": "i18n-runtime-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "import-adjudication-page.js",
           "count": 4,
           "type": "exclusive_global"
         },

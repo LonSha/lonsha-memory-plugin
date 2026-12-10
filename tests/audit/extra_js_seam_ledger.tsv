@@ -489,7 +489,7 @@ player-page-kit.js	yes	yes	player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
-player-faces-store.js	yes	yes	i18n-runtime-page.js;import-pipeline-page.js;injection-explain-page.js	host-seam
+player-faces-store.js	yes	yes	i18n-runtime-page.js;import-adjudication-page.js;import-pipeline-page.js	host-seam
 query-syntax.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 source-credibility.js	yes	no	player-page-registry.js;player-pages-x.js	module-internal
 x-engines.js	yes	no	player-page-registry.js;player-pages-x2.js	module-internal
@@ -510,3 +510,4 @@ recall-quality-loop.js	yes	no	player-page-registry.js	module-internal
 injection-explain-page.js	yes	no	player-page-registry.js	module-internal
 i18n-runtime-page.js	yes	no	player-page-registry.js	module-internal
 import-pipeline-page.js	yes	no	player-page-registry.js	module-internal
+import-adjudication-page.js	yes	no	player-page-registry.js	module-internal
