@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T19:10:03.691Z",
-  "extra_js_count": 529,
+  "generated_at": "2026-12-10T19:12:13.639Z",
+  "extra_js_count": 530,
   "host_injected_count": 272,
-  "total_modules": 530,
+  "total_modules": 531,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 530,
+  "active_count": 531,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -4657,6 +4657,25 @@
       ],
       "load_surface_callers": []
     },
+    "graph-explore-page.js": {
+      "module": "graph-explore-page.js",
+      "surface": [
+        "graph-explore-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "graph-view-model.js": {
       "module": "graph-view-model.js",
       "surface": [
@@ -7461,12 +7480,17 @@
       "surface": [
         "LonShaMemoryVisualPanel"
       ],
-      "prod_call_sites": 7,
-      "business_call_sites": 5,
+      "prod_call_sites": 9,
+      "business_call_sites": 7,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "graph-explore-page.js",
+          "count": 2,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 3,
@@ -8759,8 +8783,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 81,
-      "business_call_sites": 81,
+      "prod_call_sites": 82,
+      "business_call_sites": 82,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8806,6 +8830,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "graph-explore-page.js",
+          "count": 1,
+          "type": "exclusive_global"
+        },
+        {
           "file": "i18n-runtime-page.js",
           "count": 4,
           "type": "exclusive_global"
@@ -8817,11 +8846,6 @@
         },
         {
           "file": "import-pipeline-page.js",
-          "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "injection-explain-page.js",
           "count": 4,
           "type": "exclusive_global"
         }
