@@ -248,10 +248,18 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
      + source-credibility.js（X11 来源可信度内核）。 */
   /* [L27-X 线第二册] 490 -> 492：+2 = x-engines.js（X1~X7/X9/X10/X12~X14/X16~X18 共 15 个纯函数内核）
      + player-pages-x2.js（15 页玩家面）。 */
+  /* [L28] 495 -> 505：+10 = A 线七内核（recall-gold-bench / injection-cache-ledger / graph-view-model /
+     i18n-runtime / memory-portability / perf-regression-gate / player-ui-a11y）+ B 线三件（echo-engines
+     八子内核 / player-pages-super 十页 / player-pages-quality 六页）。十七件都必须真进装载面：
+     页面读的是 window 全局，装不上就只会看到 absent。 */
   /* [L27-O17] 492 -> 495：+3 = settings-page-overview.js / settings-page-memory.js / settings-page-settings.js。
    *   设置巨兽（7581 行）拆成「骨架 + 三页文件」，三个页文件必须真进装载面：骨架 mount 时
    *   取的是 window.LonShaSettingsPage* 三个工厂，页文件没装上 => 设置面板整页 absent。 */
-  assert.equal(man.extra_js.length, 495, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）');
+  /* [L28 第二批 A 线] 505 -> 506：+1 = engine-quality-hosting.js（A1/A5/A6/A13/A14 五个方法的实现体）。
+   *   为什么单开一个模块：这五个方法首批内联写进 index.js（净增 127 行），当场被 l22 P6/P7 与
+   *   l23 A2 拍红（入口 13671 行，既不 <= 天花板也不 < 拆前 13546）。按同批 A3 的形态归位到模块后
+   *   入口回到 13545 行，严格小于拆前；入口只留五行单行委托桩。 */
+  assert.equal(man.extra_js.length, 506, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）+ 质量三内核的宿主接线模块');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

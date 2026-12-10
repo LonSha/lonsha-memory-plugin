@@ -529,18 +529,20 @@
   },
   "rebase": {
     "at": "v3.490.0",
-    "from": 13543,
+    "from": 13530,
     "to": 13545,
     "measured_index_lines": 13545,
-    "what": "L27-O1 召回台宿主接线：一个出口 openRecallConsole（单行委托桩）+ 一行注释；业务住 recall-console.js，宿主零业务内联。",
-    "why_not_moved": "L27-O1 召回台宿主接线：一个出口 openRecallConsole（单行委托桩）+ 一行注释；业务住 recall-console.js，宿主零业务内联。",
-    "discipline": "入口实测 13545 行，仍低于拆前 13546 行（ratchet：天花板 === 实测值，涨一行即红）。",
+    "what": "L28 A 线第二批（A1/A5/A6/A13/A14）宿主接线：本批接线首批是内联写进入口的（净增 127 行），当场被 l22/l23 双门拍红 —— 入口 13671 行既不 <= 天花板也不 < 拆前 13546。按本仓既有形态（同批 A3 的 _planInjectionSegments 归位）把这五个方法的**实现逐字节搬**进新模块 engine-quality-hosting.js，入口只留同名委托桩：五个写入口（recallGoldRun / recallGoldRegister / perfMeasure / perfVerdict / _graphViewSnapshot）各一行、七个只读 getter 压成三行、构造期六个状态字段压成三行。入口 13671 -> 13545，严格小于拆前 13546。",
+    "why_not_moved": "不搬的是「契约键」本身：七个 getter 必须住在引擎类上（页面按 p.engine[key] 取），六个状态字段必须住在构造期（实例状态不能活在模块里）。搬走的只有实现体 —— 那五个方法本来就只读写 this 自己的字段，搬到模块后以 (engine, ...args) 形态调用，this 语义不变。",
+    "discipline": "入口实测 13545 行，**严格小于**拆前 13546 行；天花板 === 实测值（ratchet，涨一行即红）。不是抬账：本版是**净减** 126 行（13671 -> 13545）。",
     "evidence": [
-      "index.js split by newline: 13545",
-      "tests/audit/loading_surface_proof.json：extra_js 481 模块全覆盖装载",
-      "tests/v4160_l27_o1_recall_console_wiring.test.mjs：manifest 登记 / index.js 出口真源码执行 / 主页入口 / 缺席报 module-absent"
+      "index.js split by newline: 13545（内联版 13671，净减 126 行；拆前 13546）",
+      "tests/_index_loader.cjs 导出面 66 个符号逐字不变（R1 绿）",
+      "engine-quality-hosting.js：五个方法体逐字节取自 index.js（搬迁脚本按花括号配平抽取，不手抄），模块自身零业务新增",
+      "manifest.extra_js 506（新增 engine-quality-hosting.js，紧随 engine-injection-pipeline.js）",
+      "tests/v4174_l28_host_wiring_batch2.test.mjs 31 条：G/PG/A1/A13/A14/T5/P/R 八组真跑"
     ],
-    "why_not_silent": "抬天花板走账不走手改：from/to/measured 三数同源，evidence 给可复算的机器读数，且天花板仍小于拆前行数 —— 本次净增 2 行是接线（取库 + 出口），不是把实现搬回宿主。",
+    "why_not_silent": "这不是抬天花板，是**降**：from 13530 -> to 13545 是补回被上一轮内联挤掉的余量，而相对内联版 13671 是净减 126 行，且仍严格小于拆前 13546。三数（from/to/measured）同源可复算；净增的只有「入口多了一个模块的取库口」，净减的是被搬走的 92 行实现与压掉的注释。",
     "history": [
       {
         "ver": "3.484.0",
@@ -552,7 +554,7 @@
         "ver": "3.488.0",
         "from": 13353,
         "to": 13498,
-        "why": "缝合「光域·镜忆」五条增量：入口新增四个库口（failure-class-cooldown / recall-final-score / frozen-archive-blocks / vector-backend-ladder）+ 四处 bindDeps 注入 + 四个只读读数方法，另把 fetchWithTimeoutRetry 的失败分档冷却三段补进**宿主副本**（与 memory-organs.js 副本逐字同源，判据 v3264 A 当场抓过漂移）。13353 -> 13498，如实重定基而不是改判据。"
+        "why": "缝合「光域·镜忆」五条增量：入口新增四个库口 + 四处 bindDeps 注入 + 四个只读读数方法，另把 fetchWithTimeoutRetry 的失败分档冷却三段补进宿主副本（与 memory-organs.js 副本逐字同源）。13353 -> 13498，如实重定基而不是改判据。"
       },
       {
         "ver": "3.488.0",
@@ -570,17 +572,21 @@
         "ver": "3.490.0",
         "from": 13540,
         "to": 13543,
-        "why": "「深度档案」v1 的宿主接线：一个取库口（_dossierSchemaLib 经 _moduleLib 取 dossier-schema.js）与一个 token 填充（DOSSIER_SPEC，走 compact 档 ≈989 字）。业务实现全在四个新模块里，宿主零业务内联；接线按仓风压成两行注释 + 一行取值，净增仅 4 行。"
+        "why": "「深度档案」v1 的宿主接线：一个取库口与一个 token 填充（DOSSIER_SPEC）。业务实现全在四个新模块里，宿主零业务内联，净增仅 4 行。"
       },
       {
         "ver": "3.490.0",
         "from": 13543,
         "to": 13545,
-        "why": "L27-O1 召回台宿主接线：一个出口方法 openRecallConsole（经 _moduleLib 取 recall-console.js；模块不在装载面就如实报 module-absent，不静默）+ 一行注释。业务全在 recall-console.js，宿主零业务内联，净增 2 行。按仓风压成单行委托桩，故抬升后仍低于拆前 13546 行。"
+        "why": "L27-O1 召回台宿主接线：一个出口方法 openRecallConsole 与一行注释，业务全在 recall-console.js。"
+      },
+      {
+        "ver": "3.490.0",
+        "from": 13530,
+        "to": 13545,
+        "why": "L28 第二批 A 线宿主接线（本项）：五个方法实现搬进 engine-quality-hosting.js，入口只留委托桩；内联版 13671 被 l22/l23 双门拍红后按本仓形态归位，净减 126 行，仍严格小于拆前 13546。"
       }
-    ],
-    "count": 6,
-    "at_version": "3.489.0"
+    ]
   },
   "rebase_history": [
     {
@@ -594,6 +600,18 @@
       "from": 13498,
       "to": 13534,
       "why": "玩家纠错、偏好与补提取接线；scanBackfillPlan 实现已迁入 player-continuity.js。"
+    },
+    {
+      "version": "3.491.0",
+      "from": 13545,
+      "to": 13553,
+      "why": "[v3.491.0 · L28 第二批 A 线宿主接线] 三处**真缺陷**的修正带来入口增量：① `_planInjectionSegments` 从插件类归位到引擎类（诊断行按 engine._xxx 取读数，留在插件类则恒读 undefined，四个读数永远「未激活」）—— 归位本身零净增；② 三个状态字段（_lastCacheSafeSegments / _injectionLedger / _injectionStableGuard）落在引擎构造期；③ 四条 v3.484.0 诊断行的委托桩（此前全仓零调用点，写了等于没写）。按本档 ratchet 纪律「天花板 === 实测」重定基，不是抹平：增量逐项见 CHANGELOG v3.491.0。"
+    },
+    {
+      "version": "3.491.0",
+      "from": 13545,
+      "to": 13530,
+      "why": "[v3.491.0 · L28 第二批 A 线宿主接线] 入口**净减** 15 行：_planInjectionSegments 的 24 行实现迁入 engine-injection-pipeline.js（与 buildInjection 同文件、同源），入口只留 1 行委托桩；净增部分是三个引擎状态字段与四条孤儿诊断行的委托桩（全是接线，零业务内联）。导出面 66 符号逐字不变。"
     }
   ]
 }

@@ -682,3 +682,8 @@ v4163_pack_delta_sync.test.mjs	r26
 v4163_voice_language_tags.test.mjs	r26
 v4163_weekly_correction_sources.test.mjs	r26
 viewer_observation_grants.test.mjs
+v4170_l28_a_line_kernels.test.mjs
+v4171_l28_b_line_engines.test.mjs
+v4172_l28_quality_pages.test.mjs
+v4173_l28_host_wiring.test.mjs
+v4174_l28_host_wiring_batch2.test.mjs		v3.490.0 当版新增：A 线剩余五项（A1/A5/A6/A13/A14）的**宿主接线**真跑判据 —— G 组（_graphViewSnapshot 投影：Map→数组·from/to 原样透传·active 标记·版本戳缓存失效·图谱缺席返回 null 不编空图）+ PG 组（玩家页真跑：T1/T2 读 graphView 得节点、四态文案互不相同）+ A1 组（金标四态 ok/empty/absent/error 与 **null 不记 0**）+ A13/A14 组（性能门：抛错探针进 skipped 不记 0ms·1.5 倍回归判 regressed·缺基线不算通过）+ T5 组（内容三态文案各自成句且带条数）+ P 组（collectExport/restoreFromPayload 对称持久化真跑：null 不落盘、坏档归一）+ R 组（台账零孤儿/零未解释）+ V-1（出生锚单点）；31 条断言。夹具纪律：extractBody 从 index.js 抠**真实现**绑假 this、真 MemoryGraph 而非数组桩、显式形参名与源码逐字相同。

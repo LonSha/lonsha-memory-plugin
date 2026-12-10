@@ -444,6 +444,17 @@
                      *   走既有 extensions 命名空间（不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键）；
                      *   写入口在 player-faces-store.js，值是纯 JSON，不需要 _stateForSave 变换。 */
                     this._playerFacesState ? { lonshaPlayerFacesState: this._playerFacesState } : {},
+                    /* [v3.491.0 · L28-A3/A4] 注入缓存账随聊天落盘：玩家页 S10 读的就是这一格。
+                     *   走既有 extensions 命名空间（不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键）；
+                     *   值是纯 JSON（rounds 数组 + 每轮 face/orderHash/stableIds），不需要变换。 */
+                    this._injectionLedger ? { lonshaInjectionLedger: this._injectionLedger } : {},
+                    /* [v3.490.0 · L28-A1/A14] 金标集与性能基线随聊天落盘：玩家页 S9/T5 读的就是这两格。
+                     *   走既有 extensions 命名空间（不动 ARCHIVE_TOP_LEVEL_KEYS 冻结顶层键）；
+                     *   值是纯 JSON（金标集逐案六字段 / 基线是 名字->毫秒 的扁平表），不需要变换。
+                     *   只在有值时写：null 不落盘 —— 否则「从没登记过」会被存成一个空壳，
+                     *   恢复侧就读不出「本来没有」与「存了个空」的区别。 */
+                    this._recallGoldCases ? { lonshaRecallGoldCases: this._recallGoldCases } : {},
+                    this._perfBaseline ? { lonshaPerfBaseline: this._perfBaseline } : {},
                     /* [v3.487.0] 存档来源身份戳：**现场生成、且放在最后一个实参**，
                      *   于是即便 _archiveExtensions 里残留了上一份戳，也会被这里盖掉。
                      *   （恢复侧还会主动剥掉它，两道防线是刻意的：戳失真过一次就很难查。）*/
@@ -647,6 +658,43 @@
                 } catch (e) {
                     res.failed.push({ key: 'extensions.lonshaPlayerFacesState', error: String(e?.message || e) });
                     errLog(e, 'restoreFromPayload.playerFacesState');
+                }
+            }
+            /* [v3.491.0 · L28-A3/A4] 注入缓存账恢复（upgrade-on-read：脏形状归一成空账，不把整份存档读废）。
+             *   与 collectExport 逐键对称；恢复不上就**如实记进 failed**，不静默假装没写过。 */
+            if (!dry && _ext && _ext.lonshaInjectionLedger) {
+                try {
+                    const _ICL = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaInjectionCacheLedger : null), 'injection-cache-ledger.js');
+                    const _raw = _ext.lonshaInjectionLedger;
+                    const _rounds = (Array.isArray(_raw && _raw.rounds)) ? _raw.rounds : [];
+                    this._injectionLedger = _ICL ? { rounds: _rounds.slice(-(_ICL.MAX_ROUNDS || 200)) } : { rounds: [] };
+                    res.restored.push('extensions.lonshaInjectionLedger');
+                } catch (e) {
+                    res.failed.push({ key: 'extensions.lonshaInjectionLedger', error: String(e?.message || e) });
+                    errLog(e, 'restoreFromPayload.injectionLedger');
+                }
+            }
+            /* [v3.490.0 · L28-A1/A14] 金标集与性能基线恢复（与 collectExport 逐键对称）。
+             *   恢复不上就如实记进 failed，不静默假装玩家没登记过。
+             *   脏形状一律归一：金标集非数组 -> []，基线非对象 -> {}（upgrade-on-read，不读废整份存档）。 */
+            if (!dry && _ext && _ext.lonshaRecallGoldCases) {
+                try {
+                    const _rawG = _ext.lonshaRecallGoldCases;
+                    this._recallGoldCases = Array.isArray(_rawG) ? _rawG : [];
+                    res.restored.push('extensions.lonshaRecallGoldCases');
+                } catch (e) {
+                    res.failed.push({ key: 'extensions.lonshaRecallGoldCases', error: String(e?.message || e) });
+                    errLog(e, 'restoreFromPayload.recallGoldCases');
+                }
+            }
+            if (!dry && _ext && _ext.lonshaPerfBaseline) {
+                try {
+                    const _rawP = _ext.lonshaPerfBaseline;
+                    this._perfBaseline = (_rawP && typeof _rawP === 'object' && !Array.isArray(_rawP)) ? _rawP : {};
+                    res.restored.push('extensions.lonshaPerfBaseline');
+                } catch (e) {
+                    res.failed.push({ key: 'extensions.lonshaPerfBaseline', error: String(e?.message || e) });
+                    errLog(e, 'restoreFromPayload.perfBaseline');
                 }
             }
             /* [v3.455.0 · V17] 共振状态恢复（upgrade-on-read 宽容解析，与 collectExport 逐键对称）。

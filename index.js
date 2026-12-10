@@ -1865,6 +1865,14 @@ function relativeTimeLabel(eventTime, nowTime) {
              *   显式置 null 而不是靠 undefined：「模块未加载」与「本轮是空的」必须可分。 */
             this._lastReceipt = null;
             this._injectionRound = 0;                   // 真生成轮次（0 块的一轮也推进）
+            this._lastCacheSafeSegments = null;   // 注入分段计划读数（_planInjectionSegments 现算；null = 还没跑过）
+            this._injectionLedger = null; this._injectionStableGuard = null;   // 注入缓存账（落 extensions）/ 稳定段单调守卫读数
+            /* [v3.490.0 · L28-A5/A6/A1/A13/A14] 三个质量内核的宿主真源 + 投影缓存。
+             *   修前宿主侧零字段：页面读 goldCases / perfReadings 恒 undefined；T1/T2 读的
+             *   graph 是 MemoryGraph（Map）而页面只认数组。判定仍全由三个内核算。 */
+            this._recallGoldCases = null; this._recallGoldResult = null;   // 金标集（落 extensions）/ 最近一次评测读数
+            this._perfReadings = null; this._perfBaseline = null;          // 性能取证读数 / 基线（落 extensions）
+            this._graphView = null; this._graphViewStamp = null;           // 投影缓存 + 版本戳（nodeCount:edgeCount）
             // [v3.216.0] R2-B 暂存面：生成路径在 await 内部只**暂存**载荷，
             //   载荷在代际确认之后由 _injectionCommit 落成读数。
             //   不设这一层，读数会在 await 期间被写脏（后到的 STARTED 会把它超过）。
@@ -2956,6 +2964,18 @@ function relativeTimeLabel(eventTime, nowTime) {
         silenceListState(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M.silenceListState(this, ...args) : null; }
         silenceLift(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M.silenceLift(this, ...args) : { ok: false, reason: 'module-unavailable', writes: false, lifted: false }; }
         _silenceListLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._silenceListLine(this, ...args) : ''; }
+        /* [v3.490.0 · L28-A5/A6/A1/A13/A14] 玩家页的契约键（stateOf -> p.engine[key]）：七个只读别名不复制数据、
+         *   不做判定，实现在 engine-quality-hosting.js（入口行数受 l22/l23 双门 ratchet 约束，必须严格小于拆前
+         *   13546 行）。graphView 是数组投影：engine.graph 是 MemoryGraph（Map）而页面 kit.asList() 只认数组，
+         *   少了这层真机上有几千节点也永远报 empty。 */
+        get goldCases() { return this._recallGoldCases; } get goldResult() { return this._recallGoldResult; }
+        get perfReadings() { return this._perfReadings; } get perfBaseline() { return this._perfBaseline; }
+        get injectionLedger() { return this._injectionLedger; } get injectionStableGuard() { return this._injectionStableGuard; } get graphView() { return this._graphViewSnapshot(); }
+        /* 五个入口：金标评测 / 金标登记 / 性能取证 / 回归裁决 / 图谱投影。
+         *   内核缺席时如实报 absent（不假装成功）；缺量记 null 不记 0。 */
+        recallGoldRun(extraCases) { const M = _moduleLib(() => window.LonShaEngineQualityHosting, 'engine-quality-hosting.js'); return M ? M.recallGoldRun(this, extraCases) : null; } recallGoldRegister(cases) { const M = _moduleLib(() => window.LonShaEngineQualityHosting, 'engine-quality-hosting.js'); return M ? M.recallGoldRegister(this, cases) : { ok: false, error: 'module-absent' }; }
+        perfMeasure(probes, opts) { const M = _moduleLib(() => window.LonShaEngineQualityHosting, 'engine-quality-hosting.js'); return M ? M.perfMeasure(this, probes, opts) : { readings: null, why: 'module-absent' }; } perfVerdict(opts) { const M = _moduleLib(() => window.LonShaEngineQualityHosting, 'engine-quality-hosting.js'); return M ? M.perfVerdict(this, opts) : { face: 'absent', why: 'module-absent' }; }
+        _graphViewSnapshot() { const M = _moduleLib(() => window.LonShaEngineQualityHosting, 'engine-quality-hosting.js'); return M ? M._graphViewSnapshot(this) : null; }
         /* [v3.443.0 · L13-X8] 本轮生成的可撤销快照（三桩 + 两个账本清单口）。
          *   ★ 账本清单在这里给，是因为**只有宿主知道**本仓有哪几本账、每本怎么读、怎么删；
          *     诊断层若自己猜一遍就是第二套真源。删除口也一律走各账自己的方法，
@@ -3221,6 +3241,12 @@ function relativeTimeLabel(eventTime, nowTime) {
         _autobiographicalRestatementLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._autobiographicalRestatementLine(this, ...args) : ''; }
         _resonanceConsolidationLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._resonanceConsolidationLine(this, ...args) : ''; }
         _cognitiveHorizonLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._cognitiveHorizonLine(this, ...args) : ''; }
+    /* [v3.491.0 · L28-A3/A8] 四条 v3.484.0 诊断行此前全仓零调用点（写好并注册进 api，但入口无委托桩，
+     *   自检面永远看不到「注入分段 / 双粒度 / 干跑 / 文本镜像」）；按同批其它行的同一形态补桩。 */
+    _cacheSafeSegmentsLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._cacheSafeSegmentsLine(this, ...args) : ''; }
+    _recallGrainMergeLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._recallGrainMergeLine(this, ...args) : ''; }
+    _recallDryRunLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._recallDryRunLine(this, ...args) : ''; }
+    _memoryMirrorLine(...args) { const M = _moduleLib(() => window.LonShaDiagnosticLines, 'engine-diagnostic-lines.js'); return M ? M._memoryMirrorLine(this, ...args) : ''; }
         /* [v3.483.0 · 缝合 lorecodex] 两条新诊断行的宿主委托桩：面板按 `s._xxxLine()` 调，
          *   与上面同族（`s` 是 engine 实例）。实现在 engine-diagnostic-lines.js 装配面 —
          *   不放分片是因为分片受「拆前逐字节」台账约束（见该文件同处注释）。 */
@@ -10393,6 +10419,8 @@ try { if (Number.isFinite(Number(this._timelineInjectFloor)) && Number(this._tim
                 };
             } catch (e) { errLog(e, 'engine.typedFactsBlocks'); return { stable: '', volatile: '' }; }
         }
+    /* [v3.491.0 · A3 归位] 状态必须活在引擎实例上（诊断行按 engine._xxx 取读数）；实现迁到 engine-injection-pipeline.js，与 buildInjection 同文件。 */
+    _planInjectionSegments(blocks) { const M = _moduleLib(() => window.LonShaEngineInjectionPipeline, 'engine-injection-pipeline.js'); return M ? M._planInjectionSegments(this, blocks) : null; }
     }
     // [v3.181] SG: 场所图景（Spatial Grounding）——SceneBook 已抽为独立模块 scene-book.js。
     //   抽取前的现场（本版修掉的）：整个类 89 行，读法只有 currentKey/chainOf/brief 三个；
@@ -11536,34 +11564,6 @@ function _collectNewFace() {
         } catch (e) {
             this._lastRecallDryRun = { active: false, reason: 'threw:' + String((e && e.message) || e) };
             return { ok: false, reason: 'threw' };
-        }
-    }
-    /* [v3.484.0 · 缝合镜忆 90-10 前缀缓存保护] 注入分段计划。
-     *   为什么放在 index 而不在注入管线里各算各的：稳定段的**定序键**必须与
-     *   注入串的拼接顺序同源，两处各写一遍就会出现「计划说稳定、实拼是抖的」。
-     *   调用方：注入管线取 plan() 的 segments（稳定在前、变动在后），面板取 readings。 */
-    _planInjectionSegments(blocks) {
-        const lib = _cacheSafeSegmentsLib();
-        if (!lib || typeof lib.plan !== 'function') {
-            this._lastCacheSafeSegments = { active: false, reason: 'module-missing' };
-            return null;
-        }
-        try {
-            const planned = lib.plan(blocks);
-            const prev = this._lastCacheSafeSegments && this._lastCacheSafeSegments.readings;
-            const cmp = prev && typeof lib.sameStablePrefix === 'function'
-                ? lib.sameStablePrefix(prev, planned.readings) : { same: false, reason: 'no-prev' };
-            this._lastCacheSafeSegments = {
-                active: true,
-                state: planned.state,
-                readings: planned.readings,
-                sameAsPrev: cmp.same,
-                sameReason: cmp.reason
-            };
-            return planned;
-        } catch (e) {
-            this._lastCacheSafeSegments = { active: false, reason: 'threw:' + String((e && e.message) || e) };
-            return null;
         }
     }
     /* [v3.484.0 · 缝合弧光台档案格式] 记忆的可读文本镜像：渲染 + 回读（往返可逆）。

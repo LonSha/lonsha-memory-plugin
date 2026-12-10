@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 495,
+    "extra_js": 506,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -204,6 +204,7 @@
       "engine-self-check.js",
       "engine-persistence-ops.js",
       "engine-injection-pipeline.js",
+      "engine-quality-hosting.js",
       "engine-evidence-center.js",
       "engine-execution-pipeline.js",
       "memory-inbox.js",
@@ -507,13 +508,23 @@
       "x-engines.js",
       "player-pages-x.js",
       "player-pages-x2.js",
-      "player-page-registry.js"
+      "player-page-registry.js",
+      "recall-gold-bench.js",
+      "injection-cache-ledger.js",
+      "graph-view-model.js",
+      "i18n-runtime.js",
+      "memory-portability.js",
+      "perf-regression-gate.js",
+      "player-ui-a11y.js",
+      "echo-engines.js",
+      "player-pages-super.js",
+      "player-pages-quality.js"
     ],
-    "root_js": 508,
+    "root_js": 519,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 678,
+    "test_files": 683,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "cse-engine.test.mjs",
@@ -1192,6 +1203,11 @@
       "v4163_pack_delta_sync.test.mjs",
       "v4163_voice_language_tags.test.mjs",
       "v4163_weekly_correction_sources.test.mjs",
+      "v4170_l28_a_line_kernels.test.mjs",
+      "v4171_l28_b_line_engines.test.mjs",
+      "v4172_l28_quality_pages.test.mjs",
+      "v4173_l28_host_wiring.test.mjs",
+      "v4174_l28_host_wiring_batch2.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
@@ -1231,9 +1247,9 @@
   "full_run": {
     "status": "registered",
     "registered_at": "3.490.0",
-    "tests_total": 646,
-    "assertions": 6656,
-    "audit": "76/76",
+    "tests_total": 683,
+    "assertions": 7311,
+    "audit": "80/80",
     "reason": "登记版本与当前版本同源（登记的是**最近一次全量实跑**的读数，不是本次现跑）"
   },
   "host_run": {
@@ -1253,15 +1269,15 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "6f9eb943b600",
+      "manifest.json": "e84654a432b0",
       "package.json": "82294f3b2581",
-      "index.js": "481ee8678538",
+      "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "218e44a193ef",
-      "CHANGELOG.md": "77116344edd9",
-      "TODO.md": "ba2ac74546a4",
-      "tests/audit/doc_readings.json": "790026b9266d"
+      "PLAN.md": "6da32f413423",
+      "CHANGELOG.md": "2606442d3884",
+      "TODO.md": "01e67ac8a0e3",
+      "tests/audit/doc_readings.json": "2e4984d363c7"
     }
   },
   "unknown": [],

@@ -1,10 +1,10 @@
 {
   "_note": "工具可达性总表：这里的每一行都在回答「谁会跑到它」。UNEXPLAINED 为 0 才算没有新的「门写了但到不了」。",
   "generated_by": "tools/gate-reach-map.mjs",
-  "tools_total": 37,
+  "tools_total": 38,
   "summary": {
     "REACHABLE_BY_TEST": 19,
-    "NO_REF": 3,
+    "NO_REF": 4,
     "ONLY_CODE_OTHER": 6,
     "ONLY_DOC": 8,
     "REACHABLE_BY_NPM": 1
@@ -546,6 +546,18 @@
         "other": [
           "tests/audit/glyph_baseline.json"
         ]
+      }
+    },
+    {
+      "file": "rebind_host_beast_v3490.mjs",
+      "class": "NO_REF",
+      "explained_by": "one-off-prefix",
+      "why": "一次性迁移/补丁脚本（命名约定前缀）",
+      "refs": {
+        "tests": [],
+        "npm": 0,
+        "docs": [],
+        "other": []
       }
     },
     {

@@ -79,6 +79,16 @@
     let _injectionReceiptLib = function () {
         return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaInjectionReceipt : null), 'injection-receipt.js');
     };
+    /* [v3.491.0 · L28-A3/A4] 注入缓存账库口：先取全局（extra_js 装载后挂 window.LonSha*），再回落 require。
+     *   取库口一律写成**平级**的 let 绑定：上一版把它们塞进 _injectionReceiptLib 的函数体里，
+     *   语法合法、运行时 ReferenceError，而接线块外层有 try/catch —— 报错被吞成「没接线」。 */
+    let _injectionCacheLedgerLib = function () {
+        return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaInjectionCacheLedger : null), 'injection-cache-ledger.js');
+    };
+    /* [v3.491.0 · L28-A3] 注入分段库口（v3.484.0 的库口在入口，本方法已迁到本文件故自备一份）。 */
+    let _cacheSafeSegmentsLib = function () {
+        return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaCacheSafeSegments : null), 'cache-safe-injection-segments.js');
+    };
     let _generationMaterialReconcileLib = function () {
         return _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaGenerationMaterialReconcile : null), 'generation-material-reconcile.js');
     };
@@ -660,6 +670,35 @@
             } catch (e) { errLog(e, 'summarizeRecallAudit'); return EMPTY; }
         }
         // [v1.5] 注入格式（抄 baibai 私密简报包裹 + HCDiary 分区结构）
+        /* [v3.491.0 · A3 归位] 注入分段计划。
+         *   为什么状态必须写在**引擎**实例上：诊断行与玩家页都按 `engine._lastCacheSafeSegments` 取读数。
+         *   原来落在 index.js 的插件类里，engine 上根本没这个字段 —— 四个读数永远「未激活」。
+         *   为什么放在本文件而不是注入管线里各算各的：稳定段的**定序键**必须与注入串拼接顺序同源，
+         *   两处各写一遍就会出现「计划说稳定、实拼是抖的」。故它和 buildInjection 同住一个文件。 */
+        _planInjectionSegments(blocks) {
+            const lib = _cacheSafeSegmentsLib();
+            if (!lib || typeof lib.plan !== 'function') {
+                this._lastCacheSafeSegments = { active: false, reason: 'module-missing' };
+                return null;
+            }
+            try {
+                const planned = lib.plan(blocks);
+                const prev = this._lastCacheSafeSegments && this._lastCacheSafeSegments.readings;
+                const cmp = prev && typeof lib.sameStablePrefix === 'function'
+                    ? lib.sameStablePrefix(prev, planned.readings) : { same: false, reason: 'no-prev' };
+                this._lastCacheSafeSegments = {
+                    active: true,
+                    state: planned.state,
+                    readings: planned.readings,
+                    sameAsPrev: cmp.same,
+                    sameReason: cmp.reason
+                };
+                return planned;
+            } catch (e) {
+                this._lastCacheSafeSegments = { active: false, reason: 'threw:' + String((e && e.message) || e) };
+                return null;
+            }
+        }
         buildInjection(recalled, turnSpeaker) {
             const activeChar = turnSpeaker ?? (this._currentSpeaker || this._sceneState?.focusCharacter || '');
             // [v3.215.0] R2-A：本轮逐块读数草稿**无条件归零**（含空召回早返回路径）。
@@ -2197,6 +2236,41 @@
                     const _idx = _tierOn ? _resI.concat(_trigI) : _trigI;
                     return _idx.map((_i) => _blockSrc[_i] || 'unattributed');
                 })();
+                /* [v3.491.0 · L28-A3/A4] **注入缓存账 + 稳定段单调守卫的宿主接线**。
+                 *   修前状态（真读数）：injection-cache-ledger.js 有函数、有自检、有玩家页 S10，
+                 *   但**生成主路径一次都没调过**，_injectionLedger 永远 null —— 玩家页只能报 empty。
+                 *   为什么接在这里：`_allB` 正是本轮注入的**定序后全量块**，与拼进 full 的顺序同源；
+                 *   另处再算一遍就是本仓反复治过的「同一事实两个真源」。
+                 *   稳定段判据**不另立**：沿用 RESIDENT_MARKERS（与上面 residentBlocks 同一真源）——
+                 *   常驻分区每轮必注，它们才是前缀缓存真正能命中的那一段。
+                 *   块 id 跨轮可比是命中的前提：常驻块用它的 marker 当 id（跨轮恒定），
+                 *   非常驻块用下标（它们本来就不进稳定段，id 变不变不影响命中率）。
+                 *   诊断 dry-run 不记账：跑一次体检不该被算作一轮生成（本仓 R2-A 治过的同形）。 */
+                if (this._injectionDryRun !== true) {
+                    try {
+                        const _CL2 = _injectionCacheLedgerLib();
+                        if (_CL2 && typeof _CL2.record === 'function' && typeof this._planInjectionSegments === 'function') {
+                            const _segBlocks = _allB.map(function (b, _i3) {
+                                const _t = String(b == null ? '' : b);
+                                const _mk = RESIDENT_MARKERS.find(function (m) { return _t.startsWith(m); });
+                                return { id: _mk || ('v' + _i3), text: _t, volatility: _mk ? 'stable' : 'volatile', order: _i3 };
+                            });
+                            const _planned = this._planInjectionSegments(_segBlocks);
+                            const _prevEntry = (this._injectionLedger && Array.isArray(this._injectionLedger.rounds) && this._injectionLedger.rounds.length)
+                                ? this._injectionLedger.rounds[this._injectionLedger.rounds.length - 1] : null;
+                            /* 时间戳取**当下**：`_lastBudgetStats` 在本段之后才赋值，用它会把首轮炸掉（null.ts）/
+                             *   并把之后每一轮的 at 记成上一轮的时间。 */
+                            const _rec = _CL2.record(this._injectionLedger, _planned, { at: new Date(Date.now()).toISOString() });
+                            this._injectionLedger = _rec.ledger;
+                            /* 守卫只在**两侧都可规划**时判缩水；retires 由宿主显式给出，
+                             *   本轮没有「有理由退役」的输入渠道时给空表 —— 空表意味着「缩水必红」，
+                             *   这是刻意的：宁可多报一次缩水，也不给一个能洗白的默认。 */
+                            this._injectionStableGuard = _prevEntry
+                                ? _CL2.guard(_prevEntry, _rec.entry, this._injectionRetires || [])
+                                : null;
+                        }
+                    } catch (e) { errLog(e, 'buildInjection.注入缓存账'); }
+                }
                 // [v3.215.0] R2-A：逐块读数草稿 —— 「谁进了 / 谁被裁」的**唯一来源**。
                 //   放在这里的原因：`_allB` 正是本次裁剪的输入全集（常驻 + 触发），
                 //   而 `full` 是裁剪后的最终载荷。两者的差集就是被裁掉的那些块。
@@ -2874,7 +2948,12 @@
          */
         _buildDiagnosticsInjection(recalled) {
             let html = '';
-            try { html = String(this.buildInjection(recalled) || ''); } catch (e) { html = ''; }
+            /* [v3.491.0 · L28-A3] dry-run **不记账**：体检跑一次不该被算作一轮生成。
+             *   修前这条路径会把诊断载荷当成真注入轮次记进缓存账（与 R2-A 治过的
+             *   「诊断跑一次 = 真生成一轮」是同一种同形），命中率因此被体检污染。
+             *   用实例位而不是改方法头：本文件多处方法头的字面量是**判据的定位锚**（见 v3216 注释）。 */
+            this._injectionDryRun = true;
+            try { html = String(this.buildInjection(recalled) || ''); } catch (e) { html = ''; } finally { this._injectionDryRun = false; }
             const rec = {
                 id: 'diagnostics',
                 origin: 'dry-run',
@@ -2976,6 +3055,10 @@
         _summarizeRecallAudit: function (engine, ...args) {
             const target = engine || this;
             return _ops._summarizeRecallAudit.apply(target, args);
+        },
+        _planInjectionSegments: function (engine, ...args) {
+            const target = engine || this;
+            return _ops._planInjectionSegments.apply(target, args);
         },
         buildInjection: function (engine, ...args) {
             const target = engine || this;

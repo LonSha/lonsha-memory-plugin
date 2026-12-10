@@ -376,7 +376,7 @@ const LEDGER = [
      *   为什么留两份：与既有 fnv1a#3b85b86c 同族 —— 同一族 B「哈希原语」。两模块都是零依赖 IIFE
      *   （前缀缓存分段要算 orderHash、冻结分块要算 blockId，各自要一份定序指纹），
      *   收拢会把「本模块自足」换成「依赖兄弟模块先挂载」，即本仓反过的跨模块静默读旧值形态。 */
-    ['fnv1a', ['cache-safe-injection-segments.js', 'frozen-archive-blocks.js'], 'f112a31e',
+    ['fnv1a', ['cache-safe-injection-segments.js', 'frozen-archive-blocks.js', 'memory-portability.js'], 'f112a31e',
         'FNV-1a 32 位定序指纹原语：前缀缓存分段的 orderHash 与冻结分块的 blockId 各自要一份。\n'
         + '**为什么留两份**：零依赖 IIFE 自持通用哈希原语，装载时机互不包含（注入分段层可缺席而冻结档在，反之亦然）。\n'
         + '★ 本行是补登：该簇由 v3.488.0 的 frozen-archive-blocks.js 引入，落盘当版 v3281 B1 当场报出。'],
@@ -454,6 +454,17 @@ const LEDGER = [
         + '**为什么留四份**：玩家面四页各自零依赖 IIFE，装载时机互不包含（关一页不影响其他页），\n'
         + '且「读不到 => 如实 null」这条降级路径不能依赖兄弟页在场。\n'
         + '* 本簇由 O17 拆分当版 B1 当场点名（此前未登记）。'],
+    /* [L28] 两册新玩家页（super / quality）各自零依赖 IIFE，与既有玩家页同族：
+     *   宿主状态取值口、缺席页构造、存档取口、单页读取四个原语各持一份。
+     *   簇体长与 md5 由盘上实测枚举得出（DUMP 探针），不是手抄。 */
+    ['stateOf', ['player-pages-quality.js', 'player-pages-super.js'], '10875aae',
+        '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null；两册页面各持一份，页面逐页独立挂载，读不到即如实 null 的降级路径不能依赖兄弟册在场。'],
+    ['absent', ['player-pages-quality.js', 'player-pages-super.js'], '22c049c3',
+        '「内核缺席」页构造：点名缺哪个文件，绝不冒充 empty；两册各持一份，理由同上：absent 与 empty 必须不同形，且这层判定不能被兄弟册的装载顺序绑架。'],
+    ['storeOf', ['player-pages-quality.js', 'player-pages-super.js'], 'ce743fe6',
+        '存档写入口取口（LonShaPlayerFacesStore）。两册各持一份，装载时机互不包含。'],
+    ['readPage', ['player-pages-quality.js', 'player-pages-super.js'], '18936c7b',
+        '单页状态读取（store.read(plugin, id)）。两册各持一份，理由同 storeOf。'],
     ['asText', ['player-page-kit.js', 'recall-console.js'], '31188d5a',
         '文本兜底原语（null/undefined => 空串，其余 String()）。\n'
         + '**为什么留两份**：player-page-kit 是玩家面公共件、recall-console 是开发者面独立面，\n'

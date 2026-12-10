@@ -1,11 +1,11 @@
 {
   "schema": "glyph-baseline@1",
   "note": "字符图标/emoji 棘轮基线。门（tools/glyph-check.mjs --ci）只在读数**上升**或**出现带码点的新文件**时退出码 1；下降只打印提示，跑 --update-baseline 下调。files 是全仓 raw 读数（判据面），shipped_code 是出货面剥注释读数（人读）。改判据面前请先读 tools/glyph-check.mjs 文件头的「口径重建」一段。",
-  "updated_at": "2026-12-06",
-  "files_scanned": 1537,
+  "updated_at": "2026-12-09",
+  "files_scanned": 1571,
   "totals": {
     "emoji": 1537,
-    "glyph": 24262
+    "glyph": 24247
   },
   "shipped_code": {
     "emoji": 278,
@@ -178,11 +178,11 @@
     },
     "PLAN.md": {
       "emoji": 2,
-      "glyph": 208
+      "glyph": 205
     },
     "TODO.md": {
       "emoji": 21,
-      "glyph": 812
+      "glyph": 813
     },
     "age-anchor.js": {
       "emoji": 0,
@@ -758,7 +758,7 @@
     },
     "index.js": {
       "emoji": 55,
-      "glyph": 445
+      "glyph": 439
     },
     "injection-panel.js": {
       "emoji": 0,
@@ -1166,7 +1166,7 @@
     },
     "settings-ui.js": {
       "emoji": 0,
-      "glyph": 4
+      "glyph": 3
     },
     "shared-event-memory.js": {
       "emoji": 0,
@@ -1442,7 +1442,7 @@
     },
     "tests/audit/host_beast_baseline.json": {
       "emoji": 2,
-      "glyph": 167
+      "glyph": 161
     },
     "tests/audit/host_beast_probe.cjs": {
       "emoji": 0,

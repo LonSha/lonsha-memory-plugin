@@ -1589,6 +1589,26 @@
                     rows.push(['缓存身份', `${_key}｜召回缓存${_rc ? '在册' : '未建'}：${_verdict}`]);
                 }
             } catch (e) { errLog(e, 'selfCheck.cacheIdentity'); }
+            /* [v3.491.0 · L28-A3/A8] 四条 v3.484.0 诊断行**首次获得消费点**。
+             *   修前（真读数）：四个函数写在 engine-diagnostic-lines.js 并注册进 api，
+             *   但 index.js 没有委托桩、自检面也不读它们 —— 写了等于没写。
+             *   三条读数各答一件不同的事，故三行分开，不合并：
+             *     · 注入分段：这一轮的稳定段占多少、顺序与上轮是否一致（前缀缓存能不能命中）；
+             *     · 双粒度择优：同源对有没有合并（召回侧动作）；
+             *     · 召回干跑：面板上「重新演练」的最近一次读数。
+             *   模块缺席时行内明说「模块未加载」，不静默消失（消失=读者以为没这机制）。 */
+            try {
+                const _cs = (typeof this._cacheSafeSegmentsLine === 'function') ? this._cacheSafeSegmentsLine() : '';
+                if (_cs) rows.push(['注入分段', _cs.replace(/^【注入分段】/, '')]);
+            } catch (e) { errLog(e, 'selfCheck.cacheSafeSegments'); }
+            try {
+                const _gm = (typeof this._recallGrainMergeLine === 'function') ? this._recallGrainMergeLine() : '';
+                if (_gm) rows.push(['双粒度', _gm.replace(/^【双粒度择优】/, '')]);
+            } catch (e) { errLog(e, 'selfCheck.recallGrainMerge'); }
+            try {
+                const _dr = (typeof this._recallDryRunLine === 'function') ? this._recallDryRunLine() : '';
+                if (_dr) rows.push(['召回干跑', _dr.replace(/^【召回干跑】/, '')]);
+            } catch (e) { errLog(e, 'selfCheck.recallDryRun'); }
             report.stats = rows.map(([k, v]) => ({k, v}));
             // 2. 召回管线 dry-run（不注入，只验证链路通）
             try {
