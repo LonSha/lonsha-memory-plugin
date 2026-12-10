@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-10T18:41:44.647Z",
-  "extra_js_count": 522,
+  "generated_at": "2026-12-10T18:44:56.333Z",
+  "extra_js_count": 523,
   "host_injected_count": 272,
-  "total_modules": 523,
+  "total_modules": 524,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 523,
+  "active_count": 524,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -7413,8 +7413,8 @@
       "surface": [
         "LonShaMemoryVisualPanel"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 7,
+      "business_call_sites": 5,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -7422,6 +7422,11 @@
         {
           "file": "index.js",
           "count": 3,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "worldline-readability-page.js",
+          "count": 2,
           "type": "exclusive_global"
         }
       ],
@@ -8706,8 +8711,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 74,
-      "business_call_sites": 74,
+      "prod_call_sites": 75,
+      "business_call_sites": 75,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8971,8 +8976,8 @@
       "surface": [
         "LonShaPlayerUiA11y"
       ],
-      "prod_call_sites": 12,
-      "business_call_sites": 12,
+      "prod_call_sites": 13,
+      "business_call_sites": 13,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -8991,6 +8996,11 @@
           "file": "player-pages-quality.js",
           "count": 7,
           "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "worldline-readability-page.js",
+          "count": 1,
+          "type": "exclusive_global"
         }
       ],
       "load_surface_callers": []
@@ -12833,6 +12843,25 @@
           "file": "player-pages-a.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "worldline-readability-page.js": {
+      "module": "worldline-readability-page.js",
+      "surface": [
+        "worldline-readability-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []

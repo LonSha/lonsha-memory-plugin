@@ -445,7 +445,7 @@ diag-codes-humanize.js	yes	yes	optional-engine-registry.js	host-seam
 doc-readings-generator.js	yes	yes	optional-engine-registry.js	host-seam
 memory-archive-portability.js	yes	yes	optional-engine-registry.js	host-seam
 rubyphone-bridge-contract.js	yes	yes	optional-engine-registry.js	host-seam
-memory-visual-panel.js	yes	yes	optional-engine-registry.js	host-seam
+memory-visual-panel.js	yes	yes	optional-engine-registry.js;worldline-readability-page.js	host-seam
 preset-pack.js	yes	yes	optional-engine-registry.js	host-seam
 relation-timeline-view.js	yes	yes	optional-engine-registry.js	host-seam
 conflict-advice.js	yes	yes	optional-engine-registry.js	host-seam
@@ -521,3 +521,4 @@ dossier-visibility-page.js	yes	no	player-page-registry.js	module-internal
 perf-baseline-page.js	yes	no	player-page-registry.js	module-internal
 param-calibration-page.js	yes	no	player-page-registry.js	module-internal
 query-syntax-page.js	yes	no	player-page-registry.js	module-internal
+worldline-readability-page.js	yes	no	player-page-registry.js	module-internal
