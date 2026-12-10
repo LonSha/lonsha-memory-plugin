@@ -525,7 +525,8 @@
         "import-pipeline-page.js",
         "import-adjudication-page.js",
         "export-migration-page.js",
-        "archive-isolation-page.js"
+        "archive-isolation-page.js",
+        "archive-deletion-page.js"
     ],
     "extra_css": [
         "css/lonsha-design.css",
