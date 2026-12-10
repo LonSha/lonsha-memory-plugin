@@ -29,7 +29,7 @@ Source notes:
 | BA4 | Import pipeline | done | worldbook import / external pack import / checksum verify / pack version verify / reconcile five-bucket mapping preview / named rejection + Q4 page with save-preview | 8c71f12 |
 | BA5 | Import adjudication | done | five verdicts / conflict preview / per-row decisions / batch policy (keep-local/use-pack/keep-both) / execution receipt / whole-batch undo point + Q5 page | 88c2122 |
 | BA6 | Export and migration | done | checksum / volume split / restore preflight / empty-slot drill / rollback point / manifest export + Q6 page | 8ae74aa |
-| BA7 | Archive isolation | todo | — | — |
+| BA7 | Archive isolation | done | per-chat accounts (chatId+epoch identity) / boundary declaration / cross-chat detection / legacy migration / isolation summary / out-of-bound alert + Q7 page | 707aba9 |
 | BA8 | True deletion | todo | — | — |
 | BA9 | Right to forget | todo | — | — |
 | BA10 | Accessibility | todo | — | — |
