@@ -63,7 +63,12 @@
     }
 
     /** 五类板块的形状校验：缺字段的板块直接判 error，不静默画半块。 */
-    const SECTION_KINDS = Object.freeze(['kpi', 'table', 'timeline', 'cards', 'list', 'form']);
+    /* [L30-CA1 修] 补 'note'：一段人话（不是列表、不是表格）本来就是页面最常见的板块，
+     *   而 CA1 断点续读页与既有 causal-chain / ui-settings-panel 都写了 kind:'note'。
+     *   骨架不认它 ⇒ judgeModel 报「kind 认不出」⇒ registry.model() 把**整页**判 error，
+     *   而渲染器走 else 分支读 items（note 用的是 text）⇒ 屏幕上显示「（空）」。
+     *   两处症状同一个缺口：类型表是唯一真源，漏一类就等于让那一类页面全灭。 */
+    const SECTION_KINDS = Object.freeze(['kpi', 'table', 'timeline', 'cards', 'list', 'form', 'note']);
 
     function judgeSection(sec, i) {
         const s = isObj(sec) ? sec : {};
@@ -72,6 +77,10 @@
         if (!asText(s.title)) problems.push('板块#' + i + '缺 title');
         if (s.kind === 'table' && !asList(s.rows).length && !asText(s.emptyText)) {
             problems.push('板块#' + i + '（table）没有行时必须给 emptyText —— 空表与「没加载」不同形');
+        }
+        /* note 的正文在 text 里（不是 items）：漏校验就会画出空板块而不报错。 */
+        if (s.kind === 'note' && !asText(s.text) && !asList(s.items).length) {
+            problems.push('板块#' + i + '（note）既没有 text 也没有 items —— 空板块与「真没有内容」不同形');
         }
         return problems;
     }
@@ -112,6 +121,13 @@
                         const cells = cols.length ? cols.map((c) => asText(r[asText(c.key)])) : asList(r);
                         lines.push('  ' + cells.join(' / '));
                     });
+                    return;
+                }
+                /* note：正文一行（与渲染器同源，导出文本里也要看得见那段人话）。 */
+                if (s.kind === 'note') {
+                    const t = asText(s.text);
+                    if (t) lines.push('  ' + t);
+                    asList(s.items).forEach((it) => { lines.push('  ' + asText(isObj(it) ? (it.text || it.label) : it)); });
                     return;
                 }
                 asList(s.items).forEach((it) => { lines.push('  · ' + asText(isObj(it) ? (it.text || it.label) : it)); });
@@ -168,6 +184,16 @@
             });
             table.appendChild(tbody);
             box.appendChild(table);
+            return box;
+        }
+        /* note：一段人话。用独立 class（与 notes 同族），不借用 list 的样式假扮成一条条。 */
+        if (kind === 'note') {
+            asList(asText(sec.text) ? [asText(sec.text)] : []).concat(asList(sec.items)).forEach((t) => {
+                box.appendChild(h(doc, 'div', 'lsu-page-note', asText(isObj(t) ? (t.text || t.label) : t)));
+            });
+            if (!asText(sec.text) && !asList(sec.items).length) {
+                box.appendChild(h(doc, 'div', 'lsu-page-empty', asText(sec.emptyText) || '（空）'));
+            }
             return box;
         }
         const list = h(doc, 'div', 'lsu-page-list');

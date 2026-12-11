@@ -262,3 +262,29 @@ test('I3: 旧入口 player-continuity-ui 不被本页取代（负控制：不许
     assert.doesNotMatch(src, /getContext\s*\(\s*\)\s*;/);
     assert.match(src, /LonShaPlayerContinuity/);
 });
+/* J 组：页面骨架契约 —— CA1 页面用的是 kind:'note'，而骨架的类型表原先不认它。
+ *   这是本包交付后**真宿主路径**上的缺口：Q37.read 自己返回 ok，但 registry.model() 会调
+ *   kit.judgeModel() 校验，note 不在 SECTION_KINDS 里 ⇒ 整页被判 error；
+ *   渲染器又走 else 分支读 items（note 用 text）⇒ 屏幕上是「（空）」。 */
+function kitOf(win) { return win.LonShaPlayerPageKit; }
+test('J1: Q37 页面模型过骨架校验（problems 必须为空）——真宿主 registry.model 的同一道判据', () => {
+    const win = load();
+    const kit = kitOf(win);
+    const m = win.LonShaPlayerContinuityPage.PAGES.Q37.read({ kit, plugin: { engine: engineOf() }, ctx: chatOf(), threads: [], rows: [] });
+    assert.equal(m.face, 'ok');
+    assert.deepEqual(kit.judgeModel(m), []);
+    assert.ok(m.sections.some((s) => s.kind === 'note'));
+});
+test('J2: note 板块的正文必须进可读文本（不是画成空板块）', () => {
+    const win = load();
+    const kit = kitOf(win);
+    const txt = kit.toText({ face: 'ok', title: 't', sections: [{ kind: 'note', title: '续读点', text: '续读到第 5 楼' }] });
+    assert.match(txt, /续读到第 5 楼/);
+});
+test('J3: 空 note 必须报错（负控制：既没 text 也没 items 不能静默画空）', () => {
+    const win = load();
+    const kit = kitOf(win);
+    const problems = kit.judgeModel({ face: 'ok', title: 't', sections: [{ kind: 'note', title: 'n' }] });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /note/);
+});
