@@ -44,7 +44,7 @@ Round 1 answered "does this capability exist end to end" and closed 432 points. 
 
 | # | Package | State | Done sub-capabilities | Commit |
 |---|---|---|---|---|
-| CA1 | Player continuity | todo | - | - |
+| CA1 | Player continuity | done | resume point comes from the kernel (the last floor the player can actually see) and the open thread is only named when its text is still findable in the original message, so an invented thread is dropped (B2) / the scene line is produced only when the scene really matches, and a non-match reads as 'this moment does not use it' instead of 'the preference is gone' / the three-stage reading keeps unconfirmed steps as unconfirmed and never translates them into done, with the pending count stated on the page / the backfill badge separates confirmed-saved, save-unconfirmed, extraction-failed and no-new-summary / fact reconciliation lists every fact on that floor as observed or unobserved instead of merging the two / persistence writes the snapshot and the deterministic export through LonShaPlayerFacesStore and reports persisted=false as not saved; Q37 page, 27 tests, manifest extra_js 544, registry SOURCES.pcc, ledgers regenerated (dead_code_budget 198984) | 6dec4ef |
 | CA2 | World clock reader | todo | - | - |
 | CA3 | World ledger reader | todo | - | - |
 | CA4 | Chapter arc | todo | - | - |
@@ -126,10 +126,10 @@ Round 1 answered "does this capability exist end to end" and closed 432 points. 
 
 | Line | done | half | todo | total |
 |---|---|---|---|---|
-| lonsha boundary | 0 | 0 | 18 | 18 |
+| lonsha boundary | 1 | 0 | 17 | 18 |
 | lonsha expansion | 0 | 0 | 18 | 18 |
 | ruby-phone boundary | 0 | 0 | 18 | 18 |
 | ruby-phone expansion | 0 | 0 | 18 | 18 |
-| **total** | **0** | **0** | **72** | **72** |
+| **total** | **1** | **0** | **71** | **72** |
 
 Verifiable points: 72 packages x 6 sub-capabilities = 432.
