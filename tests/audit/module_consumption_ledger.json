@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T09:41:47.786Z",
-  "extra_js_count": 548,
+  "generated_at": "2026-12-11T09:54:18.094Z",
+  "extra_js_count": 549,
   "host_injected_count": 272,
-  "total_modules": 549,
+  "total_modules": 550,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 549,
+  "active_count": 550,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -4681,10 +4681,10 @@
       ],
       "load_surface_callers": []
     },
-    "gameplay-preset.js": {
-      "module": "gameplay-preset.js",
+    "gameplay-preset-page.js": {
+      "module": "gameplay-preset-page.js",
       "surface": [
-        "LonShaGameplayPreset"
+        "gameplay-preset-page"
       ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
@@ -4692,6 +4692,30 @@
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "gameplay-preset.js": {
+      "module": "gameplay-preset.js",
+      "surface": [
+        "LonShaGameplayPreset"
+      ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "gameplay-preset-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 1,
@@ -9123,8 +9147,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 112,
-      "business_call_sites": 112,
+      "prod_call_sites": 116,
+      "business_call_sites": 116,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",

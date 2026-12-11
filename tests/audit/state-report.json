@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 548,
+    "extra_js": 549,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -560,13 +560,14 @@
       "world-clock-page.js",
       "world-ledger-page.js",
       "chapter-arc-page.js",
-      "memory-mode-page.js"
+      "memory-mode-page.js",
+      "gameplay-preset-page.js"
     ],
-    "root_js": 561,
+    "root_js": 562,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 725,
+    "test_files": 726,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1279,6 +1280,7 @@
       "v4196_l29_ea4_time_capsule.test.mjs",
       "v4196_l30_ca5_memory_mode.test.mjs",
       "v4197_l29_ea5_graph_explore.test.mjs",
+      "v4197_l30_ca6_gameplay_preset.test.mjs",
       "v4198_l29_ea6_chronicle.test.mjs",
       "v4199_l29_ea7_memory_card.test.mjs",
       "v4200_l29_ea8_conflict_mediation.test.mjs",
@@ -1353,7 +1355,7 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "6f15414b9a0b",
+      "manifest.json": "5b2cc2c66c8c",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
