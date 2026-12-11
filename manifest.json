@@ -585,7 +585,9 @@
     "budget-autopilot.js",
     "budget-autopilot-page.js",
     "session-replay.js",
-    "session-replay-page.js"
+    "session-replay-page.js",
+    "chatlog-import.js",
+    "chatlog-import-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

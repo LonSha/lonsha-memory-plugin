@@ -573,3 +573,5 @@ budget-autopilot.js	yes	no	budget-autopilot-page.js	module-internal
 budget-autopilot-page.js	yes	no	player-page-registry.js	module-internal
 session-replay.js	yes	no	session-replay-page.js	module-internal
 session-replay-page.js	yes	no	player-page-registry.js	module-internal
+chatlog-import.js	yes	no	chatlog-import-page.js	module-internal
+chatlog-import-page.js	yes	no	player-page-registry.js	module-internal

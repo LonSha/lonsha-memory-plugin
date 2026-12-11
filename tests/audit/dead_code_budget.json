@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 211720,
+  "ceiling": 212442,
   "maxSlack": 400,
-  "note": "L30-FA10 session replay (kernel+page)",
+  "note": "L30-FA11 chat log import (kernel+page)",
   "history": [
     {
       "ceiling": 21000,
@@ -833,7 +833,11 @@
     {
       "ceiling": 211720,
       "reason": "L30-FA10 session replay (kernel+page)"
+    },
+    {
+      "ceiling": 212442,
+      "reason": "L30-FA11 chat log import (kernel+page)"
     }
   ],
-  "_history_last": "ceiling 211064 → 211720（实测 211320 + slack 400）：L30-FA10 session replay (kernel+page)"
+  "_history_last": "ceiling 211720 → 212442（实测 212042 + slack 400）：L30-FA11 chat log import (kernel+page)"
 }

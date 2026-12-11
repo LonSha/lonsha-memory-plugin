@@ -22,6 +22,7 @@
         "budget-autopilot-page.js",
         "budget-slider-page.js",
         "chapter-arc-page.js",
+        "chatlog-import-page.js",
         "chronicle-page.js",
         "cognitive-dual-time-page.js",
         "compaction-page.js",
@@ -72,7 +73,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 114,
+      "definitions": 116,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -153,7 +154,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1630,
+      "definitions": 1631,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -1632,6 +1633,11 @@
     "character-memory-replay.js": [],
     "character-reinterpretation-versions.js": [],
     "character-tacit-understanding-engine.js": [],
+    "chatlog-import-page.js": [
+      "read",
+      "run"
+    ],
+    "chatlog-import.js": [],
     "chronicle-page.js": [
       "read",
       "run"
@@ -3971,6 +3977,8 @@
     "character-memory-replay.js": 0,
     "character-reinterpretation-versions.js": 0,
     "character-tacit-understanding-engine.js": 0,
+    "chatlog-import-page.js": 2,
+    "chatlog-import.js": 0,
     "chronicle-page.js": 2,
     "circadian-shared-routine-engine.js": 0,
     "cognitive-dual-time-page.js": 2,
@@ -4317,7 +4325,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 71,
+    "player-page-registry.js": 72,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4508,8 +4516,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 587,
-    "definitions": 2283,
+    "modules": 589,
+    "definitions": 2286,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

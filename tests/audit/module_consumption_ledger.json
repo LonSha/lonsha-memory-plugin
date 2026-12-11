@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T19:13:57.987Z",
-  "extra_js_count": 574,
+  "generated_at": "2026-12-11T19:18:26.211Z",
+  "extra_js_count": 576,
   "host_injected_count": 272,
-  "total_modules": 575,
+  "total_modules": 577,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 575,
+  "active_count": 577,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1241,6 +1241,44 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "chatlog-import-page.js": {
+      "module": "chatlog-import-page.js",
+      "surface": [
+        "chatlog-import-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "chatlog-import.js": {
+      "module": "chatlog-import.js",
+      "surface": [
+        "chatlog-import"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "chatlog-import-page.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "chronicle-page.js": {
       "module": "chronicle-page.js",
@@ -9476,8 +9514,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 180,
-      "business_call_sites": 180,
+      "prod_call_sites": 184,
+      "business_call_sites": 184,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9523,6 +9561,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "chatlog-import-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
           "file": "chronicle-page.js",
           "count": 1,
           "type": "exclusive_global"
@@ -9534,11 +9577,6 @@
         },
         {
           "file": "compaction-page.js",
-          "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "config-effect-page.js",
           "count": 4,
           "type": "exclusive_global"
         }
