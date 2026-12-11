@@ -567,3 +567,5 @@ recall-citation.js	yes	no	recall-citation-page.js	module-internal
 recall-citation-page.js	yes	no	player-page-registry.js	module-internal
 persona-knowledge-ledger.js	yes	no	persona-knowledge-page.js	module-internal
 persona-knowledge-page.js	yes	no	player-page-registry.js	module-internal
+story-consistency-audit.js	yes	no	story-consistency-page.js	module-internal
+story-consistency-page.js	yes	no	player-page-registry.js	module-internal

@@ -63,13 +63,14 @@
         "replay-bookmarks-page.js",
         "replay-page.js",
         "season-export-page.js",
+        "story-consistency-page.js",
         "time-capsule-page.js",
         "ui-seam-page.js",
         "world-clock-page.js",
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 108,
+      "definitions": 110,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -150,7 +151,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1627,
+      "definitions": 1628,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3772,6 +3773,11 @@
       "push"
     ],
     "story-clock-parse.js": [],
+    "story-consistency-audit.js": [],
+    "story-consistency-page.js": [
+      "read",
+      "run"
+    ],
     "strength-policy.js": [],
     "strength-proposal.js": [],
     "stylistic-drift-emotional-lexicon-modulator.js": [],
@@ -4297,7 +4303,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 68,
+    "player-page-registry.js": 69,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4421,6 +4427,8 @@
     "storage-codec.js": 0,
     "story-annual.js": 6,
     "story-clock-parse.js": 0,
+    "story-consistency-audit.js": 0,
+    "story-consistency-page.js": 2,
     "strength-policy.js": 0,
     "strength-proposal.js": 0,
     "stylistic-drift-emotional-lexicon-modulator.js": 0,
@@ -4484,8 +4492,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 581,
-    "definitions": 2274,
+    "modules": 583,
+    "definitions": 2277,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

@@ -579,7 +579,9 @@
     "recall-citation.js",
     "recall-citation-page.js",
     "persona-knowledge-ledger.js",
-    "persona-knowledge-page.js"
+    "persona-knowledge-page.js",
+    "story-consistency-audit.js",
+    "story-consistency-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

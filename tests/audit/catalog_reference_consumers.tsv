@@ -742,4 +742,5 @@ v4213_l30_fa4_archive_sync.test.mjs		v3.490.0 当版新增：L30-FA4 跨档同�
 v4214_l30_fa5_memory_safety.test.mjs		v3.490.0 当版新增：L30-FA5 记忆安全闸判据面（校验面登记）
 v4215_l30_fa6_recall_citation.test.mjs		v3.490.0 当版新增：L30-FA6 召回出处判据面（校验面登记）
 v4216_l30_fa7_persona_knowledge.test.mjs		v3.490.0 当版新增：L30-FA7 谁知道什么判据面（校验面登记）
+v4217_l30_fa8_story_consistency.test.mjs		v3.490.0 当版新增：L30-FA8 剧情一致性审计判据面（校验面登记）
 viewer_observation_grants.test.mjs

@@ -559,6 +559,16 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaPersonaKnowledgePage) return globalThis.LonShaPersonaKnowledgePage;
                 return null;
             }
+        },
+        /* L30-FA8 剧情一致性审计：同键不同值两侧点名，只指出不改写。
+         *   与 X12 冲突调解不是一件事：那页做裁决并写回，本页只出证据。 */
+        sca: {
+            global: 'LonShaStoryConsistencyPage', file: 'story-consistency-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaStoryConsistencyPage) return window.LonShaStoryConsistencyPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaStoryConsistencyPage) return globalThis.LonShaStoryConsistencyPage;
+                return null;
+            }
         }
     };
 
@@ -644,7 +654,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

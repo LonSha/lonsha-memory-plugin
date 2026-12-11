@@ -282,7 +282,8 @@ const ALIAS_LEDGER = [
             'perf-regression-gate.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js',
             'phone-fact-bridge.js', 'player-ui-a11y.js', 'recall-bench-page.js',
             'recall-citation-page.js', 'recall-citation.js', 'recall-gold-bench.js',
-            'recall-quality-loop.js'], 54, '92ed98da'],
+            'recall-quality-loop.js', 'story-consistency-audit.js',
+            'story-consistency-page.js'], 54, '92ed98da'],
     ['fn', ['_str', 'strOf'], ['autobiographical-memory.js', 'character-agency-contract.js', 'conditional-consequence.js', 'continuous-research.js', 'goal-reroute.js', 'goal-tracker.js', 'institutional-memory.js', 'relation-dynamics.js'], 43, 'ae1368bf', '文本化原语（缺省空串）。两人格制记忆面各自自持，装载时机互不包含。'],
     ['fn', ['_num', 'numOr'], ['hierarchical-pyramid-evolution.js', 'sleep-awaken.js', 'stm-close-quota.js'], 56, 'ee0d41d9', '数值兜底原语（缺省值必填）。睡眠唤醒面与 STM 截断配额面同批落盘、各自自持。'],
     /* ── [v3.467.0] 第二十一期 X 面四件读层内核（X2 伏笔时机 / X3 默契暗号 / X4 创伤防线，
@@ -332,6 +333,7 @@ const ALIAS_LEDGER = [
             'recall-quality-loop.js', 'recall-route-orchestrator.js', 'relation-temperature-page.js',
             'relationship-repair-response.js', 'replay-bookmarks-page.js', 'replay-page.js',
             'season-export-page.js', 'secret-theater.js', 'shared-event-memory.js',
+            'story-consistency-audit.js', 'story-consistency-page.js',
             'temporal-validity-workflow.js', 'time-capsule-page.js', 'ui-seam-page.js',
             'world-ledger-page.js', 'world-ledger-reader.js', 'worldline-readability-page.js'], 33, '6b39ffca'],
     ['fn', ['i18nOf', 'runtimeOf'], ['i18n-runtime-page.js', 'player-pages-quality.js'], 216, '78ba9711'],
