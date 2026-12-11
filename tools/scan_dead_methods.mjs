@@ -214,6 +214,13 @@ export function scan() {
      *   才能分得开。只给有活方法的模块建键，页面就只能把「没测」读成「休眠」—— 那正是本系列的旧病。 */
     const liveByModule = {};
     for (const n of names) liveByModule[n] = [];
+    /* ★ 每模块的**定义数**：没有这个读数，「零活方法」就会被读成「整模块休眠」。
+     *   本仓有大量模块是**函数式导出**（顶部 function / const 箭头），本扫描器只认
+     *   行首 2+ 空白的 `name(…) {` 与 `name: function` —— 这类模块在账本里「零方法」，
+     *   不是零活跃度，是**这个工具根本没看它**（CA17 实测 428/568）。把定义数为 0 的
+     *   模块当休眠，就是又一次「没测读成否定」。 */
+    const defsByModule = {};
+    for (const n of names) defsByModule[n] = 0;
     let ctorCount = 0;
     let totalDefs = 0;
 
@@ -228,6 +235,7 @@ export function scan() {
         const verdict = classify(name, definingFiles, sources, testSources);
         for (const p of places) {
             const c = ensure(clusterOf(p.module));
+            defsByModule[p.module] = (defsByModule[p.module] || 0) + 1;
             if (!c.modules.includes(p.module)) c.modules.push(p.module);
             c.definitions += 1;
             const row = { module: p.module, line: p.line, name };
@@ -258,13 +266,14 @@ export function scan() {
     };
 
     return {
-        schema: 'dead-method-ledger@2',
+        schema: 'dead-method-ledger@3',
         plan: 'L30-CA12',
         scope: '文本口径：根级非隐藏 .js（.bak 不算）；方法 = 行首 2+ 空白的 name(...) { 或 name: function；引用面先剥注释、再掩掉单双引号字符串内容（反引号模板不掩）；不解析 AST、不追动态拼名 —— 所以「零调用点」不等于「一定没人用」',
         index_version: readIndexVersion(),
         cluster_order: [...CLUSTER_RULES.map((r) => r.cluster), 'other'],
         clusters,
         modulesLive: liveByModule,
+        modulesDefs: defsByModule,
         totals
     };
 }

@@ -252,7 +252,9 @@ test('C5: 台账里有账本上已没有的条目 -> orphans 点名（处置残�
 
 /* ============ D 接线 / 纪律 / 负控制 ============ */
 test('D1: 账本 schema 已升到 @2（带 modulesLive），页面也能吃 @1（按 unknown 报）', () => {
-    assert.equal(ledgerOnDisk().schema, 'dead-method-ledger@2');
+    /* 口径会升版：这一条只要求「带 modulesLive 的那一代」（@2 起），不写死具体小版本，
+       否则每加一个读数就得回改旧判据。 */
+    assert.match(ledgerOnDisk().schema, /^dead-method-ledger@[2-9]\d*$/);
     const old = fixture({ schema: 'dead-method-ledger@1' });
     delete old.modulesLive;
     const v = pageOf(load()).buildView({ plugin: {}, ledger: old, cluster: 'relationship-temperature' });

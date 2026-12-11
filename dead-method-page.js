@@ -65,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.4.0-l30ca16';
+    var VERSION = '1.5.0-l30ca17';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -195,6 +195,8 @@
         var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
         var mods = listOf(c.modules);
         var live = objOf(l.modulesLive);
+        var defsMap = objOf(l.modulesDefs);
+        var hasDefs = !!(defsMap && typeof defsMap === 'object');
         var deadByMod = {};
         listOf(c.dead).forEach(function (r) { deadByMod[r.module] = (deadByMod[r.module] || 0) + 1; });
         var rows = mods.map(function (m) {
@@ -203,30 +205,38 @@
             var names = live && Object.prototype.hasOwnProperty.call(live, m) ? listOf(live[m]) : null;
             if (names) {
                 var d = deadByMod[m] || 0;
+                /* ★ 定义数为 0 ⇒ 本扫描口径**根本没看这个模块**（函数式导出：顶部 function / const 箭头），
+                 *   这时「零活方法」不是休眠，是失明。把两者混成一个词，整仓会被读成大面积坏死。 */
+                var defs = hasDefs && Object.prototype.hasOwnProperty.call(defsMap, m) ? numOf(defsMap[m]) : -1;
+                var state = names.length === 0 ? (defs === 0 ? 'opaque' : 'dormant') : (d > 0 ? 'partial' : 'wired');
                 return {
                     module: m,
                     live: names.length,
                     dead: d,
-                    state: names.length === 0 ? 'dormant' : (d > 0 ? 'partial' : 'wired'),
-                    note: names.length === 0
-                        ? '整模块休眠：没有一个方法有调用点'
-                        : (d > 0 ? '部分接上：有活的也有没人调的' : '已接上：定义的方法都有调用点')
+                    defs: defs < 0 ? '—' : defs,
+                    state: state,
+                    note: state === 'opaque' ? '本口径看不见它：模块里没有任何「行首缩进的方法定义」（函数式导出），零活方法 ≠ 休眠'
+                        : state === 'dormant' ? '整模块休眠：定义过方法，但一个调用点都没有'
+                            : (d > 0 ? '部分接上：有活的也有没人调的' : '已接上：定义的方法都有调用点')
                 };
             }
             return { module: m, live: '—', dead: deadByMod[m] || 0, state: 'unknown', note: '账本没有该模块的活跃读数（按未知处理，不按休眠）' };
         });
         var dormant = rows.filter(function (r) { return r.state === 'dormant'; });
+        var opaque = rows.filter(function (r) { return r.state === 'opaque'; });
         var partial = rows.filter(function (r) { return r.state === 'partial'; });
         var unknown = rows.filter(function (r) { return r.state === 'unknown'; });
         return {
             rows: rows,
             dormant: dormant.length,
+            opaque: opaque.length,
             partial: partial.length,
             unknown: unknown.length,
             state: live ? (unknown.length === rows.length ? 'unknown' : 'ok') : 'unknown',
             text: live
                 ? ('本簇 ' + rows.length + ' 个模块：整模块休眠 ' + dormant.length + ' 个'
                     + (dormant.length ? '（' + dormant.map(function (r) { return r.module; }).join('、') + '）' : '')
+                    + (opaque.length ? '，本口径看不见 ' + opaque.length + ' 个（函数式导出，零活方法不代表休眠）' : '')
                     + '，部分接上 ' + partial.length + ' 个'
                     + (unknown.length ? '，另有 ' + unknown.length + ' 个模块账本没给活跃读数（按未知处理）' : '')
                     + '。注意「有读无写」这一种坏法：模块里有方法被别处读（所以看着接上了），'
@@ -505,6 +515,38 @@
                 + '页面有没有偷偷读盘（宿主里没有 fs）、read 是不是只回空 notes。'
         };
     }
+    /* ⑩ 可测面覆盖：这个工具看不见的模块有多少个。
+     *   ★ 本仓有大量模块是**函数式导出**（顶部 `function xxx()` / `const xxx = () =>`），
+     *   而本扫描器只认「行首 2+ 空白的 name(…) { / name: function」这种类方法定义。
+     *   这些模块在账本里定义数为 0、活方法为 0 —— 那个 0 是**失明**，不是坏死。
+     *   没有这一栏，整仓会被读成「428 个模块没人用」；有了这一栏，读数变成
+     *   「有多少模块落在这把尺子量不到的地方」—— 那是下一把尺子的事（B4 接线审计 / 自检面）。 */
+    function coverageSection(l) {
+        var defsMap = objOf(l.modulesDefs);
+        var liveMap = objOf(l.modulesLive);
+        if (!(defsMap && typeof defsMap === 'object')) {
+            return {
+                measurable: null, opaque: null, total: null,
+                text: '这份账本没带 modulesDefs（口径 @1 / @2）：分不出「零方法」与「零活跃」，'
+                    + '因此也不能说本簇有多少模块落在尺子之外 —— 缺读数时不报 0，报认不出。'
+            };
+        }
+        var mods = Object.keys(defsMap).sort();
+        var opaqueList = mods.filter(function (m) { return numOf(defsMap[m]) === 0; });
+        var measurable = mods.length - opaqueList.length;
+        return {
+            measurable: measurable,
+            opaque: opaqueList.length,
+            total: mods.length,
+            opaqueList: opaqueList,
+            text: '全仓 ' + mods.length + ' 个模块里，本工具**量得到**的 ' + measurable + ' 个，'
+                + '量不到的 ' + opaqueList.length + ' 个（定义数 0：函数式导出模块，本扫描器不认这种定义）。'
+                + '这 ' + opaqueList.length + ' 个的「零活方法」不能当休眠读 —— 那是失明，不是坏死；'
+                + '它们要靠另一把尺（接线审计 B4 / 自检面 / 导出面探针），不能靠这张账本。'
+                + '反过来也要说清：量得到的 ' + measurable + ' 个模块里的死方法数是可信的，'
+                + '因为那一类定义确实被逐个点了名。'
+        };
+    }
     /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
@@ -556,6 +598,7 @@
         var gap = gapSection(l, e, clusterKey);
         var budget = budgetSection(l, clusterKey);
         var clinic = clinicSection(l, clusterKey, e);
+        var cover = coverageSection(l);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
@@ -567,6 +610,7 @@
             gap.text,
             budget.text,
             clinic.text,
+            cover.text,
             probe.text,
             scope.text
         ];
@@ -575,7 +619,7 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, clinic: clinic, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, clinic: clinic, coverage: cover, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
@@ -590,6 +634,9 @@
                 budgetUnclaimed: budget.unclaimed,
                 clinicStandard: clinic.standard,
                 clinicMissing: clinic.missing,
+                opaque: live.opaque,
+                measurable: cover.measurable,
+                opaqueTotal: cover.opaque,
                 probeState: probe.state
             },
             notes: notes,
@@ -636,6 +683,7 @@
                         { kind: 'table', title: '预算链三环', columns: [{ key: 'ring', label: '环' }, { key: 'state', label: '状态' }, { key: 'live', label: '活' }, { key: 'dead', label: '零调用点' }, { key: 'testOnly', label: '仅测试' }, { key: 'names', label: '方法' }, { key: 'note', label: '说明' }], rows: s.budget.rows, emptyText: s.budget.text },
                         { kind: 'note', title: '页面簇体检（零死方法不等于页面都对）', text: s.clinic.text },
                         { kind: 'table', title: '页面簇体检', columns: [{ key: 'module', label: '模块' }, { key: 'shape', label: '形态' }, { key: 'registered', label: '已登记' }, { key: 'live', label: '活方法' }, { key: 'dead', label: '零调用点' }, { key: 'note', label: '说明' }], rows: s.clinic.rows, emptyText: s.clinic.text },
+                        { kind: 'note', title: '可测面覆盖（本工具量不到多少模块）', text: s.coverage.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -666,6 +714,7 @@
                             gaps: view.summary.gaps,
                             budgetWired: view.summary.budgetWired, budgetHalf: view.summary.budgetHalf,
                             clinicStandard: view.summary.clinicStandard, clinicMissing: view.summary.clinicMissing,
+                            opaque: view.summary.opaque, measurable: view.summary.measurable, opaqueTotal: view.summary.opaqueTotal,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -688,6 +737,7 @@
         gapSection: gapSection,
         budgetSection: budgetSection,
         clinicSection: clinicSection,
+        coverageSection: coverageSection,
         BUDGET_RINGS: BUDGET_RINGS,
         ringOf: ringOf,
         probeSection: probeSection,
