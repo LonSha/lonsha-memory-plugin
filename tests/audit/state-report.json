@@ -573,7 +573,7 @@
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 735,
+    "test_files": 736,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1306,6 +1306,7 @@
       "v4206_l29_ea14_migration_wizard.test.mjs",
       "v4206_l30_ca15_budget_chain.test.mjs",
       "v4207_l29_ea15_cross_archive_copy.test.mjs",
+      "v4207_l30_ca16_player_pages_clinic.test.mjs",
       "v4208_l29_ea16_query_workbench.test.mjs",
       "v4209_l29_ea17_memory_share.test.mjs",
       "v4210_l29_ea18_cognitive_dual_time.test.mjs",
@@ -1375,7 +1376,7 @@
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "d29476e710b2",
+      "PLAN.md": "a2f1f67e98bc",
       "CHANGELOG.md": "6fc812b36af5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"

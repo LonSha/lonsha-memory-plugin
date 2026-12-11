@@ -194,6 +194,11 @@ test('D2: 落盘快照带上预算环读数（事后能查）', () => {
     assert.match(src, /budgetWired: view\.summary\.budgetWired/);
     assert.match(src, /budgetHalf: view\.summary\.budgetHalf/);
 });
-test('D3: 页面版本升到 1.3.0-l30ca15（口径变了就要换版本锚）', () => {
-    assert.equal(P().VERSION, '1.3.0-l30ca15');
+test('D3: 页面版本锚已在 l30ca15 之后（口径变了就换版本；后包的包只许往前）', () => {
+    /* ★ 不要写死整串：写死等于「下一个包一改版本，这个包就红」——
+     *   那是把「版本锚存在」这件事变成了「版本永远停在本包」。判据要盯方向，不盯具体值。 */
+    const v = P().VERSION;
+    const m = /^1\.(\d+)\.(\d+)-l30ca(\d+)$/.exec(v);
+    assert.ok(m, '版本锚格式不对：' + v);
+    assert.ok(Number(m[3]) >= 15, '版本锚不许回退到 CA15 之前：' + v);
 });

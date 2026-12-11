@@ -65,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.3.0-l30ca15';
+    var VERSION = '1.4.0-l30ca16';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -444,6 +444,67 @@
                 + '那种缺陷要靠行为测试，不靠这张表。'
         };
     }
+    /* ⑨ 页面簇体检：这个簇的「零死方法」是**结构**决定的，不是质量证明。
+     *   玩家页的方法正好只有两个：read（渲染读数）和 run（处理动作），注册表按 id 调这两个口，
+     *   所以「有人调用」在页面模块上几乎自动成立 —— 本簇 47 个模块 / 94 个定义 / 零调用点 0 条，
+     *   这个 0 只说明「页面都接上了」，不说明「页面都读得对」。
+     *   真正会坏的四件事账本都看不见：①页面没在注册表里（点了按钮没反应）；
+     *   ②read 在拿不到引擎时没有四态兜底（白屏而不是 absent）；
+     *   ③页面自己去读盘（在宿主里根本没有 fs）；④read 只回空 notes。
+     *   所以这一栏把「形态」和「注册」摆出来，并把「已注册」交给宿主注入 —— 页面不读盘。
+     *   认不出（没给注册表 / 没给活跃度）时说 unknown，不说「没登记」。 */
+    function clinicSection(l, clusterKey, env) {
+        var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
+        var e = objOf(env) || {};
+        var liveMap = objOf(l.modulesLive);
+        var hasLive = !!(liveMap && typeof liveMap === 'object');
+        var hasReg = Array.isArray(e.pageRegistry);
+        var regList = hasReg ? listOf(e.pageRegistry).map(textOf) : [];
+        var deadByMod = {};
+        listOf(c.dead).forEach(function (r) { var m = textOf(r.module); deadByMod[m] = (deadByMod[m] || 0) + 1; });
+        var rows = listOf(c.modules).map(function (x) {
+            var m = textOf(x);
+            var live = hasLive && Object.prototype.hasOwnProperty.call(liveMap, m) ? listOf(liveMap[m]).map(textOf) : null;
+            var dead = deadByMod[m] || 0;
+            var state;
+            if (!live) state = 'unknown';
+            else if (live.length === 2 && live.indexOf('read') >= 0 && live.indexOf('run') >= 0 && dead === 0) state = 'standard';
+            else state = 'extra';
+            var reg = hasReg ? (regList.indexOf(m) >= 0 ? 'registered' : 'missing') : 'unknown';
+            return {
+                module: m,
+                shape: state,
+                registered: reg,
+                live: live ? live.length : -1,
+                dead: dead,
+                note: state === 'unknown' ? '没有这个模块的活跃度读数'
+                    : state === 'standard' ? '形态标准（read + run 两个口都有人调）'
+                        : ('形态不标准：' + (live || []).join(' / ') + (dead ? '，另有 ' + dead + ' 条零调用点' : ''))
+                    + (reg === 'missing' ? '；注册表里没有它 —— 已交付但点不到'
+                        : reg === 'unknown' ? '；宿主没交注册表，登记状态读不到' : '')
+            };
+        });
+        var missing = rows.filter(function (r) { return r.registered === 'missing'; });
+        var standard = rows.filter(function (r) { return r.shape === 'standard'; });
+        return {
+            rows: rows,
+            standard: standard.length,
+            missing: missing.length,
+            total: rows.length,
+            text: '本簇 ' + rows.length + ' 个模块 / ' + numOf(c.definitions) + ' 个方法定义 / 零调用点 '
+                + listOf(c.dead).length + ' 条。'
+                + '这个 0 先要打个折扣：玩家页的方法正好就是 read / run 两个，注册表按 id 调这两个口，'
+                + '「有人调用」在这类模块上几乎自动成立 —— 它只能说明「页面都接上了」，'
+                + '不能说明「页面都读得对」。'
+                + '形态标准的有 ' + standard.length + ' / ' + rows.length + ' 个。'
+                + (hasReg
+                    ? (missing.length ? '没登记的有 ' + missing.length + ' 个（点了按钮没反应）：' + missing.map(function (r) { return r.module; }).join(' / ') + '。'
+                        : '注册表覆盖 ' + (rows.length - missing.length) + ' / ' + rows.length + '：每个页面模块都在表里。')
+                    : '宿主没有交注册表（env.pageRegistry）：登记状态读不到 —— 不是「都没登记」。')
+                + ' 真正会坏的事这一栏也测不到，得看测试：页面拿不到引擎时有没有四态兜底（absent / empty / error）、'
+                + '页面有没有偷偷读盘（宿主里没有 fs）、read 是不是只回空 notes。'
+        };
+    }
     /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
@@ -494,6 +555,7 @@
         var disp = dispositionSection(l, e, clusterKey);
         var gap = gapSection(l, e, clusterKey);
         var budget = budgetSection(l, clusterKey);
+        var clinic = clinicSection(l, clusterKey, e);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
@@ -504,6 +566,7 @@
             disp.text,
             gap.text,
             budget.text,
+            clinic.text,
             probe.text,
             scope.text
         ];
@@ -512,7 +575,7 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, clinic: clinic, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
@@ -525,6 +588,8 @@
                 budgetWired: budget.wired,
                 budgetHalf: budget.half,
                 budgetUnclaimed: budget.unclaimed,
+                clinicStandard: clinic.standard,
+                clinicMissing: clinic.missing,
                 probeState: probe.state
             },
             notes: notes,
@@ -569,6 +634,8 @@
                         { kind: 'table', title: '缺口聚合', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'gaps', label: '缺口' }, { key: 'methods', label: '死方法' }, { key: 'verdict', label: '判决' }, { key: 'names', label: '方法名' }, { key: 'note', label: '说明' }], rows: s.gap.rows, emptyText: s.gap.text },
                         { kind: 'note', title: '预算链三环（分配 → 裁剪 → 注入）', text: s.budget.text },
                         { kind: 'table', title: '预算链三环', columns: [{ key: 'ring', label: '环' }, { key: 'state', label: '状态' }, { key: 'live', label: '活' }, { key: 'dead', label: '零调用点' }, { key: 'testOnly', label: '仅测试' }, { key: 'names', label: '方法' }, { key: 'note', label: '说明' }], rows: s.budget.rows, emptyText: s.budget.text },
+                        { kind: 'note', title: '页面簇体检（零死方法不等于页面都对）', text: s.clinic.text },
+                        { kind: 'table', title: '页面簇体检', columns: [{ key: 'module', label: '模块' }, { key: 'shape', label: '形态' }, { key: 'registered', label: '已登记' }, { key: 'live', label: '活方法' }, { key: 'dead', label: '零调用点' }, { key: 'note', label: '说明' }], rows: s.clinic.rows, emptyText: s.clinic.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -598,6 +665,7 @@
                             dormant: view.summary.dormant, pendingDisposition: view.summary.pendingDisposition,
                             gaps: view.summary.gaps,
                             budgetWired: view.summary.budgetWired, budgetHalf: view.summary.budgetHalf,
+                            clinicStandard: view.summary.clinicStandard, clinicMissing: view.summary.clinicMissing,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -619,6 +687,7 @@
         dispositionSection: dispositionSection,
         gapSection: gapSection,
         budgetSection: budgetSection,
+        clinicSection: clinicSection,
         BUDGET_RINGS: BUDGET_RINGS,
         ringOf: ringOf,
         probeSection: probeSection,
