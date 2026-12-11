@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 552,
+    "extra_js": 553,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -564,13 +564,14 @@
       "gameplay-preset-page.js",
       "graph-diffusion-page.js",
       "season-export-page.js",
-      "ui-seam-page.js"
+      "ui-seam-page.js",
+      "config-effect-page.js"
     ],
-    "root_js": 565,
+    "root_js": 566,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 729,
+    "test_files": 730,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1291,6 +1292,7 @@
       "v4200_l29_ea8_conflict_mediation.test.mjs",
       "v4200_l30_ca9_ui_seam.test.mjs",
       "v4201_l29_ea9_injection_transparency.test.mjs",
+      "v4201_l30_ca10_config_effect.test.mjs",
       "v4202_l29_ea10_budget_slider.test.mjs",
       "v4203_l29_ea11_memory_health_check.test.mjs",
       "v4204_l29_ea12_credibility.test.mjs",
@@ -1361,7 +1363,7 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "d196a57d4869",
+      "manifest.json": "817e41a8a9f0",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,

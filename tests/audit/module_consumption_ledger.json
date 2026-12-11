@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T10:26:05.324Z",
-  "extra_js_count": 552,
+  "generated_at": "2026-12-11T10:45:55.111Z",
+  "extra_js_count": 553,
   "host_injected_count": 272,
-  "total_modules": 553,
+  "total_modules": 554,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 553,
+  "active_count": 554,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1485,10 +1485,10 @@
         }
       ]
     },
-    "config-effect-registry.js": {
-      "module": "config-effect-registry.js",
+    "config-effect-page.js": {
+      "module": "config-effect-page.js",
       "surface": [
-        "LonShaMemoryConfigEffects"
+        "config-effect-page"
       ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
@@ -1496,6 +1496,30 @@
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "config-effect-registry.js": {
+      "module": "config-effect-registry.js",
+      "surface": [
+        "LonShaMemoryConfigEffects"
+      ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "config-effect-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "settings-ui.js",
           "count": 1,
@@ -9171,8 +9195,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 128,
-      "business_call_sites": 128,
+      "prod_call_sites": 132,
+      "business_call_sites": 132,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9218,6 +9242,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "config-effect-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
           "file": "conflict-mediation-page.js",
           "count": 1,
           "type": "exclusive_global"
@@ -9229,11 +9258,6 @@
         },
         {
           "file": "credibility-page.js",
-          "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "cross-archive-copy-page.js",
           "count": 1,
           "type": "exclusive_global"
         }

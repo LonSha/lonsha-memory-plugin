@@ -563,7 +563,8 @@
     "gameplay-preset-page.js",
     "graph-diffusion-page.js",
     "season-export-page.js",
-    "ui-seam-page.js"
+    "ui-seam-page.js",
+    "config-effect-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
