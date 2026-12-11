@@ -64,6 +64,7 @@
         "relation-temperature-page.js",
         "replay-bookmarks-page.js",
         "replay-page.js",
+        "search-facets-page.js",
         "season-export-page.js",
         "session-replay-page.js",
         "snapshot-diff-page.js",
@@ -74,7 +75,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 118,
+      "definitions": 120,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -155,7 +156,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1632,
+      "definitions": 1633,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3730,6 +3731,11 @@
     "scene-state-tracker.js": [],
     "scene-taboo-reflector.js": [],
     "schema-migration.js": [],
+    "search-facets-page.js": [
+      "read",
+      "run"
+    ],
+    "search-facets.js": [],
     "season-export-page.js": [
       "read",
       "run"
@@ -4331,7 +4337,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 73,
+    "player-page-registry.js": 74,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4421,6 +4427,8 @@
     "scene-state-tracker.js": 0,
     "scene-taboo-reflector.js": 0,
     "schema-migration.js": 0,
+    "search-facets-page.js": 2,
+    "search-facets.js": 0,
     "season-export-page.js": 2,
     "season-export.js": 0,
     "secret-ledger.js": 0,
@@ -4524,8 +4532,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 591,
-    "definitions": 2289,
+    "modules": 593,
+    "definitions": 2292,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

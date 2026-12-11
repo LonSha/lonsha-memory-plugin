@@ -577,3 +577,5 @@ chatlog-import.js	yes	no	chatlog-import-page.js	module-internal
 chatlog-import-page.js	yes	no	player-page-registry.js	module-internal
 snapshot-row-diff.js	yes	no	snapshot-diff-page.js	module-internal
 snapshot-diff-page.js	yes	no	player-page-registry.js	module-internal
+search-facets.js	yes	no	search-facets-page.js	module-internal
+search-facets-page.js	yes	no	player-page-registry.js	module-internal

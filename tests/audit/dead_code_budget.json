@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 213499,
+  "ceiling": 214444,
   "maxSlack": 400,
-  "note": "L30-FA12 记忆快照对比：snapshot-row-diff.js（行身份对齐 / 逐格对比 / 导出）+ snapshot-diff-page.js（Q60）",
+  "note": "L30-FA13 搜索分面：search-facets.js（取值桶 / 缺失 / 多值 / 收窄留痕）+ search-facets-page.js（Q61）",
   "history": [
     {
       "ceiling": 21000,
@@ -841,7 +841,11 @@
     {
       "ceiling": 213499,
       "reason": "L30-FA12 记忆快照对比：snapshot-row-diff.js（行身份对齐 / 逐格对比 / 导出）+ snapshot-diff-page.js（Q60）"
+    },
+    {
+      "ceiling": 214444,
+      "reason": "L30-FA13 搜索分面：search-facets.js（取值桶 / 缺失 / 多值 / 收窄留痕）+ search-facets-page.js（Q61）"
     }
   ],
-  "_history_last": "ceiling 212442 → 213499（实测 213099 + slack 400）：L30-FA12 记忆快照对比：snapshot-row-diff.js（行身份对齐 / 逐格对比 / 导出）+ snapshot-diff-page.js（Q60）"
+  "_history_last": "ceiling 213499 → 214444（实测 214044 + slack 400）：L30-FA13 搜索分面：search-facets.js（取值桶 / 缺失 / 多值 / 收窄留痕）+ search-facets-page.js（Q61）"
 }

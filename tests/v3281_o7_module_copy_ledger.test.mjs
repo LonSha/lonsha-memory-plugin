@@ -471,7 +471,7 @@ const LEDGER = [
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
     ['storeOf', [
-        'archive-sync-page.js', 'budget-autopilot-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'compaction-page.js', 'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js', 'memory-safety-page.js', 'module-registry-page.js', 'persona-knowledge-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'season-export-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
+        'archive-sync-page.js', 'budget-autopilot-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'compaction-page.js', 'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js', 'memory-safety-page.js', 'module-registry-page.js', 'persona-knowledge-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'search-facets-page.js', 'season-export-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
     ], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
@@ -492,7 +492,7 @@ const LEDGER = [
      *   「依赖另一块先挂载」，那正是本仓反过的跨模块静默读旧值形态；而每个页要能单独缺席。
      *   登记面本身由 B1 从盘上实测枚举得出（簇名/成员/体 md5 三者同源），不是手抄清单。 */
     ['objOf', [
-        'archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'chatlog-import.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js', 'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-compaction.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'season-export-page.js', 'session-replay-page.js', 'session-replay.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js',
+        'archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'chatlog-import.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js', 'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-compaction.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'search-facets-page.js', 'search-facets.js', 'season-export-page.js', 'session-replay-page.js', 'session-replay.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js',
     ], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', [
@@ -550,24 +550,32 @@ const LEDGER = [
     /* [L30-FA6] 两个玩家页各自持一份 persistResult（store.write 可能是 Promise，必须 Promise.resolve）：
      *   页面是零依赖 IIFE，收拢成一份等于「依赖另一块先挂载」。本簇由 L30-FA6 的 recall-citation-page.js 引入，B1 当场点名。 */
     ['persistResult', [
-        'budget-autopilot-page.js', 'chatlog-import-page.js', 'memory-safety-page.js', 'persona-knowledge-page.js', 'recall-citation-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
+        'budget-autopilot-page.js', 'chatlog-import-page.js', 'memory-safety-page.js', 'persona-knowledge-page.js', 'recall-citation-page.js', 'search-facets-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
     ], 'a23c76bf',
         '回执落盘（store 缺席 / 抛错 / 拒绝三态都如实回）：两页各持一份，装载时机互不包含。'],
     /* [L30-FA7] 回执落盘的一层包装（actSaveReceipt）：两页各持一份，
      *   页面是零依赖 IIFE，收拢即「依赖另一块先挂载」。本簇由 L30-FA7 的 persona-knowledge-page.js 引入，B1 当场点名。 */
     ['actSaveReceipt', [
-        'budget-autopilot-page.js', 'chatlog-import-page.js', 'persona-knowledge-page.js', 'recall-citation-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
+        'budget-autopilot-page.js', 'chatlog-import-page.js', 'persona-knowledge-page.js', 'recall-citation-page.js', 'search-facets-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
     ], 'e45c8b08',
         '动作层的落盘包装（取读数 + 写回执 + 如实返回）：两页各持一份。'],
     /* [L30-FA8] 回执读取的第二版（注入优先 + 落盘回退的形状不同）：story-consistency-page 与
      *   persona-knowledge-page 逐字同形，与上面 lastReceiptOf#91b550aa 不是同一份体。本簇由 L30-FA8 引入，B1 当场点名。 */
     ['lastReceiptOf', [
-        'budget-autopilot-page.js', 'chatlog-import-page.js', 'persona-knowledge-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
+        'budget-autopilot-page.js', 'chatlog-import-page.js', 'persona-knowledge-page.js', 'search-facets-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
     ], '98b85f84',
         '回执读取（注入优先、其次落盘负载）：与 91b550aa 版体不同，两页各持一份。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['reportText', [
         'budget-autopilot-page.js', 'chatlog-import-page.js', 'story-consistency-page.js',
     ], '745a5530',
+        '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
+    ['clip', [
+        'search-facets-page.js', 'snapshot-diff-page.js',
+    ], '0a624b4d',
+        '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
+    ['actExport', [
+        'search-facets-page.js', 'snapshot-diff-page.js',
+    ], '9d2c0d92',
         '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],
 ];
 

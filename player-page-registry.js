@@ -585,6 +585,15 @@
         },
         /* L30-FA12 记忆快照对比：两份快照按行 id 并排，新增 / 消失 / 变更逐格点名，可导出。
          *   与 snapshot-checkpoint 的 diffPayloads 不是一件事：那套按键面 / 路径，这套按行身份对齐。 */
+        /* L30-FA13 搜索分面：一批行按字段各有多少条（缺失/多值分开），选取值收窄并留痕。 */
+        sfa: {
+            global: 'LonShaSearchFacetsPage', file: 'search-facets-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaSearchFacetsPage) return window.LonShaSearchFacetsPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaSearchFacetsPage) return globalThis.LonShaSearchFacetsPage;
+                return null;
+            }
+        },
         srd: {
             global: 'LonShaSnapshotDiffPage', file: 'snapshot-diff-page.js',
             read() {
@@ -693,7 +702,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
