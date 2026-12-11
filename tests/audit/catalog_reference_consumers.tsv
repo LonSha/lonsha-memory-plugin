@@ -1,9 +1,3 @@
-# catalog_reference_consumers.tsv — v3.204.0
-# 在役测试面登记表：tests/*.test.mjs 的全量文件名（一行一个）。
-# 只登记「谁在扫描面里」，**不记内容哈希** —— 记哈希会让每次改测试都欠一次维护，
-#   那是 T1 式反模式（抬版仪式）换个马甲。
-# 用途：覆盖率缺口（新增未登记）与残留（登记了不存在）都能被守卫点名。
-# 维护：新增/删除测试文件时补/删一行（守卫会直接点名，不需要记得）。
 chaos_resilience.test.mjs
 character_memory_replay.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
 cse-engine.test.mjs
@@ -705,22 +699,41 @@ v4189_l29_ba15_query_syntax.test.mjs		v3.490.0 当版新增：L28/L29 超更新�
 v4190_l29_ba16_worldline_readability.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
 v4191_l29_ba17_correction_entry.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
 v4192_l29_ba18_legacy_entry_closeout.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4192_l30_ca1_player_continuity.test.mjs		v3.490.0 当版新增：L30-CA1 判据面（交叉仓守卫 P3 补登记）
 v4193_l29_ea1_replay.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4193_l30_ca2_world_clock.test.mjs		v3.490.0 当版新增：L30-CA2 判据面（交叉仓守卫 P3 补登记）
 v4194_l29_ea2_replay_bookmarks.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4194_l30_ca3_world_ledger.test.mjs		v3.490.0 当版新增：L30-CA3 判据面（交叉仓守卫 P3 补登记）
 v4195_l29_ea3_relation_temperature.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4195_l30_ca4_chapter_arc.test.mjs		v3.490.0 当版新增：L30-CA4 判据面（交叉仓守卫 P3 补登记）
 v4196_l29_ea4_time_capsule.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4196_l30_ca5_memory_mode.test.mjs		v3.490.0 当版新增：L30-CA5 判据面（交叉仓守卫 P3 补登记）
 v4197_l29_ea5_graph_explore.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4197_l30_ca6_gameplay_preset.test.mjs		v3.490.0 当版新增：L30-CA6 判据面（交叉仓守卫 P3 补登记）
 v4198_l29_ea6_chronicle.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4198_l30_ca7_graph_diffusion.test.mjs		v3.490.0 当版新增：L30-CA7 判据面（交叉仓守卫 P3 补登记）
 v4199_l29_ea7_memory_card.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4199_l30_ca8_season_export.test.mjs		v3.490.0 当版新增：L30-CA8 判据面（交叉仓守卫 P3 补登记）
 v4200_l29_ea8_conflict_mediation.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4200_l30_ca9_ui_seam.test.mjs		v3.490.0 当版新增：L30-CA9 判据面（交叉仓守卫 P3 补登记）
 v4201_l29_ea9_injection_transparency.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4201_l30_ca10_config_effect.test.mjs		v3.490.0 当版新增：L30-CA10 判据面（交叉仓守卫 P3 补登记）
 v4202_l29_ea10_budget_slider.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4202_l30_ca11_module_registry.test.mjs		v3.490.0 当版新增：L30-CA11 判据面（交叉仓守卫 P3 补登记）
 v4203_l29_ea11_memory_health_check.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4203_l30_ca12_dead_methods.test.mjs		v3.490.0 当版新增：L30-CA12 判据面（交叉仓守卫 P3 补登记）
 v4204_l29_ea12_credibility.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4204_l30_ca13_dead_method_disposition.test.mjs		v3.490.0 当版新增：L30-CA13 判据面（交叉仓守卫 P3 补登记）
 v4205_l29_ea13_archive_overview.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4205_l30_ca14_dead_methods_time.test.mjs		v3.490.0 当版新增：L30-CA14 判据面（交叉仓守卫 P3 补登记）
 v4206_l29_ea14_migration_wizard.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4206_l30_ca15_budget_chain.test.mjs		v3.490.0 当版新增：L30-CA15 判据面（交叉仓守卫 P3 补登记）
 v4207_l29_ea15_cross_archive_copy.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4207_l30_ca16_player_pages_clinic.test.mjs		v3.490.0 当版新增：L30-CA16 判据面（交叉仓守卫 P3 补登记）
 v4208_l29_ea16_query_workbench.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4208_l30_ca17_measurable_surface.test.mjs		v3.490.0 当版新增：L30-CA17 判据面（交叉仓守卫 P3 补登记）
 v4209_l29_ea17_memory_share.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4209_l30_ca18_registry_closure.test.mjs		v3.490.0 当版新增：L30-CA18 判据面（交叉仓守卫 P3 补登记）
 v4210_l29_ea18_cognitive_dual_time.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4210_l30_fa1_recall_bench.test.mjs		v3.490.0 当版新增：L30-FA1 召回评测台判据面（交叉仓守卫 P3 补登记）
 viewer_observation_grants.test.mjs

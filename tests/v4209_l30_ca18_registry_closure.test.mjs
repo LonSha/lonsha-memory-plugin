@@ -102,7 +102,11 @@ test('B2: ★ 真仓：账本的每个页面模块都在注册表里（一个都
     const declared = new Set(registryFiles().map((f) => f.file));
     const unregistered = L.clusters['player-pages'].modules.filter((m) => !declared.has(m));
     assert.deepEqual(unregistered, [], '在仓里但注册表没登记：' + unregistered.join(', '));
-    assert.equal(L.clusters['player-pages'].modules.length, 47);
+    /* 不写死个数：下一个包合法加页就会改这个数（CA16 已经因为写死 VERSION 吃过一次亏），
+     *   这里断言的是**两侧一一对应**，不是「恰好 47」。 */
+    const declaredPages = [...declared].filter((f) => /-page\.js$/.test(f)).sort();
+    assert.deepEqual([...L.clusters['player-pages'].modules].sort(), declaredPages,
+        '账本页面模块与注册表页面登记必须一一对应');
 });
 test('B3: ★ 真仓：注册表声明的 global 必须在模块里以**标识符**出现（拼在字符串里不算接线）', () => {
     /* 本仓的挂载 idiom 是 `root.LonShaXxx = api`（工厂参数 root），不是 `window.LonShaXxx = api`，
@@ -118,7 +122,7 @@ test('B3: ★ 真仓：注册表声明的 global 必须在模块里以**标识�
     }
     assert.deepEqual(bad, [], '声明了全局名但模块里只有字符串提到它：' + bad.join(', '));
 });
-test('B4: 真仓：页面模块（47）是注册表登记项的子集，依赖模块不算页面（口径不许反着算）', () => {
+test('B4: 真仓：账本页面模块是注册表页面登记的子集（不写死页面个数：下一个包合法加页就会改它），依赖模块不算页面（口径不许反着算）', () => {
     const L = ledgerOnDisk();
     const files = registryFiles().map((f) => f.file);
     const pageLike = files.filter((f) => /-page\.js$/.test(f));

@@ -1,15 +1,15 @@
 {
   "schema": "glyph-baseline@1",
   "note": "字符图标/emoji 棘轮基线。门（tools/glyph-check.mjs --ci）只在读数**上升**或**出现带码点的新文件**时退出码 1；下降只打印提示，跑 --update-baseline 下调。files 是全仓 raw 读数（判据面），shipped_code 是出货面剥注释读数（人读）。改判据面前请先读 tools/glyph-check.mjs 文件头的「口径重建」一段。",
-  "updated_at": "2026-12-09",
-  "files_scanned": 1571,
+  "updated_at": "2026-12-11",
+  "files_scanned": 1688,
   "totals": {
-    "emoji": 1537,
-    "glyph": 24247
+    "emoji": 1538,
+    "glyph": 24363
   },
   "shipped_code": {
     "emoji": 278,
-    "glyph": 731
+    "glyph": 745
   },
   "files": {
     ".agents/notes/feature/2026-10-17-m4x7-return-gate.md": {
@@ -184,6 +184,10 @@
       "emoji": 21,
       "glyph": 813
     },
+    "adaptive-attention-budget-balancer.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
     "age-anchor.js": {
       "emoji": 0,
       "glyph": 17
@@ -272,6 +276,10 @@
       "emoji": 0,
       "glyph": 10
     },
+    "config-effect-page.js": {
+      "emoji": 0,
+      "glyph": 2
+    },
     "correction-plan.js": {
       "emoji": 0,
       "glyph": 32
@@ -331,6 +339,10 @@
     "data-migration-matrix.js": {
       "emoji": 0,
       "glyph": 3
+    },
+    "dead-method-page.js": {
+      "emoji": 0,
+      "glyph": 18
     },
     "defense-narrative-consistency-guard.js": {
       "emoji": 1,
@@ -732,11 +744,19 @@
       "emoji": 0,
       "glyph": 4
     },
+    "gameplay-preset-page.js": {
+      "emoji": 1,
+      "glyph": 5
+    },
     "gameplay-preset.js": {
       "emoji": 0,
       "glyph": 6
     },
     "goal-tracker.js": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "graph-diffusion-page.js": {
       "emoji": 0,
       "glyph": 4
     },
@@ -864,6 +884,10 @@
       "emoji": 3,
       "glyph": 3
     },
+    "memory-mode-page.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
     "memory-mode.js": {
       "emoji": 0,
       "glyph": 12
@@ -885,7 +909,7 @@
       "glyph": 3
     },
     "memory-symphony-orchestrator.js": {
-      "emoji": 4,
+      "emoji": 3,
       "glyph": 15
     },
     "memory-text-mirror.js": {
@@ -923,6 +947,10 @@
     "model-response.js": {
       "emoji": 0,
       "glyph": 4
+    },
+    "module-registry-page.js": {
+      "emoji": 0,
+      "glyph": 3
     },
     "module-registry.js": {
       "emoji": 0,
@@ -1000,6 +1028,10 @@
       "emoji": 0,
       "glyph": 1
     },
+    "player-page-kit.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
     "pov-projection.js": {
       "emoji": 1,
       "glyph": 29
@@ -1072,6 +1104,10 @@
       "emoji": 0,
       "glyph": 2
     },
+    "recall-quality-bench.js": {
+      "emoji": 0,
+      "glyph": 3
+    },
     "recall-quality-gate.js": {
       "emoji": 0,
       "glyph": 1
@@ -1143,6 +1179,10 @@
     "schema-migration.js": {
       "emoji": 0,
       "glyph": 7
+    },
+    "season-export-page.js": {
+      "emoji": 1,
+      "glyph": 8
     },
     "season-export.js": {
       "emoji": 0,
@@ -2818,7 +2858,7 @@
     },
     "tests/v3282_o7_alias_copy_ledger.test.mjs": {
       "emoji": 0,
-      "glyph": 70
+      "glyph": 69
     },
     "tests/v3283_o7_const_table_copy_ledger.test.mjs": {
       "emoji": 0,
@@ -3720,6 +3760,42 @@
       "emoji": 0,
       "glyph": 1
     },
+    "tests/v4192_l30_ca1_player_continuity.test.mjs": {
+      "emoji": 0,
+      "glyph": 2
+    },
+    "tests/v4203_l30_ca12_dead_methods.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4204_l30_ca13_dead_method_disposition.test.mjs": {
+      "emoji": 0,
+      "glyph": 10
+    },
+    "tests/v4205_l30_ca14_dead_methods_time.test.mjs": {
+      "emoji": 0,
+      "glyph": 8
+    },
+    "tests/v4206_l30_ca15_budget_chain.test.mjs": {
+      "emoji": 0,
+      "glyph": 13
+    },
+    "tests/v4207_l30_ca16_player_pages_clinic.test.mjs": {
+      "emoji": 0,
+      "glyph": 4
+    },
+    "tests/v4208_l30_ca17_measurable_surface.test.mjs": {
+      "emoji": 0,
+      "glyph": 5
+    },
+    "tests/v4209_l30_ca18_registry_closure.test.mjs": {
+      "emoji": 0,
+      "glyph": 7
+    },
+    "tests/v4210_l30_fa1_recall_bench.test.mjs": {
+      "emoji": 0,
+      "glyph": 6
+    },
     "tiered-memory-plane.js": {
       "emoji": 0,
       "glyph": 4
@@ -3779,6 +3855,10 @@
     "tools/rebind_host_beast_v3488.mjs": {
       "emoji": 0,
       "glyph": 4
+    },
+    "tools/scan_dead_methods.mjs": {
+      "emoji": 0,
+      "glyph": 6
     },
     "tools/scan_write_only_fields.mjs": {
       "emoji": 0,
@@ -3852,6 +3932,10 @@
       "emoji": 0,
       "glyph": 4
     },
+    "ui-seam-page.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
     "ui-settings-panel.js": {
       "emoji": 0,
       "glyph": 25
@@ -3891,6 +3975,10 @@
     "window-plan.js": {
       "emoji": 0,
       "glyph": 2
+    },
+    "world-clock-page.js": {
+      "emoji": 0,
+      "glyph": 1
     },
     "world-clock-reader.js": {
       "emoji": 0,
@@ -3969,6 +4057,10 @@
     "data-migration-matrix.js": {
       "emoji": 0,
       "glyph": 2
+    },
+    "dead-method-page.js": {
+      "emoji": 0,
+      "glyph": 5
     },
     "defense-narrative-consistency-guard.js": {
       "emoji": 1,
@@ -4078,6 +4170,10 @@
       "emoji": 0,
       "glyph": 1
     },
+    "gameplay-preset-page.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
     "gameplay-preset.js": {
       "emoji": 0,
       "glyph": 1
@@ -4138,6 +4234,10 @@
       "emoji": 3,
       "glyph": 2
     },
+    "memory-mode-page.js": {
+      "emoji": 0,
+      "glyph": 1
+    },
     "memory-mode.js": {
       "emoji": 0,
       "glyph": 1
@@ -4150,10 +4250,6 @@
       "emoji": 1,
       "glyph": 5
     },
-    "memory-symphony-orchestrator.js": {
-      "emoji": 1,
-      "glyph": 1
-    },
     "memory-tools-api.js": {
       "emoji": 0,
       "glyph": 40
@@ -4164,6 +4260,10 @@
     },
     "mind-barometer-dashboard-snapshot.js": {
       "emoji": 4,
+      "glyph": 2
+    },
+    "module-registry-page.js": {
+      "emoji": 0,
       "glyph": 2
     },
     "module-registry.js": {
@@ -4256,6 +4356,10 @@
     },
     "schema-migration.js": {
       "emoji": 0,
+      "glyph": 6
+    },
+    "season-export-page.js": {
+      "emoji": 1,
       "glyph": 6
     },
     "season-export.js": {

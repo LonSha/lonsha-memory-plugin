@@ -566,7 +566,8 @@
     "ui-seam-page.js",
     "config-effect-page.js",
     "module-registry-page.js",
-    "dead-method-page.js"
+    "dead-method-page.js",
+    "recall-bench-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

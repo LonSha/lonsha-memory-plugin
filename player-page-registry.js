@@ -486,6 +486,17 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaDeadMethodPage) return globalThis.LonShaDeadMethodPage;
                 return null;
             }
+        },
+        /* L30-FA1 召回评测台：随包金标 + 发布基线的对表面。
+         *   与 Q1「召回质量」不是一件事：Q1 读这一轮回合的跑分（数据随聊天走），
+         *   本页读随包 data/golden-recall-*.json（数据随包走）。两页互不替代。 */
+        rbp: {
+            global: 'LonShaRecallBenchPage', file: 'recall-bench-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaRecallBenchPage) return window.LonShaRecallBenchPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaRecallBenchPage) return globalThis.LonShaRecallBenchPage;
+                return null;
+            }
         }    };
 
     /* 内核模块（页面拿它们做判定，本身不是页面模块）：同样写成**字面量读**。
@@ -567,7 +578,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

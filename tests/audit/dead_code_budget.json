@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 203663,
+  "ceiling": 204238,
   "maxSlack": 400,
-  "note": "L30-CA18 注册表双向收口栏",
+  "note": "L30-FA1 召回评测台：新增 recall-bench-page.js（Q49，约 510 行：金标集/计分/逐路消融/回归闸/报告/落盘六件）+ 注册表与 manifest 各一行登记；同时修 recall-quality-bench.runSet 的三处口径（未知路名不再顶成 ngram、空集不再算 0 分、多金标任一命中）",
   "history": [
     {
       "ceiling": 21000,
@@ -793,7 +793,11 @@
     {
       "ceiling": 203663,
       "reason": "L30-CA18 注册表双向收口栏"
+    },
+    {
+      "ceiling": 204238,
+      "reason": "L30-FA1 召回评测台：新增 recall-bench-page.js（Q49，约 510 行：金标集/计分/逐路消融/回归闸/报告/落盘六件）+ 注册表与 manifest 各一行登记；同时修 recall-quality-bench.runSet 的三处口径（未知路名不再顶成 ngram、空集不再算 0 分、多金标任一命中）"
     }
   ],
-  "_history_last": "ceiling 203615 → 203663（实测 203263 + slack 400）：L30-CA18 注册表双向收口栏"
+  "_history_last": "ceiling 203663 → 204238（实测 203838 + slack 400）：L30-FA1 召回评测台：新增 recall-bench-page.js（Q49，约 510 行：金标集/计分/逐路消融/回归闸/报告/落盘六件）+ 注册表与 manifest 各一行登记；同时修 recall-quality-bench.runSet 的三处口径（未知路名不再顶成 ngram、空集不再算 0 分、多金标任一命中）"
 }

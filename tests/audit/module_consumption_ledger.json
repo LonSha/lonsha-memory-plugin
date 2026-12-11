@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T12:53:58.261Z",
-  "extra_js_count": 555,
+  "generated_at": "2026-12-11T13:39:17.556Z",
+  "extra_js_count": 556,
   "host_injected_count": 272,
-  "total_modules": 556,
+  "total_modules": 557,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 556,
+  "active_count": 557,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -9243,8 +9243,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 140,
-      "business_call_sites": 140,
+      "prod_call_sites": 144,
+      "business_call_sites": 144,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10144,6 +10144,25 @@
       ],
       "load_surface_callers": []
     },
+    "recall-bench-page.js": {
+      "module": "recall-bench-page.js",
+      "surface": [
+        "recall-bench-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "recall-console.js": {
       "module": "recall-console.js",
       "surface": [
@@ -10494,8 +10513,8 @@
       "surface": [
         "LonShaRecallQualityBench"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 11,
+      "business_call_sites": 9,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10504,6 +10523,11 @@
           "file": "index.js",
           "count": 3,
           "type": "exclusive_global"
+        },
+        {
+          "file": "recall-bench-page.js",
+          "count": 6,
+          "type": "file_binding+exclusive_global"
         }
       ],
       "load_surface_callers": [
@@ -10519,8 +10543,8 @@
       "surface": [
         "LonShaRecallQualityGate"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 3,
+      "prod_call_sites": 9,
+      "business_call_sites": 7,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10528,6 +10552,11 @@
         {
           "file": "index.js",
           "count": 3,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "recall-bench-page.js",
+          "count": 4,
           "type": "exclusive_global"
         }
       ],

@@ -1,12 +1,12 @@
 {
   "_note": "工具可达性总表：这里的每一行都在回答「谁会跑到它」。UNEXPLAINED 为 0 才算没有新的「门写了但到不了」。",
   "generated_by": "tools/gate-reach-map.mjs",
-  "tools_total": 38,
+  "tools_total": 39,
   "summary": {
-    "REACHABLE_BY_TEST": 19,
-    "NO_REF": 4,
+    "REACHABLE_BY_TEST": 20,
+    "ONLY_DOC": 9,
     "ONLY_CODE_OTHER": 6,
-    "ONLY_DOC": 8,
+    "NO_REF": 3,
     "REACHABLE_BY_NPM": 1
   },
   "allow": [
@@ -116,14 +116,19 @@
     },
     {
       "file": "analyze_ledger.mjs",
-      "class": "NO_REF",
+      "class": "ONLY_DOC",
       "explained_by": "allow-list",
       "why": "人工排查用的台账分析器：只把 manifest.extra_js 与仓内实际消费情况打成人读的表，没有红/绿语义，也没有退出码语义，因此不需要接进例行任务。",
       "refs": {
         "tests": [],
         "npm": 0,
-        "docs": [],
-        "other": []
+        "docs": [
+          ".agents/notes/proposed/architecture/2026-12-11-l30-super-update-72-round2.md",
+          "docs/planning/2026-12-11-super-update-72-round2-ledger.md"
+        ],
+        "other": [
+          "player-continuity-page.js"
+        ]
       }
     },
     {
@@ -260,6 +265,7 @@
         "npm": 0,
         "docs": [],
         "other": [
+          "recall-bench-page.js",
           "tests/audit/glyph_baseline.json"
         ]
       }
@@ -277,7 +283,9 @@
           ".agents/notes/implemented/architecture/2026-12-01-v3489-ledger-write-gate-and-coread.md",
           "CHANGELOG.md"
         ],
-        "other": []
+        "other": [
+          "config-effect-page.js"
+        ]
       }
     },
     {
@@ -558,6 +566,29 @@
         "npm": 0,
         "docs": [],
         "other": []
+      }
+    },
+    {
+      "file": "scan_dead_methods.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "explained_by": "test",
+      "refs": {
+        "tests": [
+          "tests/v4203_l30_ca12_dead_methods.test.mjs",
+          "tests/v4204_l30_ca13_dead_method_disposition.test.mjs",
+          "tests/v4205_l30_ca14_dead_methods_time.test.mjs",
+          "tests/v4206_l30_ca15_budget_chain.test.mjs",
+          "tests/v4208_l30_ca17_measurable_surface.test.mjs"
+        ],
+        "npm": 0,
+        "docs": [
+          "docs/planning/2026-12-11-super-update-72-round2-ledger.md"
+        ],
+        "other": [
+          "dead-method-page.js",
+          "tests/audit/dead_code_budget.json",
+          "tests/audit/glyph_baseline.json"
+        ]
       }
     },
     {

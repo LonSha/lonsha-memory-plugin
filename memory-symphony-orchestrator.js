@@ -40,7 +40,7 @@
             _SYMPHONY_FAILS.last = { at: Date.now(), stage: name, message: msg.slice(0, 300) };
             /* 首个失败立刻吼一次：反复失败靠 getFailureReport() 读，不刷屏。 */
             if (_SYMPHONY_FAILS.count === 1 && typeof console !== 'undefined') {
-                console.warn('[LonShaSymphony] ⚠️ 引擎阶段失败（后续同类失败只计数）:', name, msg.slice(0, 200));
+                console.warn('[LonShaSymphony] 引擎阶段失败（后续同类失败只计数）:', name, msg.slice(0, 200));
             }
             return _SYMPHONY_FAILS.last;
         } catch (_ignore) { return null; }

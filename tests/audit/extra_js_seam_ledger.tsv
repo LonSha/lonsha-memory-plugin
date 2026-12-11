@@ -425,7 +425,7 @@ settings-console.js	yes	yes	optional-engine-registry.js;param-calibration-page.j
 memory-checkup-page.js	yes	yes	optional-engine-registry.js	host-seam
 host-compatibility-matrix.js	yes	yes	optional-engine-registry.js	host-seam
 memory-views.js	yes	yes	optional-engine-registry.js	host-seam
-recall-quality-bench.js	yes	yes	optional-engine-registry.js	host-seam
+recall-quality-bench.js	yes	yes	optional-engine-registry.js;recall-bench-page.js	host-seam
 memory-correction-loop.js	yes	yes	correction-entry-page.js;optional-engine-registry.js	host-seam
 privacy-forgetting-proof.js	yes	yes	archive-deletion-page.js;forgetting-right-page.js;memory-share-page.js	host-seam
 injection-panel.js	yes	yes	optional-engine-registry.js	host-seam
@@ -433,7 +433,7 @@ perspective-memory.js	yes	yes	optional-engine-registry.js	host-seam
 shared-event-memory.js	yes	yes	optional-engine-registry.js	host-seam
 memory-time-machine.js	yes	yes	optional-engine-registry.js	host-seam
 multimodal-memory.js	yes	yes	optional-engine-registry.js	host-seam
-recall-quality-gate.js	yes	yes	optional-engine-registry.js	host-seam
+recall-quality-gate.js	yes	yes	optional-engine-registry.js;recall-bench-page.js	host-seam
 host-refusal-gate.js	yes	yes	optional-engine-registry.js	host-seam
 extra-js-retirement.js	yes	yes	optional-engine-registry.js	host-seam
 recall-regression-guard.js	yes	yes	optional-engine-registry.js	host-seam
@@ -554,3 +554,4 @@ ui-seam-page.js	yes	no	player-page-registry.js	module-internal
 config-effect-page.js	yes	no	player-page-registry.js	module-internal
 module-registry-page.js	yes	no	player-page-registry.js	module-internal
 dead-method-page.js	yes	no	player-page-registry.js	module-internal
+recall-bench-page.js	yes	no	player-page-registry.js	module-internal

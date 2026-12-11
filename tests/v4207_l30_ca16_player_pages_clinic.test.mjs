@@ -107,21 +107,23 @@ test('A6: 负控制：把一条零调用点加进某个页面 -> 它立刻不是
 });
 
 /* ============ B 真仓 ============ */
-test('B1: ★ 真仓：47 个页面模块 / 94 个定义 / 零调用点 0 条，且全部形态 standard', () => {
+test('B1: ★ 真仓：页面簇全是 standard（模块数 / 定义数取自账本自身，不写死个数）', () => {
     const L = ledgerOnDisk();
     const reg = [...read('player-page-registry.js').matchAll(/file:\s*['"]([a-z0-9-]+\.js)['"]/g)].map((m) => m[1]);
     const v = P().buildView({ plugin: {}, ledger: L, cluster: 'player-pages', pageRegistry: reg });
-    assert.equal(v.summary.modules, 47);
-    assert.equal(v.summary.definitions, 94);
+    const n = L.clusters['player-pages'].modules.length;
+    assert.equal(v.summary.modules, n);
+    assert.ok(v.summary.definitions >= n * 2, '每个页面至少 read + run 两个口：' + v.summary.definitions);
     assert.equal(v.summary.dead, 0);
-    assert.equal(v.summary.clinicStandard, 47, '每个页面都只有 read+run 两个口且都有人调');
+    assert.equal(v.summary.clinicStandard, n, '每个页面都只有 read+run 两个口且都有人调');
 });
-test('B2: ★ 真仓：注册表覆盖 47/47（页面模块一个不漏）', () => {
+test('B2: ★ 真仓：注册表覆盖 n/n（页面模块一个不漏）', () => {
     const L = ledgerOnDisk();
     const reg = [...read('player-page-registry.js').matchAll(/file:\s*['"]([a-z0-9-]+\.js)['"]/g)].map((m) => m[1]);
     const v = P().buildView({ plugin: {}, ledger: L, cluster: 'player-pages', pageRegistry: reg });
+    const n = v.summary.modules;
     assert.equal(v.summary.clinicMissing, 0);
-    assert.match(v.sections.clinic.text, /注册表覆盖 47 \/ 47/);
+    assert.match(v.sections.clinic.text, new RegExp('注册表覆盖 ' + n + ' / ' + n));
 });
 test('B3: 口径反着算会错：注册表里有非页面依赖（kit / store / engines），不许算成「多出来的页」', () => {
     const reg = [...read('player-page-registry.js').matchAll(/file:\s*['"]([a-z0-9-]+\.js)['"]/g)].map((m) => m[1]);
@@ -129,7 +131,7 @@ test('B3: 口径反着算会错：注册表里有非页面依赖（kit / store /
     assert.ok(deps.length > 0, '注册表本来就会登记依赖模块');
     const L = ledgerOnDisk();
     const v = P().buildView({ plugin: {}, ledger: L, cluster: 'player-pages', pageRegistry: reg });
-    assert.equal(v.sections.clinic.rows.length, 47, '体检表只按账本里的页面模块算，不按注册表反推');
+    assert.equal(v.sections.clinic.rows.length, L.clusters['player-pages'].modules.length, '体检表只按账本里的页面模块算，不按注册表反推');
     for (const d of deps) assert.ok(!v.sections.clinic.rows.some((r) => r.module === d), d + ' 不是页面，不该进体检表');
 });
 

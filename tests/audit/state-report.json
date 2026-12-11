@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 555,
+    "extra_js": 556,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -567,13 +567,14 @@
       "ui-seam-page.js",
       "config-effect-page.js",
       "module-registry-page.js",
-      "dead-method-page.js"
+      "dead-method-page.js",
+      "recall-bench-page.js"
     ],
-    "root_js": 568,
+    "root_js": 569,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 738,
+    "test_files": 739,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1312,6 +1313,7 @@
       "v4209_l29_ea17_memory_share.test.mjs",
       "v4209_l30_ca18_registry_closure.test.mjs",
       "v4210_l29_ea18_cognitive_dual_time.test.mjs",
+      "v4210_l30_fa1_recall_bench.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
@@ -1373,12 +1375,12 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "0f80fcc6ec23",
+      "manifest.json": "940886460ecf",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "c2ff0a6ae0e2",
+      "PLAN.md": "df19398123b2",
       "CHANGELOG.md": "6fc812b36af5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"
