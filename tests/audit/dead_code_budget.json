@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 202485,
+  "ceiling": 202839,
   "maxSlack": 400,
-  "note": "L30-CA10 配置生效时机玩家面（config-effect-page.js，339 行）：表只有一个保存时刻的 toast 读者，事后不可查",
+  "note": "L30-CA11 模块加载归因玩家面（module-registry-page.js 340 行）：把六态归因、逐模块理由、单行读数、orderCheck 三态暴露给玩家，让「为什么这个模块没生效」可查",
   "history": [
     {
       "ceiling": 21000,
@@ -769,7 +769,11 @@
     {
       "ceiling": 202485,
       "reason": "L30-CA10 配置生效时机玩家面（config-effect-page.js，339 行）：表只有一个保存时刻的 toast 读者，事后不可查"
+    },
+    {
+      "ceiling": 202839,
+      "reason": "L30-CA11 模块加载归因玩家面（module-registry-page.js 340 行）：把六态归因、逐模块理由、单行读数、orderCheck 三态暴露给玩家，让「为什么这个模块没生效」可查"
     }
   ],
-  "_history_last": "ceiling 202136 → 202485（实测 202085 + slack 400）：L30-CA10 配置生效时机玩家面（config-effect-page.js，339 行）：表只有一个保存时刻的 toast 读者，事后不可查"
+  "_history_last": "ceiling 202485 → 202839（实测 202439 + slack 400）：L30-CA11 模块加载归因玩家面（module-registry-page.js 340 行）：把六态归因、逐模块理由、单行读数、orderCheck 三态暴露给玩家，让「为什么这个模块没生效」可查"
 }

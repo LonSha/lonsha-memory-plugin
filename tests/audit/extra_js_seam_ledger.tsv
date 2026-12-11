@@ -552,3 +552,4 @@ graph-diffusion-page.js	yes	no	player-page-registry.js	module-internal
 season-export-page.js	yes	no	player-page-registry.js	module-internal
 ui-seam-page.js	yes	no	player-page-registry.js	module-internal
 config-effect-page.js	yes	no	player-page-registry.js	module-internal
+module-registry-page.js	yes	no	player-page-registry.js	module-internal
