@@ -594,6 +594,15 @@
                 return null;
             }
         },
+        /* L30-FA14 记忆老化曲线：一批行各老到几分（半衰期权重 / 年龄分布 / 冷温之间 / 没记时间单列）。 */
+        age: {
+            global: 'LonShaAgingCurvePage', file: 'aging-curve-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaAgingCurvePage) return window.LonShaAgingCurvePage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaAgingCurvePage) return globalThis.LonShaAgingCurvePage;
+                return null;
+            }
+        },
         srd: {
             global: 'LonShaSnapshotDiffPage', file: 'snapshot-diff-page.js',
             read() {
@@ -702,7 +711,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa', 'age'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

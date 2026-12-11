@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T19:31:35.568Z",
-  "extra_js_count": 580,
+  "generated_at": "2026-12-11T19:37:55.617Z",
+  "extra_js_count": 582,
   "host_injected_count": 272,
-  "total_modules": 581,
+  "total_modules": 583,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 581,
+  "active_count": 583,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -122,6 +122,44 @@
           "file": "memory-core.js",
           "count": 4,
           "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "aging-curve-page.js": {
+      "module": "aging-curve-page.js",
+      "surface": [
+        "aging-curve-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "aging-curve.js": {
+      "module": "aging-curve.js",
+      "surface": [
+        "aging-curve"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "aging-curve-page.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []
@@ -9514,14 +9552,19 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 192,
-      "business_call_sites": 192,
+      "prod_call_sites": 196,
+      "business_call_sites": 196,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
         {
           "file": "accessibility-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "aging-curve-page.js",
           "count": 4,
           "type": "exclusive_global"
         },
@@ -9573,11 +9616,6 @@
         {
           "file": "cognitive-dual-time-page.js",
           "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "compaction-page.js",
-          "count": 4,
           "type": "exclusive_global"
         }
       ],

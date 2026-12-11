@@ -591,7 +591,9 @@
     "snapshot-row-diff.js",
     "snapshot-diff-page.js",
     "search-facets.js",
-    "search-facets-page.js"
+    "search-facets-page.js",
+    "aging-curve.js",
+    "aging-curve-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

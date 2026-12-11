@@ -15,6 +15,7 @@
     "player-pages": {
       "modules": [
         "accessibility-page.js",
+        "aging-curve-page.js",
         "archive-deletion-page.js",
         "archive-isolation-page.js",
         "archive-overview-page.js",
@@ -75,7 +76,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 120,
+      "definitions": 122,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -156,7 +157,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1633,
+      "definitions": 1634,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -1522,6 +1523,11 @@
     ],
     "adaptive-memory-annealing-curve.js": [],
     "age-anchor.js": [],
+    "aging-curve-page.js": [
+      "read",
+      "run"
+    ],
+    "aging-curve.js": [],
     "ai-select.js": [],
     "ancient-story-clock.js": [
       "parseStoryTime"
@@ -3942,6 +3948,8 @@
     "adaptive-attention-budget-balancer.js": 4,
     "adaptive-memory-annealing-curve.js": 0,
     "age-anchor.js": 0,
+    "aging-curve-page.js": 2,
+    "aging-curve.js": 0,
     "ai-select.js": 0,
     "ancient-story-clock.js": 2,
     "anti-confusion-matrix-disambiguator.js": 0,
@@ -4337,7 +4345,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 74,
+    "player-page-registry.js": 75,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4532,8 +4540,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 593,
-    "definitions": 2292,
+    "modules": 595,
+    "definitions": 2295,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,
