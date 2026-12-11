@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 200811,
+  "ceiling": 201260,
   "maxSlack": 400,
-  "note": "L30-CA6 玩法预设玩家面：新增 gameplay-preset-page.js（约 420 行，清单 / 标签声明 / 值核对 / 五态判定 / 预览 / 真写重算）",
+  "note": "L30-CA7 图谱扩散玩家面：新增 graph-diffusion-page.js（约 440 行，规模 / PageRank 重归一 / 种子扩散 / 社区覆盖 / 采样截断 / 边权衰减复核），并把 graph_algorithms.js 接出第一个消费者",
   "history": [
     {
       "ceiling": 21000,
@@ -753,7 +753,11 @@
     {
       "ceiling": 200811,
       "reason": "L30-CA6 玩法预设玩家面：新增 gameplay-preset-page.js（约 420 行，清单 / 标签声明 / 值核对 / 五态判定 / 预览 / 真写重算）"
+    },
+    {
+      "ceiling": 201260,
+      "reason": "L30-CA7 图谱扩散玩家面：新增 graph-diffusion-page.js（约 440 行，规模 / PageRank 重归一 / 种子扩散 / 社区覆盖 / 采样截断 / 边权衰减复核），并把 graph_algorithms.js 接出第一个消费者"
     }
   ],
-  "_history_last": "ceiling 200378 → 200811（实测 200411 + slack 400）：L30-CA6 玩法预设玩家面：新增 gameplay-preset-page.js（约 420 行，清单 / 标签声明 / 值核对 / 五态判定 / 预览 / 真写重算）"
+  "_history_last": "ceiling 200811 → 201260（实测 200860 + slack 400）：L30-CA7 图谱扩散玩家面：新增 graph-diffusion-page.js（约 440 行，规模 / PageRank 重归一 / 种子扩散 / 社区覆盖 / 采样截断 / 边权衰减复核），并把 graph_algorithms.js 接出第一个消费者"
 }

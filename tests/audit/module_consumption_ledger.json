@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T09:54:18.094Z",
-  "extra_js_count": 549,
+  "generated_at": "2026-12-11T10:01:36.969Z",
+  "extra_js_count": 550,
   "host_injected_count": 272,
-  "total_modules": 550,
+  "total_modules": 551,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 550,
+  "active_count": 551,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -4848,6 +4848,25 @@
       ],
       "load_surface_callers": []
     },
+    "graph-diffusion-page.js": {
+      "module": "graph-diffusion-page.js",
+      "surface": [
+        "graph-diffusion-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "graph-explore-page.js": {
       "module": "graph-explore-page.js",
       "surface": [
@@ -4891,12 +4910,17 @@
       "surface": [
         "GraphDiffusion"
       ],
-      "prod_call_sites": 8,
-      "business_call_sites": 8,
+      "prod_call_sites": 14,
+      "business_call_sites": 14,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "graph-diffusion-page.js",
+          "count": 6,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 4,
@@ -9147,8 +9171,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 116,
-      "business_call_sites": 116,
+      "prod_call_sites": 120,
+      "business_call_sites": 120,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",

@@ -560,7 +560,8 @@
     "world-ledger-page.js",
     "chapter-arc-page.js",
     "memory-mode-page.js",
-    "gameplay-preset-page.js"
+    "gameplay-preset-page.js",
+    "graph-diffusion-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

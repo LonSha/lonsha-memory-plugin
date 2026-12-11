@@ -432,8 +432,16 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaGameplayPresetPage) return globalThis.LonShaGameplayPresetPage;
                 return null;
             }
-        }
-    };
+        },
+        /* L30-CA7 图谱扩散：规模 / PageRank / 种子扩散 / 社区 / 采样 / 边权衰减 */
+        gdp: {
+            global: 'LonShaGraphDiffusionPage', file: 'graph-diffusion-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaGraphDiffusionPage) return window.LonShaGraphDiffusionPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaGraphDiffusionPage) return globalThis.LonShaGraphDiffusionPage;
+                return null;
+            }
+        }    };
 
     /* 内核模块（页面拿它们做判定，本身不是页面模块）：同样写成**字面量读**。
      *   理由与 SOURCES 相同 —— 注册表用 root[name] 字符串索引取内核时，
@@ -514,7 +522,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
