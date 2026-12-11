@@ -468,11 +468,11 @@ const LEDGER = [
             'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-explain-page.js', 'page-governance-page.js', 'player-pages-quality.js', 'player-pages-super.js',
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
-    ['storeOf', ['chapter-arc-page.js', 'compaction-page.js', 'config-effect-page.js',
-            'dead-method-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js',
-            'graph-diffusion-page.js', 'memory-mode-page.js', 'module-registry-page.js',
-            'recall-bench-page.js', 'season-export-page.js', 'ui-seam-page.js',
-            'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
+    ['storeOf', ['archive-sync-page.js', 'chapter-arc-page.js', 'compaction-page.js',
+            'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js',
+            'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js',
+            'module-registry-page.js', 'recall-bench-page.js', 'season-export-page.js',
+            'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
     ['cfgOf', ['gameplay-preset-page.js', 'memory-mode-page.js'], 'cebdf933',
@@ -491,20 +491,21 @@ const LEDGER = [
      *   为什么留多份：extra_js 逐条 script 装载，模块之间没有 import —— 收拢成一份就等于
      *   「依赖另一块先挂载」，那正是本仓反过的跨模块静默读旧值形态；而每个页要能单独缺席。
      *   登记面本身由 B1 从盘上实测枚举得出（簇名/成员/体 md5 三者同源），不是手抄清单。 */
-    ['objOf', ['archive-overview-page.js', 'budget-slider-page.js', 'chapter-arc-page.js',
-            'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js',
-            'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js',
-            'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js',
-            'dossier-visibility-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js',
-            'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js',
-            'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js',
-            'memory-compaction.js', 'memory-health-check-page.js', 'memory-mode-page.js',
-            'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js',
-            'param-calibration-page.js', 'perf-baseline-page.js', 'player-continuity-page.js',
-            'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js',
-            'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js',
-            'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js',
-            'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
+    ['objOf', ['archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js',
+            'budget-slider-page.js', 'chapter-arc-page.js', 'chronicle-page.js',
+            'cognitive-dual-time-page.js', 'compaction-page.js', 'config-effect-page.js',
+            'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js',
+            'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js',
+            'floor-scrubber-page.js', 'floor-scrubber.js', 'gameplay-preset-page.js',
+            'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js',
+            'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-compaction.js',
+            'memory-health-check-page.js', 'memory-mode-page.js', 'memory-share-page.js',
+            'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js',
+            'perf-baseline-page.js', 'player-continuity-page.js', 'query-syntax-page.js',
+            'query-workbench-page.js', 'recall-bench-page.js', 'relation-temperature-page.js',
+            'replay-bookmarks-page.js', 'replay-page.js', 'season-export-page.js',
+            'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js',
+            'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
@@ -546,8 +547,16 @@ const LEDGER = [
      *   floor-scrubber.js 与 memory-compaction.js 都是零依赖 IIFE（extra_js 逐条装载，模块间只能走 window 全局），
      *   收拢会把「本模块自足」换成「依赖另一块先挂载」——即本仓反复整治的跨模块静默读旧值形态。
      *   ★ 判据真抓到东西：本簇由 L30-FA3 的 floor-scrubber.js 引入，抬版时台账未同步，B1 当场报「新增未登记的模块↔模块逐字副本」。 */
-    ['clone', ['floor-scrubber.js', 'memory-compaction.js'], '25518e26',
+    ['clone', ['archive-sync.js', 'floor-scrubber.js', 'memory-compaction.js'], '25518e26',
         '深拷贝原语（只认本面真会出现的形状：null/非对象原样、数组 map、对象自有键递归）；两内核各持一份，装载时机与存活期互不包含。'],
+    /* [L30-FA4] 两个玩家页各自持一份极小的 store 读入口：页面是零依赖 IIFE（extra_js 逐条装载，
+     *   模块间只能走 window 全局），收拢成一份等于「依赖 store 模块先挂载」——store 缺席时
+     *   页面必须能自己说「没落盘」，而不是读空。本簇由 L30-FA4 的 archive-sync-page.js 引入，
+     *   B1 当场点名（不是为过门禁而补登）。 */
+    ['pagePayload', ['archive-sync-page.js', 'floor-scrubber-page.js'], '22294510',
+        '页面负载读取（store.read(plugin, PAGE_ID) 包一层 try）：两个页面各自持一份，store 可缺席。'],
+    ['lastReceiptOf', ['archive-sync-page.js', 'floor-scrubber-page.js'], '91b550aa',
+        '回执读取（显式注入优先，其次落盘负载）：注入面与落盘面同形，两页各持一份避免跨页耦合。'],
 ];
 
 /* ---- 破坏锚点（逐条取自真源，禁改；本档须逐字持有） ---- */

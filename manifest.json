@@ -571,7 +571,9 @@
     "memory-compaction.js",
     "compaction-page.js",
     "floor-scrubber.js",
-    "floor-scrubber-page.js"
+    "floor-scrubber-page.js",
+    "archive-sync.js",
+    "archive-sync-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

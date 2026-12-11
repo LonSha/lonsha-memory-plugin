@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T17:07:52.345Z",
-  "extra_js_count": 560,
+  "generated_at": "2026-12-11T18:13:00.484Z",
+  "extra_js_count": 562,
   "host_injected_count": 272,
-  "total_modules": 561,
+  "total_modules": 563,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 561,
+  "active_count": 563,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -338,6 +338,44 @@
           "file": "index.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "archive-sync-page.js": {
+      "module": "archive-sync-page.js",
+      "surface": [
+        "archive-sync-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "archive-sync.js": {
+      "module": "archive-sync.js",
+      "surface": [
+        "archive-sync"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "archive-sync-page.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []
@@ -9324,8 +9362,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 152,
-      "business_call_sites": 152,
+      "prod_call_sites": 156,
+      "business_call_sites": 156,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9348,6 +9386,11 @@
         {
           "file": "archive-overview-page.js",
           "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "archive-sync-page.js",
+          "count": 4,
           "type": "exclusive_global"
         },
         {
@@ -9382,11 +9425,6 @@
         },
         {
           "file": "conflict-mediation-page.js",
-          "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "correction-entry-page.js",
           "count": 1,
           "type": "exclusive_global"
         }
