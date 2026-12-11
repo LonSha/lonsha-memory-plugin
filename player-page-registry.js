@@ -477,6 +477,15 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaModuleRegistryPage) return globalThis.LonShaModuleRegistryPage;
                 return null;
             }
+        },
+        /* L30-CA12 死方法账本（按簇） */
+        dml: {
+            global: 'LonShaDeadMethodPage', file: 'dead-method-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaDeadMethodPage) return window.LonShaDeadMethodPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaDeadMethodPage) return globalThis.LonShaDeadMethodPage;
+                return null;
+            }
         }    };
 
     /* 内核模块（页面拿它们做判定，本身不是页面模块）：同样写成**字面量读**。
@@ -558,7 +567,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

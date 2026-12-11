@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 554,
+    "extra_js": 555,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -566,13 +566,14 @@
       "season-export-page.js",
       "ui-seam-page.js",
       "config-effect-page.js",
-      "module-registry-page.js"
+      "module-registry-page.js",
+      "dead-method-page.js"
     ],
-    "root_js": 567,
+    "root_js": 568,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 731,
+    "test_files": 732,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1297,6 +1298,7 @@
       "v4202_l29_ea10_budget_slider.test.mjs",
       "v4202_l30_ca11_module_registry.test.mjs",
       "v4203_l29_ea11_memory_health_check.test.mjs",
+      "v4203_l30_ca12_dead_methods.test.mjs",
       "v4204_l29_ea12_credibility.test.mjs",
       "v4205_l29_ea13_archive_overview.test.mjs",
       "v4206_l29_ea14_migration_wizard.test.mjs",
@@ -1365,12 +1367,12 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "9763cb24f9f3",
+      "manifest.json": "0f80fcc6ec23",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "9bd7b58743f9",
+      "PLAN.md": "a17b995730f1",
       "CHANGELOG.md": "6fc812b36af5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"

@@ -467,8 +467,8 @@ const LEDGER = [
             'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-explain-page.js', 'page-governance-page.js', 'player-pages-quality.js', 'player-pages-super.js',
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
-    ['storeOf', ['chapter-arc-page.js', 'config-effect-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js', 'module-registry-page.js',
-            'season-export-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
+    ['storeOf', ['chapter-arc-page.js', 'config-effect-page.js', 'dead-method-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js',
+            'module-registry-page.js', 'season-export-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
     ['cfgOf', ['gameplay-preset-page.js', 'memory-mode-page.js'], 'cebdf933',
@@ -488,11 +488,12 @@ const LEDGER = [
      *   「依赖另一块先挂载」，那正是本仓反过的跨模块静默读旧值形态；而每个页要能单独缺席。
      *   登记面本身由 B1 从盘上实测枚举得出（簇名/成员/体 md5 三者同源），不是手抄清单。 */
     ['objOf', ['archive-overview-page.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'config-effect-page.js',
-            'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dossier-visibility-page.js', 'gameplay-preset-page.js',
-            'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js',
-            'memory-mode-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js',
-            'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js',
-            'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
+            'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js',
+            'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js',
+            'memory-health-check-page.js', 'memory-mode-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js',
+            'perf-baseline-page.js', 'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js',
+            'replay-page.js', 'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
+            'worldline-readability-page.js'], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],

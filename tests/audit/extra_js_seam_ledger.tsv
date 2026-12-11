@@ -128,7 +128,7 @@ native-tools.js	yes	yes	memory-organs.js	host-seam
 pristine-fetch.js	yes	no	memory-organs.js	module-internal
 floor-identity.js	yes	yes	none	host-seam
 archive-audit.js	yes	yes	archive-overview-page.js	host-seam
-memory-organs.js	yes	yes	none	host-seam
+memory-organs.js	yes	yes	dead-method-page.js	host-seam
 memory-core.js	yes	yes	none	host-seam
 memory-config.js	yes	yes	dev-console-v3.js	host-seam
 fact-state.js	yes	yes	none	host-seam
@@ -553,3 +553,4 @@ season-export-page.js	yes	no	player-page-registry.js	module-internal
 ui-seam-page.js	yes	no	player-page-registry.js	module-internal
 config-effect-page.js	yes	no	player-page-registry.js	module-internal
 module-registry-page.js	yes	no	player-page-registry.js	module-internal
+dead-method-page.js	yes	no	player-page-registry.js	module-internal

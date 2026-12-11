@@ -565,7 +565,8 @@
     "season-export-page.js",
     "ui-seam-page.js",
     "config-effect-page.js",
-    "module-registry-page.js"
+    "module-registry-page.js",
+    "dead-method-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

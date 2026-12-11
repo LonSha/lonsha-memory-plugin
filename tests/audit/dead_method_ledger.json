@@ -1,0 +1,1243 @@
+{
+  "schema": "dead-method-ledger@1",
+  "plan": "L30-CA12",
+  "scope": "文本口径：根级非隐藏 .js（.bak 不算）；方法 = 行首 2+ 空白的 name(...) { 或 name: function；不解析 AST、不追动态拼名",
+  "index_version": "3.490.0",
+  "cluster_order": [
+    "player-pages",
+    "memory-organs",
+    "relationship-temperature",
+    "time-clock",
+    "injection-budget",
+    "other"
+  ],
+  "clusters": {
+    "player-pages": {
+      "modules": [
+        "accessibility-page.js",
+        "archive-deletion-page.js",
+        "archive-isolation-page.js",
+        "archive-overview-page.js",
+        "budget-slider-page.js",
+        "chapter-arc-page.js",
+        "chronicle-page.js",
+        "cognitive-dual-time-page.js",
+        "config-effect-page.js",
+        "conflict-mediation-page.js",
+        "correction-entry-page.js",
+        "credibility-page.js",
+        "cross-archive-copy-page.js",
+        "dead-method-page.js",
+        "dossier-visibility-page.js",
+        "export-migration-page.js",
+        "forgetting-right-page.js",
+        "gameplay-preset-page.js",
+        "graph-diffusion-page.js",
+        "graph-explore-page.js",
+        "i18n-runtime-page.js",
+        "import-adjudication-page.js",
+        "import-pipeline-page.js",
+        "injection-explain-page.js",
+        "injection-transparency-page.js",
+        "legacy-entry-closeout-page.js",
+        "memory-card-page.js",
+        "memory-health-check-page.js",
+        "memory-mode-page.js",
+        "memory-share-page.js",
+        "migration-wizard-page.js",
+        "module-registry-page.js",
+        "page-governance-page.js",
+        "param-calibration-page.js",
+        "perf-baseline-page.js",
+        "player-continuity-page.js",
+        "query-syntax-page.js",
+        "query-workbench-page.js",
+        "relation-temperature-page.js",
+        "replay-bookmarks-page.js",
+        "replay-page.js",
+        "season-export-page.js",
+        "time-capsule-page.js",
+        "ui-seam-page.js",
+        "world-clock-page.js",
+        "world-ledger-page.js",
+        "worldline-readability-page.js"
+      ],
+      "definitions": 94,
+      "dead": [],
+      "bareReferenced": [],
+      "testOnly": [],
+      "constructorExcluded": 0
+    },
+    "other": {
+      "modules": [
+        "active-reminiscence-epiphany-engine.js",
+        "assembly-layering.js",
+        "async-indexing-pipeline-debouncer.js",
+        "batch-op-ledger.js",
+        "biomimetic-hebbian-salience-curator.js",
+        "branch-guard.js",
+        "changeset.js",
+        "cognitive-scatoma-denial-guard.js",
+        "confabulation-mandela-reconstruct-engine.js",
+        "counterfactual-whatif-regret-matrix.js",
+        "cross-session-identity-reconciliation.js",
+        "crosslink.js",
+        "cse-engine.js",
+        "dashboard-shell.js",
+        "dashboard-v2.js",
+        "daydream-spontaneous-wandering-engine.js",
+        "dev-console-v3.js",
+        "dissociative-persona-mask-matrix.js",
+        "dossier-parse.js",
+        "dramatic-reveal-catharsis-hub.js",
+        "embodied-micro-mannerism-habits.js",
+        "engine-diagnostic-lines-part-b.js",
+        "engine-diagnostic-lines.js",
+        "engine-evidence-center.js",
+        "engine-persistence-ops.js",
+        "engine-quality-hosting.js",
+        "engine-recall.js",
+        "engine-repair-ops.js",
+        "engine-self-check.js",
+        "engine-story-annual.js",
+        "epistemic-boundary-auditor.js",
+        "epistemic-four-bucket-guard.js",
+        "fact-replay-pipeline.js",
+        "floor-range.js",
+        "graph_algorithms.js",
+        "hesitation-subtext-microflow-engine.js",
+        "inband-extraction-parser.js",
+        "index.js",
+        "local-ngram-vectorizer.js",
+        "log-level-gate.js",
+        "long-term-covenant-breach-resonator.js",
+        "metaphorical-dream-synthesizer.js",
+        "modules_combined.js",
+        "multi-protagonist-registry.js",
+        "narrative-pulse.js",
+        "player-page-registry.js",
+        "player-pages-a.js",
+        "player-pages-b.js",
+        "player-pages-c.js",
+        "player-pages-quality.js",
+        "player-pages-super.js",
+        "player-pages-x.js",
+        "player-pages-x2.js",
+        "proustian-synesthesia-recall-engine.js",
+        "recall-console.js",
+        "recall-quality-loop.js",
+        "ruby-phone-bidirectional-bridge.js",
+        "rumor-entropy-gossip-diffusion.js",
+        "scene-book.js",
+        "selection-reuse.js",
+        "settings-ui.js",
+        "shared-routine-evidence.js",
+        "state-machine-chaos-monkey-resilience.js",
+        "stm-ltm.js",
+        "story-annual.js",
+        "ui-kit-core.js",
+        "ui-telemetry-metrics-visualizer.js",
+        "vector-semantic-sparse-hybrid-retrieval.js",
+        "volume-sealing-engine.js",
+        "x-engines.js",
+        "zeigarnik-unresolved-gestalt-loop.js"
+      ],
+      "definitions": 1614,
+      "dead": [
+        {
+          "module": "async-indexing-pipeline-debouncer.js",
+          "line": 77,
+          "name": "getQueueLength"
+        },
+        {
+          "module": "cross-session-identity-reconciliation.js",
+          "line": 48,
+          "name": "addAlias"
+        },
+        {
+          "module": "dashboard-v2.js",
+          "line": 792,
+          "name": "enableV5"
+        },
+        {
+          "module": "dramatic-reveal-catharsis-hub.js",
+          "line": 28,
+          "name": "burySecret"
+        },
+        {
+          "module": "dramatic-reveal-catharsis-hub.js",
+          "line": 41,
+          "name": "feedNarrativeStimulus"
+        },
+        {
+          "module": "embodied-micro-mannerism-habits.js",
+          "line": 21,
+          "name": "registerCharacterHabits"
+        },
+        {
+          "module": "index.js",
+          "line": 1057,
+          "name": "embedSourceOf"
+        },
+        {
+          "module": "index.js",
+          "line": 1059,
+          "name": "getEmbedSourceStats"
+        },
+        {
+          "module": "index.js",
+          "line": 1084,
+          "name": "_getRelationDynamicsLib"
+        },
+        {
+          "module": "index.js",
+          "line": 1085,
+          "name": "_getGoalRerouteLib"
+        },
+        {
+          "module": "index.js",
+          "line": 1086,
+          "name": "_getAgencyContractLib"
+        },
+        {
+          "module": "index.js",
+          "line": 8645,
+          "name": "moneyWriteGateState"
+        },
+        {
+          "module": "index.js",
+          "line": 11586,
+          "name": "_parseMemoryMirror"
+        },
+        {
+          "module": "index.js",
+          "line": 11707,
+          "name": "onRubyPhoneHolographicEvent"
+        },
+        {
+          "module": "ruby-phone-bidirectional-bridge.js",
+          "line": 198,
+          "name": "syncSceneToPhone"
+        },
+        {
+          "module": "ruby-phone-bidirectional-bridge.js",
+          "line": 226,
+          "name": "interceptPhoneActionForPresence"
+        },
+        {
+          "module": "ruby-phone-bidirectional-bridge.js",
+          "line": 251,
+          "name": "rollbackPhoneBridgeToFloor"
+        },
+        {
+          "module": "state-machine-chaos-monkey-resilience.js",
+          "line": 80,
+          "name": "getHealthReport"
+        },
+        {
+          "module": "ui-kit-core.js",
+          "line": 504,
+          "name": "setTitle"
+        },
+        {
+          "module": "ui-kit-core.js",
+          "line": 505,
+          "name": "setSub"
+        },
+        {
+          "module": "ui-kit-core.js",
+          "line": 509,
+          "name": "setOnClose"
+        },
+        {
+          "module": "vector-semantic-sparse-hybrid-retrieval.js",
+          "line": 33,
+          "name": "calculateSparseScore"
+        },
+        {
+          "module": "x-engines.js",
+          "line": 247,
+          "name": "forTarget"
+        },
+        {
+          "module": "zeigarnik-unresolved-gestalt-loop.js",
+          "line": 67,
+          "name": "resolveLoop"
+        }
+      ],
+      "bareReferenced": [
+        {
+          "module": "cse-engine.js",
+          "line": 286,
+          "name": "getToward"
+        },
+        {
+          "module": "cse-engine.js",
+          "line": 360,
+          "name": "removeChar"
+        },
+        {
+          "module": "floor-range.js",
+          "line": 200,
+          "name": "maxFloor"
+        },
+        {
+          "module": "index.js",
+          "line": 878,
+          "name": "dec"
+        },
+        {
+          "module": "index.js",
+          "line": 1163,
+          "name": "propose"
+        },
+        {
+          "module": "index.js",
+          "line": 2455,
+          "name": "getApiCooldownStats"
+        },
+        {
+          "module": "long-term-covenant-breach-resonator.js",
+          "line": 28,
+          "name": "forgeCovenant"
+        },
+        {
+          "module": "settings-ui.js",
+          "line": 1922,
+          "name": "setTimeout"
+        },
+        {
+          "module": "story-annual.js",
+          "line": 753,
+          "name": "collect"
+        },
+        {
+          "module": "story-annual.js",
+          "line": 754,
+          "name": "collect"
+        },
+        {
+          "module": "story-annual.js",
+          "line": 755,
+          "name": "collect"
+        },
+        {
+          "module": "x-engines.js",
+          "line": 302,
+          "name": "toText"
+        }
+      ],
+      "testOnly": [
+        {
+          "module": "active-reminiscence-epiphany-engine.js",
+          "line": 33,
+          "name": "registerAssociation"
+        },
+        {
+          "module": "async-indexing-pipeline-debouncer.js",
+          "line": 32,
+          "name": "onFlush"
+        },
+        {
+          "module": "async-indexing-pipeline-debouncer.js",
+          "line": 38,
+          "name": "enqueue"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 194,
+          "name": "isRequestRollback"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 198,
+          "name": "isSwipeMode"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 226,
+          "name": "markManualEdit"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 238,
+          "name": "manualEditAt"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 250,
+          "name": "resolveRequestTarget"
+        },
+        {
+          "module": "branch-guard.js",
+          "line": 337,
+          "name": "prepareRegenerate"
+        },
+        {
+          "module": "changeset.js",
+          "line": 133,
+          "name": "recordMany"
+        },
+        {
+          "module": "changeset.js",
+          "line": 140,
+          "name": "getChangeCount"
+        },
+        {
+          "module": "changeset.js",
+          "line": 159,
+          "name": "gcNoopCreates"
+        },
+        {
+          "module": "changeset.js",
+          "line": 181,
+          "name": "removeKeys"
+        },
+        {
+          "module": "changeset.js",
+          "line": 196,
+          "name": "clearAll"
+        },
+        {
+          "module": "cognitive-scatoma-denial-guard.js",
+          "line": 33,
+          "name": "registerBlindspot"
+        },
+        {
+          "module": "cognitive-scatoma-denial-guard.js",
+          "line": 46,
+          "name": "filterAndRationalize"
+        },
+        {
+          "module": "confabulation-mandela-reconstruct-engine.js",
+          "line": 34,
+          "name": "reconstructNarrative"
+        },
+        {
+          "module": "counterfactual-whatif-regret-matrix.js",
+          "line": 32,
+          "name": "simulateBranch"
+        },
+        {
+          "module": "cross-session-identity-reconciliation.js",
+          "line": 30,
+          "name": "registerCanonicalEntity"
+        },
+        {
+          "module": "cross-session-identity-reconciliation.js",
+          "line": 60,
+          "name": "resolveMention"
+        },
+        {
+          "module": "crosslink.js",
+          "line": 176,
+          "name": "addAll"
+        },
+        {
+          "module": "crosslink.js",
+          "line": 188,
+          "name": "removeRef"
+        },
+        {
+          "module": "daydream-spontaneous-wandering-engine.js",
+          "line": 36,
+          "name": "triggerMindWandering"
+        },
+        {
+          "module": "dissociative-persona-mask-matrix.js",
+          "line": 31,
+          "name": "registerPersona"
+        },
+        {
+          "module": "dissociative-persona-mask-matrix.js",
+          "line": 43,
+          "name": "switchPersona"
+        },
+        {
+          "module": "dissociative-persona-mask-matrix.js",
+          "line": 51,
+          "name": "setSafeHouseEnvironment"
+        },
+        {
+          "module": "dissociative-persona-mask-matrix.js",
+          "line": 58,
+          "name": "filterMemoriesByPersonaHorizon"
+        },
+        {
+          "module": "engine-diagnostic-lines.js",
+          "line": 141,
+          "name": "ownKeys"
+        },
+        {
+          "module": "engine-persistence-ops.js",
+          "line": 2111,
+          "name": "archiveOriginStampOf"
+        },
+        {
+          "module": "engine-persistence-ops.js",
+          "line": 2114,
+          "name": "archiveOriginVerdictOf"
+        },
+        {
+          "module": "engine-persistence-ops.js",
+          "line": 2117,
+          "name": "archiveOriginOf"
+        },
+        {
+          "module": "engine-story-annual.js",
+          "line": 630,
+          "name": "confirmedFacts"
+        },
+        {
+          "module": "epistemic-four-bucket-guard.js",
+          "line": 102,
+          "name": "sanitizePromptInjection"
+        },
+        {
+          "module": "fact-replay-pipeline.js",
+          "line": 27,
+          "name": "replayGraph"
+        },
+        {
+          "module": "floor-range.js",
+          "line": 190,
+          "name": "markProcessed"
+        },
+        {
+          "module": "floor-range.js",
+          "line": 214,
+          "name": "isUpToDate"
+        },
+        {
+          "module": "floor-range.js",
+          "line": 216,
+          "name": "exportRanges"
+        },
+        {
+          "module": "graph_algorithms.js",
+          "line": 392,
+          "name": "getPerformanceStats"
+        },
+        {
+          "module": "inband-extraction-parser.js",
+          "line": 29,
+          "name": "extractAndStrip"
+        },
+        {
+          "module": "inband-extraction-parser.js",
+          "line": 87,
+          "name": "generateInstructionPrompt"
+        },
+        {
+          "module": "index.js",
+          "line": 828,
+          "name": "floorsAfter"
+        },
+        {
+          "module": "index.js",
+          "line": 927,
+          "name": "getOpenPrompts"
+        },
+        {
+          "module": "index.js",
+          "line": 950,
+          "name": "calcDaysTogether"
+        },
+        {
+          "module": "index.js",
+          "line": 1044,
+          "name": "getLastEventChain"
+        },
+        {
+          "module": "index.js",
+          "line": 1052,
+          "name": "getCacheStats"
+        },
+        {
+          "module": "index.js",
+          "line": 1064,
+          "name": "promoteToCore"
+        },
+        {
+          "module": "index.js",
+          "line": 1065,
+          "name": "demoteToRecent"
+        },
+        {
+          "module": "index.js",
+          "line": 1095,
+          "name": "fulfillPromise"
+        },
+        {
+          "module": "index.js",
+          "line": 1096,
+          "name": "createResearchInquiry"
+        },
+        {
+          "module": "index.js",
+          "line": 1097,
+          "name": "recomputeResearch"
+        },
+        {
+          "module": "index.js",
+          "line": 1099,
+          "name": "handoverInstitution"
+        },
+        {
+          "module": "index.js",
+          "line": 1109,
+          "name": "createCFExperiment"
+        },
+        {
+          "module": "index.js",
+          "line": 1171,
+          "name": "getRevision"
+        },
+        {
+          "module": "index.js",
+          "line": 1172,
+          "name": "setStateIfRevision"
+        },
+        {
+          "module": "index.js",
+          "line": 1288,
+          "name": "generateAMIndex"
+        },
+        {
+          "module": "index.js",
+          "line": 1289,
+          "name": "resolveByAMCodes"
+        },
+        {
+          "module": "index.js",
+          "line": 1312,
+          "name": "addGrandChronicle"
+        },
+        {
+          "module": "index.js",
+          "line": 1329,
+          "name": "registerTransientNpc"
+        },
+        {
+          "module": "index.js",
+          "line": 1330,
+          "name": "promoteNpc"
+        },
+        {
+          "module": "index.js",
+          "line": 1335,
+          "name": "addNpcTie"
+        },
+        {
+          "module": "index.js",
+          "line": 1337,
+          "name": "getNpcTies"
+        },
+        {
+          "module": "index.js",
+          "line": 1351,
+          "name": "removeLifeDetail"
+        },
+        {
+          "module": "index.js",
+          "line": 6070,
+          "name": "setStrengthManually"
+        },
+        {
+          "module": "index.js",
+          "line": 6122,
+          "name": "proposeStrengthChange"
+        },
+        {
+          "module": "index.js",
+          "line": 6147,
+          "name": "reviewStrengthChange"
+        },
+        {
+          "module": "index.js",
+          "line": 6774,
+          "name": "generateCarryoverSeed"
+        },
+        {
+          "module": "index.js",
+          "line": 6844,
+          "name": "importCarryoverSeed"
+        },
+        {
+          "module": "index.js",
+          "line": 7092,
+          "name": "recordParallelFact"
+        },
+        {
+          "module": "index.js",
+          "line": 7128,
+          "name": "recordRecallEcho"
+        },
+        {
+          "module": "index.js",
+          "line": 7142,
+          "name": "recordEchoLife"
+        },
+        {
+          "module": "index.js",
+          "line": 8646,
+          "name": "moneyWriteGateDescribe"
+        },
+        {
+          "module": "index.js",
+          "line": 8655,
+          "name": "evidenceCoreadDescribe"
+        },
+        {
+          "module": "index.js",
+          "line": 11372,
+          "name": "removePresence"
+        },
+        {
+          "module": "index.js",
+          "line": 11374,
+          "name": "presenceAt"
+        },
+        {
+          "module": "index.js",
+          "line": 11376,
+          "name": "samePlace"
+        },
+        {
+          "module": "index.js",
+          "line": 11377,
+          "name": "findByLeaf"
+        },
+        {
+          "module": "index.js",
+          "line": 11382,
+          "name": "trackByPlace"
+        },
+        {
+          "module": "index.js",
+          "line": 11383,
+          "name": "visitsOf"
+        },
+        {
+          "module": "index.js",
+          "line": 11384,
+          "name": "visitsList"
+        },
+        {
+          "module": "index.js",
+          "line": 11385,
+          "name": "outlineOf"
+        },
+        {
+          "module": "index.js",
+          "line": 11389,
+          "name": "briefAt"
+        },
+        {
+          "module": "index.js",
+          "line": 11404,
+          "name": "rollbackFrom"
+        },
+        {
+          "module": "index.js",
+          "line": 11571,
+          "name": "_renderMemoryMirror"
+        },
+        {
+          "module": "index.js",
+          "line": 11597,
+          "name": "_planFrozenArchive"
+        },
+        {
+          "module": "index.js",
+          "line": 11640,
+          "name": "_vectorLadderReadings"
+        },
+        {
+          "module": "index.js",
+          "line": 11681,
+          "name": "getPublicData"
+        },
+        {
+          "module": "index.js",
+          "line": 11735,
+          "name": "getErrorLog"
+        },
+        {
+          "module": "index.js",
+          "line": 11743,
+          "name": "getGraphWriter"
+        },
+        {
+          "module": "index.js",
+          "line": 13308,
+          "name": "injectionRefOf"
+        },
+        {
+          "module": "multi-protagonist-registry.js",
+          "line": 86,
+          "name": "registerProtagonist"
+        },
+        {
+          "module": "multi-protagonist-registry.js",
+          "line": 122,
+          "name": "formatProtagonistPromptBlock"
+        },
+        {
+          "module": "proustian-synesthesia-recall-engine.js",
+          "line": 30,
+          "name": "registerSensoryMemoryAnchor"
+        },
+        {
+          "module": "rumor-entropy-gossip-diffusion.js",
+          "line": 32,
+          "name": "diffuseRumor"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 360,
+          "name": "removePresence"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 426,
+          "name": "presenceAt"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 449,
+          "name": "setSnapshot"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 471,
+          "name": "findByLeaf"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 484,
+          "name": "samePlace"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 515,
+          "name": "trackByPlace"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 530,
+          "name": "visitsOf"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 543,
+          "name": "visitsList"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 554,
+          "name": "outlineOf"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 588,
+          "name": "briefAt"
+        },
+        {
+          "module": "scene-book.js",
+          "line": 905,
+          "name": "rollbackFrom"
+        },
+        {
+          "module": "state-machine-chaos-monkey-resilience.js",
+          "line": 34,
+          "name": "validateAndHeal"
+        },
+        {
+          "module": "vector-semantic-sparse-hybrid-retrieval.js",
+          "line": 49,
+          "name": "fuseRRF"
+        },
+        {
+          "module": "volume-sealing-engine.js",
+          "line": 30,
+          "name": "evaluateSealingTrigger"
+        },
+        {
+          "module": "volume-sealing-engine.js",
+          "line": 64,
+          "name": "sealVolume"
+        },
+        {
+          "module": "volume-sealing-engine.js",
+          "line": 112,
+          "name": "renderChronicleProjection"
+        },
+        {
+          "module": "x-engines.js",
+          "line": 303,
+          "name": "toMarkdown"
+        },
+        {
+          "module": "zeigarnik-unresolved-gestalt-loop.js",
+          "line": 33,
+          "name": "openInterruptedLoop"
+        },
+        {
+          "module": "zeigarnik-unresolved-gestalt-loop.js",
+          "line": 53,
+          "name": "advanceRuminationCycle"
+        }
+      ],
+      "constructorExcluded": 44
+    },
+    "injection-budget": {
+      "modules": [
+        "adaptive-attention-budget-balancer.js",
+        "engine-injection-pipeline.js",
+        "prompt-budget-dynamic-allocator.js"
+      ],
+      "definitions": 43,
+      "dead": [
+        {
+          "module": "adaptive-attention-budget-balancer.js",
+          "line": 72,
+          "name": "filterAndTrim"
+        }
+      ],
+      "bareReferenced": [],
+      "testOnly": [
+        {
+          "module": "prompt-budget-dynamic-allocator.js",
+          "line": 34,
+          "name": "allocateBudgets"
+        }
+      ],
+      "constructorExcluded": 2
+    },
+    "time-clock": {
+      "modules": [
+        "ancient-story-clock.js",
+        "engine-symphony-wave-scheduler.js",
+        "hierarchical-compaction-ledger.js",
+        "i18n-runtime.js",
+        "multi-agent-spatial-temporal-resolver.js",
+        "narrative-generators.js",
+        "realtime-conflict-graph-rollback.js",
+        "runtime-memory-reset-guard.js",
+        "temporal-flashbulb-dilation-engine.js"
+      ],
+      "definitions": 42,
+      "dead": [
+        {
+          "module": "engine-symphony-wave-scheduler.js",
+          "line": 143,
+          "name": "getTelemetry"
+        },
+        {
+          "module": "hierarchical-compaction-ledger.js",
+          "line": 43,
+          "name": "compactToScene"
+        },
+        {
+          "module": "hierarchical-compaction-ledger.js",
+          "line": 63,
+          "name": "compactToEpoch"
+        },
+        {
+          "module": "hierarchical-compaction-ledger.js",
+          "line": 82,
+          "name": "traceBackOrigins"
+        },
+        {
+          "module": "multi-agent-spatial-temporal-resolver.js",
+          "line": 27,
+          "name": "registerEntity"
+        },
+        {
+          "module": "multi-agent-spatial-temporal-resolver.js",
+          "line": 43,
+          "name": "resolvePronoun"
+        },
+        {
+          "module": "multi-agent-spatial-temporal-resolver.js",
+          "line": 64,
+          "name": "verifySpatialContinuity"
+        },
+        {
+          "module": "runtime-memory-reset-guard.js",
+          "line": 86,
+          "name": "getResetAuditHistory"
+        }
+      ],
+      "bareReferenced": [],
+      "testOnly": [
+        {
+          "module": "ancient-story-clock.js",
+          "line": 107,
+          "name": "orderEventsByClock"
+        },
+        {
+          "module": "realtime-conflict-graph-rollback.js",
+          "line": 29,
+          "name": "createSnapshot"
+        },
+        {
+          "module": "realtime-conflict-graph-rollback.js",
+          "line": 53,
+          "name": "rollbackToFloor"
+        },
+        {
+          "module": "temporal-flashbulb-dilation-engine.js",
+          "line": 35,
+          "name": "evaluateAndDilate"
+        }
+      ],
+      "constructorExcluded": 10
+    },
+    "relationship-temperature": {
+      "modules": [
+        "emotional-inertia-mood-residue-engine.js",
+        "latent-social-debt-reciprocity-matrix.js",
+        "multi-faction-game-conspiracy-coordinator.js",
+        "tiered-storage-tiered-compaction-ledger.js"
+      ],
+      "definitions": 21,
+      "dead": [
+        {
+          "module": "emotional-inertia-mood-residue-engine.js",
+          "line": 50,
+          "name": "stepTurn"
+        },
+        {
+          "module": "latent-social-debt-reciprocity-matrix.js",
+          "line": 20,
+          "name": "recordSocialExchange"
+        },
+        {
+          "module": "multi-faction-game-conspiracy-coordinator.js",
+          "line": 21,
+          "name": "registerFaction"
+        },
+        {
+          "module": "multi-faction-game-conspiracy-coordinator.js",
+          "line": 35,
+          "name": "formAlliance"
+        },
+        {
+          "module": "multi-faction-game-conspiracy-coordinator.js",
+          "line": 54,
+          "name": "breakAllianceAndDeclareHostility"
+        }
+      ],
+      "bareReferenced": [],
+      "testOnly": [
+        {
+          "module": "emotional-inertia-mood-residue-engine.js",
+          "line": 27,
+          "name": "injectEmotionalShock"
+        },
+        {
+          "module": "tiered-storage-tiered-compaction-ledger.js",
+          "line": 35,
+          "name": "addMemory"
+        }
+      ],
+      "constructorExcluded": 4
+    },
+    "memory-organs": {
+      "modules": [
+        "memory-aux.js",
+        "memory-books.js",
+        "memory-config.js",
+        "memory-conflict-healing-arbitrator.js",
+        "memory-core.js",
+        "memory-emotional-antiphony.js",
+        "memory-ledgers.js",
+        "memory-migrate-pack.js",
+        "memory-organs.js",
+        "memory-package.js",
+        "memory-portability.js",
+        "memory-salience-decay-curator.js",
+        "memory-supersede.js",
+        "memory-views.js"
+      ],
+      "definitions": 339,
+      "dead": [
+        {
+          "module": "memory-conflict-healing-arbitrator.js",
+          "line": 74,
+          "name": "getRulingsHistory"
+        },
+        {
+          "module": "memory-migrate-pack.js",
+          "line": 595,
+          "name": "headShaOf"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1025,
+          "name": "embedSourceOf"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1458,
+          "name": "_getRelationDynamicsLib"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1462,
+          "name": "_getGoalRerouteLib"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1466,
+          "name": "_getAgencyContractLib"
+        }
+      ],
+      "bareReferenced": [
+        {
+          "module": "memory-organs.js",
+          "line": 2418,
+          "name": "propose"
+        }
+      ],
+      "testOnly": [
+        {
+          "module": "memory-aux.js",
+          "line": 308,
+          "name": "floorsAfter"
+        },
+        {
+          "module": "memory-books.js",
+          "line": 218,
+          "name": "getOpenPrompts"
+        },
+        {
+          "module": "memory-books.js",
+          "line": 502,
+          "name": "calcDaysTogether"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 987,
+          "name": "generateAMIndex"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 993,
+          "name": "resolveByAMCodes"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 1440,
+          "name": "addGrandChronicle"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 1865,
+          "name": "registerTransientNpc"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 1883,
+          "name": "promoteNpc"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 1914,
+          "name": "addNpcTie"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 1940,
+          "name": "getNpcTies"
+        },
+        {
+          "module": "memory-core.js",
+          "line": 2189,
+          "name": "removeLifeDetail"
+        },
+        {
+          "module": "memory-emotional-antiphony.js",
+          "line": 43,
+          "name": "evaluateAntiphonalTrigger"
+        },
+        {
+          "module": "memory-emotional-antiphony.js",
+          "line": 90,
+          "name": "assembleAntiphonalRecalls"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 530,
+          "name": "getLastEventChain"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1154,
+          "name": "getCacheStats"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1245,
+          "name": "promoteToCore"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1246,
+          "name": "demoteToRecent"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 1819,
+          "name": "fulfillPromise"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2795,
+          "name": "createResearchInquiry"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2803,
+          "name": "recomputeResearch"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2824,
+          "name": "handoverInstitution"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2868,
+          "name": "createCFExperiment"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2908,
+          "name": "getRevision"
+        },
+        {
+          "module": "memory-organs.js",
+          "line": 2911,
+          "name": "setStateIfRevision"
+        },
+        {
+          "module": "memory-salience-decay-curator.js",
+          "line": 54,
+          "name": "pruneMemories"
+        }
+      ],
+      "constructorExcluded": 34
+    }
+  },
+  "totals": {
+    "modules": 568,
+    "definitions": 2247,
+    "dead": 44,
+    "bareReferenced": 13,
+    "testOnly": 144,
+    "constructorExcluded": 94
+  }
+}

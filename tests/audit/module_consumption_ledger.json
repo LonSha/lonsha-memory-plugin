@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T10:57:37.596Z",
-  "extra_js_count": 554,
+  "generated_at": "2026-12-11T11:33:31.665Z",
+  "extra_js_count": 555,
   "host_injected_count": 272,
-  "total_modules": 555,
+  "total_modules": 556,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 555,
+  "active_count": 556,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -2301,6 +2301,25 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "dead-method-page.js": {
+      "module": "dead-method-page.js",
+      "surface": [
+        "dead-method-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "deep-memory-distillation-atlas.js": {
       "module": "deep-memory-distillation-atlas.js",
@@ -7308,12 +7327,17 @@
       "surface": [
         "LonShaMemoryOrgans"
       ],
-      "prod_call_sites": 2,
-      "business_call_sites": 2,
+      "prod_call_sites": 4,
+      "business_call_sites": 4,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "dead-method-page.js",
+          "count": 2,
+          "type": "file_binding"
+        },
         {
           "file": "index.js",
           "count": 2,
@@ -9214,8 +9238,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 136,
-      "business_call_sites": 136,
+      "prod_call_sites": 140,
+      "business_call_sites": 140,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
