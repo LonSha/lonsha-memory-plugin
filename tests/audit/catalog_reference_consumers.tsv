@@ -746,4 +746,5 @@ v4217_l30_fa8_story_consistency.test.mjs		v3.490.0 当版新增：L30-FA8 剧情
 v4218_l30_fa9_budget_autopilot.test.mjs		v3.490.0 当版新增：L30-FA9 记忆预算自动驾驶判据面（校验面登记）
 v4219_l30_fa10_session_replay.test.mjs		v3.490.0 当版新增：L30-FA10 会话回放判据面（校验面登记）
 v4220_l30_fa11_chatlog_import.test.mjs		v3.490.0 当版新增：L30-FA11 聊天记录导入判据面（校验面登记）
+v4221_l30_fa12_snapshot_diff.test.mjs		v3.490.0 当版新增：L30-FA12 记忆快照对比判据面（校验面登记）
 viewer_observation_grants.test.mjs

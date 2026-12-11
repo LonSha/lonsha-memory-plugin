@@ -587,7 +587,9 @@
     "session-replay.js",
     "session-replay-page.js",
     "chatlog-import.js",
-    "chatlog-import-page.js"
+    "chatlog-import-page.js",
+    "snapshot-row-diff.js",
+    "snapshot-diff-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
