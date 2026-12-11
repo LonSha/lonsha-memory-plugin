@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T15:59:27.874Z",
-  "extra_js_count": 558,
+  "generated_at": "2026-12-11T17:07:52.345Z",
+  "extra_js_count": 560,
   "host_injected_count": 272,
-  "total_modules": 559,
+  "total_modules": 561,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 559,
+  "active_count": 561,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -2163,8 +2163,8 @@
         "LonShaCSE",
         "CSE"
       ],
-      "prod_call_sites": 13,
-      "business_call_sites": 11,
+      "prod_call_sites": 14,
+      "business_call_sites": 12,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -2172,6 +2172,11 @@
         {
           "file": "engine-execution-pipeline.js",
           "count": 2,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "floor-scrubber.js",
+          "count": 1,
           "type": "exclusive_global"
         },
         {
@@ -4591,6 +4596,44 @@
           "file": "index.js",
           "count": 2,
           "type": "file_binding+exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "floor-scrubber-page.js": {
+      "module": "floor-scrubber-page.js",
+      "surface": [
+        "floor-scrubber-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "floor-scrubber.js": {
+      "module": "floor-scrubber.js",
+      "surface": [
+        "floor-scrubber"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "floor-scrubber-page.js",
+          "count": 1,
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []
@@ -9281,8 +9324,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 148,
-      "business_call_sites": 148,
+      "prod_call_sites": 152,
+      "business_call_sites": 152,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",

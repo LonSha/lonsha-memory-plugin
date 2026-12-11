@@ -569,7 +569,9 @@
     "dead-method-page.js",
     "recall-bench-page.js",
     "memory-compaction.js",
-    "compaction-page.js"
+    "compaction-page.js",
+    "floor-scrubber.js",
+    "floor-scrubber-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

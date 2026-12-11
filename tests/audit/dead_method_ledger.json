@@ -31,6 +31,7 @@
         "dead-method-page.js",
         "dossier-visibility-page.js",
         "export-migration-page.js",
+        "floor-scrubber-page.js",
         "forgetting-right-page.js",
         "gameplay-preset-page.js",
         "graph-diffusion-page.js",
@@ -64,7 +65,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 98,
+      "definitions": 100,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -106,6 +107,7 @@
         "epistemic-four-bucket-guard.js",
         "fact-replay-pipeline.js",
         "floor-range.js",
+        "floor-scrubber.js",
         "graph_algorithms.js",
         "hesitation-subtext-microflow-engine.js",
         "inband-extraction-parser.js",
@@ -144,7 +146,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1616,
+      "definitions": 1623,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -2022,6 +2024,13 @@
       "read",
       "remove",
       "reset"
+    ],
+    "floor-scrubber-page.js": [
+      "read",
+      "run"
+    ],
+    "floor-scrubber.js": [
+      "read"
     ],
     "foreshadow-timing-explain.js": [],
     "forgetting-explanation.js": [],
@@ -4057,6 +4066,8 @@
     "floor-identity.js": 0,
     "floor-ledger.js": 0,
     "floor-range.js": 8,
+    "floor-scrubber-page.js": 2,
+    "floor-scrubber.js": 6,
     "foreshadow-timing-explain.js": 0,
     "forgetting-explanation.js": 0,
     "forgetting-right-page.js": 2,
@@ -4256,7 +4267,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 63,
+    "player-page-registry.js": 64,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4441,8 +4452,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 571,
-    "definitions": 2253,
+    "modules": 573,
+    "definitions": 2262,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

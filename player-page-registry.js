@@ -508,6 +508,17 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaCompactionPage) return globalThis.LonShaCompactionPage;
                 return null;
             }
+        },
+        /* L30-FA3 按楼层擦除：预览 / 快照 / 委派宿主级联 / 残留校验 / 还原。
+         *   与 Q50 压实不是一件事：Q50 并的是同一条记忆的重复副本（不删楼层），
+         *   本页删的是**整个楼层**在这一树上留下的所有行，故必须先快照再动手。 */
+        fsr: {
+            global: 'LonShaFloorScrubberPage', file: 'floor-scrubber-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaFloorScrubberPage) return window.LonShaFloorScrubberPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaFloorScrubberPage) return globalThis.LonShaFloorScrubberPage;
+                return null;
+            }
         }
     };
 
@@ -590,7 +601,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

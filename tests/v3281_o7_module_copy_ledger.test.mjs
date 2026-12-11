@@ -214,11 +214,11 @@ const LEDGER = [
      *   recall-ranking-explain）各自持**同一形态**的数值归一，体 md5 仍是 28e37536（与本簇同源，
      *   与另两簇不同源）—— 故按其自足纪律并入本簇，而不是给它们单开一条。
      *   这次是 B2 的「成员集合变了」当场点名的（登记七、实测十二），不是人去看盘。 */
-    ['numOrNull', ['commitment-followthrough.js', 'cross-session-continuation.js', 'forgetting-explanation.js',
-            'future-letter.js', 'memory-archive-pack.js', 'memory-capacity-watermark.js',
-            'memory-capsule.js', 'memory-checkup.js', 'memory-compaction.js',
-            'memory-timeline.js', 'recall-bench-page.js', 'recall-ranking-explain.js',
-            'relation-milestone.js', 'sleep-consolidation.js'], '28e37536',
+    ['numOrNull', ['commitment-followthrough.js', 'cross-session-continuation.js', 'floor-scrubber-page.js',
+            'forgetting-explanation.js', 'future-letter.js', 'memory-archive-pack.js',
+            'memory-capacity-watermark.js', 'memory-capsule.js', 'memory-checkup.js',
+            'memory-compaction.js', 'memory-timeline.js', 'recall-bench-page.js',
+            'recall-ranking-explain.js', 'relation-milestone.js', 'sleep-consolidation.js'], '28e37536',
         '数值归一（没给 ⇒ null；布尔/对象/函数 ⇒ null，不拿 0 冒充「就是 0」）。\n'
         + '**为什么留十二份**：与上面两个 numOrNull 簇同族 —— 它是**通用数值原语**，不是账本条目结构的取值代码；\n'
         + '十二件内核的装载时机与存活期互不包含（任一件 callback 可缺席而其余在），\n'
@@ -469,10 +469,10 @@ const LEDGER = [
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
     ['storeOf', ['chapter-arc-page.js', 'compaction-page.js', 'config-effect-page.js',
-            'dead-method-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js',
-            'memory-mode-page.js', 'module-registry-page.js', 'recall-bench-page.js',
-            'season-export-page.js', 'ui-seam-page.js', 'world-clock-page.js',
-            'world-ledger-page.js'], 'ef66d316',
+            'dead-method-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js',
+            'graph-diffusion-page.js', 'memory-mode-page.js', 'module-registry-page.js',
+            'recall-bench-page.js', 'season-export-page.js', 'ui-seam-page.js',
+            'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
     ['cfgOf', ['gameplay-preset-page.js', 'memory-mode-page.js'], 'cebdf933',
@@ -495,16 +495,16 @@ const LEDGER = [
             'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js',
             'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js',
             'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js',
-            'dossier-visibility-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js',
-            'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js',
-            'memory-card-page.js', 'memory-compaction.js', 'memory-health-check-page.js',
-            'memory-mode-page.js', 'memory-share-page.js', 'migration-wizard-page.js',
-            'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js',
-            'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js',
-            'recall-bench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js',
-            'replay-page.js', 'season-export-page.js', 'time-capsule-page.js',
-            'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
-            'worldline-readability-page.js'], 'c4925fcd',
+            'dossier-visibility-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js',
+            'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js',
+            'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js',
+            'memory-compaction.js', 'memory-health-check-page.js', 'memory-mode-page.js',
+            'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js',
+            'param-calibration-page.js', 'perf-baseline-page.js', 'player-continuity-page.js',
+            'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js',
+            'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js',
+            'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js',
+            'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
@@ -542,6 +542,12 @@ const LEDGER = [
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['callReplay', ['replay-bookmarks-page.js', 'replay-page.js'], 'eafae815',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    /* [v3.421.2 · L30-FA3] 第四种「状态克隆」形态：物业级深拷贝原语。
+     *   floor-scrubber.js 与 memory-compaction.js 都是零依赖 IIFE（extra_js 逐条装载，模块间只能走 window 全局），
+     *   收拢会把「本模块自足」换成「依赖另一块先挂载」——即本仓反复整治的跨模块静默读旧值形态。
+     *   ★ 判据真抓到东西：本簇由 L30-FA3 的 floor-scrubber.js 引入，抬版时台账未同步，B1 当场报「新增未登记的模块↔模块逐字副本」。 */
+    ['clone', ['floor-scrubber.js', 'memory-compaction.js'], '25518e26',
+        '深拷贝原语（只认本面真会出现的形状：null/非对象原样、数组 map、对象自有键递归）；两内核各持一份，装载时机与存活期互不包含。'],
 ];
 
 /* ---- 破坏锚点（逐条取自真源，禁改；本档须逐字持有） ---- */

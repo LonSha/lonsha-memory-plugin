@@ -29,7 +29,7 @@ memory-supersede.js	yes	yes	player-pages-b.js	host-seam
 story-clock-parse.js	yes	yes	player-pages-a.js	host-seam
 world-clock-reader.js	yes	yes	world-clock-page.js;world-ledger-reader.js	host-seam
 world-ledger-reader.js	yes	yes	world-ledger-page.js	host-seam
-cse-engine.js	yes	yes	optional-engine-registry.js;player-pages-c.js;settings-page-settings.js	host-seam
+cse-engine.js	yes	yes	floor-scrubber.js;optional-engine-registry.js;player-pages-c.js	host-seam
 optional-engine-registry.js	yes	yes	none	host-seam
 counterfactual-firewall-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 dynamic-covenant-consequence-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
@@ -557,3 +557,5 @@ dead-method-page.js	yes	no	player-page-registry.js	module-internal
 recall-bench-page.js	yes	no	player-page-registry.js	module-internal
 memory-compaction.js	yes	no	compaction-page.js	module-internal
 compaction-page.js	yes	no	player-page-registry.js	module-internal
+floor-scrubber.js	yes	no	floor-scrubber-page.js	module-internal
+floor-scrubber-page.js	yes	no	player-page-registry.js	module-internal
