@@ -567,7 +567,9 @@
     "config-effect-page.js",
     "module-registry-page.js",
     "dead-method-page.js",
-    "recall-bench-page.js"
+    "recall-bench-page.js",
+    "memory-compaction.js",
+    "compaction-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

@@ -22,6 +22,7 @@
         "chapter-arc-page.js",
         "chronicle-page.js",
         "cognitive-dual-time-page.js",
+        "compaction-page.js",
         "config-effect-page.js",
         "conflict-mediation-page.js",
         "correction-entry-page.js",
@@ -63,7 +64,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 96,
+      "definitions": 98,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -143,7 +144,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1615,
+      "definitions": 1616,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -1632,6 +1633,10 @@
     "commitment-followthrough.js": [],
     "commitment-instance-lifecycle.js": [],
     "commitment-ledger.js": [],
+    "compaction-page.js": [
+      "read",
+      "run"
+    ],
     "condition-patch.js": [],
     "conditional-consequence.js": [],
     "confabulation-mandela-reconstruct-engine.js": [
@@ -3088,6 +3093,7 @@
     "memory-center.js": [],
     "memory-checkup-page.js": [],
     "memory-checkup.js": [],
+    "memory-compaction.js": [],
     "memory-config.js": [
       "_applyCardOverrides",
       "loadConfig",
@@ -3920,6 +3926,7 @@
     "commitment-followthrough.js": 0,
     "commitment-instance-lifecycle.js": 0,
     "commitment-ledger.js": 0,
+    "compaction-page.js": 2,
     "condition-patch.js": 0,
     "conditional-consequence.js": 0,
     "confabulation-mandela-reconstruct-engine.js": 4,
@@ -4144,6 +4151,7 @@
     "memory-center.js": 0,
     "memory-checkup-page.js": 0,
     "memory-checkup.js": 0,
+    "memory-compaction.js": 0,
     "memory-config.js": 3,
     "memory-conflict-bench.js": 0,
     "memory-conflict-healing-arbitrator.js": 2,
@@ -4248,7 +4256,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 62,
+    "player-page-registry.js": 63,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4433,8 +4441,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 569,
-    "definitions": 2250,
+    "modules": 571,
+    "definitions": 2253,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

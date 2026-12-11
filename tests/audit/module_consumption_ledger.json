@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T13:39:17.556Z",
-  "extra_js_count": 556,
+  "generated_at": "2026-12-11T15:59:27.874Z",
+  "extra_js_count": 558,
   "host_injected_count": 272,
-  "total_modules": 557,
+  "total_modules": 559,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 557,
+  "active_count": 559,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -1406,6 +1406,25 @@
         },
         {
           "file": "ledger-replay.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "compaction-page.js": {
+      "module": "compaction-page.js",
+      "surface": [
+        "compaction-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -6825,6 +6844,25 @@
       ],
       "load_surface_callers": []
     },
+    "memory-compaction.js": {
+      "module": "memory-compaction.js",
+      "surface": [
+        "memory-compaction"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "compaction-page.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "memory-config.js": {
       "module": "memory-config.js",
       "surface": [
@@ -9243,8 +9281,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 144,
-      "business_call_sites": 144,
+      "prod_call_sites": 148,
+      "business_call_sites": 148,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9290,6 +9328,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "compaction-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
           "file": "config-effect-page.js",
           "count": 4,
           "type": "exclusive_global"
@@ -9301,11 +9344,6 @@
         },
         {
           "file": "correction-entry-page.js",
-          "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "credibility-page.js",
           "count": 1,
           "type": "exclusive_global"
         }

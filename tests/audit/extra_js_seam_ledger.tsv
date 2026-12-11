@@ -555,3 +555,5 @@ config-effect-page.js	yes	no	player-page-registry.js	module-internal
 module-registry-page.js	yes	no	player-page-registry.js	module-internal
 dead-method-page.js	yes	no	player-page-registry.js	module-internal
 recall-bench-page.js	yes	no	player-page-registry.js	module-internal
+memory-compaction.js	yes	no	compaction-page.js	module-internal
+compaction-page.js	yes	no	player-page-registry.js	module-internal
