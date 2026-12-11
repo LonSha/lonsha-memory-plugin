@@ -16,10 +16,15 @@ Source notes:
 Round 1 answered "does this capability exist end to end" and closed 432 points. It did not answer
 "does any player ever touch it". The two readings that open this round:
 
-- lonsha: **12 modules with zero production call sites**, 3,241 lines nobody reads
-  (`config-effect-registry` / `player-continuity` / `player-continuity-ui` / `modules_combined` /
-  `graph_algorithms` / `world-clock-reader` / `world-ledger-reader` / `gameplay-preset` / `memory-mode` /
-  `chapter-arc` / `season-export` / `ui-panel-seam`); 65 orchestrator-only modules; 376 dead methods.
+- lonsha: the tool first said **12 modules with zero production call sites**; auditing the twelve by hand
+  showed the number was a **judgement-surface defect** (the tool only knew `window.LonShaXxx` and
+  `globalThis.XxxLib`, while half the repo publishes as `globalThis.LonShaXxx` / `root.LonShaXxx` and is
+  read back as `window.LonShaXxx`). `tools/analyze_ledger.mjs` is patched in this round to count by bare
+  name; the corrected reading is **5 modules nobody reads** - `graph_algorithms` (425),
+  `world-ledger-reader` (419), `world-clock-reader` (281), `config-effect-registry` (254),
+  `modules_combined` - plus **7 modules read only by machines and never by a player**
+  (`player-continuity` / `player-continuity-ui` / `gameplay-preset` / `memory-mode` / `chapter-arc` /
+  `season-export` / `ui-panel-seam`). Still on the books: 65 orchestrator-only modules, 376 dead methods.
 - ruby-phone: **372 dead methods** (memory 34 / wechat 24 / games 14 / reading 12 / calendar 11 /
   creationdesk 11 / diagdesk 7 / health 7 / security 7 / settings 7 ...), 77 binding-level zero
   consumption exports, 38 frozen zero-consumption exports, 51 files over the size ceiling at 449,234 lines.

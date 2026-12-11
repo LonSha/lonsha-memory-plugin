@@ -6,20 +6,33 @@ Baseline: lonsha `37d4700` (72/72 done, 432 points).
 
 Round 1 closed the 432 points and left the engine layer saturated: 556 root modules, 199,026 lines,
 543 modules analysed. What the round did not fix is the **opposite** shape of the same disease:
-the engine is no longer thin, it is **unowned**. `tools/analyze_ledger.mjs` reports
-**12 modules with zero production call sites**:
+the engine is no longer thin, part of it is **unowned**.
 
-- `config-effect-registry.js` (254 lines), `player-continuity.js` (218), `player-continuity-ui.js` (76),
-  `modules_combined.js`, `graph_algorithms.js` (425), `world-clock-reader.js` (281),
-  `world-ledger-reader.js` (419), `gameplay-preset.js` (245), `memory-mode.js` (324),
-  `chapter-arc.js` (413), `season-export.js` (357), `ui-panel-seam.js` (229)
+The first reading was wrong, and the way it was wrong is itself the evidence. `tools/analyze_ledger.mjs`
+reported **12 modules with zero production call sites**. Before building a plan on that number I checked
+each of the twelve by hand, and found the reading was a **judgement-surface defect**: the tool only
+recognised a module's global when it was written `window.LonShaXxx = ...` or `globalThis.XxxLib = ...`,
+while half this repository publishes itself as `globalThis.LonShaXxx = ...` or `root.LonShaXxx = ...`
+and is read back as `window.LonShaXxx` from `index.js`. After teaching the tool all three spellings and
+counting consumption by **bare name** (`tools/analyze_ledger.mjs` patched in this round), the real number is
+**5 modules with zero production call sites**:
 
-- 3,241 lines that nobody reads. They are not dead by accident: each is a half-built product face whose
-  global (`window.LonShaXxx`) has no reader, so every player-visible behaviour that depends on it is
-  missing while its tests stay green.
+- `graph_algorithms.js` (425 lines), `world-ledger-reader.js` (419), `world-clock-reader.js` (281),
+  `config-effect-registry.js` (254), `modules_combined.js` - about 1,380 lines nobody reads.
+
+The other seven (`player-continuity` / `player-continuity-ui` / `gameplay-preset` / `memory-mode` /
+`chapter-arc` / `season-export` / `ui-panel-seam`) are **consumed from kernels and pipelines but have no
+player face**: `index.js` and the injection pipelines call them on every generation, while no player can
+read or change what they decided. They stay in the boundary line, but the claim is corrected: not
+"nobody reads it" but "the player never sees it".
+
+That distinction matters for the plan, so it is recorded as a correction rather than quietly rewritten:
+
+- **5 modules nobody reads** -> packages CA2, CA3, CA7, CA10, CA11 (wire them into a real loop).
+- **7 modules read only by machines** -> packages CA1, CA4, CA5, CA6, CA8, CA9 (give them a player face
+  with four states, a receipt and persistence).
 - The weak-module ledger still carries **65 orchestrator-only** modules, and the dead-method ledger
-  pins **376** methods with `0` new. Those are the second half of the same backlog: built, tested,
-  never called from a player path.
+  pins **376** methods with `0` new - the same backlog one level down, which packages CA12 to CA18 take.
 
 Round 1 answered "does this capability exist end to end"; round 2 must answer "does any player ever
 touch it". Single-button items cannot close that; the unit stays a closed loop.
@@ -37,7 +50,8 @@ consume a package slot. No new pure kernel is added: every package must consume 
 ### Boundary line (18 packages): make the zero-call surface real
 
 1. **Player continuity** - resume point / open thread / preference expression / three-stage progress
-   reading / backfill badge / persisted receipt (`player-continuity.js` + `-ui.js`, 294 lines, 0 call sites).
+   reading / backfill badge / persisted receipt (`player-continuity.js` + `-ui.js`, 294 lines;
+   called by `index.js` and both pipelines every generation, no player face).
 2. **World clock reader** - era and season mapping / clock reading / drift detection / missing source as
    absent / panel line / export (`world-clock-reader.js`, 281).
 3. **World ledger reader** - ledger rows / totals / orphan rows / cross-read with personas / panel line /

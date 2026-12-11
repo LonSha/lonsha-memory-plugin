@@ -31,23 +31,34 @@ for (const pf of prodFiles) {
 function extractModuleGlobals(modFile) {
   const code = fileCodeMap.get(modFile) || '';
   const globals = new Set();
-  
-  // window.LonShaXXX = ...
-  const m1 = code.matchAll(/window\.(LonSha[A-Za-z0-9_]+)\s*=/g);
-  for (const m of m1) globals.add(`window.${m[1]}`);
-  
-  // globalThis.XXXLib = ...
-  const m2 = code.matchAll(/globalThis\.([A-Za-z0-9_]+Lib)\s*=/g);
-  for (const m of m2) globals.add(`globalThis.${m[1]}`);
+  const names = new Set();
 
-  return Array.from(globals);
+  /* [L30 订正] 三套外露写法本仓并存，**按前缀认一种就会把另一半判成零调用**：
+   *   ① window.LonShaXxx = ...        （老写法）
+   *   ② globalThis.LonShaXxx = ...    （player-continuity / memory-mode / chapter-arc /
+   *                                    season-export / world-clock-reader 都写这一种）
+   *   ③ root.LonShaXxx = ...          （IIFE 里 root 绑到 globalThis 的兼容分支）
+   * 而消费侧更乱：同一个模块，index.js 用 window.LonShaXxx 读，别的层用
+   * globalThis.LonShaXxx?.xxx 读。故判据必须统一到**裸名**上数消费，
+   * 前缀只用来给人看（surface 字段）。
+   * 这条修的是判据，不是产物：修前报 12 个「没人读的模块」，其中一半是这条形态漏的。 */
+  const add = (prefix, name) => { globals.add(`${prefix}.${name}`); names.add(name); };
+
+  for (const m of code.matchAll(/window\.(LonSha[A-Za-z0-9_]+)\s*=/g)) add('window', m[1]);
+  for (const m of code.matchAll(/globalThis\.(LonSha[A-Za-z0-9_]+)\s*=/g)) add('globalThis', m[1]);
+  for (const m of code.matchAll(/root\.(LonSha[A-Za-z0-9_]+)\s*=/g)) add('root', m[1]);
+
+  // globalThis.XXXLib = ...（另一族：*Lib 命名）
+  for (const m of code.matchAll(/globalThis\.([A-Za-z0-9_]+Lib)\s*=/g)) add('globalThis', m[1]);
+
+  return { globals: Array.from(globals), names: Array.from(names) };
 }
 
 const ledger = {};
 
 for (const modFile of extraJs) {
   const baseName = modFile.replace(/\.js$/, '');
-  const modGlobals = extractModuleGlobals(modFile);
+  const { globals: modGlobals, names: modNames } = extractModuleGlobals(modFile);
   
   let prodCallSites = 0;
   const callers = [];
@@ -63,9 +74,9 @@ for (const modFile of extraJs) {
       callers.push({ file: pf, count: fMatches.length, type: 'file_binding' });
     }
 
-    // 2. 独占全局符号引用（排除定义处）
-    for (const g of modGlobals) {
-      const gRegex = new RegExp(`\\b${g.replace('.', '\\.')}\\b`, 'g');
+    // 2. 独占全局符号引用（排除定义处）—— 按**裸名**数，三种前缀写法都算同一个模块
+    for (const g of modNames) {
+      const gRegex = new RegExp(`\\b${g}\\b`, 'g');
       const gMatches = code.match(gRegex);
       if (gMatches) {
         prodCallSites += gMatches.length;
