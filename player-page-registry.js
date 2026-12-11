@@ -519,6 +519,26 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaFloorScrubberPage) return globalThis.LonShaFloorScrubberPage;
                 return null;
             }
+        },
+        /* L30-FA4 跨档同步：体检 / 三模式预演 / 对账回执面。
+         *   与 Q49 召回评测台不是一件事：那页看召回分，本页看两份档案能不能并、并的时候会不会丢。 */
+        asy: {
+            global: 'LonShaArchiveSyncPage', file: 'archive-sync-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaArchiveSyncPage) return window.LonShaArchiveSyncPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaArchiveSyncPage) return globalThis.LonShaArchiveSyncPage;
+                return null;
+            }
+        },
+        /* L30-FA5 记忆安全闸：写入前的敏感信息识别与脱敏回执面。
+         *   与 Q50 压实不是一件事：Q50 合并重复副本，本页在写入前把秘密遮掉或拦住，并自证没漏。 */
+        msg: {
+            global: 'LonShaMemorySafetyPage', file: 'memory-safety-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaMemorySafetyPage) return window.LonShaMemorySafetyPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaMemorySafetyPage) return globalThis.LonShaMemorySafetyPage;
+                return null;
+            }
         }
     };
 
@@ -532,14 +552,6 @@
             read() {
                 if (typeof window !== 'undefined' && window.LonShaQuerySyntax) return window.LonShaQuerySyntax;
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaQuerySyntax) return globalThis.LonShaQuerySyntax;
-                return null;
-            }
-        },
-        asy: {
-            global: 'LonShaArchiveSyncPage', file: 'archive-sync-page.js',
-            read() {
-                if (typeof window !== 'undefined' && window.LonShaArchiveSyncPage) return window.LonShaArchiveSyncPage;
-                if (typeof globalThis !== 'undefined' && globalThis.LonShaArchiveSyncPage) return globalThis.LonShaArchiveSyncPage;
                 return null;
             }
         },
@@ -566,7 +578,7 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaSourceCredibility) return globalThis.LonShaSourceCredibility;
                 return null;
             }
-        }
+        },
     };
     function modOf(name) {
         /* 内核（ENGINES）与来源模块（SOURCES）都走**字面量读**（见上两条注释：B4 只认源码里的真读）。 */
@@ -589,7 +601,10 @@
 
     /** 取某个来源模块导出面里的 page 定义（模块缺席则该项整体判 absent）。 */
     function pagesFrom(srcKey) {
-        const src = SOURCES[srcKey];
+        /* 来源表缺席不等于「没有页」：清单里点名了某个来源而 SOURCES/ENGINES 都没有它时，
+         *   如实返回空表（该来源整体判 absent），绝不让一次清单枚举把整个注册表炸掉。 */
+        const src = SOURCES[srcKey] || ENGINES[srcKey] || null;
+        if (!src || !src.global) return [];
         const m = modOf(src.global);
         if (!m || !m.PAGES) return [];
         return Object.keys(m.PAGES).map((id) => {
@@ -609,7 +624,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

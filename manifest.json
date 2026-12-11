@@ -573,7 +573,9 @@
     "floor-scrubber.js",
     "floor-scrubber-page.js",
     "archive-sync.js",
-    "archive-sync-page.js"
+    "archive-sync-page.js",
+    "memory-safety-gate.js",
+    "memory-safety-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

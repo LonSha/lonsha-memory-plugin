@@ -46,6 +46,7 @@
         "memory-card-page.js",
         "memory-health-check-page.js",
         "memory-mode-page.js",
+        "memory-safety-page.js",
         "memory-share-page.js",
         "migration-wizard-page.js",
         "module-registry-page.js",
@@ -66,7 +67,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 102,
+      "definitions": 104,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -147,7 +148,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1624,
+      "definitions": 1625,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3361,6 +3362,11 @@
     "memory-revision-history.js": [],
     "memory-revisit-schedule.js": [],
     "memory-ritual.js": [],
+    "memory-safety-gate.js": [],
+    "memory-safety-page.js": [
+      "read",
+      "run"
+    ],
     "memory-salience-decay-curator.js": [
       "calculateSalience"
     ],
@@ -4201,6 +4207,8 @@
     "memory-revision-history.js": 0,
     "memory-revisit-schedule.js": 0,
     "memory-ritual.js": 0,
+    "memory-safety-gate.js": 0,
+    "memory-safety-page.js": 2,
     "memory-salience-decay-curator.js": 2,
     "memory-season-silence-manager.js": 0,
     "memory-season.js": 0,
@@ -4275,7 +4283,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 65,
+    "player-page-registry.js": 66,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4460,8 +4468,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 575,
-    "definitions": 2265,
+    "modules": 577,
+    "definitions": 2268,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

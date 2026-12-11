@@ -561,3 +561,5 @@ floor-scrubber.js	yes	no	floor-scrubber-page.js	module-internal
 floor-scrubber-page.js	yes	no	player-page-registry.js	module-internal
 archive-sync.js	yes	no	archive-sync-page.js	module-internal
 archive-sync-page.js	yes	no	player-page-registry.js	module-internal
+memory-safety-gate.js	yes	no	memory-safety-page.js	module-internal
+memory-safety-page.js	yes	no	player-page-registry.js	module-internal

@@ -739,4 +739,5 @@ v4210_l30_fa1_recall_bench.test.mjs		v3.490.0 当版新增：L30-FA1 召回评�
 v4211_l30_fa2_memory_compaction.test.mjs		v3.490.0 当版新增：L30-FA2 长期记忆压实判据面（校验面登记）
 v4212_l30_fa3_floor_scrubber.test.mjs		v3.490.0 当版新增：L30-FA3 按楼层擦除判据面（校验面登记）
 v4213_l30_fa4_archive_sync.test.mjs		v3.490.0 当版新增：L30-FA4 跨档同步判据面（校验面登记）
+v4214_l30_fa5_memory_safety.test.mjs		v3.490.0 当版新增：L30-FA5 记忆安全闸判据面（校验面登记）
 viewer_observation_grants.test.mjs

@@ -464,15 +464,18 @@ const LEDGER = [
         '「内核缺席」页构造：点名缺哪个文件，绝不冒充 empty；两册各持一份，理由同上：absent 与 empty 必须不同形，且这层判定不能被兄弟册的装载顺序绑架。'],
     /* [L29] 成员从两册扩到十三件：BA/EA 的玩家页也要取存档口（没有它就只能报 absent），
      * 各自持一份的理由与两册相同：装载时机互不包含，且玩家页可单独缺席。 */
-    ['storeOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'i18n-runtime-page.js',
-            'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-explain-page.js', 'page-governance-page.js', 'player-pages-quality.js', 'player-pages-super.js',
+    ['storeOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js',
+            'export-migration-page.js', 'forgetting-right-page.js', 'i18n-runtime-page.js',
+            'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-explain-page.js',
+            'page-governance-page.js', 'player-pages-quality.js', 'player-pages-super.js',
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
     ['storeOf', ['archive-sync-page.js', 'chapter-arc-page.js', 'compaction-page.js',
             'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js',
             'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js',
-            'module-registry-page.js', 'recall-bench-page.js', 'season-export-page.js',
-            'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
+            'memory-safety-page.js', 'module-registry-page.js', 'recall-bench-page.js',
+            'season-export-page.js', 'ui-seam-page.js', 'world-clock-page.js',
+            'world-ledger-page.js'], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
     ['cfgOf', ['gameplay-preset-page.js', 'memory-mode-page.js'], 'cebdf933',
@@ -499,13 +502,14 @@ const LEDGER = [
             'floor-scrubber-page.js', 'floor-scrubber.js', 'gameplay-preset-page.js',
             'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js',
             'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-compaction.js',
-            'memory-health-check-page.js', 'memory-mode-page.js', 'memory-share-page.js',
-            'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js',
-            'perf-baseline-page.js', 'player-continuity-page.js', 'query-syntax-page.js',
-            'query-workbench-page.js', 'recall-bench-page.js', 'relation-temperature-page.js',
-            'replay-bookmarks-page.js', 'replay-page.js', 'season-export-page.js',
-            'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js',
-            'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
+            'memory-health-check-page.js', 'memory-mode-page.js', 'memory-safety-gate.js',
+            'memory-safety-page.js', 'memory-share-page.js', 'migration-wizard-page.js',
+            'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js',
+            'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js',
+            'recall-bench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js',
+            'replay-page.js', 'season-export-page.js', 'time-capsule-page.js',
+            'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
+            'worldline-readability-page.js'], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
@@ -553,9 +557,9 @@ const LEDGER = [
      *   模块间只能走 window 全局），收拢成一份等于「依赖 store 模块先挂载」——store 缺席时
      *   页面必须能自己说「没落盘」，而不是读空。本簇由 L30-FA4 的 archive-sync-page.js 引入，
      *   B1 当场点名（不是为过门禁而补登）。 */
-    ['pagePayload', ['archive-sync-page.js', 'floor-scrubber-page.js'], '22294510',
+    ['pagePayload', ['archive-sync-page.js', 'floor-scrubber-page.js', 'memory-safety-page.js'], '22294510',
         '页面负载读取（store.read(plugin, PAGE_ID) 包一层 try）：两个页面各自持一份，store 可缺席。'],
-    ['lastReceiptOf', ['archive-sync-page.js', 'floor-scrubber-page.js'], '91b550aa',
+    ['lastReceiptOf', ['archive-sync-page.js', 'floor-scrubber-page.js', 'memory-safety-page.js'], '91b550aa',
         '回执读取（显式注入优先，其次落盘负载）：注入面与落盘面同形，两页各持一份避免跨页耦合。'],
 ];
 
