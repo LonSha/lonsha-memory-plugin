@@ -1,6 +1,6 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T12:09:05.496Z",
+  "generated_at": "2026-12-11T12:22:41.275Z",
   "extra_js_count": 555,
   "host_injected_count": 272,
   "total_modules": 556,
@@ -3280,12 +3280,17 @@
       "surface": [
         "engine-injection-pipeline"
       ],
-      "prod_call_sites": 19,
-      "business_call_sites": 19,
+      "prod_call_sites": 20,
+      "business_call_sites": 20,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "dead-method-page.js",
+          "count": 1,
+          "type": "file_binding"
+        },
         {
           "file": "index.js",
           "count": 19,

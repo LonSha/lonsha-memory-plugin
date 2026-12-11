@@ -28,9 +28,15 @@
          * 根据叙事张力、情绪唤醒度与对话密度，弹性计算三桶预算
          */
         allocateBudget(contextMetrics = {}) {
-            const arousal = Math.min(1, Math.max(0, Number(contextMetrics.emotionalArousal) || 0.5));
-            const tension = Math.min(1, Math.max(0, Number(contextMetrics.narrativeTension) || 0.5));
-            const turnCount = Math.max(1, Number(contextMetrics.recentTurnCount) || 10);
+            /* ★ [L30-CA15] 调用方曾经写 `allocateBudget(generatedDirectives.length, 1200)` ——
+             *   把**一个数字**当 metrics 对象传了进来。数字上没有 .emotionalArousal / .narrativeTension，
+             *   于是两个都退回 0.5 默认值，`urgency` 恒为 0.5，"弹性预算"永远只算出同一组数字。
+             *   这里不再静默降级：非对象实参记为 metricsIgnored=true 放进 plan，让「传错了」在读数里可见。 */
+            const metrics = (contextMetrics && typeof contextMetrics === 'object') ? contextMetrics : {};
+            const ignored = metrics !== contextMetrics;
+            const arousal = Math.min(1, Math.max(0, Number(metrics.emotionalArousal) || 0.5));
+            const tension = Math.min(1, Math.max(0, Number(metrics.narrativeTension) || 0.5));
+            const turnCount = Math.max(1, Number(metrics.recentTurnCount) || 10);
         
             const urgency = (arousal * 0.6) + (tension * 0.4);
             const availableTotal = Math.max(400, this.options.totalBudgetTokens - this.options.tokenSafetyMargin);
@@ -58,6 +64,13 @@
                     narrativeSummary: summaryBudget,
                     dormantFlashbacks: flashbackBudget
                 },
+                /* ★ [L30-CA15] 调用点一直在读 `budgetAlloc.maxChars`，而这里从来没有这个字段 ——
+                 *   `length > undefined` 恒为 false，于是「弹性预算截断」这一支**从来没执行过**：
+                 *   预算算出来了，没人按它裁。字段补上，口径与 prompt-budget-dynamic-allocator 一致
+                 *   （1 token ≈ 1.8 字符），两条预算路径从此量的是同一把尺。 */
+                maxChars: Math.max(1, Math.floor((immediateFactsBudget + summaryBudget + flashbackBudget) * 1.8)),
+                turnCount: turnCount,
+                metricsIgnored: ignored,
                 timestamp: Date.now()
             };
 

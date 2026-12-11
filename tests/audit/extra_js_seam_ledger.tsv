@@ -191,7 +191,7 @@ engine-self-check.js	yes	yes	none	host-seam
 pov-projection.js	yes	yes	character-memory-replay.js	host-seam
 character-memory-replay.js	yes	yes	none	host-seam
 engine-persistence-ops.js	yes	yes	none	host-seam
-engine-injection-pipeline.js	yes	yes	none	host-seam
+engine-injection-pipeline.js	yes	yes	dead-method-page.js	host-seam
 engine-quality-hosting.js	yes	yes	none	host-seam
 engine-evidence-center.js	yes	yes	player-pages-b.js	host-seam
 engine-execution-pipeline.js	yes	yes	none	host-seam

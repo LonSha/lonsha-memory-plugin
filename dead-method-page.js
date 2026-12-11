@@ -65,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.2.0-l30ca14';
+    var VERSION = '1.3.0-l30ca15';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -348,6 +348,102 @@
         };
     }
 
+    /* ⑧ 预算链三环：分配 → 裁剪 → 注入。
+     *   为什么这个簇要单列一栏：这里的零调用点不是「某个零件没人用」，而是**链上某一环断了**。
+     *   只报「1 个死方法」会让人以为要么全好要么全坏；实际是预算算得出来、注入跑得动，
+     *   中间那一步（按显著度裁剪）没人做，于是超预算时只能盲切字符串。
+     *   ★ 这一栏只读账本，而账本里的「活」= **有人调用它**，不等于行为正确：
+     *     本包修掉的那类缺陷（plan 里根本没有 maxChars，`length > undefined` 恒假、
+     *     截断分支从未执行）在账本上一个字都看不出来 —— 那一类只能靠行为测试。
+     *     所以本栏的结论只能说到「这一环有人在用/没人用」，说不到「这一环是对的」。 */
+    var BUDGET_RINGS = [
+        { id: 'state', title: '状态存取', why: '存档案，不是预算环', test: function (m, n) { return /^_?(export|hydrate)State$/.test(n); } },
+        { id: 'inject', title: '注入', why: '把段落拼进提示词', test: function (m, n) { return m === 'engine-injection-pipeline.js' || /inject/i.test(n); } },
+        { id: 'trim', title: '裁剪', why: '按预算丢东西', test: function (m, n) { return /trim|prune|enforce|compress/i.test(n); } },
+        { id: 'allocate', title: '分配', why: '算出该给多少', test: function (m, n) { return /^allocat/i.test(n); } }
+    ];
+    function ringOf(module, name) {
+        for (var i = 0; i < BUDGET_RINGS.length; i++) if (BUDGET_RINGS[i].test(module, name)) return BUDGET_RINGS[i].id;
+        return 'unclaimed';
+    }
+    function budgetSection(l, clusterKey) {
+        var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
+        var liveMap = objOf(l.modulesLive);
+        var hasLive = !!(liveMap && typeof liveMap === 'object');
+        var acc = {};
+        function bucket(ring) {
+            var b = acc[ring];
+            if (!b) b = acc[ring] = { ring: ring, live: 0, dead: 0, testOnly: 0, names: [] };
+            return b;
+        }
+        function push(ring, kind, module, name) {
+            var b = bucket(ring);
+            b[kind] += 1;
+            if (kind !== 'live') b.names.push(name);
+        }
+        listOf(c.modules).forEach(function (m) {
+            var mod = textOf(m);
+            if (hasLive && Object.prototype.hasOwnProperty.call(liveMap, mod)) {
+                listOf(liveMap[mod]).forEach(function (n) { push(ringOf(mod, textOf(n)), 'live', mod, textOf(n)); });
+            }
+        });
+        listOf(c.dead).forEach(function (r) { push(ringOf(textOf(r.module), textOf(r.name)), 'dead', textOf(r.module), textOf(r.name)); });
+        listOf(c.testOnly).forEach(function (r) { push(ringOf(textOf(r.module), textOf(r.name)), 'testOnly', textOf(r.module), textOf(r.name)); });
+        var rows = BUDGET_RINGS.map(function (r) { return r.id; }).concat(['unclaimed']).map(function (id) {
+            var b = acc[id] || { ring: id, live: 0, dead: 0, testOnly: 0, names: [] };
+            var meta = null;
+            BUDGET_RINGS.forEach(function (r) { if (r.id === id) meta = r; });
+            var state;
+            /* 缺席不许读成否定：本簇里根本没有这一环的模块 ⇒ 说认不出，不说断。 */
+            if (b.live === 0 && b.dead === 0 && b.testOnly === 0) state = 'absent';
+            else if (!hasLive) state = 'unknown';
+            else if (b.dead === 0 && b.live > 0) state = 'wired';
+            else if (b.live > 0 && b.dead > 0) state = 'half';
+            else if (b.dead > 0 && b.testOnly > 0) state = 'contract-only';
+            else if (b.dead > 0) state = 'broken';
+            else state = 'contract-only';
+            return {
+                ring: meta ? meta.title : '未归环',
+                id: id,
+                state: state,
+                live: b.live,
+                dead: b.dead,
+                testOnly: b.testOnly,
+                names: b.names.join(' / '),
+                note: state === 'wired' ? ((meta ? meta.why : '认不出的名字') + '：这一环有人在用')
+                    : state === 'half' ? ((meta ? meta.why : '') + '：有点亮的、也有零调用点的 —— 这一环只接了一半')
+                        : state === 'broken' ? ('整环零调用点：' + (meta ? meta.why : '') + '在功能上没在跑')
+                            : state === 'contract-only' ? '只有测试在引用：有契约，生产上没人调'
+                                : state === 'unknown' ? '账本没给模块活跃度：读不到，不许当断'
+                                    : '本簇里没有这一环的模块：空不等于断'
+            };
+        });
+        var count = function (s) { return rows.filter(function (r) { return r.state === s; }).length; };
+        var unclaimed = acc.unclaimed || null;
+        var half = rows.filter(function (r) { return r.state === 'half' || r.state === 'broken'; });
+        return {
+            rows: rows,
+            wired: count('wired'),
+            half: count('half') + count('broken'),
+            unclaimed: unclaimed ? unclaimed.names.length : 0,
+            text: '本簇按「分配 → 裁剪 → 注入」三环读：'
+                + rows.filter(function (r) { return r.state === 'wired'; }).map(function (r) { return r.ring; }).join(' / ') + ' 有人在用；'
+                + (half.length
+                    ? '断在半路的是 ' + half.map(function (r) { return r.ring + '（' + r.state + '：' + (r.names || '') + '）'; }).join('、') + '。'
+                    : '没有半断的环。')
+                + (rows.filter(function (r) { return r.state === 'wired' && r.testOnly > 0; }).length
+                    ? '还需要点名：' + rows.filter(function (r) { return r.state === 'wired' && r.testOnly > 0; })
+                        .map(function (r) { return r.ring + ' 这一环有人在用，但 ' + r.names + ' 只有测试在调（有契约、生产上没走这里）'; }).join('；') + '。'
+                    : '')
+                + (unclaimed ? '另有 ' + unclaimed.names.length + ' 个名字归不进任何一环：' + unclaimed.names.join(' / ')
+                    + ' —— 认不出就列出来，不静默塞进注入环。' : '')
+                + ' 为什么这一栏不能只看死方法条数：一条零调用点在这里代表的是「这条链少了一环」，'
+                + '而不是「这个零件多余了」—— 处置方向刚好相反。'
+                + ' ★ 账本只能说明「有没有人调用」：本包修掉的另一类缺陷（plan 里没有 maxChars，'
+                + '`length > undefined` 恒假、截断分支从未执行）在这里一个字都看不出来，'
+                + '那种缺陷要靠行为测试，不靠这张表。'
+        };
+    }
     /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
@@ -397,6 +493,7 @@
         var live = liveSection(l, clusterKey);
         var disp = dispositionSection(l, e, clusterKey);
         var gap = gapSection(l, e, clusterKey);
+        var budget = budgetSection(l, clusterKey);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
@@ -406,6 +503,7 @@
             testOnly.text,
             disp.text,
             gap.text,
+            budget.text,
             probe.text,
             scope.text
         ];
@@ -414,7 +512,7 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
@@ -424,6 +522,9 @@
                 dormant: live.dormant,
                 pendingDisposition: disp.pending,
                 gaps: gap.gapCount,
+                budgetWired: budget.wired,
+                budgetHalf: budget.half,
+                budgetUnclaimed: budget.unclaimed,
                 probeState: probe.state
             },
             notes: notes,
@@ -466,6 +567,8 @@
                         { kind: 'table', title: '处置台账', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }, { key: 'verdict', label: '判决' }, { key: 'reason', label: '理由' }, { key: 'revivify', label: '复活条件' }, { key: 'note', label: '问题' }], rows: s.disposition.rows, emptyText: s.disposition.text },
                         { kind: 'note', title: '缺口聚合（同模块同判决 = 一个缺口）', text: s.gap.text },
                         { kind: 'table', title: '缺口聚合', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'gaps', label: '缺口' }, { key: 'methods', label: '死方法' }, { key: 'verdict', label: '判决' }, { key: 'names', label: '方法名' }, { key: 'note', label: '说明' }], rows: s.gap.rows, emptyText: s.gap.text },
+                        { kind: 'note', title: '预算链三环（分配 → 裁剪 → 注入）', text: s.budget.text },
+                        { kind: 'table', title: '预算链三环', columns: [{ key: 'ring', label: '环' }, { key: 'state', label: '状态' }, { key: 'live', label: '活' }, { key: 'dead', label: '零调用点' }, { key: 'testOnly', label: '仅测试' }, { key: 'names', label: '方法' }, { key: 'note', label: '说明' }], rows: s.budget.rows, emptyText: s.budget.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -494,6 +597,7 @@
                             constructorExcluded: view.summary.constructorExcluded,
                             dormant: view.summary.dormant, pendingDisposition: view.summary.pendingDisposition,
                             gaps: view.summary.gaps,
+                            budgetWired: view.summary.budgetWired, budgetHalf: view.summary.budgetHalf,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -514,6 +618,9 @@
         liveSection: liveSection,
         dispositionSection: dispositionSection,
         gapSection: gapSection,
+        budgetSection: budgetSection,
+        BUDGET_RINGS: BUDGET_RINGS,
+        ringOf: ringOf,
         probeSection: probeSection,
         scopeSection: scopeSection,
         CLUSTER_TITLE: CLUSTER_TITLE,

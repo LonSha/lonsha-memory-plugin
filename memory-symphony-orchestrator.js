@@ -1331,7 +1331,13 @@ ${spatialDirectives}` : spatialDirectives;
             const BudgetBalancerLib = (typeof AdaptiveAttentionBudgetBalancer !== "undefined" ? AdaptiveAttentionBudgetBalancer : (typeof require !== "undefined" ? (() => { try { return require("./adaptive-attention-budget-balancer.js"); } catch { return null; } })() : null));
             if (BudgetBalancerLib && generatedDirectives) {
                 if (!engine._budgetBalancer) engine._budgetBalancer = new (BudgetBalancerLib.default || BudgetBalancerLib)();
-                const budgetAlloc = engine._budgetBalancer.allocateBudget(generatedDirectives.length, 1200);
+                /* ★ [L30-CA15] 这里原来传的是 `generatedDirectives.length`（一个数字）当 metrics：
+                 *   数字上没有 emotionalArousal / narrativeTension，平衡器只能全线退回默认 0.5，
+                 *   「按张力/唤醒度弹性倾斜」在生产上从未生效过。现在传真正的对象，
+                 *   只用编排器手上确有的读数（交响轮数 = 对话密度），其余指标留给上游补。 */
+                const budgetAlloc = engine._budgetBalancer.allocateBudget({
+                    recentTurnCount: Number(engine._symphonyState && engine._symphonyState.totalSymphonyRounds) || 10
+                });
                 if (budgetAlloc && budgetAlloc.maxChars && generatedDirectives.length > budgetAlloc.maxChars) {
                     generatedDirectives = generatedDirectives.slice(0, budgetAlloc.maxChars) + "[...弹性预算截断]";
                 }
