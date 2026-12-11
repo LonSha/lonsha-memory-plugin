@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T19:37:55.617Z",
-  "extra_js_count": 582,
+  "generated_at": "2026-12-11T19:45:06.062Z",
+  "extra_js_count": 584,
   "host_injected_count": 272,
-  "total_modules": 583,
+  "total_modules": 585,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 583,
+  "active_count": 585,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -9552,8 +9552,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 196,
-      "business_call_sites": 196,
+      "prod_call_sites": 200,
+      "business_call_sites": 200,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -10146,6 +10146,44 @@
           "type": "file_binding+exclusive_global"
         }
       ]
+    },
+    "prompt-budget-plan-page.js": {
+      "module": "prompt-budget-plan-page.js",
+      "surface": [
+        "prompt-budget-plan-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "prompt-budget-plan.js": {
+      "module": "prompt-budget-plan.js",
+      "surface": [
+        "prompt-budget-plan"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "prompt-budget-plan-page.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
     },
     "proustian-synesthesia-recall-engine.js": {
       "module": "proustian-synesthesia-recall-engine.js",

@@ -581,3 +581,5 @@ search-facets.js	yes	no	search-facets-page.js	module-internal
 search-facets-page.js	yes	no	player-page-registry.js	module-internal
 aging-curve.js	yes	no	aging-curve-page.js	module-internal
 aging-curve-page.js	yes	no	player-page-registry.js	module-internal
+prompt-budget-plan.js	yes	no	prompt-budget-plan-page.js	module-internal
+prompt-budget-plan-page.js	yes	no	player-page-registry.js	module-internal

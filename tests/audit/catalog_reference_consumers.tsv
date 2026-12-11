@@ -749,4 +749,5 @@ v4220_l30_fa11_chatlog_import.test.mjs		v3.490.0 当版新增：L30-FA11 聊天�
 v4221_l30_fa12_snapshot_diff.test.mjs		v3.490.0 当版新增：L30-FA12 记忆快照对比判据面（校验面登记）
 v4222_l30_fa13_search_facets.test.mjs		v3.490.0 当版新增：L30-FA13 搜索分面判据面（校验面登记）
 v4223_l30_fa14_aging_curve.test.mjs		v3.490.0 当版新增：L30-FA14 记忆老化曲线判据面（校验面登记）
+v4224_l30_fa15_prompt_budget_plan.test.mjs		v3.490.0 当版新增：L30-FA15 提示词预算编排判据面（校验面登记）
 viewer_observation_grants.test.mjs

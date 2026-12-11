@@ -593,7 +593,9 @@
     "search-facets.js",
     "search-facets-page.js",
     "aging-curve.js",
-    "aging-curve-page.js"
+    "aging-curve-page.js",
+    "prompt-budget-plan.js",
+    "prompt-budget-plan-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
