@@ -57,6 +57,7 @@
         "query-syntax-page.js",
         "query-workbench-page.js",
         "recall-bench-page.js",
+        "recall-citation-page.js",
         "relation-temperature-page.js",
         "replay-bookmarks-page.js",
         "replay-page.js",
@@ -67,7 +68,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 104,
+      "definitions": 106,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -148,7 +149,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1625,
+      "definitions": 1626,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3594,6 +3595,11 @@
       "read",
       "run"
     ],
+    "recall-citation-page.js": [
+      "read",
+      "run"
+    ],
+    "recall-citation.js": [],
     "recall-console.js": [
       "get",
       "set"
@@ -4283,7 +4289,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 66,
+    "player-page-registry.js": 67,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4318,6 +4324,8 @@
     "realtime-conflict-graph-rollback.js": 4,
     "recall-artifact.js": 0,
     "recall-bench-page.js": 2,
+    "recall-citation-page.js": 2,
+    "recall-citation.js": 0,
     "recall-console.js": 4,
     "recall-correction.js": 0,
     "recall-dryrun-lens.js": 0,
@@ -4468,8 +4476,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 577,
-    "definitions": 2268,
+    "modules": 579,
+    "definitions": 2271,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

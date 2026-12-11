@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 208406,
+  "ceiling": 209071,
   "maxSlack": 400,
-  "note": "L30-FA5 memory safety gate: 内核 memory-safety-gate.js + 玩家面 memory-safety-page.js（九类识别 / 三档裁决 / 确定性脱敏 / 自证）",
+  "note": "L30-FA6 recall citations: 内核 recall-citation.js + 玩家面 recall-citation-page.js（逐条证据 / 四档 / 路由表 / 自证 / 回执）",
   "history": [
     {
       "ceiling": 21000,
@@ -813,7 +813,11 @@
     {
       "ceiling": 208406,
       "reason": "L30-FA5 memory safety gate: 内核 memory-safety-gate.js + 玩家面 memory-safety-page.js（九类识别 / 三档裁决 / 确定性脱敏 / 自证）"
+    },
+    {
+      "ceiling": 209071,
+      "reason": "L30-FA6 recall citations: 内核 recall-citation.js + 玩家面 recall-citation-page.js（逐条证据 / 四档 / 路由表 / 自证 / 回执）"
     }
   ],
-  "_history_last": "ceiling 207606 → 208406（实测 208006 + slack 400）：L30-FA5 memory safety gate: 内核 memory-safety-gate.js + 玩家面 memory-safety-page.js（九类识别 / 三档裁决 / 确定性脱敏 / 自证）"
+  "_history_last": "ceiling 208406 → 209071（实测 208671 + slack 400）：L30-FA6 recall citations: 内核 recall-citation.js + 玩家面 recall-citation-page.js（逐条证据 / 四档 / 路由表 / 自证 / 回执）"
 }

@@ -563,3 +563,5 @@ archive-sync.js	yes	no	archive-sync-page.js	module-internal
 archive-sync-page.js	yes	no	player-page-registry.js	module-internal
 memory-safety-gate.js	yes	no	memory-safety-page.js	module-internal
 memory-safety-page.js	yes	no	player-page-registry.js	module-internal
+recall-citation.js	yes	no	recall-citation-page.js	module-internal
+recall-citation-page.js	yes	no	player-page-registry.js	module-internal

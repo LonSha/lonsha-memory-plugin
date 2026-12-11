@@ -539,6 +539,16 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaMemorySafetyPage) return globalThis.LonShaMemorySafetyPage;
                 return null;
             }
+        },
+        /* L30-FA6 召回出处：这一句是从哪几条记忆里读出来的（逐条证据 + 路由）。
+         *   与 X8 的 injection-explain 不是一件事：那页答「为什么没被用」，本页答「被用了的那条是谁带上来」。 */
+        rcp: {
+            global: 'LonShaRecallCitationPage', file: 'recall-citation-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaRecallCitationPage) return window.LonShaRecallCitationPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaRecallCitationPage) return globalThis.LonShaRecallCitationPage;
+                return null;
+            }
         }
     };
 
@@ -624,7 +634,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
