@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 543,
+    "extra_js": 544,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -555,13 +555,14 @@
       "cross-archive-copy-page.js",
       "query-workbench-page.js",
       "memory-share-page.js",
-      "cognitive-dual-time-page.js"
+      "cognitive-dual-time-page.js",
+      "player-continuity-page.js"
     ],
-    "root_js": 556,
+    "root_js": 557,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 720,
+    "test_files": 721,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1264,6 +1265,7 @@
       "v4190_l29_ba16_worldline_readability.test.mjs",
       "v4191_l29_ba17_correction_entry.test.mjs",
       "v4192_l29_ba18_legacy_entry_closeout.test.mjs",
+      "v4192_l30_ca1_player_continuity.test.mjs",
       "v4193_l29_ea1_replay.test.mjs",
       "v4194_l29_ea2_replay_bookmarks.test.mjs",
       "v4195_l29_ea3_relation_temperature.test.mjs",
@@ -1343,7 +1345,7 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "2ba5b72a3f56",
+      "manifest.json": "7f8a287fdff0",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,

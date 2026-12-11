@@ -28,6 +28,14 @@
      *   模块接线审计（scan_module_wiring B4）扫的是「源码里有没有真读这个全局」，
      *   字符串索引在它眼里等于零消费 —— 那会把「接好了」误判成「静默腐烂」。 */
     const SOURCES = {
+        pcc: {
+            global: 'LonShaPlayerContinuityPage', file: 'player-continuity-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPlayerContinuityPage) return window.LonShaPlayerContinuityPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPlayerContinuityPage) return globalThis.LonShaPlayerContinuityPage;
+                return null;
+            }
+        },
         kit: {
             global: 'LonShaPlayerPageKit', file: 'player-page-kit.js',
             read() {
@@ -461,7 +469,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

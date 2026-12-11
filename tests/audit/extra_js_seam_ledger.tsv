@@ -13,7 +13,7 @@ scene-state-tracker.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 presence-routing-guard.js	yes	yes	engine-diagnostic-lines-part-c.js	host-seam
 evidence-source-locator.js	yes	yes	engine-diagnostic-lines-part-b.js	host-seam
 config-effect-registry.js	yes	yes	none	host-seam
-player-continuity.js	yes	yes	dashboard-shell.js;player-continuity-ui.js;settings-page-settings.js	host-seam
+player-continuity.js	yes	yes	dashboard-shell.js;player-continuity-page.js;player-continuity-ui.js	host-seam
 player-continuity-ui.js	yes	yes	dashboard-shell.js	host-seam
 settings-page-overview.js	yes	yes	none	host-seam
 settings-page-memory.js	yes	yes	none	host-seam
@@ -542,3 +542,4 @@ cross-archive-copy-page.js	yes	no	player-page-registry.js	module-internal
 query-workbench-page.js	yes	no	player-page-registry.js	module-internal
 memory-share-page.js	yes	no	player-page-registry.js	module-internal
 cognitive-dual-time-page.js	yes	no	player-page-registry.js	module-internal
+player-continuity-page.js	yes	no	player-page-registry.js	module-internal
