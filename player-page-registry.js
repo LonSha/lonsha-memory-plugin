@@ -564,6 +564,16 @@
          *   与 X12 冲突调解不是一件事：那页做裁决并写回，本页只出证据。 */
         /* L30-FA9 记忆预算自动驾驶：两列账（放进来的 / 挤出去的）+ 撤销代价。
          *   与 FA4 的注入透明窗不是一件事：那页报 token 合计与被砍条数，本页报逐条字数与原因。 */
+        /* L30-FA10 会话回放：按楼层步进、停住、从停住处继续。
+         *   与 Q19 回放页不是一件事：那页摊开**某一层**的记忆，本页管**走**这条路。 */
+        srp: {
+            global: 'LonShaSessionReplayPage', file: 'session-replay-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaSessionReplayPage) return window.LonShaSessionReplayPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaSessionReplayPage) return globalThis.LonShaSessionReplayPage;
+                return null;
+            }
+        },
         bap: {
             global: 'LonShaBudgetAutopilotPage', file: 'budget-autopilot-page.js',
             read() {
@@ -664,7 +674,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

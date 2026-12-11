@@ -583,7 +583,9 @@
     "story-consistency-audit.js",
     "story-consistency-page.js",
     "budget-autopilot.js",
-    "budget-autopilot-page.js"
+    "budget-autopilot-page.js",
+    "session-replay.js",
+    "session-replay-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

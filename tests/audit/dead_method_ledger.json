@@ -64,6 +64,7 @@
         "replay-bookmarks-page.js",
         "replay-page.js",
         "season-export-page.js",
+        "session-replay-page.js",
         "story-consistency-page.js",
         "time-capsule-page.js",
         "ui-seam-page.js",
@@ -71,7 +72,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 112,
+      "definitions": 114,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -152,7 +153,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1629,
+      "definitions": 1630,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3741,6 +3742,11 @@
       "stage"
     ],
     "sentence-edits.js": [],
+    "session-replay-page.js": [
+      "read",
+      "run"
+    ],
+    "session-replay.js": [],
     "settings-console.js": [],
     "settings-page-memory.js": [],
     "settings-page-overview.js": [],
@@ -4311,7 +4317,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 70,
+    "player-page-registry.js": 71,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4408,6 +4414,8 @@
     "seed-ledger.js": 0,
     "selection-reuse.js": 8,
     "sentence-edits.js": 0,
+    "session-replay-page.js": 2,
+    "session-replay.js": 0,
     "settings-console.js": 0,
     "settings-page-memory.js": 0,
     "settings-page-overview.js": 0,
@@ -4500,8 +4508,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 585,
-    "definitions": 2280,
+    "modules": 587,
+    "definitions": 2283,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

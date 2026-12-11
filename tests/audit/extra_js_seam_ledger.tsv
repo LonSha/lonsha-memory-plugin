@@ -571,3 +571,5 @@ story-consistency-audit.js	yes	no	story-consistency-page.js	module-internal
 story-consistency-page.js	yes	no	player-page-registry.js	module-internal
 budget-autopilot.js	yes	no	budget-autopilot-page.js	module-internal
 budget-autopilot-page.js	yes	no	player-page-registry.js	module-internal
+session-replay.js	yes	no	session-replay-page.js	module-internal
+session-replay-page.js	yes	no	player-page-registry.js	module-internal
