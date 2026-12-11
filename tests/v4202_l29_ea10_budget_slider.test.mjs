@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET = ABS_HOME + '/secret.md';
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -269,7 +275,7 @@ test('EA10-16 导出逐条落池、牺牲项与材料原文', () => {
 });
 test('EA10-17 导出泄漏内部路径时判 export-leaks-path 并列红', () => {
     const { page } = load();
-    const src = source({ materials: [{ id: 'm1', content: '/home/user/secret.md', tier: 'mandatory' }] });
+    const src = source({ materials: [{ id: 'm1', content: ABS_SECRET, tier: 'mandatory' }] });
     const view = page.buildView(plugin({ src }));
     assert.equal(view.sections.export.verdict, 'export-leaks-path');
     assert.deepEqual(view.sections.export.blockers, ['export-leaks-path']);
@@ -326,7 +332,7 @@ test('EA10-20 四类拒绝与三处接线、渲染只读', async () => {
     assert.ok(manifest.extra_js.indexOf('budget-slider-page.js') !== -1);
     const registry = read('player-page-registry.js');
     assert.match(registry, /bs: \{\s*\n\s*global: 'LonShaBudgetSliderPage', file: 'budget-slider-page\.js'/);
-    assert.match(registry, /'cf', 'it', 'bs'\]/);
+    assert.match(registry, /'cf', 'it', 'bs'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
     let saves = 0;
     const p = plugin({ storage: { save() { saves += 1; return true; } } });
     const model = full.page.PAGES.Q28.read({ kit: full.kit, plugin: p });

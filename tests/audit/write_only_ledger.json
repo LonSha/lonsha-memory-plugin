@@ -3,12 +3,12 @@
   "generator": "tools/gen_write_only_disposal.mjs（由它写，手改无效：判据 --check 会红）",
   "note": "L23-O6「写了不读」处置清单。口径 = 键级（engine./state. 前缀，全仓比对读取点，含字符串键与解构读）。每条只写可复验事实：write 站点数 / 产品侧非写入提及数 / 测试提及数；判据 l23_o6 的 C1/C2 会重新读盘复验，改过的理由会当场烂掉。无理由登记无效；已修掉的字段必须删条（豁免也双向）。",
   "scope_snapshot": {
-    "filesScanned": 531,
-    "bytesScanned": 11242875,
+    "filesScanned": 568,
+    "bytesScanned": 12080471,
     "writeSites": 542,
     "distinctFields": 318,
-    "readSites": 3281,
-    "fieldsWithRead": 927,
+    "readSites": 3360,
+    "fieldsWithRead": 964,
     "crossFileReads": 67,
     "sameFileReads": 179,
     "writeOnlyFields": 72,
@@ -146,13 +146,13 @@
       "field": "_emoOppositeMatched",
       "class": "mention-this-receiver",
       "write": "2 处：engine-recall.js:914, engine-recall.js:950",
-      "read": "engine-injection-pipeline.js:2426（this-receiver）",
+      "read": "engine-injection-pipeline.js:2460（this-receiver）",
       "reason": "产品侧有 1 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:2426"
+          "engine-injection-pipeline.js:2460"
         ],
         "test_mentions": 1
       }
@@ -161,14 +161,14 @@
       "field": "_emoOppositeSnippets",
       "class": "mention-this-receiver",
       "write": "1 处：engine-recall.js:935",
-      "read": "engine-injection-pipeline.js:2427（this-receiver） / engine-injection-pipeline.js:2467（this-receiver）",
+      "read": "engine-injection-pipeline.js:2461（this-receiver） / engine-injection-pipeline.js:2501（this-receiver）",
       "reason": "产品侧有 2 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 2,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:2427",
-          "engine-injection-pipeline.js:2467"
+          "engine-injection-pipeline.js:2461",
+          "engine-injection-pipeline.js:2501"
         ],
         "test_mentions": 2
       }
@@ -252,13 +252,13 @@
       "field": "_generationActive",
       "class": "mention-same-name-local",
       "write": "2 处：index.js:12888, index.js:12915",
-      "read": "engine-injection-pipeline.js:2876（same-name-local） / index.js:1899（this-receiver） / index.js:3257（this-receiver）",
+      "read": "engine-injection-pipeline.js:2910（same-name-local） / index.js:1899（this-receiver） / index.js:3257（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 6,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:2876",
+          "engine-injection-pipeline.js:2910",
           "index.js:1899",
           "index.js:3257"
         ],
@@ -483,14 +483,14 @@
       "field": "_lastSymphonyDirectives",
       "class": "mention-this-receiver",
       "write": "1 处：engine-recall.js:1228",
-      "read": "engine-injection-pipeline.js:754（this-receiver） / engine-injection-pipeline.js:755（this-receiver）",
+      "read": "engine-injection-pipeline.js:785（this-receiver） / engine-injection-pipeline.js:786（this-receiver）",
       "reason": "产品侧有 2 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 2,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:754",
-          "engine-injection-pipeline.js:755"
+          "engine-injection-pipeline.js:785",
+          "engine-injection-pipeline.js:786"
         ],
         "test_mentions": 3
       }
@@ -617,15 +617,15 @@
       "field": "_narrativeEntropy",
       "class": "mention-this-receiver",
       "write": "1 处：engine-persistence-ops.js:1191",
-      "read": "engine-execution-pipeline.js:1189（this-receiver） / engine-execution-pipeline.js:1191（this-receiver） / engine-execution-pipeline.js:1198（this-receiver）",
+      "read": "engine-execution-pipeline.js:1202（this-receiver） / engine-execution-pipeline.js:1204（this-receiver） / engine-execution-pipeline.js:1211（this-receiver）",
       "reason": "产品侧有 10 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 10,
         "product_mention_sites": [
-          "engine-execution-pipeline.js:1189",
-          "engine-execution-pipeline.js:1191",
-          "engine-execution-pipeline.js:1198"
+          "engine-execution-pipeline.js:1202",
+          "engine-execution-pipeline.js:1204",
+          "engine-execution-pipeline.js:1211"
         ],
         "test_mentions": 3
       }
@@ -739,14 +739,14 @@
       "field": "_relationHistoryRead",
       "class": "mention-this-receiver",
       "write": "1 处：engine-diagnostic-lines-part-a.js:281",
-      "read": "engine-injection-pipeline.js:1098（this-receiver） / engine-injection-pipeline.js:1101（this-receiver） / engine-self-check.js:685（this-receiver）",
+      "read": "engine-injection-pipeline.js:1132（this-receiver） / engine-injection-pipeline.js:1135（this-receiver） / engine-self-check.js:685（this-receiver）",
       "reason": "产品侧有 3 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 3,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:1098",
-          "engine-injection-pipeline.js:1101",
+          "engine-injection-pipeline.js:1132",
+          "engine-injection-pipeline.js:1135",
           "engine-self-check.js:685"
         ],
         "test_mentions": 1
@@ -859,13 +859,13 @@
       "field": "_snapshotAnchorFloor",
       "class": "mention-this-receiver",
       "write": "1 处：index.js:12692",
-      "read": "engine-execution-pipeline.js:1489（this-receiver） / engine-persistence-ops.js:1541（this-receiver） / engine-persistence-ops.js:1544（this-receiver）",
+      "read": "engine-execution-pipeline.js:1502（this-receiver） / engine-persistence-ops.js:1541（this-receiver） / engine-persistence-ops.js:1544（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 6,
         "product_mention_sites": [
-          "engine-execution-pipeline.js:1489",
+          "engine-execution-pipeline.js:1502",
           "engine-persistence-ops.js:1541",
           "engine-persistence-ops.js:1544"
         ],

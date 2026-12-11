@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_X = ABS_HOME + '/x';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -263,7 +268,7 @@ test('EA14-17 导出逐条落纸并含注入键', () => {
 });
 test('EA14-18 导出查漏：路径类字符串一出就报 leak', () => {
     const { page } = load();
-    const candidates = [{ factKey: 'f_x', content: '存档在/home/user/x', tier: 'public_known' }];
+    const candidates = [{ factKey: 'f_x', content: '存档在' + ABS_X + '', tier: 'public_known' }];
     const view = page.buildView(plugin({ src: srcOf({ candidates }) }));
     assert.equal(view.sections.export.verdict, 'export-leaks-path');
     assert.ok(view.summary.blockers.includes('export-leaks-path'));

@@ -5,6 +5,7 @@
 # 用途：覆盖率缺口（新增未登记）与残留（登记了不存在）都能被守卫点名。
 # 维护：新增/删除测试文件时补/删一行（守卫会直接点名，不需要记得）。
 chaos_resilience.test.mjs
+character_memory_replay.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
 cse-engine.test.mjs
 df5_inject_slot.test.mjs
 dossier_v1.test.mjs		v3.490.0 当版新增：「深度档案」v1 的六组判据 —— A 规格面（双导出 API 面一致 / 四个 selfCheck 全绿 / 6 类 57 列 / 紧凑档列键一个不少且 ≤1400 字 / 未知列丢弃计数·数组合并·对象硬塞被拒·按码点截断）、B 合并面（**空串不覆盖** / `-` 清空留痕 / 换叫法不分叉 / merge 两行合一 / 超容量淘汰计数 / hydrate 八种坏档全重建）、C 解析面（**absent≠parseFail** / 形态漂移记 coerced / 拒收带 reason / 两轮增量端到端）、D 注入面（**省略必须如实交代** / 焦点优先 / 空行不占预算·空档不产块）、E 接线面（prompt 占位符取自 schema 而不在 prompt 另写一份 / 写入分支区分「没配」/ 存档恢复两端 / 注入块不引用作用域外变量 / manifest 473 与台账零孤儿零零消费）、F 负控制（breakSource 破坏副本上四种破坏各自翻红，原版对照必须绿）；27 条断言。
@@ -681,9 +682,45 @@ v4163_oldhost_regression.test.mjs	r26
 v4163_pack_delta_sync.test.mjs	r26
 v4163_voice_language_tags.test.mjs	r26
 v4163_weekly_correction_sources.test.mjs	r26
-viewer_observation_grants.test.mjs
 v4170_l28_a_line_kernels.test.mjs
 v4171_l28_b_line_engines.test.mjs
 v4172_l28_quality_pages.test.mjs
 v4173_l28_host_wiring.test.mjs
 v4174_l28_host_wiring_batch2.test.mjs		v3.490.0 当版新增：A 线剩余五项（A1/A5/A6/A13/A14）的**宿主接线**真跑判据 —— G 组（_graphViewSnapshot 投影：Map→数组·from/to 原样透传·active 标记·版本戳缓存失效·图谱缺席返回 null 不编空图）+ PG 组（玩家页真跑：T1/T2 读 graphView 得节点、四态文案互不相同）+ A1 组（金标四态 ok/empty/absent/error 与 **null 不记 0**）+ A13/A14 组（性能门：抛错探针进 skipped 不记 0ms·1.5 倍回归判 regressed·缺基线不算通过）+ T5 组（内容三态文案各自成句且带条数）+ P 组（collectExport/restoreFromPayload 对称持久化真跑：null 不落盘、坏档归一）+ R 组（台账零孤儿/零未解释）+ V-1（出生锚单点）；31 条断言。夹具纪律：extractBody 从 index.js 抠**真实现**绑假 this、真 MemoryGraph 而非数组桩、显式形参名与源码逐字相同。
+v4175_l29_ba1_recall_quality_loop.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4176_l29_ba2_injection_explain.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4177_l29_ba3_i18n_runtime.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4178_l29_ba4_import_pipeline.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4179_l29_ba5_import_adjudication.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4180_l29_ba6_export_migration.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4181_l29_ba7_archive_isolation.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4182_l29_ba8_archive_deletion.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4183_l29_ba9_forgetting_right.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4184_l29_ba10_accessibility.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4185_l29_ba11_page_governance.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4186_l29_ba12_dossier_visibility.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4187_l29_ba13_perf_baseline.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4188_l29_ba14_param_calibration.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4189_l29_ba15_query_syntax.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4190_l29_ba16_worldline_readability.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4191_l29_ba17_correction_entry.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4192_l29_ba18_legacy_entry_closeout.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4193_l29_ea1_replay.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4194_l29_ea2_replay_bookmarks.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4195_l29_ea3_relation_temperature.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4196_l29_ea4_time_capsule.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4197_l29_ea5_graph_explore.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4198_l29_ea6_chronicle.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4199_l29_ea7_memory_card.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4200_l29_ea8_conflict_mediation.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4201_l29_ea9_injection_transparency.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4202_l29_ea10_budget_slider.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4203_l29_ea11_memory_health_check.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4204_l29_ea12_credibility.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4205_l29_ea13_archive_overview.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4206_l29_ea14_migration_wizard.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4207_l29_ea15_cross_archive_copy.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4208_l29_ea16_query_workbench.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4209_l29_ea17_memory_share.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+v4210_l29_ea18_cognitive_dual_time.test.mjs		v3.490.0 当版新增：L28/L29 超更新判据面（校验面登记）
+viewer_observation_grants.test.mjs

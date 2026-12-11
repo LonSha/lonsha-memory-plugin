@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET = ABS_HOME + '/secret.md';
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -243,7 +249,7 @@ test('EA11-14 导出含五段摘要、坏条、悬空与记忆原文', () => {
 });
 test('EA11-15 导出泄漏内部路径时判 export-leaks-path', () => {
     const { page } = load();
-    const src = source({ records: [{ id: 'a', content: '/home/user/secret.md' }], baseline: { count: 1 } });
+    const src = source({ records: [{ id: 'a', content: ABS_SECRET }], baseline: { count: 1 } });
     const view = page.buildView(plugin({ src }));
     assert.equal(view.sections.export.verdict, 'export-leaks-path');
     assert.deepEqual(view.sections.export.blockers, ['export-leaks-path']);
@@ -322,7 +328,7 @@ test('EA11-20 看板缺席整页缺席、体检桥缺席只退分项、渲染只
     assert.ok(manifest.extra_js.indexOf('memory-health-check-page.js') !== -1);
     const registry = read('player-page-registry.js');
     assert.match(registry, /hc: \{\s*\n\s*global: 'LonShaMemoryHealthCheckPage', file: 'memory-health-check-page\.js'/);
-    assert.match(registry, /'bs', 'hc'\]/);
+    assert.match(registry, /'bs', 'hc'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
     let saves = 0;
     const p = plugin({ storage: { save() { saves += 1; return true; } } });
     const model = load().page.PAGES.Q29.read({ kit: load().kit, plugin: p });

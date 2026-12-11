@@ -461,8 +461,14 @@ const LEDGER = [
         '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null；两册页面各持一份，页面逐页独立挂载，读不到即如实 null 的降级路径不能依赖兄弟册在场。'],
     ['absent', ['player-pages-quality.js', 'player-pages-super.js'], '22c049c3',
         '「内核缺席」页构造：点名缺哪个文件，绝不冒充 empty；两册各持一份，理由同上：absent 与 empty 必须不同形，且这层判定不能被兄弟册的装载顺序绑架。'],
-    ['storeOf', ['player-pages-quality.js', 'player-pages-super.js'], 'ce743fe6',
-        '存档写入口取口（LonShaPlayerFacesStore）。两册各持一份，装载时机互不包含。'],
+    /* [L29] 成员从两册扩到十三件：BA/EA 的玩家页也要取存档口（没有它就只能报 absent），
+     * 各自持一份的理由与两册相同：装载时机互不包含，且玩家页可单独缺席。 */
+    ['storeOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js',
+        'export-migration-page.js', 'forgetting-right-page.js', 'i18n-runtime-page.js',
+        'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-explain-page.js',
+        'page-governance-page.js', 'player-pages-quality.js', 'player-pages-super.js',
+        'recall-quality-loop.js'], 'ce743fe6',
+        '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
     ['readPage', ['player-pages-quality.js', 'player-pages-super.js'], '18936c7b',
         '单页状态读取（store.read(plugin, id)）。两册各持一份，理由同 storeOf。'],
     ['asText', ['player-page-kit.js', 'recall-console.js'], '31188d5a',
@@ -470,6 +476,44 @@ const LEDGER = [
         + '**为什么留两份**：player-page-kit 是玩家面公共件、recall-console 是开发者面独立面，\n'
         + '两者装载时机互不包含（召回控制台可缺席而玩家面在）—— 同族理由见上。\n'
         + '* 本簇由 O17 拆分当版 B1 当场点名（此前未登记）。'],
+    /* [L29 超更新] BA1~BA18 / EA1~EA18 的 36 个玩家页各持一套**自足原语**。
+     *   为什么留多份：extra_js 逐条 script 装载，模块之间没有 import —— 收拢成一份就等于
+     *   「依赖另一块先挂载」，那正是本仓反过的跨模块静默读旧值形态；而每个页要能单独缺席。
+     *   登记面本身由 B1 从盘上实测枚举得出（簇名/成员/体 md5 三者同源），不是手抄清单。 */
+    ['objOf', ['archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dossier-visibility-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], 'c4925fcd',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['a11yOf', ['accessibility-page.js', 'player-pages-quality.js'], 'fe28e85f',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['a11yOf', ['dossier-visibility-page.js', 'worldline-readability-page.js'], '233ced8e',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['cascadeOf', ['archive-deletion-page.js', 'forgetting-right-page.js'], '4334a620',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['proofOf', ['archive-deletion-page.js', 'forgetting-right-page.js'], 'a91fab8b',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['clip', ['archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'injection-transparency-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'query-workbench-page.js'], '83d4d17c',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['globalOf', ['archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dossier-visibility-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '185be839',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['kernelOf', ['replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js'], '620a2c34',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['atText', ['archive-overview-page.js', 'budget-slider-page.js', 'credibility-page.js', 'memory-health-check-page.js'], '36b2c1a2',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['absentView', ['archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'credibility-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'migration-wizard-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js'], '6e11d533',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['absentView', ['cognitive-dual-time-page.js', 'cross-archive-copy-page.js', 'memory-share-page.js', 'query-workbench-page.js'], '903cc951',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['ownersOf', ['replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js'], '678ff5f3',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['find', ['graph-explore-page.js', 'graph-view-model.js'], 'ba17f1f5',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['portabilityOf', ['export-migration-page.js', 'import-pipeline-page.js', 'player-pages-quality.js'], '74d95120',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['migratePackOf', ['export-migration-page.js', 'import-adjudication-page.js', 'import-pipeline-page.js'], '73d95bfc',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
+    ['callReplay', ['replay-bookmarks-page.js', 'replay-page.js'], 'eafae815',
+        '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
 ];
 
 /* ---- 破坏锚点（逐条取自真源，禁改；本档须逐字持有） ---- */

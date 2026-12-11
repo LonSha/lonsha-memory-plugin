@@ -252,7 +252,14 @@ test('BA9-19 未知动作与四态', async () => {
 test('BA9-20 注册表接线', () => {
     const src = read('player-page-registry.js');
     assert.match(src, /global: 'LonShaForgettingRightPage', file: 'forgetting-right-page\.js'/);
-    assert.match(src, /'del', 'fr'\]/);
+    /* [老化钉子] 原来钉的是「'del', 'fr' 是这张表最后两项」——BA10 之后的包持续往表尾追加键，
+     * 这条断言于是一次次永久变红，可它要证明的事实（这两个来源都登记了）一直成立。
+     * 改成钉登记事实本身：两个键相邻出现，不再管位置。 */
+    assert.match(src, /'del',\s*'fr'/);
+    assert.match(src, /global: 'LonShaArchiveDeletionPage', file: 'archive-deletion-page\.js'/);
+    assert.match(src, /global: 'LonShaForgettingRightPage', file: 'forgetting-right-page\.js'/);
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('forgetting-right-page.js'), man.extra_js.length - 1);
+    /* [老化钉子] 同上：钉「必须是清单最后一项」等于给后面每个包埋一颗雷。
+     * 改成钉「在清单里」+ 它依赖的注册表里也真登记了。 */
+    assert.ok(man.extra_js.indexOf('forgetting-right-page.js') >= 0, 'forgetting-right-page.js must stay in extra_js');
 });

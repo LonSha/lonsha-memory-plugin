@@ -1391,6 +1391,17 @@
         const out = { ok: false, reason: '', changed: false, ref: String(ref == null ? '' : ref), undo: null };
         if (!p) { out.reason = 'not-memory-row'; return out; }
         if (!slot) { out.reason = 'memory-slot-absent'; return out; }
+        /* [L29-BA18 收口] 退路器官（index.js 的 OrganFallback）**有同名方法**，所以下面那句
+         *   `typeof slot.deleteMemory !== 'function'` 对它是拦不住的：它会一路走到真调用，
+         *   拿到常量 false，于是 reason 落 not-found —— 面板对玩家说「这条已经没有了」，
+         *   而真相是这个宿主**根本没有删除能力**（organs 模块缺席）。
+         *   这就是本包要收的那笔账，也是上一版只查方法面漏掉的那一格：
+         *   方法面「有」不等于能力「有」。退路器官的构造函数写死 `_absent = true`，
+         *   这里先认这个标记，再去查方法面。 */
+        if (slot._absent === true) {
+            out.reason = (o.undo === true) ? 'memory-restore-absent' : 'memory-delete-absent';
+            return out;
+        }
         /* [P2-12 二次确认] 第二层落在**真源**上，不只在面板上：
          *   面板确认只是「问了一句」，这里才是「没确认就一个字都不动」。
          *   撤销（undo）本身是恢复动作，不破坏，放行。 */

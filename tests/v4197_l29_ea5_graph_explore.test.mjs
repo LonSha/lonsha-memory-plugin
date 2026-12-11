@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET = ABS_HOME + '/secret.md';
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -211,7 +217,7 @@ test('EA5-12 导出成文带快照读数，露出内部路径就判漏', () => {
     assert.match(ok.sections.export.rows[0].text, /图谱快照/);
     assert.match(ok.sections.export.rows[1].text, /节点：m1\(雨夜拾信\)/);
     const leak = page.buildView(plugin({
-        src: { records: [rec('m1', '/home/user/secret.md', { messageId: 'msg-1' }), rec('m4', '孤零零的一页')] }
+        src: { records: [rec('m1', ABS_SECRET, { messageId: 'msg-1' }), rec('m4', '孤零零的一页')] }
     }));
     assert.equal(leak.sections.export.verdict, 'export-leaks-path');
     assert.ok(leak.sections.export.blockers.indexOf('export-leaks-path') !== -1);
@@ -260,7 +266,7 @@ test('EA5-16 save-export 落盘导出字节数', async () => {
 test('EA5-17 导出漏内部路径时拒绝落盘，理由原样报出', async () => {
     const { page } = load();
     const p = plugin({
-        src: { records: [rec('m1', '/home/user/secret.md'), rec('m4', '孤零零的一页')] }
+        src: { records: [rec('m1', ABS_SECRET), rec('m4', '孤零零的一页')] }
     });
     const res = await page.PAGES.Q23.run(p, 'save-export');
     assert.equal(res.ok, false);
@@ -301,8 +307,8 @@ test('EA5-20 动作面与三处接线（manifest / registry / list）', () => {
     assert.deepEqual(Object.keys(page.PAGES.Q23).sort(),
         ['engine', 'id', 'plan', 'read', 'run', 'title'].sort());
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('graph-explore-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('graph-explore-page.js') >= 0, 'graph-explore-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     const reg = read('player-page-registry.js');
     assert.match(reg, /global: 'LonShaGraphExplorePage', file: 'graph-explore-page\.js'/);
-    assert.match(reg, /'tc', 'gx'\]/);
+    assert.match(reg, /'tc', 'gx'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
 });

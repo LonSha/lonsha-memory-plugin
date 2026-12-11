@@ -262,7 +262,7 @@ test('BA10-21 四态与注册表接线', () => {
     assert.deepEqual(kit.judgeModel(page.PAGES.Q10.read({ kit, plugin: plugin(srcBase({ width: undefined, nodes: [], targets: [] })) })), []);
     const src = read('player-page-registry.js');
     assert.match(src, /global: 'LonShaAccessibilityPage', file: 'accessibility-page\.js'/);
-    assert.match(src, /'fr', 'a11y'\]/);
+    assert.match(src, /'fr', 'a11y'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('accessibility-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('accessibility-page.js') >= 0, 'accessibility-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });

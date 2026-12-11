@@ -310,7 +310,7 @@ test('EA2-20 落盘删除、动作面与三处接线', async () => {
     assert.equal((await page.PAGES.Q20.run(noBooks, 'save-book')).reason, 'view-not-ok');
     assert.equal((await page.PAGES.Q20.run(null, 'save-book')).reason, 'plugin-absent');
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('replay-bookmarks-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('replay-bookmarks-page.js') >= 0, 'replay-bookmarks-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     assert.match(read('player-page-registry.js'), /global: 'LonShaReplayBookmarksPage', file: 'replay-bookmarks-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'rp', 'bk'\]/);
+    assert.match(read('player-page-registry.js'), /'rp', 'bk'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
 });

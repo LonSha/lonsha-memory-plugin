@@ -271,7 +271,7 @@ test('EA3-20 动作面与三处接线', async () => {
     assert.equal((await page.PAGES.Q21.run(plugin({ src: { edges: [] } }), 'save-report')).reason, 'view-not-ok');
     assert.equal((await page.PAGES.Q21.run(null, 'save-report')).reason, 'plugin-absent');
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('relation-temperature-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('relation-temperature-page.js') >= 0, 'relation-temperature-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     assert.match(read('player-page-registry.js'), /global: 'LonShaRelationTemperaturePage', file: 'relation-temperature-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'bk', 'rt'\]/);
+    assert.match(read('player-page-registry.js'), /'bk', 'rt'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
 });

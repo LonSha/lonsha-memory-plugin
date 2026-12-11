@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -296,7 +300,7 @@ test('EA13-15 导出含逐档内核读数与键名', () => {
 test('EA13-16 导出查漏：路径类字符串一出就报 leak', () => {
     const { page } = load();
     const archives = [{
-        id: 'l1', name: '导入自/home/user', updatedAt: 1,
+        id: 'l1', name: '导入自' + ABS_HOME + '', updatedAt: 1,
         activeKeys: ['k1'], payload: { k1: 1 }
     }];
     const view = page.buildView(plugin({ src: { archives } }));

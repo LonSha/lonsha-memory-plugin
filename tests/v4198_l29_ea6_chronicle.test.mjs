@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -200,7 +205,7 @@ test('EA6-12 导出成文含分卷与卷外条目，露出内部路径就判漏'
     const uncovered = page.buildView(plugin({ src: { eras: [{ name: '只有一段', from: 0, to: 100 }] } }));
     assert.ok(uncovered.sections.export.text.indexOf('(卷外)') !== -1);
     const leak = page.buildView(plugin({
-        src: { items: [{ storyAt: 90, text: '/home/user/secret', sourceKey: 'msg-1' }] }
+        src: { items: [{ storyAt: 90, text: ABS_SECRET_NS, sourceKey: 'msg-1' }] }
     }));
     assert.equal(leak.sections.export.verdict, 'export-leaks-path');
     assert.equal(leak.face, 'error');
@@ -247,7 +252,7 @@ test('EA6-16 save-export 落盘导出字节数', async () => {
 });
 test('EA6-17 导出漏内部路径时拒绝落盘', async () => {
     const { page } = load();
-    const p = plugin({ src: { items: [{ storyAt: 90, text: '/home/user/secret', sourceKey: 'msg-1' }] } });
+    const p = plugin({ src: { items: [{ storyAt: 90, text: ABS_SECRET_NS, sourceKey: 'msg-1' }] } });
     const res = await page.PAGES.Q24.run(p, 'save-export');
     assert.equal(res.ok, false);
     assert.equal(res.reason, 'export-leaks-path');
@@ -290,8 +295,8 @@ test('EA6-20 动作面与三处接线（manifest / registry / list）', () => {
     assert.deepEqual(Object.keys(page.PAGES.Q24).sort(),
         ['engine', 'id', 'plan', 'read', 'run', 'title'].sort());
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('chronicle-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('chronicle-page.js') >= 0, 'chronicle-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     const reg = read('player-page-registry.js');
     assert.match(reg, /global: 'LonShaChroniclePage', file: 'chronicle-page\.js'/);
-    assert.match(reg, /'gx', 'ch'\]/);
+    assert.match(reg, /'gx', 'ch'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
 });

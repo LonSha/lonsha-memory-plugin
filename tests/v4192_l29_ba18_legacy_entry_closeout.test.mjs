@@ -269,6 +269,35 @@ test('BA18-19 落盘收口读数与合并结果，可从本页回读', async () 
     assert.equal(rec2.merge.after, 1);
     assert.equal(rec2.merge.verdict, 'hit');
 });
+test('BA18-21 退路器官有同名方法也不许冒充能力：_absent 必须先于方法面被认出来', () => {
+    const { page } = load();
+    const center = makeWin([['memory-center.js', 'LonShaMemoryCenter']]).LonShaMemoryCenter;
+    const ref = 'char-mem:' + encodeURIComponent(CHAR) + ':m1';
+    /* 退路器官的真实形状（index.js OrganFallback）：方法**都在**，但每个都返回常量，
+     *   且构造函数写死 `_absent = true`。只查方法面的实现会把它读成 not-found。 */
+    const fallbackSlot = {
+        _absent: true,
+        deleteMemory() { return false; },
+        restoreMemory() { return false; }
+    };
+    const del = center.forgetRow({ charMem: fallbackSlot }, ref, { confirm: true });
+    assert.equal(del.ok, false);
+    assert.equal(del.reason, 'memory-delete-absent');
+    assert.notEqual(del.reason, 'not-found');
+    const res = center.forgetRow({ charMem: fallbackSlot }, ref, { undo: true });
+    assert.equal(res.reason, 'memory-restore-absent');
+    assert.notEqual(res.reason, 'not-found');
+    /* 负控制①：真器官（没有 _absent 标记）删得掉就必须报 forgotten —— 不许把这条判据
+     *   写成「凡调用皆 absent」。 */
+    const realSlot = { deleteMemory() { return true; }, restoreMemory() { return true; } };
+    const okDel = center.forgetRow({ charMem: realSlot }, ref, { confirm: true });
+    assert.equal(okDel.ok, true);
+    assert.equal(okDel.reason, 'forgotten');
+    /* 负控制②：真器官说「这条不存在」时仍要报 not-found（那是另一件事）。 */
+    const missSlot = { deleteMemory() { return false; } };
+    assert.equal(center.forgetRow({ charMem: missSlot }, ref, { confirm: true }).reason, 'not-found');
+    assert.ok(page);
+});
 test('BA18-20 旧入口收口自证：forgetRow 不再把「没实现」读成「没有」', async () => {
     const { page, kit } = load();
     const center = makeWin([['memory-center.js', 'LonShaMemoryCenter']]).LonShaMemoryCenter;
@@ -290,7 +319,16 @@ test('BA18-20 旧入口收口自证：forgetRow 不再把「没实现」读成�
     assert.equal((await page.PAGES.Q18.run(plugin({ src: { bank: bankWithDup(M) } }), 'nope')).reason, 'unknown-action');
     assert.equal(page.PAGES.Q18.read({ kit, plugin: null }).face, 'absent');
     assert.match(read('player-page-registry.js'), /global: 'LonShaLegacyEntryCloseoutPage', file: 'legacy-entry-closeout-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'cor', 'legacy'\]/);
+    /* 原先钉的是 `'cor', 'legacy']` —— 那是把「数组最后两项」当成了「这两项登记过」：
+     *   后续包（EA 系列）在它们后面继续追加键，这条就永久红了。改成钉**登记事实**本身：
+     *   两键相邻登记 + 各自的 SOURCES 条目 + 全局名指向真文件。 */
+    const regSrc = read('player-page-registry.js');
+    assert.match(regSrc, /'cor',\s*'legacy'/);
+    assert.match(regSrc, /legacy: \{\s*global: 'LonShaLegacyEntryCloseoutPage', file: 'legacy-entry-closeout-page\.js'/);
+    assert.match(regSrc, /cor: \{\s*global: 'LonShaCorrectionEntryPage', file: 'correction-entry-page\.js'/);
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('legacy-entry-closeout-page.js'), man.extra_js.length - 1);
+    /* 原先钉的是「它是 extra_js 的最后一项」—— 后续包（EA 系列）继续往这份清单尾部追加，
+     *   这条就永久红了。改成钉「它在清单里」：登记是事实，「位置」不是契约。 */
+    assert.ok(man.extra_js.indexOf('legacy-entry-closeout-page.js') >= 0, 'legacy 页没进 manifest.extra_js');
+    assert.ok(man.extra_js.indexOf('correction-entry-page.js') >= 0, 'correction 页没进 manifest.extra_js');
 });

@@ -241,7 +241,7 @@ test('BA13-20 四态与注册表接线', () => {
     assert.equal(model.face, 'ok');
     assert.deepEqual(kit.judgeModel(model), []);
     assert.match(read('player-page-registry.js'), /global: 'LonShaPerfBaselinePage', file: 'perf-baseline-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'dos', 'perf'\]/);
+    assert.match(read('player-page-registry.js'), /'dos', 'perf'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('perf-baseline-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('perf-baseline-page.js') >= 0, 'perf-baseline-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });

@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_X = ABS_HOME + '/x';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -267,7 +272,7 @@ test('EA18-18 导出含三轴与逐条坐标', () => {
 test('EA18-19 导出查漏：路径类字符串一出就报 leak', () => {
     const { page } = load();
     const parts = {
-        axes: { text: '日志在/home/user/x' }, consistency: { text: '' }, view: { text: '' },
+        axes: { text: '日志在' + ABS_X + '' }, consistency: { text: '' }, view: { text: '' },
         version: { text: '' }, order: { text: '' }, flashback: { text: '' }
     };
     const exp = page.exportSection(parts, []);

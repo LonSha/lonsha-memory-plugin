@@ -273,6 +273,6 @@ test('BA11-18 四态与注册表接线', () => {
     assert.deepEqual(kit.judgeModel(page.PAGES.Q11.read({ kit, plugin: plugin({ probes: [] }) })), []);
     const src = read('player-page-registry.js');
     assert.match(src, /global: 'LonShaPageGovernancePage', file: 'page-governance-page\.js'/);
-    assert.match(src, /'a11y', 'gov'\]/);
-    assert.equal(MAN.extra_js.indexOf('page-governance-page.js'), MAN.extra_js.length - 1);
+    assert.match(src, /'a11y', 'gov'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
+    assert.ok(MAN.extra_js.indexOf('page-governance-page.js') >= 0, 'page-governance-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });

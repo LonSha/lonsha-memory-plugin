@@ -262,7 +262,7 @@ test('BA17-20 失败自证、未知动作与注册表接线', async () => {
     assert.equal(model.face, 'ok');
     assert.deepEqual(kit.judgeModel(model), []);
     assert.match(read('player-page-registry.js'), /global: 'LonShaCorrectionEntryPage', file: 'correction-entry-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'wl', 'cor'\]/);
+    assert.match(read('player-page-registry.js'), /'wl', 'cor'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('correction-entry-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('correction-entry-page.js') >= 0, 'correction-entry-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });

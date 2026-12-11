@@ -102,6 +102,11 @@ test('B1 账要平：五态计数之和 === 候选块数（每一档路径都成
 
 test('B2 真码三态接线：ok / module-absent / derive-failed 各自恰写 1 次，且三值互不相同', () => {
     const src = fs.readFileSync(PIPE, 'utf8');
+    /* [口径修正] 回执四态的真源是 receiptStatus；同一个文件里 replay 的 state 也用
+     * 'module-absent'（那是 P 投影缺席的**另一套**词表）。按裸 token 计数会让本档被
+     * 无关代码挟持——EA1 把回放接进 pipeline 后这里就永久红，红的不是产物。
+     * 改成按行取 receiptStatus 面再判。 */
+    const rsrc = src.split('\n').filter((l) => l.includes('receiptStatus')).join('\n');
     const STATES = {
         'not-run': "state: 'not-run'",
         'ok': "state: 'ok'",
@@ -109,7 +114,7 @@ test('B2 真码三态接线：ok / module-absent / derive-failed 各自恰写 1 
         'derive-failed': "state: 'derive-failed'",
     };
     for (const [label, a] of Object.entries(STATES)) {
-        assert.equal(src.split(a).length - 1, 1, '回执状态 ' + label + ' 必须恰写 1 次（多写=两处真源，零写=面缺失）');
+        assert.equal(rsrc.split(a).length - 1, 1, '回执状态 ' + label + ' 必须恰写 1 次（多写=两处真源，零写=面缺失）');
     }
     /* 失败面不许静默：catch 里必须同时「置空 receipt」与「留成因」 */
     const catchBlock = src.slice(src.indexOf("} catch (e) {\n                    /* 第三态"), src.indexOf("errLog(e, 'buildInjection.回执派生');"));
@@ -141,10 +146,16 @@ test('D1 负控制：把派生失败改回「静默只 errLog」⇒ B2 必须红
 
 test('D2 负控制：把 module-absent 改成与 ok 同值 ⇒ 「三值互不相同」必须红', () => {
     const src = fs.readFileSync(PIPE, 'utf8');
-    const broken = breakOnce(src, "state: 'module-absent'", "state: 'ok'", 'O7 两态同形');
-    const vals = new Set((broken.match(/state: '[a-z-]+'/g) || []));
+    /* [口径修正] 锚点也收到 receiptStatus 上：裸 'state: "…) 在全文件命中 2 次（replay 的一份），
+     * breakOnce 的「锚点恰中 1 次」守卫会直接拒绝破坏，负控制就成了空转。 */
+    const broken = breakOnce(src,
+        "receiptStatus = { state: 'module-absent'",
+        "receiptStatus = { state: 'ok'",
+        'O7 两态同形');
+    const bsrc = broken.split('\n').filter((l) => l.includes('receiptStatus')).join('\n');
+    const vals = new Set((bsrc.match(/state: '[a-z-]+'/g) || []));
     assert.ok(vals.size < 4, '破坏后不同状态值必须少于 4 个，实：' + [...vals].join(','));
-    const okCount = broken.split("state: 'ok'").length - 1;
+    const okCount = bsrc.split("state: 'ok'").length - 1;
     assert.equal(okCount, 2, '破坏后 ok 应出现两次（与 absent 同形），实 ' + okCount);
 });
 
@@ -160,7 +171,8 @@ test('E1 单一真源 + 出生锚：回执状态词表住在 pipeline（不另�
     const src = fs.readFileSync(PIPE, 'utf8');
     /* 词表只此一处：别处若再写 'derive-failed' 就是第二份真源 */
     assert.equal(src.split("'derive-failed'").length - 1, 1, "'derive-failed' 只许出现 1 次");
-    assert.equal(src.split("'module-absent'").length - 1, 1, "'module-absent' 只许出现 1 次");
+    const rsrc = src.split('\n').filter((l) => l.includes('receiptStatus')).join('\n');
+    assert.equal(rsrc.split("'module-absent'").length - 1, 1, "回执面上 'module-absent' 只许出现 1 次");
     /* 本档出生版本用数值数组比较，避免与当版版本号锚点撞车 */
     const BIRTH = [3, 474, 0];
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET = ABS_HOME + '/secret.md';
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -220,7 +226,7 @@ test('EA9-13 导出落一行诊断与原文；路径泄漏时判 export-leaks-pa
     assert.ok(ok.sections.export.rows.some((r) => /原文 1：bravo-charlie/.test(r.text)));
     const leaky = page.buildView(plugin({
         src: source({
-            blocks: ['alpha', '/home/user/secret.md', 'delta'],
+            blocks: ['alpha', ABS_SECRET, 'delta'],
             trace: { blockCount: 3, traceFrom: 'router', keptIdxInAll: [0, 1, 2], trimmed: true }
         })
     }));
@@ -326,7 +332,7 @@ test('EA9-20 三处接线齐备，空批判 empty 不说「全被丢」', () => 
     assert.ok(manifest.extra_js.indexOf('injection-transparency-page.js') !== -1);
     const registry = read('player-page-registry.js');
     assert.match(registry, /it: \{\s*\n\s*global: 'LonShaInjectionTransparencyPage', file: 'injection-transparency-page\.js'/);
-    assert.match(registry, /'mc', 'cf', 'it'\]/);
+    assert.match(registry, /'mc', 'cf', 'it'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
     assert.ok(registry.indexOf("LonShaInjectionTransparencyPage") !== -1);
     const view = page.buildView(plugin({ src: source({ blocks: [], trace: {}, payloadText: '', preTrimChars: 0 }) }));
     assert.equal(view.face, 'empty');

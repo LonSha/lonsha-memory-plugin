@@ -254,8 +254,8 @@ test('BA7-17 未知动作与四态经 kit 判定一致', async () => {
 test('BA7-18 注册表接线：SOURCES.iso 与 list() 含 Q7', () => {
     const src = read('player-page-registry.js');
     assert.match(src, /global: 'LonShaArchiveIsolationPage', file: 'archive-isolation-page\.js'/);
-    assert.match(src, /'em', 'iso'\]/);
+    assert.match(src, /'em', 'iso'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
     const man = JSON.parse(read('manifest.json'));
     assert.ok(man.extra_js.includes('archive-isolation-page.js'));
-    assert.equal(man.extra_js.indexOf('archive-isolation-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('archive-isolation-page.js') >= 0, 'archive-isolation-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });

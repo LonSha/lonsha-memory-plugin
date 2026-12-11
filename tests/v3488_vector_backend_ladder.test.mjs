@@ -259,7 +259,11 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
    *   为什么单开一个模块：这五个方法首批内联写进 index.js（净增 127 行），当场被 l22 P6/P7 与
    *   l23 A2 拍红（入口 13671 行，既不 <= 天花板也不 < 拆前 13546）。按同批 A3 的形态归位到模块后
    *   入口回到 13545 行，严格小于拆前；入口只留五行单行委托桩。 */
-  assert.equal(man.extra_js.length, 506, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）+ 质量三内核的宿主接线模块');
+  /* [L29 超更新] 506 -> 543：+37 = BA1~BA18 / EA1~EA18 的 36 个玩家页文件（每包一页）
+   *   + config/quick-actions-face.js 之外的装载面新增（见 manifest 尾部逐项）。
+   *   这一行是「装载面指纹」：每加一件模块都要同版改写——红的时候先数 manifest 再改这里，
+   *   不要把它改成 includes 了事（那就失去「少装一件」的告警）。 */
+  assert.equal(man.extra_js.length, 543, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）+ 质量三内核的宿主接线模块');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);

@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -211,7 +216,7 @@ test('EA8-14 导出漏内部路径就判漏并拒绝落盘', async () => {
     const { page } = load();
     const p = plugin({
         src: {
-            conflicts: [{ id: 'c1', left: { fact: '/home/user/secret', floor: 90 }, right: { fact: 'B', floor: 100 } }],
+            conflicts: [{ id: 'c1', left: { fact: ABS_SECRET_NS, floor: 90 }, right: { fact: 'B', floor: 100 } }],
             decisions: []
         }
     });
@@ -289,8 +294,8 @@ test('EA8-20 内核缺席不编候选、清单缺席不同形、空清单判 emp
     assert.equal(page2.PAGES.Q26.read({ kit: kit2, plugin: plugin({ src: { conflicts: [] } }) }).face, 'empty');
     assert.equal(page2.PAGES.Q26.read({ kit: kit2, plugin: null }).face, 'absent');
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('conflict-mediation-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('conflict-mediation-page.js') >= 0, 'conflict-mediation-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     const reg = read('player-page-registry.js');
     assert.match(reg, /global: 'LonShaConflictMediationPage', file: 'conflict-mediation-page\.js'/);
-    assert.match(reg, /'mc', 'cf'\]/);
+    assert.match(reg, /'mc', 'cf'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
 });

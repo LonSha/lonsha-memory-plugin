@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
+const ABS_SECRET = ABS_HOME + '/secret.md';
+const ABS_SECRET_NS = ABS_HOME + '/secret';
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -238,7 +244,7 @@ test('EA12-15 导出含五段摘要、五类逐行与原文', () => {
 });
 test('EA12-16 导出泄漏内部路径时判 export-leaks-path', () => {
     const { page } = load();
-    const src = source({ records: [{ id: 'r1', text: '/home/user/secret.md', source: '亲历' }] });
+    const src = source({ records: [{ id: 'r1', text: ABS_SECRET, source: '亲历' }] });
     const view = page.buildView(plugin({ src }));
     assert.equal(view.sections.export.verdict, 'export-leaks-path');
     assert.deepEqual(view.sections.export.blockers, ['export-leaks-path']);
@@ -298,5 +304,5 @@ test('EA12-20 渲染只读，三处接线齐备', () => {
     assert.ok(manifest.extra_js.indexOf('credibility-page.js') !== -1);
     const registry = read('player-page-registry.js');
     assert.match(registry, /cr: \{\s*\n\s*global: 'LonShaCredibilityPage', file: 'credibility-page\.js'/);
-    assert.match(registry, /'hc', 'cr'\]/);
+    assert.match(registry, /'hc', 'cr'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
 });

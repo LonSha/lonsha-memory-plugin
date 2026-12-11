@@ -3857,22 +3857,22 @@
       }
     },
     "v3.490.0": {
-      "reason": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（-126），合并面 39117 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。",
+      "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13545 行，合并面 39164 行，成员 1463；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
       "readings": {
         "total_lines": 13545,
-        "surface_lines": 39117,
+        "surface_lines": 39164,
         "member_count": 1463,
         "duplicate_member_names": 230,
-        "top5_lines": 9587,
+        "top5_lines": 9612,
         "top5_pct": 24.5,
-        "top40_lines": 20456,
+        "top40_lines": 20494,
         "top40_pct": 52.3,
         "prefix_rule_coverage_lines": 5434,
         "prefix_rule_coverage_pct": 13.9,
-        "unclassified_lines": 32499,
+        "unclassified_lines": 32538,
         "seam_distinct_modules": 243,
         "seam_reference_sites": 611,
-        "seam_call_shape_sites": 836,
+        "seam_call_shape_sites": 837,
         "members_over_80_lines": 54,
         "low_coupling_members": 17,
         "high_coupling_members": 20,
@@ -3882,14 +3882,14 @@
         "仍用 host_beast_probe 的同一套成员与行数统计口径。"
       ],
       "not_done": "本次仅重测结构；本探针不验证宿主行为或性能。",
-      "delta_from": "v3.490.0",
+      "delta_from": "v3.489.0",
       "delta": {
-        "total_lines": -126,
-        "surface_lines": -126,
-        "member_count": -9,
-        "top40_lines": -9,
-        "top5_pct": 0.1,
-        "top40_pct": 0.2
+        "total_lines": 5,
+        "surface_lines": 546,
+        "member_count": 24,
+        "top40_lines": 281,
+        "top5_pct": -0.1,
+        "top40_pct": 0
       },
       "previous_measurements": [
         {
@@ -4052,6 +4052,29 @@
             "high_coupling_members": 20,
             "entry_lines": 13671
           }
+        },
+        {
+          "reason": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（-126），合并面 39117 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。",
+          "readings": {
+            "total_lines": 13545,
+            "surface_lines": 39117,
+            "member_count": 1463,
+            "duplicate_member_names": 230,
+            "top5_lines": 9587,
+            "top5_pct": 24.5,
+            "top40_lines": 20456,
+            "top40_pct": 52.3,
+            "prefix_rule_coverage_lines": 5434,
+            "prefix_rule_coverage_pct": 13.9,
+            "unclassified_lines": 32499,
+            "seam_distinct_modules": 243,
+            "seam_reference_sites": 611,
+            "seam_call_shape_sites": 836,
+            "members_over_80_lines": 54,
+            "low_coupling_members": 17,
+            "high_coupling_members": 20,
+            "entry_lines": 13545
+          }
         }
       ]
     }
@@ -4068,19 +4091,19 @@
   ],
   "readings": {
     "total_lines": 13545,
-    "surface_lines": 39117,
+    "surface_lines": 39164,
     "member_count": 1463,
     "duplicate_member_names": 230,
-    "top5_lines": 9587,
+    "top5_lines": 9612,
     "top5_pct": 24.5,
-    "top40_lines": 20456,
+    "top40_lines": 20494,
     "top40_pct": 52.3,
     "prefix_rule_coverage_lines": 5434,
     "prefix_rule_coverage_pct": 13.9,
-    "unclassified_lines": 32499,
+    "unclassified_lines": 32538,
     "seam_distinct_modules": 243,
     "seam_reference_sites": 611,
-    "seam_call_shape_sites": 836,
+    "seam_call_shape_sites": 837,
     "members_over_80_lines": 54,
     "low_coupling_members": 17,
     "high_coupling_members": 20,
@@ -4090,20 +4113,20 @@
     {
       "domain": "（未归类）",
       "members": 1363,
-      "lines": 32499,
+      "lines": 32538,
       "lines_pct": 83.1,
-      "outside_refs": 34813,
+      "outside_refs": 37053,
       "internal_refs": 11487,
-      "outside_ref_share_pct": 75.2
+      "outside_ref_share_pct": 76.3
     },
     {
       "domain": "诊断与导出",
       "members": 22,
       "lines": 2088,
       "lines_pct": 5.3,
-      "outside_refs": 3913,
+      "outside_refs": 5622,
       "internal_refs": 6,
-      "outside_ref_share_pct": 99.8
+      "outside_ref_share_pct": 99.9
     },
     {
       "domain": "召回与注入",
@@ -4146,9 +4169,9 @@
       "members": 9,
       "lines": 55,
       "lines_pct": 0.1,
-      "outside_refs": 374,
+      "outside_refs": 1002,
       "internal_refs": 9,
-      "outside_ref_share_pct": 97.7
+      "outside_ref_share_pct": 99.1
     },
     {
       "domain": "事件链/完整性",
@@ -4209,19 +4232,19 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1911,
-      "outside_refs": 61
+      "lines": 1936,
+      "outside_refs": 62
     },
     {
       "name": "selfCheck",
       "file": "index-helpers.js",
       "lines": 1597,
-      "outside_refs": 396
+      "outside_refs": 398
     },
     {
       "name": "applyExtractedPayload",
       "file": "engine-qa-tools.js",
-      "lines": 1445,
+      "lines": 1458,
       "outside_refs": 3
     },
     {
@@ -4541,15 +4564,15 @@
       {
         "name": "buildInjection",
         "file": "engine-recall.js",
-        "lines": 1911,
-        "outside_refs": 61,
+        "lines": 1936,
+        "outside_refs": 62,
         "is_host_lifecycle": false
       },
       {
         "name": "selfCheck",
         "file": "index-helpers.js",
         "lines": 1597,
-        "outside_refs": 396,
+        "outside_refs": 398,
         "is_host_lifecycle": false
       },
       {
@@ -4647,7 +4670,7 @@
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
     "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（-126），合并面 39117 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。",
+    "note": "[v3.490.0] L29 超更新重测（BA18 退路器官缺席判据先于方法面 + BA/EA 36 包玩家页与引擎接线）：入口 13545 行，合并面 39164 行，成员 1463。上界不抬，仍为 13898（余量 353）。",
     "history": [
       {
         "ceiling": 15000,
@@ -5279,6 +5302,12 @@
         "member_ceiling": 1490,
         "milestone_version": "v3.490.0",
         "reason": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（-126），合并面 39117 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1490,
+        "milestone_version": "v3.490.0",
+        "reason": "[v3.490.0] L29 超更新重测（BA18 退路器官缺席判据先于方法面 + BA/EA 36 包玩家页与引擎接线）：入口 13545 行，合并面 39164 行，成员 1463。上界不抬，仍为 13898（余量 353）。"
       }
     ],
     "member_ceiling": 1490,
@@ -5290,7 +5319,7 @@
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
   "entry_lines": 13545,
-  "surface_lines": 39117,
+  "surface_lines": 39164,
   "members_by_file": {
     "index.js": 931,
     "engine-diagnostic-lines.js": 1,
@@ -5357,19 +5386,19 @@
     {
       "name": "buildInjection",
       "file": "engine-recall.js",
-      "lines": 1911,
-      "outside_refs": 61
+      "lines": 1936,
+      "outside_refs": 62
     },
     {
       "name": "selfCheck",
       "file": "index-helpers.js",
       "lines": 1597,
-      "outside_refs": 396
+      "outside_refs": 398
     },
     {
       "name": "applyExtractedPayload",
       "file": "engine-qa-tools.js",
-      "lines": 1445,
+      "lines": 1458,
       "outside_refs": 3
     },
     {

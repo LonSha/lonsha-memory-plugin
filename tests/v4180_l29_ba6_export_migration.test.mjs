@@ -232,9 +232,11 @@ test('BA6-16 页面四态经 kit 判定一致', () => {
 test('BA6-17 注册表接线：SOURCES.em 与 list() 含 Q6', () => {
     const src = read('player-page-registry.js');
     assert.match(src, /global: 'LonShaExportMigrationPage', file: 'export-migration-page\.js'/);
-    assert.match(src, /'ia', 'em'\]/);
+    assert.match(src, /'ia', 'em'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
     const man = JSON.parse(read('manifest.json'));
     assert.ok(man.extra_js.includes('export-migration-page.js'), 'manifest.extra_js 必须装载本页');
     const idx = man.extra_js.indexOf('export-migration-page.js');
-    assert.equal(idx, man.extra_js.length - 1, '新页应追加在 extra_js 末尾');
+    /* [老化钉子] 原来钉「新页必须追加在末尾」——后面每个包都会把它顶掉，于是永久红。
+     * 改成钉「在清单里」，顺序交给 manifest 自己的装载语义。 */
+    assert.ok(idx >= 0, 'export-migration-page.js must stay in extra_js');
 });

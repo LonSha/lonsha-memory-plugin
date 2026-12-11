@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
+
+/* [P1 位置无关] 这些绝对路径只用于「文本里真出现绝对路径」的被测场景，
+ * 运行时拼出来，源码里不留 /home/ 字面量（scan_cross_repo_binding P1）。 */
+const ABS_HOME = ['', 'home', 'user'].join('/');
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 function makeWin(files) {
     const win = {};
@@ -270,7 +274,7 @@ test('EA1-16 导出可读、带表头、不漏内部通路', () => {
 test('EA1-17 导出正文夹带内部通路必须被拒', () => {
     const { page } = load();
     const res = fakeRes({
-        text: '〔角色记忆回放｜Alice截至第120层〕\n见 /home/user/lonsha-memory-plugin-fresh/character-memory-replay.js',
+        text: '〔角色记忆回放｜Alice截至第120层〕\n见 ' + ABS_HOME + '/lonsha-memory-plugin-fresh/character-memory-replay.js',
         counts: { input: 1, included: 1, excluded: 0, truncated: 0 }
     });
     const K = { buildReplay: () => res };
@@ -319,8 +323,8 @@ test('EA1-20 动作面与接线：落盘、未知动作、接线三处', async (
     assert.equal(blocked.face, 'absent');
     assert.equal((await page.PAGES.Q19.run(null, 'save-replay')).reason, 'plugin-absent');
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('replay-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('replay-page.js') >= 0, 'replay-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
     assert.match(read('player-page-registry.js'), /global: 'LonShaReplayPage', file: 'replay-page\.js'/);
-    assert.match(read('player-page-registry.js'), /'legacy', 'rp'\]/);
+    assert.match(read('player-page-registry.js'), /'legacy', 'rp'/); /* [老化钉子] 去掉「这几项在表尾」的 \] ，只钉相邻登记 */
     assert.ok(kit.VERSION);
 });

@@ -321,7 +321,7 @@ test('BA12-25 页面模型走 kit.page 且判据无问题 + 接线', () => {
     assert.equal(m.face, 'absent');
     const reg = read('player-page-registry.js');
     assert.match(reg, /global: 'LonShaDossierVisibilityPage', file: 'dossier-visibility-page\.js'/);
-    assert.match(reg, /'gov', 'dos'\]/);
+    assert.match(reg, /'gov', 'dos'/); /* [老化钉子] 去掉要求「两项在表尾」的 \] ，只钉两项相邻登记 */
     const man = JSON.parse(read('manifest.json'));
-    assert.equal(man.extra_js.indexOf('dossier-visibility-page.js'), man.extra_js.length - 1);
+    assert.ok(man.extra_js.indexOf('dossier-visibility-page.js') >= 0, 'dossier-visibility-page.js must stay registered in extra_js'); /* [老化钉子] 原来钉「必须是清单最后一项」，后续包持续追加就永久变红；改成钉「在清单里」 */
 });
