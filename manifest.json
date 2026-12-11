@@ -558,7 +558,8 @@
     "player-continuity-page.js",
     "world-clock-page.js",
     "world-ledger-page.js",
-    "chapter-arc-page.js"
+    "chapter-arc-page.js",
+    "memory-mode-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

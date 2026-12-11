@@ -414,6 +414,15 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaChapterArcPage) return globalThis.LonShaChapterArcPage;
                 return null;
             }
+        },
+        /* L30-CA5 召回档：清单 / 当前档 / 预览 / 真写自查 */
+        mmp: {
+            global: 'LonShaMemoryModePage', file: 'memory-mode-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaMemoryModePage) return window.LonShaMemoryModePage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaMemoryModePage) return globalThis.LonShaMemoryModePage;
+                return null;
+            }
         }
     };
 
@@ -496,7 +505,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

@@ -384,7 +384,7 @@ narrative-momentum-flow-inertia-engine.js	yes	yes	memory-symphony-orchestrator.j
 unspoken-hesitation-subtext-engine.js	yes	yes	memory-symphony-orchestrator.js;optional-engine-registry.js	host-seam
 local-ngram-vectorizer.js	yes	no	memory-organs.js;sleep-awaken.js	module-internal
 gameplay-preset.js	yes	yes	none	host-seam
-memory-mode.js	yes	yes	none	host-seam
+memory-mode.js	yes	yes	memory-mode-page.js	host-seam
 chapter-arc.js	yes	yes	chapter-arc-page.js	host-seam
 season-export.js	yes	yes	none	host-seam
 memory-capsule.js	yes	yes	none	host-seam
@@ -546,3 +546,4 @@ player-continuity-page.js	yes	no	player-page-registry.js	module-internal
 world-clock-page.js	yes	no	player-page-registry.js	module-internal
 world-ledger-page.js	yes	no	player-page-registry.js	module-internal
 chapter-arc-page.js	yes	no	player-page-registry.js	module-internal
+memory-mode-page.js	yes	no	player-page-registry.js	module-internal

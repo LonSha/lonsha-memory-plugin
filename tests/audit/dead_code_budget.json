@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 200069,
+  "ceiling": 200378,
   "maxSlack": 400,
-  "note": "L30-CA4 章节弧玩家面：新增 chapter-arc-page.js（约 320 行）",
+  "note": "L30-CA5 召回档玩家面：新增 memory-mode-page.js（约 300 行，四档清单 / 当前落档反推 / 预览 / 真写后自查 / 冲突检测 / 落盘）",
   "history": [
     {
       "ceiling": 21000,
@@ -745,7 +745,11 @@
     {
       "ceiling": 200069,
       "reason": "L30-CA4 章节弧玩家面：新增 chapter-arc-page.js（约 320 行）"
+    },
+    {
+      "ceiling": 200378,
+      "reason": "L30-CA5 召回档玩家面：新增 memory-mode-page.js（约 300 行，四档清单 / 当前落档反推 / 预览 / 真写后自查 / 冲突检测 / 落盘）"
     }
   ],
-  "_history_last": "ceiling 199742 → 200069（实测 199669 + slack 400）：L30-CA4 章节弧玩家面：新增 chapter-arc-page.js（约 320 行）"
+  "_history_last": "ceiling 200069 → 200378（实测 199978 + slack 400）：L30-CA5 召回档玩家面：新增 memory-mode-page.js（约 300 行，四档清单 / 当前落档反推 / 预览 / 真写后自查 / 冲突检测 / 落盘）"
 }
