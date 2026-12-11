@@ -91,6 +91,35 @@ export function stripComments(src) {
     return out.join('\n');
 }
 
+/* ★ 字符串内容掩码：`'stepTurn'` 是**说明文字**，不是调用点。
+ *   不加这一层，页面只要在正文里写一句「stepTurn 没人调」，扫描器就把 stepTurn 算成「被引用」——
+ *   「谁提到谁就算活」会把整张账本往活的方向漂，而且漂得看不出来（数字变小，不像错）。
+ *   反引号模板**不掩码**：模板里的 `${obj.m()`} 是真调用，掩掉会把活方法判死。
+ *   已知盲区（页面 scope 里要写）：动态拼名（obj['na' + 'me']）本口径追不到。 */
+export function maskStrings(code) {
+    let out = '';
+    let i = 0;
+    while (i < code.length) {
+        const ch = code[i];
+        if (ch === '"' || ch === "'") {
+            out += ch;
+            i++;
+            while (i < code.length) {
+                const c = code[i];
+                if (c === '\\') { out += c + (code[i + 1] || ''); i += 2; continue; }
+                if (c === '\n') { out += '\n'; i++; break; }
+                if (c === ch) { out += c; i++; break; }
+                out += ' ';
+                i++;
+            }
+            continue;
+        }
+        out += ch;
+        i++;
+    }
+    return out;
+}
+
 export function extractDefinitions(code) {
     const out = [];
     const lines = code.split('\n');
@@ -136,8 +165,10 @@ export function readIndexVersion() {
 
 export function scan() {
     const names = fs.readdirSync(ROOT).filter((n) => isProductModule(n) && fs.statSync(path.join(ROOT, n)).isFile());
+    /* 引用检测面：先剥注释、再掩字符串。定义抽取与行号仍用「剥注释不掩字符串」的版本，
+     *   因为定义名不可能出现在字符串里，而掩码会把 `${}` 模板丢掉（那里面可能是真调用）。 */
     const sources = {};
-    for (const n of names) sources[n] = stripComments(fs.readFileSync(path.join(ROOT, n), 'utf8'));
+    for (const n of names) sources[n] = maskStrings(stripComments(fs.readFileSync(path.join(ROOT, n), 'utf8')));
 
     const testsDir = path.join(ROOT, 'tests');
     const testSources = {};
@@ -150,7 +181,7 @@ export function scan() {
              *   「仅测试·审计引用」这一档本来就该把审计脚本算进来 —— 只认 `*.test.mjs` 会把
              *   `tests/audit/scan_*.mjs` 里点到的名字算成 dead，处置时会连门禁一起删。 */
             const rel = path.relative(ROOT, p);
-            testSources[rel] = stripComments(fs.readFileSync(p, 'utf8'));
+            testSources[rel] = maskStrings(stripComments(fs.readFileSync(p, 'utf8')));
         }
     };
     if (fs.existsSync(testsDir)) walk(testsDir);
@@ -166,6 +197,13 @@ export function scan() {
 
     const clusters = {};
     const ensure = (c) => (clusters[c] = clusters[c] || { modules: [], definitions: 0, dead: [], bareReferenced: [], testOnly: [], constructorExcluded: 0 });
+    /* 每模块「活着的」方法名（called + bare-referenced 两档之和）。
+     *   ★ 这是 CA13 需要的另一半读数：只报「谁死」看不出「这个模块整条链有没有接上」；
+     *     有读者、没写者的模块（mood 余震引擎就是这样）在「死方法数」上只显得少，不显得坏。 */
+    /* ★ 每个模块都先登记一个（可能是空的）名字表：只有「键一定在」，「零活方法」与「没测这个模块」
+     *   才能分得开。只给有活方法的模块建键，页面就只能把「没测」读成「休眠」—— 那正是本系列的旧病。 */
+    const liveByModule = {};
+    for (const n of names) liveByModule[n] = [];
     let ctorCount = 0;
     let totalDefs = 0;
 
@@ -186,8 +224,12 @@ export function scan() {
             if (verdict === 'dead') c.dead.push(row);
             else if (verdict === 'bare-referenced') c.bareReferenced.push(row);
             else if (verdict === 'test-only') c.testOnly.push(row);
+            if (verdict === 'called' || verdict === 'bare-referenced') {
+                (liveByModule[p.module] = liveByModule[p.module] || []).push(name);
+            }
         }
     }
+    for (const m of Object.keys(liveByModule)) liveByModule[m] = [...new Set(liveByModule[m])].sort();
 
     for (const c of Object.keys(clusters)) {
         clusters[c].modules.sort();
@@ -206,12 +248,13 @@ export function scan() {
     };
 
     return {
-        schema: 'dead-method-ledger@1',
+        schema: 'dead-method-ledger@2',
         plan: 'L30-CA12',
-        scope: '文本口径：根级非隐藏 .js（.bak 不算）；方法 = 行首 2+ 空白的 name(...) { 或 name: function；不解析 AST、不追动态拼名',
+        scope: '文本口径：根级非隐藏 .js（.bak 不算）；方法 = 行首 2+ 空白的 name(...) { 或 name: function；引用面先剥注释、再掩掉单双引号字符串内容（反引号模板不掩）；不解析 AST、不追动态拼名 —— 所以「零调用点」不等于「一定没人用」',
         index_version: readIndexVersion(),
         cluster_order: [...CLUSTER_RULES.map((r) => r.cluster), 'other'],
         clusters,
+        modulesLive: liveByModule,
         totals
     };
 }

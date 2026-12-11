@@ -28,6 +28,32 @@
  *   (6) **簇名不认识就说认不出**：报 `unknown-cluster` 并列出手上所有簇，
  *       不静默退到 `other`（那会让「查错簇」看起来像「这一簇很干净」）。
  *
+ * 【CA13 追加：只报「谁死」看不出「整条链有没有接上」】
+ *   每个模块都多带一份「活方法」名单（called + bare-referenced），于是簇里出现第四种状态：
+ *     · wired   —— 定义的方法都有调用点
+ *     · partial —— 有活的也有没人调的
+ *     · dormant —— 一个方法都没有调用点（整模块休眠，必须点名）
+ *     · unknown —— 账本没给这个模块的读数（**没测 ≠ 零活方法**；把两者读成同一个空数组，
+ *                  「没测」就会被显示成「休眠」，那正是本系列反复在打的旧病）
+ *   处置台账（tests/audit/dead_method_disposition.tsv）由宿主注入 `env.disposition`：
+ *   判决是闭集 feed-it / archive-dormant / keep-internal / delete-safe，
+ *   理由必须说「为什么这样判」——写成 dormant / unused / todo 这类标签等于没判（页面标红）。
+ *
+ * 【这一轮在真仓抓到的失败模式（都写进了台账理由）】
+ *   · mood 余震引擎：getCurrentResidueSummary 被 symphony 编排器读（活），但 injectEmotionalShock
+ *     与 stepTurn 都是零调用点 —— 读者读一个从没人写过的空数组，永远 null、永远不报错。
+ *     「有读无写」是最安静的一种坏：没有异常、没有空面板、没有一条日志。
+ *   · 三族阴谋协调器：getFactionStanding 活，registerFaction / formAlliance / breakAlliance 全死
+ *     —— 查询永远回答「世界初始状态」。
+ *   · X6 分支导入：提案 → 预检 → 落笔整条链零调用者，「不许跳预检直接落笔」这条纪律在生产上
+ *     从来没被执行过（因为连提案都没人提）。
+ *
+ * 【口径的一个坑（本轮修的）】扫描器原先只在「剥注释」后的源码上数引用，于是页面正文里写一句
+ *   「stepTurn 没人调」就把 stepTurn 算成了「被引用」——谁提到谁就算活，账本会整体往活的方向漂，
+ *   而且漂得看不出来（数字变小，不像错）。现在引用面先剥注释、再掩掉单双引号字符串内容
+ *   （反引号模板不掩：里面的 `${obj.m()}` 是真调用）。已知盲区：动态拼名追不到 ——
+ *   所以「零调用点」不等于「一定没人用」，这一句留在页面上。
+ *
  * 【纪律】
  *   - 纯函数：账本由宿主注入（`env.ledger`），本页不读文件、不碰配置结构。
  *   - 本页不写 localStorage：落盘走 PlayerFacesStore。
@@ -39,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.0.0-l30ca12';
+    var VERSION = '1.1.0-l30ca13';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -164,7 +190,109 @@
         };
     }
 
-    /* ⑤ 口径与局限：这一栏是这一页存在的理由，不能省。 */
+    /* ⑤ 模块活跃度（CA13）：只报「谁死」看不出「这个模块整条链有没有接上」。 */
+    function liveSection(l, clusterKey) {
+        var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
+        var mods = listOf(c.modules);
+        var live = objOf(l.modulesLive);
+        var deadByMod = {};
+        listOf(c.dead).forEach(function (r) { deadByMod[r.module] = (deadByMod[r.module] || 0) + 1; });
+        var rows = mods.map(function (m) {
+            /* 键在 = 这个模块被测过（空数组代表真的零活方法）；键不在 = 没测，按未知处理。
+             *   把两者混成同一个空数组，「没测」就会被读成「休眠」——这是本系列的旧病，不许再犯。 */
+            var names = live && Object.prototype.hasOwnProperty.call(live, m) ? listOf(live[m]) : null;
+            if (names) {
+                var d = deadByMod[m] || 0;
+                return {
+                    module: m,
+                    live: names.length,
+                    dead: d,
+                    state: names.length === 0 ? 'dormant' : (d > 0 ? 'partial' : 'wired'),
+                    note: names.length === 0
+                        ? '整模块休眠：没有一个方法有调用点'
+                        : (d > 0 ? '部分接上：有活的也有没人调的' : '已接上：定义的方法都有调用点')
+                };
+            }
+            return { module: m, live: '—', dead: deadByMod[m] || 0, state: 'unknown', note: '账本没有该模块的活跃读数（按未知处理，不按休眠）' };
+        });
+        var dormant = rows.filter(function (r) { return r.state === 'dormant'; });
+        var partial = rows.filter(function (r) { return r.state === 'partial'; });
+        var unknown = rows.filter(function (r) { return r.state === 'unknown'; });
+        return {
+            rows: rows,
+            dormant: dormant.length,
+            partial: partial.length,
+            unknown: unknown.length,
+            state: live ? (unknown.length === rows.length ? 'unknown' : 'ok') : 'unknown',
+            text: live
+                ? ('本簇 ' + rows.length + ' 个模块：整模块休眠 ' + dormant.length + ' 个'
+                    + (dormant.length ? '（' + dormant.map(function (r) { return r.module; }).join('、') + '）' : '')
+                    + '，部分接上 ' + partial.length + ' 个'
+                    + (unknown.length ? '，另有 ' + unknown.length + ' 个模块账本没给活跃读数（按未知处理）' : '')
+                    + '。注意「有读无写」这一种坏法：模块里有方法被别处读（所以看着接上了），'
+                    + '但没有任何地方往它里面写数据 / 推进轮次 —— 读到的永远是初始值。'
+                    + '心跳读数（getCurrentResidueSummary 被 symphony 编排器读）就是这一类：'
+                    + '它读一个从没人注入过的空数组，永远返回 null，且不会报错。')
+                : '账本没有 modulesLive 字段（口径 @1 版）：读不到活跃度，不能按「休眠」处理（缺席 ≠ 休眠）。'
+        };
+    }
+
+    /* ⑥ 处置（CA13）：每条死方法都要有人给过判决，判决理由不许是标签。 */
+    var GREY = ['load_surface_only', 'zero_consumption', 'unused', 'dormant', 'todo', 'tbd', 'legacy', 'wip', 'unknown', 'n/a'];
+    var VERDICTS = ['feed-it', 'archive-dormant', 'keep-internal', 'delete-safe'];
+    function dispositionSection(l, env, clusterKey) {
+        var e = objOf(env) || {};
+        var list = listOf(e.disposition);
+        if (!objOf(e) || !Array.isArray(e.disposition)) {
+            return { state: 'unknown', rows: [], pending: 0, text: '宿主没有交处置台账（env.disposition）：本页只报「谁死」，不替人判「怎么办」（缺席 ≠ 已处置）。' };
+        }
+        var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
+        var dead = listOf(c.dead);
+        var byKey = {};
+        list.forEach(function (d) { if (objOf(d)) byKey[textOf(d.module) + ':' + numOf(d.line)] = d; });
+        var rows = [];
+        var pending = 0;
+        var badReason = 0;
+        var badVerdict = 0;
+        dead.forEach(function (r) {
+            var d = byKey[textOf(r.module) + ':' + numOf(r.line)];
+            if (!d) {
+                pending++;
+                rows.push({ module: r.module, line: r.line, name: r.name, verdict: 'pending', reason: '', note: '还没有人判过' });
+                return;
+            }
+            var v = textOf(d.verdict);
+            var reason = textOf(d.reason).trim();
+            var isGrey = GREY.indexOf(reason.toLowerCase()) >= 0 || reason.length < 12 || reason.indexOf(v) === 0;
+            if (VERDICTS.indexOf(v) < 0) badVerdict++;
+            if (isGrey) badReason++;
+            rows.push({
+                module: r.module, line: r.line, name: r.name, verdict: v,
+                reason: reason, revivify: textOf(d.revivify),
+                note: VERDICTS.indexOf(v) < 0 ? '判决不在闭集里' : (isGrey ? '理由等于标签（不成立）' : '')
+            });
+        });
+        var orphans = Object.keys(byKey).filter(function (k) {
+            return !dead.some(function (r) { return textOf(r.module) + ':' + numOf(r.line) === k; });
+        });
+        return {
+            state: rows.length === 0 && orphans.length === 0 ? 'empty' : 'ok',
+            rows: rows,
+            pending: pending,
+            badReason: badReason,
+            badVerdict: badVerdict,
+            orphans: orphans,
+            text: dead.length
+                ? ('本簇 ' + dead.length + ' 条零调用点：已判 ' + (dead.length - pending) + ' 条，未判 ' + pending + ' 条'
+                    + (badVerdict ? '，判决不在闭集 ' + badVerdict + ' 条' : '')
+                    + (badReason ? '，理由等于标签 ' + badReason + ' 条' : '')
+                    + (orphans.length ? '，台账里 ' + orphans.length + ' 条在账本上已找不到（处置残留 / 账本漂移，必须复核）' : '')
+                    + '。判决闭集：' + VERDICTS.join(' / ') + '；理由必须说「为什么这样判」，写成标签等于没判。')
+                : '本簇没有零调用点方法，处置栏为空是正常的（不是读取失败）。'
+        };
+    }
+
+    /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
         var ver = textOf(l.index_version);
@@ -206,12 +334,16 @@
         var scale = scaleSection(l, clusterKey);
         var dead = deadSection(l, clusterKey);
         var testOnly = testOnlySection(l, clusterKey);
+        var live = liveSection(l, clusterKey);
+        var disp = dispositionSection(l, e, clusterKey);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
             scale.text,
+            live.text,
             dead.text,
             testOnly.text,
+            disp.text,
             probe.text,
             scope.text
         ];
@@ -220,13 +352,15 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, dead: dead, testOnly: testOnly, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
                 dead: dead.total,
                 testOnly: testOnly.total,
                 constructorExcluded: numOf((clusters[clusterKey] || {}).constructorExcluded),
+                dormant: live.dormant,
+                pendingDisposition: disp.pending,
                 probeState: probe.state
             },
             notes: notes,
@@ -252,17 +386,21 @@
                     title: this.title + '·' + view.clusterTitle,
                     kpis: [
                         { label: '本簇零调用点', value: String(view.summary.dead) },
+                        { label: '整模块休眠', value: String(view.summary.dormant) },
                         { label: '仅测试引用', value: String(view.summary.testOnly) },
-                        { label: '方法定义', value: String(view.summary.definitions) },
-                        { label: '构造器已排除', value: String(view.summary.constructorExcluded) }
+                        { label: '未判处置', value: String(view.summary.pendingDisposition) }
                     ],
                     sections: [
                         { kind: 'note', title: '怎么读这一页', text: s.scale.text },
                         { kind: 'table', title: '规模（本簇 / 全仓）', columns: [{ key: 'what', label: '项' }, { key: 'cluster', label: '本簇' }, { key: 'all', label: '全仓' }, { key: 'note', label: '口径' }], rows: s.scale.rows, emptyText: s.scale.text },
+                        { kind: 'note', title: '模块活跃度（有读无写会读到空）', text: s.live.text },
+                        { kind: 'table', title: '模块活跃度', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'live', label: '活方法' }, { key: 'dead', label: '死方法' }, { key: 'note', label: '说明' }], rows: s.live.rows, emptyText: s.live.text },
                         { kind: 'note', title: '零调用点（dead）', text: s.dead.text },
                         { kind: 'table', title: '零调用点明细', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }], rows: s.dead.rows, emptyText: s.dead.text },
                         { kind: 'note', title: '仅测试引用（≠ 死）', text: s.testOnly.text },
                         { kind: 'table', title: '仅测试引用明细', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }], rows: s.testOnly.rows, emptyText: s.testOnly.text },
+                        { kind: 'note', title: '处置（每条都要有人判过）', text: s.disposition.text },
+                        { kind: 'table', title: '处置台账', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }, { key: 'verdict', label: '判决' }, { key: 'reason', label: '理由' }, { key: 'revivify', label: '复活条件' }, { key: 'note', label: '问题' }], rows: s.disposition.rows, emptyText: s.disposition.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -289,6 +427,7 @@
                             modules: view.summary.modules, definitions: view.summary.definitions,
                             dead: view.summary.dead, testOnly: view.summary.testOnly,
                             constructorExcluded: view.summary.constructorExcluded,
+                            dormant: view.summary.dormant, pendingDisposition: view.summary.pendingDisposition,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -306,6 +445,8 @@
         scaleSection: scaleSection,
         deadSection: deadSection,
         testOnlySection: testOnlySection,
+        liveSection: liveSection,
+        dispositionSection: dispositionSection,
         probeSection: probeSection,
         scopeSection: scopeSection,
         CLUSTER_TITLE: CLUSTER_TITLE,
