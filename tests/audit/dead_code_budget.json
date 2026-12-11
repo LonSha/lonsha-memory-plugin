@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 201713,
+  "ceiling": 202136,
   "maxSlack": 400,
-  "note": "L30-CA8 换季存档包玩家面（season-export-page.js，444 行）：season-export.js 此前只被机器读，本页是它第一个玩家面",
+  "note": "L30-CA9 呈现层接缝玩家面（ui-seam-page.js，394 行）+ ui-panel-seam.js 自检 hermetic 修复：接缝此前失败是静音的",
   "history": [
     {
       "ceiling": 21000,
@@ -761,7 +761,11 @@
     {
       "ceiling": 201713,
       "reason": "L30-CA8 换季存档包玩家面（season-export-page.js，444 行）：season-export.js 此前只被机器读，本页是它第一个玩家面"
+    },
+    {
+      "ceiling": 202136,
+      "reason": "L30-CA9 呈现层接缝玩家面（ui-seam-page.js，394 行）+ ui-panel-seam.js 自检 hermetic 修复：接缝此前失败是静音的"
     }
   ],
-  "_history_last": "ceiling 201260 → 201713（实测 201313 + slack 400）：L30-CA8 换季存档包玩家面（season-export-page.js，444 行）：season-export.js 此前只被机器读，本页是它第一个玩家面"
+  "_history_last": "ceiling 201713 → 202136（实测 201736 + slack 400）：L30-CA9 呈现层接缝玩家面（ui-seam-page.js，394 行）+ ui-panel-seam.js 自检 hermetic 修复：接缝此前失败是静音的"
 }

@@ -184,16 +184,36 @@
         const before = fake.openDataPanel;
         ok('幂等：重复接线不换实现', attach(fake) === true && fake.openDataPanel === before);
         // 3) 无 plugin 时不抛错，且明确说「未就位」
+        //    [v3.491.0 修] 这一段此前有**只会在测试环境成立的假绿**：`attach(null)` 会退回
+        //    `pluginOf()` 去拿 `root.LonShaMemory`，而真宿主里那个全局**永远在**，于是
+        //    attach(null) 返回 true、说罢 attachNote 也变成「已接上」—— 自检在真宿主里
+        //    恒报两条失败（`ok:false`），在 Node 里恒绿。自检必须与宿主状态无关：临时摘掉
+        //    全局再测，finally 还原，抛出也不撒手。
         const savedAttached = attachedTo;
+        const savedNote = attachNote;
+        const hadGlobal = Object.prototype.hasOwnProperty.call(root || {}, 'LonShaMemory');
+        const savedGlobal = hadGlobal ? root.LonShaMemory : undefined;
         attachedTo = null;
         let threw = false;
+        let noteWhenMissing = '';
         try {
+            try { if (root) root.LonShaMemory = null; } catch (_e0) { /* 冻结的根：下面的断言会如实报红 */ }
             const r = attach(null);
+            noteWhenMissing = attachNote;   // 必须在 finally 还原之前就地取证
             ok('无 plugin 时 attach 返回 false', r === false);
         } catch (_e) { threw = true; }
+        finally {
+            try {
+                if (root) {
+                    if (hadGlobal) root.LonShaMemory = savedGlobal;
+                    else delete root.LonShaMemory;
+                }
+            } catch (_e1) { /* 同上：还原失败不该吃掉自检结果 */ }
+            attachNote = savedNote;
+            attachedTo = savedAttached;
+        }
         ok('无 plugin 时不抛错', threw === false);
-        ok('缺位理由是人话', /未就位/.test(attachNote), attachNote);
-        attachedTo = savedAttached;
+        ok('缺位理由是人话', /未就位/.test(noteWhenMissing), noteWhenMissing);
         // 4) 两向自证：模块缺席 → false；模块在场 → true 且真的调到了 open(kind)
         const openMissing = makeDataOpener({}, () => null);
         ok('模块缺席时 openDataPanel 返回 false', openMissing('npc') === false);

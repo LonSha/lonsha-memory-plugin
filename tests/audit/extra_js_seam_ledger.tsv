@@ -459,12 +459,12 @@ storage-codec.js	yes	no	v4-panel-bridge.js	module-internal
 selection-reuse.js	yes	yes	v4-panel-bridge.js	host-seam
 rules-compile.js	yes	no	v4-panel-bridge.js	module-internal
 v4-panel-bridge.js	yes	yes	v4-panel-ui.js	host-seam
-v4-panel-ui.js	yes	no	ui-panel-seam.js	module-internal
+v4-panel-ui.js	yes	no	ui-panel-seam.js;ui-seam-page.js	module-internal
 ui-kit-core.js	yes	no	ui-data-panels.js;ui-floor-panel.js;ui-form-controls.js	module-internal
-ui-summary-tree.js	yes	no	ui-panel-seam.js;v4-panel-ui.js	module-internal
-ui-floor-panel.js	yes	no	ui-panel-seam.js;v4-panel-ui.js	module-internal
-ui-data-panels.js	yes	no	ui-panel-seam.js;v4-panel-ui.js	module-internal
-ui-panel-seam.js	yes	no	v4-panel-ui.js	module-internal
+ui-summary-tree.js	yes	no	ui-panel-seam.js;ui-seam-page.js;v4-panel-ui.js	module-internal
+ui-floor-panel.js	yes	no	ui-panel-seam.js;ui-seam-page.js;v4-panel-ui.js	module-internal
+ui-data-panels.js	yes	no	ui-panel-seam.js;ui-seam-page.js;v4-panel-ui.js	module-internal
+ui-panel-seam.js	yes	no	ui-seam-page.js;v4-panel-ui.js	module-internal
 ui-json-tree.js	yes	no	ui-data-panels.js	module-internal
 ui-table.js	yes	no	ui-data-panels.js	module-internal
 ui-form-controls.js	yes	no	ui-data-panels.js;ui-settings-panel.js	module-internal
@@ -550,3 +550,4 @@ memory-mode-page.js	yes	no	player-page-registry.js	module-internal
 gameplay-preset-page.js	yes	no	player-page-registry.js	module-internal
 graph-diffusion-page.js	yes	no	player-page-registry.js	module-internal
 season-export-page.js	yes	no	player-page-registry.js	module-internal
+ui-seam-page.js	yes	no	player-page-registry.js	module-internal

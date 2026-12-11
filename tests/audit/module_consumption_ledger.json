@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T10:14:05.625Z",
-  "extra_js_count": 551,
+  "generated_at": "2026-12-11T10:26:05.324Z",
+  "extra_js_count": 552,
   "host_injected_count": 272,
-  "total_modules": 552,
+  "total_modules": 553,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 552,
+  "active_count": 553,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -5341,8 +5341,8 @@
         "LonShaMemory",
         "lonsha_memory_bridge_v1"
       ],
-      "prod_call_sites": 106,
-      "business_call_sites": 106,
+      "prod_call_sites": 111,
+      "business_call_sites": 111,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9171,8 +9171,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 124,
-      "business_call_sites": 124,
+      "prod_call_sites": 128,
+      "business_call_sites": 128,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -12749,8 +12749,8 @@
       "surface": [
         "LonShaDataPanels"
       ],
-      "prod_call_sites": 6,
-      "business_call_sites": 6,
+      "prod_call_sites": 8,
+      "business_call_sites": 8,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -12758,6 +12758,11 @@
         {
           "file": "ui-panel-seam.js",
           "count": 5,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "ui-seam-page.js",
+          "count": 2,
           "type": "file_binding+exclusive_global"
         },
         {
@@ -12773,8 +12778,8 @@
       "surface": [
         "LonShaFloorPanel"
       ],
-      "prod_call_sites": 6,
-      "business_call_sites": 6,
+      "prod_call_sites": 8,
+      "business_call_sites": 8,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -12782,6 +12787,11 @@
         {
           "file": "ui-panel-seam.js",
           "count": 5,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "ui-seam-page.js",
+          "count": 2,
           "type": "file_binding+exclusive_global"
         },
         {
@@ -12908,6 +12918,30 @@
       "surface": [
         "LonShaUiSeam"
       ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "ui-seam-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "v4-panel-ui.js",
+          "count": 1,
+          "type": "exclusive_global"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "ui-seam-page.js": {
+      "module": "ui-seam-page.js",
+      "surface": [
+        "ui-seam-page"
+      ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
       "load_surface_only": false,
@@ -12915,9 +12949,9 @@
       "why": "active",
       "callers": [
         {
-          "file": "v4-panel-ui.js",
+          "file": "player-page-registry.js",
           "count": 1,
-          "type": "exclusive_global"
+          "type": "file_binding"
         }
       ],
       "load_surface_callers": []
@@ -12946,8 +12980,8 @@
       "surface": [
         "LonShaSummaryTree"
       ],
-      "prod_call_sites": 6,
-      "business_call_sites": 6,
+      "prod_call_sites": 8,
+      "business_call_sites": 8,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -12955,6 +12989,11 @@
         {
           "file": "ui-panel-seam.js",
           "count": 5,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "ui-seam-page.js",
+          "count": 2,
           "type": "file_binding+exclusive_global"
         },
         {
@@ -13160,8 +13199,8 @@
       "surface": [
         "LonShaV4PanelUi"
       ],
-      "prod_call_sites": 5,
-      "business_call_sites": 5,
+      "prod_call_sites": 8,
+      "business_call_sites": 8,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -13169,6 +13208,11 @@
         {
           "file": "ui-panel-seam.js",
           "count": 5,
+          "type": "file_binding+exclusive_global"
+        },
+        {
+          "file": "ui-seam-page.js",
+          "count": 3,
           "type": "file_binding+exclusive_global"
         }
       ],
