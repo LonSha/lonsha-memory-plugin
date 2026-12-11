@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 203162,
+  "ceiling": 203370,
   "maxSlack": 400,
-  "note": "L30-CA12 死方法账本：新增 tools/scan_dead_methods.mjs（口径固化的方法级扫描器，229 行）与 dead-method-page.js（Q48 玩家面，314 行），把「376 个死方法」从一次性脚本读数变成可重扫、可双向核对的账本",
+  "note": "L30-CA14 时间簇缺口聚合（gapSection）+ 扫描器测试侧口径收紧（测试里提到名字不算引用）",
   "history": [
     {
       "ceiling": 21000,
@@ -777,7 +777,11 @@
     {
       "ceiling": 203162,
       "reason": "L30-CA12 死方法账本：新增 tools/scan_dead_methods.mjs（口径固化的方法级扫描器，229 行）与 dead-method-page.js（Q48 玩家面，314 行），把「376 个死方法」从一次性脚本读数变成可重扫、可双向核对的账本"
+    },
+    {
+      "ceiling": 203370,
+      "reason": "L30-CA14 时间簇缺口聚合（gapSection）+ 扫描器测试侧口径收紧（测试里提到名字不算引用）"
     }
   ],
-  "_history_last": "ceiling 202839 → 203162（实测 202762 + slack 400）：L30-CA12 死方法账本：新增 tools/scan_dead_methods.mjs（口径固化的方法级扫描器，229 行）与 dead-method-page.js（Q48 玩家面，314 行），把「376 个死方法」从一次性脚本读数变成可重扫、可双向核对的账本"
+  "_history_last": "ceiling 203162 → 203370（实测 202970 + slack 400）：L30-CA14 时间簇缺口聚合（gapSection）+ 扫描器测试侧口径收紧（测试里提到名字不算引用）"
 }

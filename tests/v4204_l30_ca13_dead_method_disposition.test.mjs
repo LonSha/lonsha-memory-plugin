@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './_iife_load.mjs';
-import { scan, isProductModule, stripComments } from '../tools/scan_dead_methods.mjs';
+import { scan, isProductModule, stripComments, clusterOf } from '../tools/scan_dead_methods.mjs';
 
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 const LEDGER_PATH = path.join(REPO, 'tests', 'audit', 'dead_method_ledger.json');
@@ -276,11 +276,18 @@ test('D3: ★ 负控制：换一簇时处置栏跟着换（memory-organs 的台�
         '两簇的处置行不许相同（说明用的是本簇的 dead 列表，不是全仓）'
     );
 });
-test('D4: 台账行数 == 本包负责的两簇 dead 总数（一条不漏、一条不多）', () => {
+test('D4: ★ 凡台账碰过的簇必须全判（不许留半判的簇）', () => {
     const L = ledgerOnDisk();
-    const coveredDead = COVERED.reduce((a, c) => a + ((L.clusters[c] || { dead: [] }).dead.length), 0);
-    assert.ok(coveredDead > 0, '覆盖簇里必须有 dead 可判（否则本判据空对空）');
-    assert.equal(rowsOf().length, coveredDead, '台账行数与覆盖簇 dead 数不符：漏判或多判');
-    assert.ok(L.totals.dead >= coveredDead, '全仓 dead 不可能少于覆盖簇 dead');
-    assert.ok(L.totals.dead - coveredDead > 0, '本轮还有未覆盖的簇（这是已知待办，不是通过）');
+    const rows = rowsOf();
+    /* 用行所属模块反推簇（不写死簇名）：台账里出现过的簇 = 本包及以上各包已经接手的簇，
+       这些簇必须**整簇**判完 —— 只判一半会让「未判数」变成没人看得懂的残数。
+       ★ 但 `other` 是兜底桶不是簇：簇规则没认出来的东西全落在这里（68 条），
+       对兜底桶要求「整桶判完」等于禁止任何增量判（判一条就得判完 68 条）。
+       所以兜底桶里的条目按条判、按条核对（B1/B2 的双向一致照样盯死），不参与整簇要求。 */
+    const touched = new Set(rows.map((r) => clusterOf(r.module)).filter((c) => c !== 'other'));
+    assert.ok(touched.size > 0, '台账不能是空的');
+    const expected = [...touched].reduce((a, c) => a + ((L.clusters[c] || { dead: [] }).dead.length), 0);
+    const judged = rows.filter((r) => clusterOf(r.module) !== 'other').length;
+    assert.equal(judged, expected, '已接手的簇必须整簇判完（cur: ' + judged + ' / expect: ' + expected + '）');
+    assert.ok(L.totals.dead >= expected, '全仓 dead 不可能少于已判数');
 });

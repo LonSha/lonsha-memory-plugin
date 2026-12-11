@@ -65,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.1.0-l30ca13';
+    var VERSION = '1.2.0-l30ca14';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -292,6 +292,62 @@
         };
     }
 
+    /* ⑥b 缺口聚合（CA14）：同一个模块里同判决的多条死方法，是**一个**缺口而不是 N 个问题。 */
+    function gapSection(l, env, clusterKey) {
+        var e = objOf(env) || {};
+        var hasDisp = Array.isArray(e.disposition);
+        var c = objOf((objOf(l.clusters) || {})[clusterKey]) || {};
+        var dead = listOf(c.dead);
+        var byKey = {};
+        if (hasDisp) listOf(e.disposition).forEach(function (d) { if (objOf(d)) byKey[textOf(d.module) + ':' + numOf(d.line)] = textOf(d.verdict); });
+        var byMod = {};
+        dead.forEach(function (r) {
+            var m = textOf(r.module);
+            var g = byMod[m] = byMod[m] || { module: m, names: [], verdicts: {}, pending: 0 };
+            g.names.push(textOf(r.name));
+            var v = hasDisp ? (byKey[m + ':' + numOf(r.line)] || 'pending') : 'unknown';
+            if (v === 'pending') g.pending += 1;
+            g.verdicts[v] = (g.verdicts[v] || 0) + 1;
+        });
+        var rows = Object.keys(byMod).sort().map(function (m) {
+            var g = byMod[m];
+            var judged = Object.keys(g.verdicts).filter(function (v) { return v !== 'pending' && v !== 'unknown'; });
+            var unjudgedN = (g.verdicts.pending || 0) + (g.verdicts.unknown || 0);
+            var state;
+            /* ③ 只要还有一条没判，这个模块就还没判完：既不许并成 1 个缺口，也不许当已判。 */
+            if (unjudgedN > 0) state = 'unjudged';
+            else if (judged.length > 1) state = 'mixed';
+            else if (g.names.length > 1) state = 'one-gap';
+            else state = 'single';
+            return {
+                module: m,
+                gaps: state === 'one-gap' ? 1 : g.names.length,
+                methods: g.names.length,
+                verdict: judged.length ? judged.join(' + ') : (hasDisp ? 'pending' : '—'),
+                state: state,
+                names: g.names.join(' / '),
+                note: state === 'one-gap' ? (g.names.length + ' 条同判决 = 1 个缺口')
+                    : state === 'mixed' ? '同模块里判决不止一种：必须分开看，合并会把两件事说成一件'
+                        : state === 'unjudged' ? (hasDisp ? (unjudgedN + ' 条还没人判（不许并进已判的缺口）') : '缺处置读数：没人判过，不许当已判，也不许并成一个缺口')
+                            : state === 'single' ? '单条缺口' : '缺处置读数'
+            };
+        });
+        var gapCount = rows.reduce(function (a, r) { return a + r.gaps; }, 0);
+        var merged = dead.length - gapCount;
+        return {
+            rows: rows,
+            gapCount: gapCount,
+            merged: merged,
+            text: dead.length
+                ? ('本簇 ' + dead.length + ' 条零调用点落在 ' + rows.length + ' 个模块里，聚成 ' + gapCount + ' 个缺口'
+                    + (merged > 0 ? '（' + merged + ' 条同判决的被并进同模块缺口）' : '')
+                    + '。为什么必须并：同一个模块里三条同因的死方法，报成「3 个问题」等于把一件事拆成三件，'
+                    + '修的时候会当成三处去修；反过来，同模块里判决不同的**不许**并 —— 那是两件事。'
+                    + '聚合只改展示，不改计数：总数仍是 ' + dead.length + '。')
+                : '本簇没有零调用点，缺口聚合为空（不是读取失败）。'
+        };
+    }
+
     /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
@@ -301,6 +357,10 @@
                 + ' 版本锚 v' + (ver || 'unknown') + '。'
                 + '与审计「376 个死方法」的差额来自档位划分：审计把「仅测试引用」并入死代码，本工具单列一档；'
                 + '两个数字都在，但不能互相替代 —— 想知道「删掉安全吗」要看的是本页的四档，不是那个总数。'
+                + '「仅测试引用」这一档只认**属性访问**（`mod.x`）与**调用形状**（`x(`）：测试里用正则或断言消息'
+                + '提到名字不算引用 —— 否则写一条守卫就能把死方法改成活的（本工具自己踩过这个坑）。'
+                + '兜底桶 other 里的条目按条判、按条核对，不参与「整簇判完」的要求：它是十字路口不是簇，'
+                + '对它要求整桶判完等于禁止任何增量判。'
         };
     }
 
@@ -336,6 +396,7 @@
         var testOnly = testOnlySection(l, clusterKey);
         var live = liveSection(l, clusterKey);
         var disp = dispositionSection(l, e, clusterKey);
+        var gap = gapSection(l, e, clusterKey);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
@@ -344,6 +405,7 @@
             dead.text,
             testOnly.text,
             disp.text,
+            gap.text,
             probe.text,
             scope.text
         ];
@@ -352,7 +414,7 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
@@ -361,6 +423,7 @@
                 constructorExcluded: numOf((clusters[clusterKey] || {}).constructorExcluded),
                 dormant: live.dormant,
                 pendingDisposition: disp.pending,
+                gaps: gap.gapCount,
                 probeState: probe.state
             },
             notes: notes,
@@ -401,6 +464,8 @@
                         { kind: 'table', title: '仅测试引用明细', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }], rows: s.testOnly.rows, emptyText: s.testOnly.text },
                         { kind: 'note', title: '处置（每条都要有人判过）', text: s.disposition.text },
                         { kind: 'table', title: '处置台账', columns: [{ key: 'module', label: '模块' }, { key: 'line', label: '行' }, { key: 'name', label: '方法' }, { key: 'verdict', label: '判决' }, { key: 'reason', label: '理由' }, { key: 'revivify', label: '复活条件' }, { key: 'note', label: '问题' }], rows: s.disposition.rows, emptyText: s.disposition.text },
+                        { kind: 'note', title: '缺口聚合（同模块同判决 = 一个缺口）', text: s.gap.text },
+                        { kind: 'table', title: '缺口聚合', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'gaps', label: '缺口' }, { key: 'methods', label: '死方法' }, { key: 'verdict', label: '判决' }, { key: 'names', label: '方法名' }, { key: 'note', label: '说明' }], rows: s.gap.rows, emptyText: s.gap.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -428,6 +493,7 @@
                             dead: view.summary.dead, testOnly: view.summary.testOnly,
                             constructorExcluded: view.summary.constructorExcluded,
                             dormant: view.summary.dormant, pendingDisposition: view.summary.pendingDisposition,
+                            gaps: view.summary.gaps,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -447,6 +513,7 @@
         testOnlySection: testOnlySection,
         liveSection: liveSection,
         dispositionSection: dispositionSection,
+        gapSection: gapSection,
         probeSection: probeSection,
         scopeSection: scopeSection,
         CLUSTER_TITLE: CLUSTER_TITLE,

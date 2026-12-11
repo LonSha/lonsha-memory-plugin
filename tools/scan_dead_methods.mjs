@@ -151,8 +151,18 @@ export function classify(name, definingFiles, sources, testSources) {
         if (definingFiles.has(f)) continue;
         if (bare.test(sources[f])) return 'bare-referenced';
     }
+    /* ★ 测试侧的「提到」必须长得像**使用**，不能只是名字出现在断言里。
+     *   踩过的坑（L30-CA14 自己踩的）：v4205 里写 `assert.match(row.names, /compactToScene/)`
+     *   去守账本，扫描器把这三个名字算成「仅测试引用」，于是**一写守卫，死方法就变活**——
+     *   账本被自己的测试改活了。这是「谁提到谁不算谁用谁」在测试侧的同一副面孔。
+     *   口径：测试侧只认两种形状 —— 属性访问 `.name`（例如 `mod.name` / `typeof mod.name`）
+     *   或调用形状 `name(`（左括号前没有反斜杠，所以正则里的 `name\(` 不算调用）。
+     *   裸名字出现在正则字面量 `/name/` 里、出现在断言消息里，都不算。 */
+    const esc = name.replace(/\$/g, '\\$');
+    const callShape = new RegExp('\\b' + esc + '\\s*\\(');
     for (const f of Object.keys(testSources)) {
-        if (bare.test(testSources[f])) return 'test-only';
+        const s = testSources[f];
+        if (dot.test(s) || callShape.test(s)) return 'test-only';
     }
     return 'dead';
 }

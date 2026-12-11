@@ -286,6 +286,16 @@
         },
         {
           "module": "index.js",
+          "line": 8646,
+          "name": "moneyWriteGateDescribe"
+        },
+        {
+          "module": "index.js",
+          "line": 8655,
+          "name": "evidenceCoreadDescribe"
+        },
+        {
+          "module": "index.js",
           "line": 8833,
           "name": "branchCanonPlan"
         },
@@ -827,16 +837,6 @@
           "module": "index.js",
           "line": 6844,
           "name": "importCarryoverSeed"
-        },
-        {
-          "module": "index.js",
-          "line": 8646,
-          "name": "moneyWriteGateDescribe"
-        },
-        {
-          "module": "index.js",
-          "line": 8655,
-          "name": "evidenceCoreadDescribe"
         },
         {
           "module": "index.js",
@@ -3859,9 +3859,9 @@
   "totals": {
     "modules": 568,
     "definitions": 2247,
-    "dead": 91,
+    "dead": 93,
     "bareReferenced": 11,
-    "testOnly": 151,
+    "testOnly": 149,
     "constructorExcluded": 94
   }
 }
