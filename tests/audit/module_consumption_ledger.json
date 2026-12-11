@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T09:22:04.020Z",
-  "extra_js_count": 546,
+  "generated_at": "2026-12-11T09:28:31.183Z",
+  "extra_js_count": 547,
   "host_injected_count": 272,
-  "total_modules": 547,
+  "total_modules": 548,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 547,
+  "active_count": 548,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -983,10 +983,10 @@
       ],
       "load_surface_callers": []
     },
-    "chapter-arc.js": {
-      "module": "chapter-arc.js",
+    "chapter-arc-page.js": {
+      "module": "chapter-arc-page.js",
       "surface": [
-        "LonShaChapterArc"
+        "chapter-arc-page"
       ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
@@ -994,6 +994,30 @@
       "allowed": 1,
       "why": "active",
       "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "chapter-arc.js": {
+      "module": "chapter-arc.js",
+      "surface": [
+        "LonShaChapterArc"
+      ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "chapter-arc-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
         {
           "file": "index.js",
           "count": 1,
@@ -9075,8 +9099,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 104,
-      "business_call_sites": 104,
+      "prod_call_sites": 108,
+      "business_call_sites": 108,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9107,6 +9131,11 @@
           "type": "exclusive_global"
         },
         {
+          "file": "chapter-arc-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
           "file": "chronicle-page.js",
           "count": 1,
           "type": "exclusive_global"
@@ -9133,11 +9162,6 @@
         },
         {
           "file": "cross-archive-copy-page.js",
-          "count": 1,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "dossier-visibility-page.js",
           "count": 1,
           "type": "exclusive_global"
         }

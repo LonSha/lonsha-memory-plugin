@@ -385,7 +385,7 @@ unspoken-hesitation-subtext-engine.js	yes	yes	memory-symphony-orchestrator.js;op
 local-ngram-vectorizer.js	yes	no	memory-organs.js;sleep-awaken.js	module-internal
 gameplay-preset.js	yes	yes	none	host-seam
 memory-mode.js	yes	yes	none	host-seam
-chapter-arc.js	yes	yes	none	host-seam
+chapter-arc.js	yes	yes	chapter-arc-page.js	host-seam
 season-export.js	yes	yes	none	host-seam
 memory-capsule.js	yes	yes	none	host-seam
 future-letter.js	yes	yes	none	host-seam
@@ -545,3 +545,4 @@ cognitive-dual-time-page.js	yes	no	player-page-registry.js	module-internal
 player-continuity-page.js	yes	no	player-page-registry.js	module-internal
 world-clock-page.js	yes	no	player-page-registry.js	module-internal
 world-ledger-page.js	yes	no	player-page-registry.js	module-internal
+chapter-arc-page.js	yes	no	player-page-registry.js	module-internal
