@@ -583,3 +583,5 @@ aging-curve.js	yes	no	aging-curve-page.js	module-internal
 aging-curve-page.js	yes	no	player-page-registry.js	module-internal
 prompt-budget-plan.js	yes	no	prompt-budget-plan-page.js	module-internal
 prompt-budget-plan-page.js	yes	no	player-page-registry.js	module-internal
+redaction-presets.js	yes	no	redaction-presets-page.js	module-internal
+redaction-presets-page.js	yes	no	player-page-registry.js	module-internal

@@ -612,6 +612,15 @@
                 return null;
             }
         },
+        /* L30-FA16 分享脱敏预设：多套具名规则集，逐规则命中可对账，改完再扫一遍查残留。 */
+        rdp: {
+            global: 'LonShaRedactionPresetsPage', file: 'redaction-presets-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaRedactionPresetsPage) return window.LonShaRedactionPresetsPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaRedactionPresetsPage) return globalThis.LonShaRedactionPresetsPage;
+                return null;
+            }
+        },
         srd: {
             global: 'LonShaSnapshotDiffPage', file: 'snapshot-diff-page.js',
             read() {
@@ -720,7 +729,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa', 'age', 'pbp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa', 'age', 'pbp', 'rdp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

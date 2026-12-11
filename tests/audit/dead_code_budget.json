@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 216245,
+  "ceiling": 217192,
   "maxSlack": 400,
-  "note": "L30-FA15 提示词预算编排：新增 prompt-budget-plan.js + prompt-budget-plan-page.js（内核与 Q63 玩家面）",
+  "note": "L30-FA16 分享脱敏预设：新增 redaction-presets.js + redaction-presets-page.js（内核与 Q64 玩家面）",
   "history": [
     {
       "ceiling": 21000,
@@ -853,7 +853,11 @@
     {
       "ceiling": 216245,
       "reason": "L30-FA15 提示词预算编排：新增 prompt-budget-plan.js + prompt-budget-plan-page.js（内核与 Q63 玩家面）"
+    },
+    {
+      "ceiling": 217192,
+      "reason": "L30-FA16 分享脱敏预设：新增 redaction-presets.js + redaction-presets-page.js（内核与 Q64 玩家面）"
     }
   ],
-  "_history_last": "ceiling 215276 → 216245（实测 215845 + slack 400）：L30-FA15 提示词预算编排：新增 prompt-budget-plan.js + prompt-budget-plan-page.js（内核与 Q63 玩家面）"
+  "_history_last": "ceiling 216245 → 217192（实测 216792 + slack 400）：L30-FA16 分享脱敏预设：新增 redaction-presets.js + redaction-presets-page.js（内核与 Q64 玩家面）"
 }

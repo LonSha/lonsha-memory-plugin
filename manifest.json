@@ -595,7 +595,9 @@
     "aging-curve.js",
     "aging-curve-page.js",
     "prompt-budget-plan.js",
-    "prompt-budget-plan-page.js"
+    "prompt-budget-plan-page.js",
+    "redaction-presets.js",
+    "redaction-presets-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
