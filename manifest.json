@@ -561,7 +561,8 @@
     "chapter-arc-page.js",
     "memory-mode-page.js",
     "gameplay-preset-page.js",
-    "graph-diffusion-page.js"
+    "graph-diffusion-page.js",
+    "season-export-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

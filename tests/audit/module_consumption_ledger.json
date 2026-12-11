@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T10:01:36.969Z",
-  "extra_js_count": 550,
+  "generated_at": "2026-12-11T10:14:05.625Z",
+  "extra_js_count": 551,
   "host_injected_count": 272,
-  "total_modules": 551,
+  "total_modules": 552,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 551,
+  "active_count": 552,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -9171,8 +9171,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 120,
-      "business_call_sites": 120,
+      "prod_call_sites": 124,
+      "business_call_sites": 124,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -11353,10 +11353,10 @@
       ],
       "load_surface_callers": []
     },
-    "season-export.js": {
-      "module": "season-export.js",
+    "season-export-page.js": {
+      "module": "season-export-page.js",
       "surface": [
-        "LonShaSeasonExport"
+        "season-export-page"
       ],
       "prod_call_sites": 1,
       "business_call_sites": 1,
@@ -11365,8 +11365,32 @@
       "why": "active",
       "callers": [
         {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "season-export.js": {
+      "module": "season-export.js",
+      "surface": [
+        "LonShaSeasonExport"
+      ],
+      "prod_call_sites": 5,
+      "business_call_sites": 5,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
           "file": "index.js",
           "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "season-export-page.js",
+          "count": 4,
           "type": "exclusive_global"
         }
       ],

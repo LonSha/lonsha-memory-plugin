@@ -386,7 +386,7 @@ local-ngram-vectorizer.js	yes	no	memory-organs.js;sleep-awaken.js	module-interna
 gameplay-preset.js	yes	yes	gameplay-preset-page.js	host-seam
 memory-mode.js	yes	yes	memory-mode-page.js	host-seam
 chapter-arc.js	yes	yes	chapter-arc-page.js	host-seam
-season-export.js	yes	yes	none	host-seam
+season-export.js	yes	yes	season-export-page.js	host-seam
 memory-capsule.js	yes	yes	none	host-seam
 future-letter.js	yes	yes	none	host-seam
 relation-milestone.js	yes	yes	none	host-seam
@@ -549,3 +549,4 @@ chapter-arc-page.js	yes	no	player-page-registry.js	module-internal
 memory-mode-page.js	yes	no	player-page-registry.js	module-internal
 gameplay-preset-page.js	yes	no	player-page-registry.js	module-internal
 graph-diffusion-page.js	yes	no	player-page-registry.js	module-internal
+season-export-page.js	yes	no	player-page-registry.js	module-internal

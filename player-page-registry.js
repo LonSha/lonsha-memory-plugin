@@ -441,6 +441,15 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaGraphDiffusionPage) return globalThis.LonShaGraphDiffusionPage;
                 return null;
             }
+        },
+        /* L30-CA8 换季存档包：材料/总览/实体/认知差/伏笔/世界书六件 + 导出落盘 */
+        sep: {
+            global: 'LonShaSeasonExportPage', file: 'season-export-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaSeasonExportPage) return window.LonShaSeasonExportPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaSeasonExportPage) return globalThis.LonShaSeasonExportPage;
+                return null;
+            }
         }    };
 
     /* 内核模块（页面拿它们做判定，本身不是页面模块）：同样写成**字面量读**。
@@ -522,7 +531,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
