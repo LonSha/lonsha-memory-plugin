@@ -396,6 +396,15 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaWorldClockPage) return globalThis.LonShaWorldClockPage;
                 return null;
             }
+        },
+        /* [L30-CA3] 世界账簿：形状 / 缺口 / 舆情 / 人物与事实对读。 */
+        wlp: {
+            global: 'LonShaWorldLedgerPage', file: 'world-ledger-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaWorldLedgerPage) return window.LonShaWorldLedgerPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaWorldLedgerPage) return globalThis.LonShaWorldLedgerPage;
+                return null;
+            }
         }
     };
 
@@ -478,7 +487,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
