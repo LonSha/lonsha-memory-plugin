@@ -573,7 +573,7 @@
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 737,
+    "test_files": 738,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1310,6 +1310,7 @@
       "v4208_l29_ea16_query_workbench.test.mjs",
       "v4208_l30_ca17_measurable_surface.test.mjs",
       "v4209_l29_ea17_memory_share.test.mjs",
+      "v4209_l30_ca18_registry_closure.test.mjs",
       "v4210_l29_ea18_cognitive_dual_time.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
@@ -1377,7 +1378,7 @@
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "51be66412efd",
+      "PLAN.md": "c2ff0a6ae0e2",
       "CHANGELOG.md": "6fc812b36af5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"

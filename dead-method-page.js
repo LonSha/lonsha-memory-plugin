@@ -65,7 +65,7 @@
     else root.LonShaDeadMethodPage = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    var VERSION = '1.5.0-l30ca17';
+    var VERSION = '1.6.0-l30ca18';
     var MAX_ROWS = 40;
     var CLUSTER_TITLE = {
         'memory-organs': '记忆器官',
@@ -547,6 +547,46 @@
                 + '因为那一类定义确实被逐个点了名。'
         };
     }
+    /* ⑪ 注册表收口（双向）：登记了的，账本认不认得它。
+     *   ★ 碰撞点：注册表（player-page-registry.js）登记要加载哪些文件，账本扫的是**磁盘上真有的**
+     *   .js。两者对不上就是两种不同的坏：
+     *     · 账本认得、注册表没登记 ⇒ 页面在，但玩家点不到（clinicSection 的 missing）；
+     *     · 注册表登记、账本里没这个文件 ⇒ 登记了一个不存在（或不是扫描面）的文件，加载时必然 null，
+     *       而且这种空登记会让「36 项都在」这种总数看起来完备 —— 数字对了，东西没了。
+     *   页面自己不能读盘，所以这里只做**账本侧反查**：登记的每个文件名是不是账本认识的键。 */
+    function closureSection(l, env) {
+        var e = objOf(env) || {};
+        var defsMap = objOf(l.modulesDefs);
+        if (!Array.isArray(e.pageRegistry)) {
+            return { rows: [], declared: null, unresolved: null, text: '宿主没有交注册表（env.pageRegistry）：双向收口算不了 —— 缺读数时不报 0，报认不出。' };
+        }
+        if (!(defsMap && typeof defsMap === 'object')) {
+            return { rows: [], declared: e.pageRegistry.length, unresolved: null, text: '这份账本没带 modulesDefs：没有「仓里有哪些文件」这一侧，登记项无法反查。' };
+        }
+        var rows = listOf(e.pageRegistry).map(function (f) {
+            var name = textOf(f);
+            var known = Object.prototype.hasOwnProperty.call(defsMap, name);
+            return {
+                file: name,
+                state: known ? 'resolved' : 'dangling',
+                defs: known ? numOf(defsMap[name]) : '—',
+                note: known ? (numOf(defsMap[name]) === 0 ? '账本认得它，但它是函数式导出（本口径看不见）' : '账本认得它')
+                    : '登记了，但账本里根本没有这个文件：加载时必然 null（不是扫描面 / 文件已改名）'
+            };
+        });
+        var dangling = rows.filter(function (r) { return r.state === 'dangling'; });
+        return {
+            rows: rows,
+            declared: rows.length,
+            unresolved: dangling.length,
+            text: '注册表登记 ' + rows.length + ' 个文件，账本认得 ' + (rows.length - dangling.length) + ' 个'
+                + (dangling.length
+                    ? '；**对不上的 ' + dangling.length + ' 个**：' + dangling.map(function (r) { return r.file; }).join(' / ')
+                        + ' —— 登记了一个账本里没有的文件，加载时取到 null，而总数看起来仍然是满的。'
+                    : '；没有一个悬空登记。')
+                + ' 双向还得配 clinicSection 那一侧看：哪几个页面模块在账本里、但注册表没登记（玩家点不到）。'
+        };
+    }
     /* ⑦ 口径与局限：这一栏是这一页存在的理由，不能省。 */
     function scopeSection(l) {
         var scope = textOf(l.scope);
@@ -599,6 +639,7 @@
         var budget = budgetSection(l, clusterKey);
         var clinic = clinicSection(l, clusterKey, e);
         var cover = coverageSection(l);
+        var closure = closureSection(l, e);
         var probe = probeSection(l, e, clusterKey);
         var scope = scopeSection(l);
         var notes = [
@@ -611,6 +652,7 @@
             budget.text,
             clinic.text,
             cover.text,
+            closure.text,
             probe.text,
             scope.text
         ];
@@ -619,7 +661,7 @@
             cluster: clusterKey,
             clusterTitle: CLUSTER_TITLE[clusterKey] || clusterKey,
             totals: objOf(l.totals),
-            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, clinic: clinic, coverage: cover, probe: probe, scope: scope },
+            sections: { scale: scale, live: live, dead: dead, testOnly: testOnly, disposition: disp, gap: gap, budget: budget, clinic: clinic, coverage: cover, closure: closure, probe: probe, scope: scope },
             summary: {
                 modules: listOf((clusters[clusterKey] || {}).modules).length,
                 definitions: numOf((clusters[clusterKey] || {}).definitions),
@@ -637,6 +679,8 @@
                 opaque: live.opaque,
                 measurable: cover.measurable,
                 opaqueTotal: cover.opaque,
+                registryDeclared: closure.declared,
+                registryDangling: closure.unresolved,
                 probeState: probe.state
             },
             notes: notes,
@@ -684,6 +728,8 @@
                         { kind: 'note', title: '页面簇体检（零死方法不等于页面都对）', text: s.clinic.text },
                         { kind: 'table', title: '页面簇体检', columns: [{ key: 'module', label: '模块' }, { key: 'shape', label: '形态' }, { key: 'registered', label: '已登记' }, { key: 'live', label: '活方法' }, { key: 'dead', label: '零调用点' }, { key: 'note', label: '说明' }], rows: s.clinic.rows, emptyText: s.clinic.text },
                         { kind: 'note', title: '可测面覆盖（本工具量不到多少模块）', text: s.coverage.text },
+                        { kind: 'note', title: '注册表收口（登记的都能找到文件吗）', text: s.closure.text },
+                        { kind: 'table', title: '注册表收口', columns: [{ key: 'file', label: '文件' }, { key: 'state', label: '状态' }, { key: 'defs', label: '方法定义' }, { key: 'note', label: '说明' }], rows: s.closure.rows, emptyText: s.closure.text },
                         { kind: 'note', title: '公开面可及性（宿主读数）', text: s.probe.text },
                         { kind: 'table', title: '公开面读数', columns: [{ key: 'module', label: '模块' }, { key: 'state', label: '状态' }, { key: 'surface', label: '公开面' }, { key: 'note', label: '说明' }], rows: s.probe.rows, emptyText: s.probe.text },
                         { kind: 'note', title: '口径与局限（必读）', text: s.scope.text }
@@ -715,6 +761,7 @@
                             budgetWired: view.summary.budgetWired, budgetHalf: view.summary.budgetHalf,
                             clinicStandard: view.summary.clinicStandard, clinicMissing: view.summary.clinicMissing,
                             opaque: view.summary.opaque, measurable: view.summary.measurable, opaqueTotal: view.summary.opaqueTotal,
+                            registryDeclared: view.summary.registryDeclared, registryDangling: view.summary.registryDangling,
                             probeState: view.summary.probeState
                         }
                     })).then(function (w) {
@@ -738,6 +785,7 @@
         budgetSection: budgetSection,
         clinicSection: clinicSection,
         coverageSection: coverageSection,
+        closureSection: closureSection,
         BUDGET_RINGS: BUDGET_RINGS,
         ringOf: ringOf,
         probeSection: probeSection,
