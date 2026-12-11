@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T08:04:11.436Z",
-  "extra_js_count": 544,
+  "generated_at": "2026-12-11T09:14:30.981Z",
+  "extra_js_count": 545,
   "host_injected_count": 272,
-  "total_modules": 545,
+  "total_modules": 546,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 545,
+  "active_count": 546,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -9075,8 +9075,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 96,
-      "business_call_sites": 96,
+      "prod_call_sites": 100,
+      "business_call_sites": 100,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -13210,13 +13210,32 @@
       ],
       "load_surface_callers": []
     },
+    "world-clock-page.js": {
+      "module": "world-clock-page.js",
+      "surface": [
+        "world-clock-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
     "world-clock-reader.js": {
       "module": "world-clock-reader.js",
       "surface": [
         "LonShaWorldClockReader"
       ],
-      "prod_call_sites": 2,
-      "business_call_sites": 2,
+      "prod_call_sites": 6,
+      "business_call_sites": 6,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -13224,6 +13243,11 @@
         {
           "file": "memory-core.js",
           "count": 1,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "world-clock-page.js",
+          "count": 4,
           "type": "exclusive_global"
         },
         {

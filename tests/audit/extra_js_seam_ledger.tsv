@@ -27,7 +27,7 @@ modules_combined.js	yes	yes	none	host-seam
 graph_algorithms.js	yes	yes	modules_combined.js	host-seam
 memory-supersede.js	yes	yes	player-pages-b.js	host-seam
 story-clock-parse.js	yes	yes	player-pages-a.js	host-seam
-world-clock-reader.js	yes	yes	world-ledger-reader.js	host-seam
+world-clock-reader.js	yes	yes	world-clock-page.js;world-ledger-reader.js	host-seam
 world-ledger-reader.js	yes	yes	none	host-seam
 cse-engine.js	yes	yes	optional-engine-registry.js;player-pages-c.js;settings-page-settings.js	host-seam
 optional-engine-registry.js	yes	yes	none	host-seam
@@ -543,3 +543,4 @@ query-workbench-page.js	yes	no	player-page-registry.js	module-internal
 memory-share-page.js	yes	no	player-page-registry.js	module-internal
 cognitive-dual-time-page.js	yes	no	player-page-registry.js	module-internal
 player-continuity-page.js	yes	no	player-page-registry.js	module-internal
+world-clock-page.js	yes	no	player-page-registry.js	module-internal

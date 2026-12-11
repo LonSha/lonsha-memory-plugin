@@ -555,7 +555,8 @@
     "query-workbench-page.js",
     "memory-share-page.js",
     "cognitive-dual-time-page.js",
-    "player-continuity-page.js"
+    "player-continuity-page.js",
+    "world-clock-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

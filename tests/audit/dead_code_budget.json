@@ -2,9 +2,9 @@
   "_doc": "死代码行数上界（T3）。v3116 的「活跃代码总量」判据读这里的 ceiling，不再手写字面量。",
   "_rule": "上界只跟**活跃模块**走，不给死代码留余量：ceiling 必须 >= 实测总量，且余量 <= maxSlack。",
   "_bump": "node tests/audit/dead_code_budget.mjs --bump --reason='<为什么这次活跃代码变多了>'",
-  "ceiling": 198984,
+  "ceiling": 199371,
   "maxSlack": 400,
-  "note": "L30-CA1 断点续读玩家面新增 player-continuity-page.js 281 行：把只被机器读的 player-continuity 接出玩家面（六件事 + 落盘），无新内核",
+  "note": "L30-CA2 世界时钟玩家面：新增 world-clock-page.js（约 330 行，含注释与六件读数）",
   "history": [
     {
       "ceiling": 21000,
@@ -733,7 +733,11 @@
     {
       "ceiling": 198984,
       "reason": "L30-CA1 断点续读玩家面新增 player-continuity-page.js 281 行：把只被机器读的 player-continuity 接出玩家面（六件事 + 落盘），无新内核"
+    },
+    {
+      "ceiling": 199371,
+      "reason": "L30-CA2 世界时钟玩家面：新增 world-clock-page.js（约 330 行，含注释与六件读数）"
     }
   ],
-  "_history_last": "ceiling 198684 → 198984（实测 198584 + slack 400）：L30-CA1 断点续读玩家面新增 player-continuity-page.js 281 行：把只被机器读的 player-continuity 接出玩家面（六件事 + 落盘），无新内核"
+  "_history_last": "ceiling 198984 → 199371（实测 198971 + slack 400）：L30-CA2 世界时钟玩家面：新增 world-clock-page.js（约 330 行，含注释与六件读数）"
 }

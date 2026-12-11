@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 544,
+    "extra_js": 545,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -556,13 +556,14 @@
       "query-workbench-page.js",
       "memory-share-page.js",
       "cognitive-dual-time-page.js",
-      "player-continuity-page.js"
+      "player-continuity-page.js",
+      "world-clock-page.js"
     ],
-    "root_js": 557,
+    "root_js": 558,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 721,
+    "test_files": 722,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1267,6 +1268,7 @@
       "v4192_l29_ba18_legacy_entry_closeout.test.mjs",
       "v4192_l30_ca1_player_continuity.test.mjs",
       "v4193_l29_ea1_replay.test.mjs",
+      "v4193_l30_ca2_world_clock.test.mjs",
       "v4194_l29_ea2_replay_bookmarks.test.mjs",
       "v4195_l29_ea3_relation_temperature.test.mjs",
       "v4196_l29_ea4_time_capsule.test.mjs",
@@ -1345,12 +1347,12 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "7f8a287fdff0",
+      "manifest.json": "8ee2c88eb2ad",
       "package.json": "82294f3b2581",
       "index.js": "ca7bea69baf3",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "0b88f4ef5ea2",
+      "PLAN.md": "d67c5abf871e",
       "CHANGELOG.md": "6fc812b36af5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"
