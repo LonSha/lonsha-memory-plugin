@@ -263,7 +263,9 @@
           "tests/v4160_recall_quality_gate.test.mjs"
         ],
         "npm": 0,
-        "docs": [],
+        "docs": [
+          "docs/planning/2026-12-11-super-update-72-round2-ledger.md"
+        ],
         "other": [
           "recall-bench-page.js",
           "tests/audit/glyph_baseline.json"
