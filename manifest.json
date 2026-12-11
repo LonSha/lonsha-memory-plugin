@@ -577,7 +577,9 @@
     "memory-safety-gate.js",
     "memory-safety-page.js",
     "recall-citation.js",
-    "recall-citation-page.js"
+    "recall-citation-page.js",
+    "persona-knowledge-ledger.js",
+    "persona-knowledge-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

@@ -473,9 +473,9 @@ const LEDGER = [
     ['storeOf', ['archive-sync-page.js', 'chapter-arc-page.js', 'compaction-page.js',
             'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js',
             'gameplay-preset-page.js', 'graph-diffusion-page.js', 'memory-mode-page.js',
-            'memory-safety-page.js', 'module-registry-page.js', 'recall-bench-page.js',
-            'recall-citation-page.js', 'season-export-page.js', 'ui-seam-page.js',
-            'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
+            'memory-safety-page.js', 'module-registry-page.js', 'persona-knowledge-page.js',
+            'recall-bench-page.js', 'recall-citation-page.js', 'season-export-page.js',
+            'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
     ['cfgOf', ['gameplay-preset-page.js', 'memory-mode-page.js'], 'cebdf933',
@@ -505,11 +505,12 @@ const LEDGER = [
             'memory-health-check-page.js', 'memory-mode-page.js', 'memory-safety-gate.js',
             'memory-safety-page.js', 'memory-share-page.js', 'migration-wizard-page.js',
             'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js',
-            'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js',
-            'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js',
-            'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js',
-            'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js',
-            'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
+            'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'player-continuity-page.js',
+            'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js',
+            'recall-citation-page.js', 'recall-citation.js', 'relation-temperature-page.js',
+            'replay-bookmarks-page.js', 'replay-page.js', 'season-export-page.js',
+            'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js',
+            'world-ledger-page.js', 'worldline-readability-page.js'], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-slider-page.js', 'chronicle-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'forgetting-right-page.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-card-page.js', 'memory-health-check-page.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-quality-loop.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'time-capsule-page.js', 'worldline-readability-page.js'], '28e37536',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
@@ -563,8 +564,12 @@ const LEDGER = [
         '回执读取（显式注入优先，其次落盘负载）：注入面与落盘面同形，两页各持一份避免跨页耦合。'],
     /* [L30-FA6] 两个玩家页各自持一份 persistResult（store.write 可能是 Promise，必须 Promise.resolve）：
      *   页面是零依赖 IIFE，收拢成一份等于「依赖另一块先挂载」。本簇由 L30-FA6 的 recall-citation-page.js 引入，B1 当场点名。 */
-    ['persistResult', ['memory-safety-page.js', 'recall-citation-page.js'], 'a23c76bf',
+    ['persistResult', ['memory-safety-page.js', 'persona-knowledge-page.js', 'recall-citation-page.js'], 'a23c76bf',
         '回执落盘（store 缺席 / 抛错 / 拒绝三态都如实回）：两页各持一份，装载时机互不包含。'],
+    /* [L30-FA7] 回执落盘的一层包装（actSaveReceipt）：两页各持一份，
+     *   页面是零依赖 IIFE，收拢即「依赖另一块先挂载」。本簇由 L30-FA7 的 persona-knowledge-page.js 引入，B1 当场点名。 */
+    ['actSaveReceipt', ['persona-knowledge-page.js', 'recall-citation-page.js'], 'e45c8b08',
+        '动作层的落盘包装（取读数 + 写回执 + 如实返回）：两页各持一份。'],
 ];
 
 /* ---- 破坏锚点（逐条取自真源，禁改；本档须逐字持有） ---- */

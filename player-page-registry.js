@@ -549,6 +549,16 @@
                 if (typeof globalThis !== 'undefined' && globalThis.LonShaRecallCitationPage) return globalThis.LonShaRecallCitationPage;
                 return null;
             }
+        },
+        /* L30-FA7 谁知道什么：把「这条事实谁听说过」摊成台账。
+         *   与 X10 关系温度不是一件事：那页量两个人冷不冷，本页量一条事实到了谁那儿。 */
+        pkl: {
+            global: 'LonShaPersonaKnowledgePage', file: 'persona-knowledge-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaPersonaKnowledgePage) return window.LonShaPersonaKnowledgePage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaPersonaKnowledgePage) return globalThis.LonShaPersonaKnowledgePage;
+                return null;
+            }
         }
     };
 
@@ -634,7 +644,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 

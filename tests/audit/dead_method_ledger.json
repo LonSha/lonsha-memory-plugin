@@ -53,6 +53,7 @@
         "page-governance-page.js",
         "param-calibration-page.js",
         "perf-baseline-page.js",
+        "persona-knowledge-page.js",
         "player-continuity-page.js",
         "query-syntax-page.js",
         "query-workbench-page.js",
@@ -68,7 +69,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 106,
+      "definitions": 108,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -149,7 +150,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1626,
+      "definitions": 1627,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3505,6 +3506,11 @@
       "run"
     ],
     "perf-regression-gate.js": [],
+    "persona-knowledge-ledger.js": [],
+    "persona-knowledge-page.js": [
+      "read",
+      "run"
+    ],
     "perspective-card.js": [],
     "perspective-memory.js": [],
     "perspective-preview.js": [],
@@ -4277,6 +4283,8 @@
     "past-event-narration-compare.js": 0,
     "perf-baseline-page.js": 2,
     "perf-regression-gate.js": 0,
+    "persona-knowledge-ledger.js": 0,
+    "persona-knowledge-page.js": 2,
     "perspective-card.js": 0,
     "perspective-memory.js": 0,
     "perspective-preview.js": 0,
@@ -4289,7 +4297,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 67,
+    "player-page-registry.js": 68,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4476,8 +4484,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 579,
-    "definitions": 2271,
+    "modules": 581,
+    "definitions": 2274,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,
