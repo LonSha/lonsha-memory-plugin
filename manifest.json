@@ -581,7 +581,9 @@
     "persona-knowledge-ledger.js",
     "persona-knowledge-page.js",
     "story-consistency-audit.js",
-    "story-consistency-page.js"
+    "story-consistency-page.js",
+    "budget-autopilot.js",
+    "budget-autopilot-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",

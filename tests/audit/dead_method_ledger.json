@@ -19,6 +19,7 @@
         "archive-isolation-page.js",
         "archive-overview-page.js",
         "archive-sync-page.js",
+        "budget-autopilot-page.js",
         "budget-slider-page.js",
         "chapter-arc-page.js",
         "chronicle-page.js",
@@ -70,7 +71,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 110,
+      "definitions": 112,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -151,7 +152,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1628,
+      "definitions": 1629,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -1593,6 +1594,11 @@
       "stats"
     ],
     "branch-semantics.js": [],
+    "budget-autopilot-page.js": [
+      "read",
+      "run"
+    ],
+    "budget-autopilot.js": [],
     "budget-slider-page.js": [
       "read",
       "run"
@@ -3938,6 +3944,8 @@
     "branch-diff-incremental-merger.js": 0,
     "branch-guard.js": 26,
     "branch-semantics.js": 0,
+    "budget-autopilot-page.js": 2,
+    "budget-autopilot.js": 0,
     "budget-slider-page.js": 2,
     "cache-identity.js": 0,
     "cache-safe-injection-segments.js": 0,
@@ -4303,7 +4311,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 69,
+    "player-page-registry.js": 70,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4492,8 +4500,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 583,
-    "definitions": 2277,
+    "modules": 585,
+    "definitions": 2280,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

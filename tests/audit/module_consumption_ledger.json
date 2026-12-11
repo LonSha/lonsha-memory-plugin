@@ -1,13 +1,13 @@
 {
   "schema": "module-consumption-ledger@2",
-  "generated_at": "2026-12-11T18:52:40.603Z",
-  "extra_js_count": 570,
+  "generated_at": "2026-12-11T19:04:16.454Z",
+  "extra_js_count": 572,
   "host_injected_count": 272,
-  "total_modules": 571,
+  "total_modules": 573,
   "zero_consumption_count": 0,
   "load_surface_only_count": 0,
   "docs_probe_only_count": 0,
-  "active_count": 571,
+  "active_count": 573,
   "modules": {
     "accessibility-page.js": {
       "module": "accessibility-page.js",
@@ -740,6 +740,44 @@
         },
         {
           "file": "volume-continuation.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "budget-autopilot-page.js": {
+      "module": "budget-autopilot-page.js",
+      "surface": [
+        "budget-autopilot-page"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "player-page-registry.js",
+          "count": 1,
+          "type": "file_binding"
+        }
+      ],
+      "load_surface_callers": []
+    },
+    "budget-autopilot.js": {
+      "module": "budget-autopilot.js",
+      "surface": [
+        "budget-autopilot"
+      ],
+      "prod_call_sites": 1,
+      "business_call_sites": 1,
+      "load_surface_only": false,
+      "allowed": 1,
+      "why": "active",
+      "callers": [
+        {
+          "file": "budget-autopilot-page.js",
           "count": 1,
           "type": "file_binding"
         }
@@ -9438,8 +9476,8 @@
       "surface": [
         "LonShaPlayerFacesStore"
       ],
-      "prod_call_sites": 172,
-      "business_call_sites": 172,
+      "prod_call_sites": 176,
+      "business_call_sites": 176,
       "load_surface_only": false,
       "allowed": 1,
       "why": "active",
@@ -9466,6 +9504,11 @@
         },
         {
           "file": "archive-sync-page.js",
+          "count": 4,
+          "type": "exclusive_global"
+        },
+        {
+          "file": "budget-autopilot-page.js",
           "count": 4,
           "type": "exclusive_global"
         },
@@ -9497,11 +9540,6 @@
         {
           "file": "config-effect-page.js",
           "count": 4,
-          "type": "exclusive_global"
-        },
-        {
-          "file": "conflict-mediation-page.js",
-          "count": 1,
           "type": "exclusive_global"
         }
       ],
