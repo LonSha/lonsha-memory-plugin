@@ -46,6 +46,7 @@
         "injection-explain-page.js",
         "injection-transparency-page.js",
         "legacy-entry-closeout-page.js",
+        "long-term-digest-page.js",
         "memory-card-page.js",
         "memory-health-check-page.js",
         "memory-mode-page.js",
@@ -78,7 +79,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 126,
+      "definitions": 128,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -159,7 +160,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1636,
+      "definitions": 1637,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -3032,6 +3033,11 @@
       "hydrateState",
       "judgeBreachOrFulfill"
     ],
+    "long-term-digest-page.js": [
+      "read",
+      "run"
+    ],
+    "long-term-digest.js": [],
     "lonsha-icons.js": [],
     "loose-json.js": [],
     "lore-crosscheck.js": [],
@@ -4221,6 +4227,8 @@
     "long-tail-flashback-resonance-hub.js": 0,
     "long-term-commitment-milestone-engine.js": 0,
     "long-term-covenant-breach-resonator.js": 5,
+    "long-term-digest-page.js": 2,
+    "long-term-digest.js": 0,
     "lonsha-icons.js": 0,
     "loose-json.js": 0,
     "lore-crosscheck.js": 0,
@@ -4357,7 +4365,7 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 77,
+    "player-page-registry.js": 78,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
@@ -4556,8 +4564,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 599,
-    "definitions": 2301,
+    "modules": 601,
+    "definitions": 2304,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

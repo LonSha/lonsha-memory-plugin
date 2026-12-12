@@ -585,3 +585,5 @@ prompt-budget-plan.js	yes	no	prompt-budget-plan-page.js	module-internal
 prompt-budget-plan-page.js	yes	no	player-page-registry.js	module-internal
 redaction-presets.js	yes	no	redaction-presets-page.js	module-internal
 redaction-presets-page.js	yes	no	player-page-registry.js	module-internal
+long-term-digest.js	yes	no	long-term-digest-page.js	module-internal
+long-term-digest-page.js	yes	no	player-page-registry.js	module-internal

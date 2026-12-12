@@ -597,7 +597,9 @@
     "prompt-budget-plan.js",
     "prompt-budget-plan-page.js",
     "redaction-presets.js",
-    "redaction-presets-page.js"
+    "redaction-presets-page.js",
+    "long-term-digest.js",
+    "long-term-digest-page.js"
   ],
   "extra_css": [
     "css/lonsha-design.css",
