@@ -91,6 +91,113 @@
         return kit.blank('absent', title, file + ' 没进装载面：这一页没有可算的真源（不是「没有数据」）。');
     }
 
+    // 预览不是存档；只在本引擎、本聊天与相同基线下接受确认。
+    const drafts = new WeakMap();
+    const importing = new WeakSet();
+    function portableRecords(plugin) {
+        const e = plugin.engine;
+        const nodes = e?.graph?.nodes;
+        const raw = nodes?.has ? Array.from(nodes.values()) : stateOf({ plugin }, 'records') ?? nodes;
+        if (!Array.isArray(raw)) return null;
+        return raw.filter(Boolean).map(n => ({
+            id: String(n.id ?? ''), subject: String(n.subject || n.name || ''), type: String(n.type || ''),
+            text: String(n.text || n.content || n.memory || n.summary || ''),
+            source: String(n.source || ''), time: String(n.time ?? n.at ?? ''),
+            tags: Array.isArray(n.tags) ? n.tags.map(String) : []
+        }));
+    }
+    function importActions(draft, report) {
+        const actions = [
+            { act: 'worldbook', kind: 'json', label: '预览世界书', placeholder: '粘贴世界书 JSON' },
+            { act: 'pack', kind: 'json', label: '预览记忆包', placeholder: '粘贴外部包或完整可移植包 JSON' },
+            { act: 'export', label: '导出有正文的记忆（JSON）' }
+        ];
+        if (draft) {
+            actions.push({ act: 'confirm', label: '确认新增和互补合并，跳过冲突与近重', value: draft.token });
+            if (report.needsHuman) actions.push({ act: 'copies', kind: 'json', label: '确认导入并另存指定冲突与近重', placeholder: '另存为副本的 ID 数组，例如 ["a"]，未列出的跳过' });
+            actions.push({ act: 'cancel', label: '取消预览' });
+        }
+        return actions;
+    }
+    async function runImport(plugin, act, value) {
+        const P = portabilityOf();
+        const e = plugin?.engine;
+        const reject = reason => ({ ok: false, persisted: false, reason });
+        if (!P || !e) return reject('host-absent');
+        const existing = portableRecords(plugin);
+        if (!existing) return reject('records-absent');
+        if (act === 'export') {
+            const pack = P.exportPack(existing.filter(x => x.text.trim()), { exportedAt: new Date().toISOString() });
+            return { ok: true, persisted: false, output: JSON.stringify(pack, null, 2) };
+        }
+        if (importing.has(e)) return reject('import-busy');
+        if (act === 'cancel') { drafts.delete(e); return { ok: true, preview: true }; }
+        const chat = e.getCurrentChatId?.();
+        const g = e.graph;
+        if (!chat || !g?.nodes?.has || !g.addNode || !g.rebuildNameIndex || !e._scopeData || !storeOf()?.persist) return reject('import-host-absent');
+        const baseline = P.canonicalize(existing);
+        if (act === 'pack' || act === 'worldbook') {
+            drafts.delete(e);
+            const parsed = P.parseImport(value, act === 'worldbook');
+            if (parsed.face !== 'ok') return reject(parsed.reason);
+            const token = P.checksumOf(parsed.items);
+            drafts.set(e, { items: parsed.items, baseline, token, chat, graph: g });
+            return { ok: true, preview: true, persisted: false, token };
+        }
+        if (!['copies', 'confirm'].includes(act)) return reject('unknown-action');
+        const draft = drafts.get(e);
+        if (!draft || draft.graph !== g || draft.chat !== chat || draft.baseline !== baseline || (act === 'confirm' && value !== draft.token)) return reject('preview-stale');
+        const rows = P.reconcile(existing, draft.items).result;
+        const disputed = rows.conflict.concat(rows['near-dup']);
+        let copies = [];
+        if (act === 'copies') {
+            try { copies = JSON.parse(value); } catch { return reject('invalid-choice'); }
+            if (!Array.isArray(copies) || !copies.length || copies.some(id => !disputed.some(row => row.id === id))) return reject('invalid-choice');
+        }
+        const additions = rows.insert.slice();
+        const used = new Set(existing.concat(draft.items).map(x => x.id));
+        for (const row of disputed) {
+            if (!copies.includes(row.id)) continue;
+            let id = row.id;
+            while (used.has(id)) id += '-copy';
+            used.add(id);
+            additions.push({ ...row.incoming, id });
+        }
+        if (rows.merge.some(row => !g.nodes.has(row.id))) return reject('ambiguous-node-id');
+        if (!additions.length && !rows.merge.length) {
+            drafts.delete(e);
+            return { ok: true, preview: true, persisted: false, message: '没有要写入的条目' };
+        }
+        const undo = new Map();
+        let result;
+        importing.add(e);
+        try {
+            for (const rec of additions) {
+                if (g.nodes.has(rec.id)) return reject('id-collision');
+                undo.set(rec.id, null);
+                g.addNode(e._scopeData({ ...rec, name: rec.subject, content: rec.text }));
+            }
+            for (const row of rows.merge) {
+                const node = g.nodes.get(row.id);
+                undo.set(row.id, node);
+                const next = { ...node };
+                for (const [key, v] of Object.entries(row.merged)) {
+                    if (!String(row.base[key] ?? '').trim() && String(v).trim()) next[key] = v;
+                }
+                g.nodes.set(row.id, next);
+            }
+            result = await storeOf().persist(plugin);
+            if (result.persisted) drafts.delete(e);
+            return result;
+        } finally {
+            importing.delete(e);
+            if (!result?.persisted && e.graph === g && e.getCurrentChatId() === chat) {
+                for (const [id, node] of undo) { if (node) g.nodes.set(id, node); else g.nodes.delete(id); }
+                g.rebuildNameIndex();
+            }
+        }
+    }
+
     var PAGES = {
         /* ---------- T1 图谱结构 ---------- */
         'T1': {
@@ -169,7 +276,7 @@
                 if (!env.plugin) return kit.blank('absent', this.title, '宿主没有给插件实例：读不到语言包（不是「没有缺键」）。');
                 var I = i18nOf();
                 if (!I) return absent(kit, this.title, 'i18n-runtime.js');
-                var packs = stateOf(env, 'i18nPacks');
+                var packs = env.language?.packs || stateOf(env, 'i18nPacks');
                 var lang = stateOf(env, 'i18nLang');
                 if (!packs || typeof packs !== 'object') return kit.blank('empty', this.title, '宿主没有给语言包：没有包就谈不上缺键（不是「键都齐」）。');
                 /* 回退语言必须由宿主给：硬编码成 'zh' 时，若当前语言也是 zh，
@@ -181,7 +288,7 @@
                     var names = Object.keys(packs).filter(function (k) { return k !== cur; });
                     fb = names.length ? names[0] : cur;
                 }
-                var rt = I.create({ packs: packs, lang: cur, fallback: String(fb) });
+                var rt = env.language?.runtime || I.create({ packs: packs, lang: cur, fallback: String(fb) });
                 if (rt.face === 'absent') return kit.blank('absent', this.title, '语言包或当前语言不可用：运行时拒绝取词，不退回英文冒充。');
                 var m = rt.missing();
                 var both = kit.asList(m.both);
@@ -201,8 +308,16 @@
                         columns: [{ key: 'key', label: '键' }, { key: 'kind', label: '缺法' }, { key: 'at', label: '可读性' }],
                         rows: rows, emptyText: '两套语言包键集一致，没有缺键。'
                     }],
+                    actions: ['zh', 'en'].filter(function (k) { return !!packs[k] && k !== rt.lang; })
+                        .map(function (k) { return { act: 'language', label: k === 'zh' ? '中文' : 'English', kind: 'button', value: k }; }),
                     notes: ['三类缺键分开列：「两边都缺」才是玩家真会看到占位符的那一批。']
                 });
+            },
+            run: function (plugin, act, value) {
+                var store = storeOf();
+                if (!store) return { ok: false, persisted: false, reason: 'store-absent' };
+                if (act !== 'language' || !['zh', 'en'].includes(value)) return { ok: false, persisted: false, reason: 'invalid-language' };
+                return store.write(plugin, 'T3', { lang: value }).then(r => ({ ...r, reloadLanguage: r.persisted === true }));
             }
         },
 
@@ -214,10 +329,13 @@
                 if (!env.plugin) return kit.blank('absent', this.title, '宿主没有给插件实例：读不到待导入的包（不是「没有冲突」）。');
                 var P = portabilityOf();
                 if (!P) return absent(kit, this.title, 'memory-portability.js');
-                var incoming = stateOf(env, 'importPack');
+                var e = env.plugin.engine;
+                var draft = drafts.get(e);
+                if (draft && (draft.chat !== e.getCurrentChatId?.() || draft.graph !== e.graph)) { drafts.delete(e); draft = null; }
+                var incoming = draft || stateOf(env, 'importPack');
                 var items = kit.asList(incoming && (incoming.items || incoming.memories || incoming));
-                if (!items.length) return kit.blank('empty', this.title, '还没有待导入的包：没东西可裁，也就谈不上冲突。');
-                var existing = kit.asList(stateOf(env, 'records'));
+                if (!items.length) return Object.assign(kit.blank('empty', this.title, '还没有待导入的包。先预览，确认后才会写入。'), { actions: importActions() });
+                var existing = portableRecords(env.plugin) || [];
                 var r = P.reconcile(existing, items);
                 var c = r.report.counts;
                 var rows = [];
@@ -226,7 +344,12 @@
                 r.result.duplicate.forEach(function (x) { rows.push({ id: String(x.id || ''), verdict: '重复', detail: '同 id 同内容，跳过即可' }); });
                 r.result.conflict.forEach(function (x) { rows.push({ id: String(x.id || ''), verdict: '冲突', detail: '字段不一致：' + kit.asList(x.fields).map(function (f) { return f.field; }).join(',') }); });
                 kit.asList(r.result['near-dup']).forEach(function (x) { rows.push({ id: String(x.id || ''), verdict: '近重', detail: '与 ' + x.sameAs + ' 内容相同但 id 不同' }); });
-                var ex = P.exportPack(kit.asList(stateOf(env, 'records')), { version: 1 });
+                var ex = P.exportPack(existing.filter(x => x.text.trim()), { version: 1 });
+                for (const row of rows) {
+                    const item = items.find(x => String(x.id) === row.id);
+                    const old = existing.find(x => x.id === row.id);
+                    row.detail += (old ? '；原文：' + old.text : '') + '；导入：' + (item?.text || '');
+                }
                 return kit.page({
                     title: this.title,
                     kpis: [
@@ -238,12 +361,14 @@
                         columns: [{ key: 'id', label: '条目' }, { key: 'verdict', label: '裁决' }, { key: 'detail', label: '依据' }],
                         rows: rows, emptyText: '（无待裁决条目）'
                     }],
+                    actions: importActions(draft, r.report),
                     notes: [
                         r.report.needsHuman ? '有冲突条目需要人裁决：内核不替你选一个值，两边原值都留着。' : '没有冲突：可以整包导入。',
                         '导出校验和（规范化 JSON 的 fnv1a）：' + String(ex.checksum || '') + '，条数 ' + ex.manifest.count + '。'
                     ]
                 });
-            }
+            },
+            run: runImport
         },
 
         /* ---------- T5 性能回归 ---------- */
@@ -322,11 +447,11 @@
                 if (!env.plugin) return kit.blank('absent', this.title, '宿主没有给插件实例：读不到视口宽度（不是「布局合格」）。');
                 var A = a11yOf();
                 if (!A) return absent(kit, this.title, 'player-ui-a11y.js');
-                var width = stateOf(env, 'viewportWidth');
+                var width = env.viewportWidth ?? stateOf(env, 'viewportWidth');
                 if (width === null || width === undefined) return kit.blank('absent', this.title, '宿主没给视口宽度：不猜桌面/窄屏，按不可判定处理。');
                 var lay = A.layoutFor(width);
                 if (lay.face === 'absent') return kit.blank('absent', this.title, '视口宽度不可用：布局不可判定。');
-                var spec = stateOf(env, 'uiSpec');
+                var spec = env.uiSpec || stateOf(env, 'uiSpec');
                 var aud = spec ? A.auditDom(spec) : null;
                 var gaps = aud ? kit.asList(aud.gaps) : [];
                 return kit.page({

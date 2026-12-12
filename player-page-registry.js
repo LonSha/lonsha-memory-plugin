@@ -621,6 +621,15 @@
                 return null;
             }
         },
+        /* L30-FA18 首次上手引导：步骤表 + 前置只认 done + 跳过必须带理由 + 完成只能声明。 */
+        frt: {
+            global: 'LonShaFirstRunTourPage', file: 'first-run-tour-page.js',
+            read() {
+                if (typeof window !== 'undefined' && window.LonShaFirstRunTourPage) return window.LonShaFirstRunTourPage;
+                if (typeof globalThis !== 'undefined' && globalThis.LonShaFirstRunTourPage) return globalThis.LonShaFirstRunTourPage;
+                return null;
+            }
+        },
         /* L30-FA16 分享脱敏预设：多套具名规则集，逐规则命中可对账，改完再扫一遍查残留。 */
         rdp: {
             global: 'LonShaRedactionPresetsPage', file: 'redaction-presets-page.js',
@@ -738,7 +747,7 @@
     /** 全量页面清单（按 id 排序：O2..O12 在前，X 线后继）。 */
     function list() {
         const out = [];
-        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa', 'age', 'pbp', 'rdp', 'ltd'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
+        ['a', 'b', 'c', 'x', 'x2', 'super', 'quality', 'q', 'ie', 'i18n', 'imp', 'ia', 'em', 'iso', 'del', 'fr', 'a11y', 'gov', 'dos', 'perf', 'cal', 'qs', 'wl', 'cor', 'legacy', 'rp', 'bk', 'rt', 'tc', 'gx', 'ch', 'mc', 'cf', 'it', 'bs', 'hc', 'cr', 'av', 'mg', 'cp', 'qw', 'sh', 'dt', 'pcc', 'wcp', 'wlp', 'capp', 'mmp', 'gpp', 'gdp', 'sep', 'uiseam', 'cfgfx', 'mreg', 'dml', 'rbp', 'cmp', 'fsr', 'asy', 'msg', 'rcp', 'pkl', 'sca', 'bap', 'srp', 'cli', 'srd', 'sfa', 'age', 'pbp', 'rdp', 'ltd', 'frt'].forEach((k) => { out.push.apply(out, pagesFrom(k)); });
         return out.sort((x, y) => (x.id < y.id ? -1 : (x.id > y.id ? 1 : 0)));
     }
 
@@ -752,6 +761,83 @@
      * 渲染一个页面到 host（真 DOM 环境用）。
      * 返回值一律是「页面模型」——判据可以直接拿它比对四态，不必碰 DOM。
      */
+    // 仅翻译玩家界面的固定文案，不把用户输入或记忆文本当作键。
+    const playerPacks = {
+        zh: { pages: '玩家页', saved: '已写进这条聊天', unsaved: '没有落盘', run: '执行',
+            ok: '读数', empty: '这里现在是空的', absent: '这块能力不在装载面', err: '取值出错了（不是没有数据）',
+            titles: { T1: '图谱结构', T2: '图谱热度', T3: '多语言缺键', T4: '导入裁决', T5: '性能回归', T6: '布局可达', S9: '召回质量' } },
+        en: { pages: 'Player pages', saved: 'Saved to this chat', unsaved: 'Not saved', run: 'Run',
+            ok: 'Readings', empty: 'No data yet', absent: 'Feature unavailable', err: 'Could not read data',
+            titles: { T1: 'Graph neighbours', T2: 'Heat distribution', T3: 'Missing translations', T4: 'Import review', T5: 'Performance', T6: 'Accessibility', S9: 'Recall quality' } }
+    };
+    function playerLanguage(plugin) {
+        const I = root.LonShaI18nRuntime;
+        if (!I || typeof I.create !== 'function') return null;
+        const engine = plugin?.engine || {};
+        const saved = root.LonShaPlayerFacesStore?.read(plugin, 'T3');
+        const packs = engine.i18nPacks || plugin?.extensionSettings?.i18nPacks || playerPacks;
+        const lang = saved?.lang || engine.i18nLang || plugin?.extensionSettings?.i18nLang || 'zh';
+        const fallback = engine.i18nFallback || Object.keys(packs).find(k => k !== lang) || lang;
+        return { packs, runtime: I.create({ packs, lang, fallback }) };
+    }
+
+    // 宿主未提供同名投影时才读实际账本。保留空列表，绝不拿私密视角当公共记忆。
+    function project(plugin, key) {
+        const e = plugin?.engine;
+        if (!e) return null;
+        const direct = e[key] ?? plugin.extensionSettings?.[key];
+        if (direct != null && (key !== 'timeline' || Array.isArray(direct))) return direct;
+        if (key === 'snapshots' && e.graph?._snapshots?.length >= 2) {
+            const [a, b] = e.graph._snapshots.slice().sort((x, y) => x.floor - y.floor).slice(-2);
+            return { a: a.nodes, b: b.nodes };
+        }
+        if (key === 'nowTurn') return Number.isFinite(e._currentFloor) && e._currentFloor >= 0 ? e._currentFloor : null;
+        if (key === 'records' || key === 'relations') {
+            const items = e.graph?.[key === 'records' ? 'nodes' : 'edges'];
+            if (!items?.values) return null;
+            return Array.from(items.values(), n => ({ ...n, text: n.text ?? n.content ?? n.summary ?? '',
+                subject: n.subject ?? n.name, lastTurn: n.lastTurn ?? n.floor, weight: n.weight ?? n.importance }));
+        }
+        if (key === 'perspectiveEvents' && Array.isArray(e.pov?.povs)) {
+            const events = new Map();
+            for (const row of e.pov.povs) {
+                if (!row.owner || !row.content) continue;
+                for (const ref of new Set([row.experienceRef, ...(row.experienceRefs || [])].filter(Boolean))) {
+                    if (!events.has(ref)) events.set(ref, new Map());
+                    const views = events.get(ref);
+                    views.set(row.owner, [views.get(row.owner), row.content].filter(Boolean).join(' '));
+                }
+            }
+            return Array.from(events, ([id, group]) => ({ id, views: Array.from(group, ([by, text]) => ({ by, text })) })).filter(x => x.views.length > 1);
+        }
+        if (key === 'rounds' && Array.isArray(e.timeline?.entries)) {
+            const floors = e.timeline.entries.map(x => x.floor).filter(x => Number.isInteger(x) && x >= 0);
+            return Array.from(new Set(floors)).sort((a, b) => a - b).map(at => ({ at }));
+        }
+        if (key === 'factHistory' && Array.isArray(e.deltaBook?.deltas)) {
+            const history = Object.create(null);
+            for (const d of e.deltaBook.deltas) {
+                if (d.summary && d.status) (history[d.summary] ||= []).push({ at: d.evidenceFloor, value: d.status });
+            }
+            return Object.fromEntries(Object.entries(history).filter(([, versions]) => versions.length > 1));
+        }
+        if (key === 'timelineEvents' && Array.isArray(e.timeline?.entries)) {
+            return e.timeline.entries.filter(x => Number.isFinite(x.at) && (Number.isFinite(x.causeAt) || Number.isFinite(x.span)));
+        }
+        if (['timeline', 'injectCandidates', 'injectionRounds'].includes(key)) {
+            if (key === 'injectionRounds' && Array.isArray(e.rounds)) return e.rounds;
+            const r = e._lastInjection;
+            if (!Array.isArray(r?.blocks) || !e._playerInjectionChat || e._playerInjectionChat !== e.getCurrentChatId?.()) return null;
+            const blocks = r.blocks.map(x => ({ id: String(x.ref ?? x.id), kept: x.kept, priority: x.priority,
+                tokens: x.tokens ?? x.estimatedTokens, estimated: x.tokens == null }));
+            if (key === 'injectCandidates') return blocks.filter(x => Number.isFinite(x.tokens));
+            const injected = blocks.filter(x => x.kept), cut = blocks.filter(x => x.kept === false);
+            if (key === 'timeline') return [{ turn: r.round, injectedIds: injected.map(x => x.id) }];
+            return [{ turn: r.round, injected, cut, totalTokens: r.tokens, estimated: true }];
+        }
+        return null;
+    }
+
     function model(id, opts) {
         const o = (opts && typeof opts === 'object') ? opts : {};
         const kit = modOf(SOURCES.kit.global);
@@ -764,8 +850,12 @@
         }
         const env = {
             kit: kit,
+            project(key) { return project(this.plugin, key); },
             plugin: o.plugin || (root && root.LonShaMemory) || null,
             sampleText: o.sampleText,
+            language: o.language,
+            viewportWidth: o.viewportWidth,
+            uiSpec: o.uiSpec,
             mod(name) { return modOf(name); }
         };
         try {
@@ -809,6 +899,7 @@
         list: list,
         get: get,
         model: model,
+        playerLanguage: playerLanguage,
         runAction: runAction,
         render: render
     };

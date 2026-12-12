@@ -150,6 +150,54 @@
         return { face: gaps.length ? 'gaps' : 'ok', gaps: gaps };
     }
 
+    // 读真实 DOM 的属性，而不是把 ariaFor 的要求复制成一份通过报告。
+    function wireTabs(list, panel, onSelect, label) {
+        const tabs = Array.from(list.querySelectorAll('[data-player-page]'));
+        const set = (el, name, v) => el.setAttribute(name, String(v));
+        let current = -1;
+        set(list, 'role', ariaFor('tabs').role);
+        set(list, 'aria-label', label);
+        set(list, 'aria-orientation', 'vertical');
+        set(panel, 'role', ariaFor('panel').role);
+        set(panel, 'tabindex', 0);
+        panel.id = 'lonsha-player-panel';
+        function select(i) {
+            if (!tabs[i]) return;
+            current = i;
+            tabs.forEach((tab, j) => {
+                set(tab, 'tabindex', i === j ? 0 : -1);
+                set(tab, 'aria-selected', i === j);
+                tab.classList.toggle('active', i === j);
+            });
+            set(panel, 'aria-labelledby', tabs[i].id);
+            onSelect(tabs[i].dataset.playerPage);
+        }
+        tabs.forEach((tab, i) => {
+            tab.id = 'lonsha-player-tab-' + i;
+            set(tab, 'role', ariaFor('tab').role);
+            set(tab, 'aria-controls', panel.id);
+            tab.addEventListener('click', () => select(i));
+            tab.addEventListener('keydown', e => {
+                if (e.altKey || e.metaKey || e.ctrlKey) return;
+                if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+                e.preventDefault();
+                const next = step(i, tabs.length, e.key, { vertical: true, wrap: true });
+                tabs[next].focus();
+                select(next);
+            });
+        });
+        function snapshot() {
+            const nodes = [list, ...tabs, panel].map((el, i) => {
+                const attrs = el.getAttributeNames();
+                if (el.hasAttribute('tabindex')) attrs.push('tabindex="' + el.getAttribute('tabindex') + '"');
+                return { kind: i === 0 ? 'tabs' : el === panel ? 'panel' : 'tab', id: el.id,
+                    role: el.getAttribute('role'), attrs, selected: el.getAttribute('aria-selected') === 'true' };
+            });
+            return { nodes };
+        }
+        return { select, snapshot, current: () => current };
+    }
+
     function uiA11ySelfCheck() {
         var bad = [];
         if (layoutFor(1200).tier !== 'wide') bad.push('1200 应为 wide');
@@ -175,7 +223,7 @@
     }
 
     return {
-        VERSION: VERSION,
+        VERSION: VERSION, wireTabs: wireTabs,
         WIDE_MIN: WIDE_MIN, MEDIUM_MIN: MEDIUM_MIN,
         layoutFor: layoutFor, keyboardMap: keyboardMap, step: step,
         ariaFor: ariaFor, auditDom: auditDom,

@@ -11,7 +11,7 @@
   "human_index_version": "3.490.0",
   "triple_consistent": true,
   "loading": {
-    "extra_js": 588,
+    "extra_js": 590,
     "extra_js_list": [
       "ledger-entity.js",
       "index-helpers.js",
@@ -600,13 +600,15 @@
       "redaction-presets.js",
       "redaction-presets-page.js",
       "long-term-digest.js",
-      "long-term-digest-page.js"
+      "long-term-digest-page.js",
+      "first-run-tour.js",
+      "first-run-tour-page.js"
     ],
-    "root_js": 601,
+    "root_js": 603,
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 755,
+    "test_files": 758,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1362,6 +1364,9 @@
       "v4224_l30_fa15_prompt_budget_plan.test.mjs",
       "v4225_l30_fa16_redaction_presets.test.mjs",
       "v4226_l30_fa17_long_term_digest.test.mjs",
+      "v4227_l30_fa18_first_run_tour.test.mjs",
+      "v4228_l30_a2_a15_a16_recall_diagnosis.test.mjs",
+      "v4229_l28_player_runtime.test.mjs",
       "viewer_observation_grants.test.mjs"
     ],
     "audit_dir_exists": true,
@@ -1423,9 +1428,9 @@
       "tests/audit/doc_readings.json"
     ],
     "per_file": {
-      "manifest.json": "4de0d27c8264",
+      "manifest.json": "ec97de1acb08",
       "package.json": "82294f3b2581",
-      "index.js": "ca7bea69baf3",
+      "index.js": "3ebee2a86d5d",
       "update-log.json": null,
       "README.md": "e1b733920739",
       "PLAN.md": "df19398123b2",

@@ -485,7 +485,7 @@ nde-game-prose.js	yes	yes	none	host-seam
 nde-worldbook-lore.js	yes	yes	none	host-seam
 nde-robust-json.js	yes	yes	none	host-seam
 recall-console.js	yes	yes	none	host-seam
-player-page-kit.js	yes	yes	page-governance-page.js;player-page-registry.js	host-seam
+player-page-kit.js	yes	yes	first-run-tour-page.js;page-governance-page.js;player-page-registry.js	host-seam
 player-pages-a.js	yes	no	player-page-registry.js	module-internal
 player-pages-b.js	yes	no	player-page-registry.js	module-internal
 player-pages-c.js	yes	no	player-page-registry.js	module-internal
@@ -499,10 +499,10 @@ player-page-registry.js	yes	yes	page-governance-page.js	host-seam
 recall-gold-bench.js	yes	no	engine-quality-hosting.js;player-pages-super.js	module-internal
 injection-cache-ledger.js	yes	yes	player-pages-super.js	host-seam
 graph-view-model.js	yes	no	player-pages-quality.js	module-internal
-i18n-runtime.js	yes	no	i18n-runtime-page.js;player-pages-quality.js	module-internal
+i18n-runtime.js	yes	no	i18n-runtime-page.js;player-page-registry.js;player-pages-quality.js	module-internal
 memory-portability.js	yes	no	cross-archive-copy-page.js;export-migration-page.js;import-pipeline-page.js	module-internal
 perf-regression-gate.js	yes	no	engine-quality-hosting.js;perf-baseline-page.js;player-pages-quality.js	module-internal
-player-ui-a11y.js	yes	no	accessibility-page.js;dossier-visibility-page.js;player-pages-quality.js	module-internal
+player-ui-a11y.js	yes	yes	accessibility-page.js;dossier-visibility-page.js;player-pages-quality.js	host-seam
 echo-engines.js	yes	no	player-pages-super.js	module-internal
 player-pages-super.js	yes	no	player-page-registry.js	module-internal
 player-pages-quality.js	yes	no	player-page-registry.js	module-internal
@@ -587,3 +587,5 @@ redaction-presets.js	yes	no	redaction-presets-page.js	module-internal
 redaction-presets-page.js	yes	no	player-page-registry.js	module-internal
 long-term-digest.js	yes	no	long-term-digest-page.js	module-internal
 long-term-digest-page.js	yes	no	player-page-registry.js	module-internal
+first-run-tour.js	yes	no	first-run-tour-page.js	module-internal
+first-run-tour-page.js	yes	no	player-page-registry.js	module-internal

@@ -168,6 +168,10 @@
                 return box;
             }
             const table = h(doc, 'table', 'lsu-page-table');
+            if (table.setAttribute) {
+                table.setAttribute('aria-label', asText(sec.title));
+                table.setAttribute('aria-rowcount', String(rows.length + (cols.length ? 1 : 0)));
+            }
             if (cols.length) {
                 const thead = h(doc, 'thead');
                 const tr = h(doc, 'tr');
@@ -178,7 +182,11 @@
             const tbody = h(doc, 'tbody');
             rows.forEach((r) => {
                 const tr = h(doc, 'tr');
-                if (cols.length) cols.forEach((c) => tr.appendChild(h(doc, 'td', null, asText(r[asText(c.key)]))));
+                if (cols.length) cols.forEach((c) => {
+                    const cell = h(doc, 'td', null, asText(r[asText(c.key)]));
+                    if (cell.setAttribute) cell.setAttribute('data-column', asText(c.label || c.key));
+                    tr.appendChild(cell);
+                });
                 else asList(r).forEach((v) => tr.appendChild(h(doc, 'td', null, asText(v))));
                 tbody.appendChild(tr);
             });
@@ -207,13 +215,13 @@
         return box;
     }
 
-    function renderInto(doc, host, model) {
+    function renderInto(doc, host, model, language) {
         const m = isObj(model) ? model : { face: 'error', title: '页面', text: '模型不是对象' };
         const face = faceOf(m.face);
         host.textContent = '';
         const head = h(doc, 'div', 'lsu-page-head');
         head.appendChild(h(doc, 'b', 'lsu-page-title', asText(m.title)));
-        head.appendChild(h(doc, 'span', 'lsu-page-face is-' + face, FACE_TITLE[face]));
+        head.appendChild(h(doc, 'span', 'lsu-page-face is-' + face, language ? language.t(face) : FACE_TITLE[face]));
         host.appendChild(head);
         if (face !== FACE.ok) {
             host.appendChild(h(doc, 'div', 'lsu-page-note is-' + face, asText(m[face + 'Text'] || m.text) || FACE_HINT[face]));

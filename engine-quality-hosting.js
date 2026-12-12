@@ -48,6 +48,26 @@
 
     /* 方法体逐字节取自 index.js（搬迁脚本按花括号配平抽取，不手抄）：
      *   搬完入口仍留同名委托桩，故 this 语义不变 —— 它们本来就只读写 engine 自己的字段。 */
+    // 归因和贡献必须来自同一次运行，失败时保留原始四态和原因。
+    function diagnose(host, id, op) {
+        try {
+            const bench = _moduleLib(() => window.LonShaRecallGoldBench, 'recall-gold-bench.js');
+            if (!bench || typeof bench[op] !== 'function') return { face: 'absent', why: 'bench-absent' };
+            const cached = host._recallGoldResult;
+            const result = cached && cached.face === 'ok' ? cached : _ops.recallGoldRun.call(host);
+            const cases = result.cases || [];
+            if (result.face !== 'ok') return { face: result.face, why: result.why || cases[0]?.reason || 'no-cases' };
+            const matches = id == null ? cases.filter(c => c.face === 'ok').slice(0, 1)
+                : cases.filter(c => c.caseId === String(id));
+            if (!matches.length) return { face: 'empty', why: 'case-not-found' };
+            if (matches.length > 1) return { face: 'error', why: 'ambiguous-case-id' };
+            return bench[op](matches[0]);
+        } catch (e) {
+            errLog(e, 'recallGold.' + op);
+            return { face: 'error', why: String(e.message || e) };
+        }
+    }
+
     const _ops = {
         recallGoldRun(extraCases) {
             try {
@@ -69,8 +89,8 @@
         recallGoldRegister(cases) {
             try {
                 const list = Array.isArray(cases) ? cases : [];
-                this._recallGoldCases = list.filter((c) => c && typeof c === "object").map((c) => {
-                    const o = { id: String(c.id || ""), query: String(c.query || "") };
+                this._recallGoldCases = list.filter((c) => c && typeof c === "object" && !Array.isArray(c)).map((c) => {
+                    const o = { id: String(c.id ?? ""), query: String(c.query || "") };
                     if (Array.isArray(c.docs)) o.docs = c.docs;
                     if (Array.isArray(c.expect)) o.expect = c.expect;
                     if (Array.isArray(c.forbid)) o.forbid = c.forbid;
@@ -78,9 +98,25 @@
                     if (c.routes && typeof c.routes === "object") o.routes = c.routes;
                     return o;
                 });
+                this._recallGoldResult = null;
                 return { ok: true, count: this._recallGoldCases.length };
             } catch (e) { errLog(e, "recallGoldRegister"); return { ok: false, error: String((e && e.message) || e) }; }
 
+        },
+        recallGoldAttribute(caseId) { return diagnose(this, caseId, 'attribute'); },
+        recallGoldExplain(caseId) { return diagnose(this, caseId, 'explain'); },
+        /* A16 参数 A/B：同语料两套参数逐指标比胜负，语料不同判 incomparable。 */
+        recallGoldCompare(a, b) {
+            try {
+                const B = _moduleLib(() => (typeof window !== "undefined" ? window.LonShaRecallGoldBench : null), "recall-gold-bench.js");
+                if (!B || typeof B.compare !== "function") {
+                    return { face: "absent", why: "recall-gold-bench.js 未进装载面" };
+                }
+                // 评测读数不是原始文档，不能拿它当下一轮的输入。
+                const list = Array.isArray(this._recallGoldCases) ? this._recallGoldCases : [];
+                if (!list.length) return { face: "empty", why: "no-cases" };
+                return B.compare(a, b, list, { kernel: this.recallKernel || null });
+            } catch (e) { errLog(e, "recallGoldCompare"); return { face: "error", why: String((e && e.message) || e) }; }
         },
         perfMeasure(probes, opts) {
             try {

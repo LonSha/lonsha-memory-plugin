@@ -57,7 +57,13 @@
     const hydrateState = normalizeState;
 
     /* 取「这份插件上挂着的状态」：没有就建一个空表挂上去（惰性，不依赖构造器初始化）。 */
+    // 设置页收到插件，归档字段和存储通道都属于 MemoryEngine。独立宿主仍走原契约。
+    function owner(plugin) {
+        const engine = plugin && plugin.engine;
+        return engine && typeof engine.collectExport === 'function' ? engine : plugin;
+    }
     function ensure(plugin) {
+        plugin = owner(plugin);
         if (!plugin || typeof plugin !== 'object') return null;
         const norm = normalizeState(plugin._playerFacesState);
         plugin._playerFacesState = norm;
@@ -126,18 +132,26 @@
 
     /* 真落盘：走插件既有的存档通道（storage.save(chatId, collectExport())），不另建一套。 */
     function persist(plugin) {
+        plugin = owner(plugin);
         const save = (plugin && typeof plugin.storage === 'object' && plugin.storage)
             ? plugin.storage.save : null;
         if (typeof save !== 'function') return Promise.resolve({ ok: false, persisted: false, reason: 'storage-absent' });
         if (typeof plugin.getCurrentChatId !== 'function' || typeof plugin.collectExport !== 'function') {
             return Promise.resolve({ ok: false, persisted: false, reason: 'persist-channel-absent' });
         }
+        let cid;
+        try { cid = plugin.getCurrentChatId(); }
+        catch (_) { return Promise.resolve({ ok: false, persisted: false, reason: 'chat-unavailable' }); }
+        if (!cid) return Promise.resolve({ ok: false, persisted: false, reason: 'chat-absent' });
         let payload = null;
         try { payload = plugin.collectExport(); } catch (e) {
             return Promise.resolve({ ok: false, persisted: false, reason: 'collect-export-threw', detail: String((e && e.message) || e) });
         }
         let p = null;
-        try { p = save.call(plugin.storage, plugin.getCurrentChatId(), payload); } catch (e) {
+        try {
+            if (plugin.getCurrentChatId() !== cid) return Promise.resolve({ ok: false, persisted: false, reason: 'chat-changed' });
+            p = save.call(plugin.storage, cid, payload);
+        } catch (e) {
             return Promise.resolve({ ok: false, persisted: false, reason: 'save-threw', detail: String((e && e.message) || e) });
         }
         return Promise.resolve(p).then((ok) => {

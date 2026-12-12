@@ -35,6 +35,7 @@
         "dead-method-page.js",
         "dossier-visibility-page.js",
         "export-migration-page.js",
+        "first-run-tour-page.js",
         "floor-scrubber-page.js",
         "forgetting-right-page.js",
         "gameplay-preset-page.js",
@@ -79,7 +80,7 @@
         "world-ledger-page.js",
         "worldline-readability-page.js"
       ],
-      "definitions": 128,
+      "definitions": 130,
       "dead": [],
       "bareReferenced": [],
       "testOnly": [],
@@ -160,7 +161,7 @@
         "x-engines.js",
         "zeigarnik-unresolved-gestalt-loop.js"
       ],
-      "definitions": 1637,
+      "definitions": 1643,
       "dead": [
         {
           "module": "async-indexing-pipeline-debouncer.js",
@@ -536,7 +537,7 @@
         },
         {
           "module": "settings-ui.js",
-          "line": 1922,
+          "line": 1974,
           "name": "setTimeout"
         },
         {
@@ -703,17 +704,17 @@
         },
         {
           "module": "engine-persistence-ops.js",
-          "line": 2111,
+          "line": 2120,
           "name": "archiveOriginStampOf"
         },
         {
           "module": "engine-persistence-ops.js",
-          "line": 2114,
+          "line": 2123,
           "name": "archiveOriginVerdictOf"
         },
         {
           "module": "engine-persistence-ops.js",
-          "line": 2117,
+          "line": 2126,
           "name": "archiveOriginOf"
         },
         {
@@ -1961,6 +1962,9 @@
       "_graphViewSnapshot",
       "perfMeasure",
       "perfVerdict",
+      "recallGoldAttribute",
+      "recallGoldCompare",
+      "recallGoldExplain",
       "recallGoldRegister",
       "recallGoldRun"
     ],
@@ -2049,6 +2053,11 @@
     "failure-class-cooldown.js": [],
     "fate-convergence-climax-loom.js": [],
     "fated-recall.js": [],
+    "first-run-tour-page.js": [
+      "read",
+      "run"
+    ],
+    "first-run-tour.js": [],
     "floor-fingerprint-self-healer.js": [],
     "floor-identity.js": [],
     "floor-ledger.js": [],
@@ -3558,6 +3567,7 @@
     "player-page-kit.js": [],
     "player-page-registry.js": [
       "mod",
+      "project",
       "read"
     ],
     "player-pages-a.js": [
@@ -4106,7 +4116,7 @@
     "engine-orchestration-ripple-bus.js": 0,
     "engine-persistence-ops.js": 58,
     "engine-qa-tools.js": 0,
-    "engine-quality-hosting.js": 5,
+    "engine-quality-hosting.js": 8,
     "engine-recall.js": 1,
     "engine-repair-ops.js": 7,
     "engine-report.js": 0,
@@ -4154,6 +4164,8 @@
     "failure-class-cooldown.js": 0,
     "fate-convergence-climax-loom.js": 0,
     "fated-recall.js": 0,
+    "first-run-tour-page.js": 2,
+    "first-run-tour.js": 0,
     "floor-fingerprint-self-healer.js": 0,
     "floor-identity.js": 0,
     "floor-ledger.js": 0,
@@ -4365,11 +4377,11 @@
     "player-continuity.js": 0,
     "player-faces-store.js": 0,
     "player-page-kit.js": 0,
-    "player-page-registry.js": 78,
+    "player-page-registry.js": 80,
     "player-pages-a.js": 5,
     "player-pages-b.js": 6,
     "player-pages-c.js": 4,
-    "player-pages-quality.js": 7,
+    "player-pages-quality.js": 8,
     "player-pages-super.js": 13,
     "player-pages-x.js": 6,
     "player-pages-x2.js": 30,
@@ -4564,8 +4576,8 @@
     "zeigarnik-unresolved-gestalt-loop.js": 6
   },
   "totals": {
-    "modules": 601,
-    "definitions": 2304,
+    "modules": 603,
+    "definitions": 2312,
     "dead": 93,
     "bareReferenced": 11,
     "testOnly": 149,

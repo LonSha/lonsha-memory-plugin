@@ -69,6 +69,7 @@
     }
 
     function stateOf(env, key) {
+        if (env?.project) return env.project(key);
         var p = env && env.plugin ? env.plugin : null;
         if (!p) return null;
         if (p.engine && p.engine[key] !== undefined) return p.engine[key];
@@ -98,6 +99,72 @@
         return kit.blank('absent', title, file + ' 没进装载面：这一页没有可算的真源（不是「没有数据」）。');
     }
 
+    const goldBusy = new WeakSet();
+    const goldInput = { act: 'register', kind: 'json', label: '登记并替换本聊天金标集', placeholder: '[{"id":"q1","query":"查询","docs":[{"id":"a","text":"资料"}],"expect":["a"]}]' };
+    async function runGold(plugin, act, value) {
+        const e = plugin?.engine;
+        const reject = reason => ({ ok: false, persisted: false, reason });
+        if (!e || !storeOf()?.persist) return reject('host-absent');
+        if (goldBusy.has(e)) return reject('gold-busy');
+        const cases = e.goldCases ?? e._recallGoldCases;
+        if (act === 'select') {
+            const id = String(value ?? '').trim();
+            if (!id || !Array.isArray(cases) || cases.filter(c => String(c.id) === id).length !== 1) return reject('case-not-found-or-ambiguous');
+            return patchPage(plugin, 'S9', { caseId: id });
+        }
+        let parsed;
+        try { parsed = JSON.parse(value); } catch { return reject('invalid-json'); }
+        if (act === 'compare') {
+            const valid = p => p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).every(k => k === 'k' || k === 'routes')
+                && (p.k === undefined || (Number.isSafeInteger(p.k) && p.k > 0))
+                && (p.routes === undefined || (p.routes && typeof p.routes === 'object' && !Array.isArray(p.routes)));
+            if (!valid(parsed?.a) || !valid(parsed?.b)) return reject('invalid-parameters');
+            const check = e.recallGoldCompare?.(parsed.a, parsed.b);
+            if (check?.face !== 'ok') return reject(check?.why || check?.verdict || 'comparison-absent');
+            return patchPage(plugin, 'S9', { params: { a: parsed.a, b: parsed.b } });
+        }
+        if (act !== 'register' || !e.recallGoldRegister) return reject('action-absent');
+        const ids = new Set();
+        if (!Array.isArray(parsed) || !parsed.length) return reject('empty-gold');
+        for (const c of parsed) {
+            const id = String(c?.id ?? '').trim();
+            if (!id || ids.has(id) || typeof c.query !== 'string' || !c.query.trim() || !Array.isArray(c.docs) || !c.docs.length
+                || c.docs.some(d => !String(d?.id ?? '').trim() || typeof d.text !== 'string')
+                || new Set(c.docs.map(d => String(d.id))).size !== c.docs.length
+                || [c.expect, c.forbid].some(v => v !== undefined && !Array.isArray(v))
+                || (!c.expect?.length && !c.forbid?.length)) return reject('invalid-case');
+            c.id = id; ids.add(id);
+        }
+        const previous = e._recallGoldCases, result = e._recallGoldResult;
+        const registered = e.recallGoldRegister(parsed);
+        if (!registered?.ok) return reject('registration-rejected');
+        const batch = e._recallGoldCases;
+        goldBusy.add(e);
+        try {
+            const saved = await storeOf().persist(plugin);
+            if (!saved.persisted && e._recallGoldCases === batch) { e._recallGoldCases = previous; e._recallGoldResult = result; }
+            return saved;
+        } finally { goldBusy.delete(e); }
+    }
+    function diagnosis(e, r, state, B) {
+        const tables = [];
+        const table = (title, cols, rows, emptyText) => tables.push({ kind: 'table', title,
+            columns: Object.entries(cols).map(([key, label]) => ({ key, label })), rows, emptyText });
+        const c = r.cases.find(x => x.caseId === state.caseId) || r.cases.find(x => x.face === 'ok');
+        if (!c) return tables;
+        const a = e.recallGoldAttribute ? e.recallGoldAttribute(c.caseId) : B.attribute(c);
+        const b = e.recallGoldExplain ? e.recallGoldExplain(c.caseId) : B.explain(c);
+        table('归因：' + c.caseId, { kind: '原因', id: '目标', detail: '依据' }, a.reasons || [], a.face === 'clean' ? '没有发现召回失误' : a.why || a.face);
+        table('逐路解释：' + c.caseId, { route: '路径', face: '状态', in: '输入', merged: '合入', skipped: '跳过', share: '占比' },
+            (b.routes || []).map(x => ({ ...x, share: x.share ?? '未测' })), b.why || '没有路径读数');
+        if (state.params && e.recallGoldCompare) {
+            const result = e.recallGoldCompare(state.params.a, state.params.b);
+            table('参数 A/B：' + (result.verdict || result.face), { name: '指标', a: 'A', b: 'B', delta: '差值', winner: '胜者' },
+                (result.metrics || []).map(x => ({ ...x, a: x.a ?? '未测', b: x.b ?? '未测', delta: x.delta ?? '未测' })), result.why || '不可比较');
+        }
+        return tables;
+    }
+
     var PAGES = {
         /* ---------- S1 回响债 ---------- */
         'S1': {
@@ -109,9 +176,10 @@
                 if (!E) return absent(kit, this.title, 'echo-engines.js');
                 var nodes = nodesOf(env);
                 if (!nodes.length) return kit.blank('empty', this.title, '内核在，但这个聊天还没有记忆条目可算回响债。');
-                var r = E.echoDebt(nodes);
                 var persisted = readPage(env.plugin, 'S1');
-                var acked = kit.asList(persisted && persisted.acked).length;
+                const marked = new Set(kit.asList(persisted?.acked));
+                const acked = nodes.filter(n => marked.has(String(n.id))).length;
+                var r = E.echoDebt(nodes.map(n => marked.has(String(n.id)) ? { ...n, echoes: 1 } : n));
                 return kit.page({
                     title: this.title,
                     kpis: [
@@ -120,8 +188,8 @@
                     ],
                     sections: [{
                         kind: 'table', title: '欠着回响的条目',
-                        columns: [{ key: 'subject', label: '主体' }, { key: 'weight', label: '权重' }, { key: 'owed', label: '欠' }],
-                        rows: r.rows.map(function (x) { return { subject: x.subject || x.id, weight: x.weight, owed: x.owed }; }),
+                        columns: [{ key: 'id', label: '条目 ID' }, { key: 'subject', label: '主体' }, { key: 'weight', label: '权重' }, { key: 'owed', label: '欠' }],
+                        rows: r.rows.map(function (x) { return { id: x.id, subject: x.subject || x.id, weight: x.weight, owed: x.owed }; }),
                         emptyText: '没有欠回响的条目（每条都至少被再提起过一次）。'
                     }],
                     notes: [r.face === 'clean' ? '全部条目都已被回响过。' : '权重越高欠得越多：这些是「说过但再没提起」的记忆。'],
@@ -185,7 +253,7 @@
                         columns: [{ key: 'from', label: '从' }, { key: 'to', label: '到' }, { key: 'missing', label: '缺' }],
                         rows: r.gaps, emptyText: '相邻楼层连续，没有缺口。'
                     }],
-                    notes: ['「缺轮次」与「在场却一句没说」分开计：前者是没记录，后者是有记录但空。']
+                    notes: [env.plugin.engine?.rounds ? '轮次来自宿主记录。' : '按剧情时间线记录的楼层统计，缺口只表示时间线缺记。', '「缺轮次」与「在场却一句没说」分开计：前者是没记录，后者是有记录但空。']
                 });
             }
         },
@@ -223,7 +291,7 @@
                 var E = echoOf();
                 if (!E) return absent(kit, this.title, 'echo-engines.js');
                 var hist = stateOf(env, 'factHistory');
-                if (!hist || typeof hist !== 'object') return kit.blank('empty', this.title, '没有关键事实的版本史（不是「全部稳定」）。');
+                if (!hist || typeof hist !== 'object' || !Object.keys(hist).length) return kit.blank('empty', this.title, '没有关键事实的版本史（不是「全部稳定」）。');
                 var r = E.anchorStability(hist);
                 return kit.page({
                     title: this.title,
@@ -249,6 +317,7 @@
                 var events = kit.asList(stateOf(env, 'timelineEvents'));
                 if (!events.length) return kit.blank('empty', this.title, '没有带时间的事件可查时序。');
                 var r = E.temporalCoherence(events);
+                if (!r.stats) return kit.blank('absent', this.title, '没有可用于时序比较的时间。');
                 return kit.page({
                     title: this.title,
                     kpis: [{ label: '事件数', value: r.stats.n }, { label: '因果倒置', value: r.stats.inversionCount }, { label: '超窗', value: r.stats.windowCount }],
@@ -284,14 +353,14 @@
                         { kind: 'table', title: '保留', columns: [{ key: 'id', label: '条目' }, { key: 'priority', label: '优先级' }, { key: 'tokens', label: 'token' }], rows: r.kept, emptyText: '（无保留项）' },
                         { kind: 'table', title: '被砍', columns: [{ key: 'id', label: '条目' }, { key: 'tokens', label: 'token' }, { key: 'why', label: '原因' }], rows: r.dropped, emptyText: '没有条目被砍。' }
                     ],
-                    notes: ['被砍的条目一律写明原因：单条超预算与预算用尽不是一回事。'],
+                    notes: [cands.some(x => x.estimated) ? '按已提交的注入块估算 token，预算仅用于本页模拟。' : '按候选的 token 读数模拟。', '被砍的条目一律写明原因：单条超预算与预算用尽不是一回事。'],
                     actions: [{ id: 'budget', label: '调整预算', input: 'number' }]
                 });
             },
             run: function (plugin, actId, value) {
                 if (actId !== 'budget') return Promise.resolve({ ok: false, persisted: false, reason: 'unknown-action' });
                 var n = Number(value);
-                if (!isFinite(n) || n <= 0) return Promise.resolve({ ok: false, persisted: false, reason: 'bad-budget' });
+                if (!Number.isSafeInteger(n) || n <= 0) return Promise.resolve({ ok: false, persisted: false, reason: 'bad-budget' });
                 return patchPage(plugin, 'S7', { budget: Math.floor(n) });
             }
         },
@@ -306,7 +375,17 @@
                 if (!E) return absent(kit, this.title, 'echo-engines.js');
                 var nodes = nodesOf(env);
                 if (!nodes.length) return kit.blank('empty', this.title, '没有条目可算半衰期。');
-                var r = E.narrativeHalfLife(nodes);
+                const dates = readPage(env.plugin, 'S8')?.reviewedAt || {};
+                const now = Date.now();
+                const measured = nodes.map(n => {
+                    const stamp = dates[n.id];
+                    if (Number.isFinite(stamp)) return { ...n, reviewedAtDays: Math.max(0, now - stamp) / 86400000 };
+                    if (n.ageDays != null || n.reviewedAtDays != null) return n;
+                    if (Number.isFinite(n.timestamp)) return { ...n, ageDays: Math.max(0, now - n.timestamp) / 86400000 };
+                    return null;
+                }).filter(Boolean);
+                if (!measured.length) return kit.blank('absent', this.title, '未提供记忆日期或已过天数。');
+                var r = E.narrativeHalfLife(measured);
                 return kit.page({
                     title: this.title,
                     kpis: [{ label: '条目', value: r.stats.n }, { label: '该复习', value: r.stats.dueCount }, { label: '基准天数', value: r.stats.baseDays }],
@@ -326,7 +405,7 @@
                 var prev = readPage(plugin, 'S8') || {};
                 var reviewed = Array.isArray(prev.reviewed) ? prev.reviewed.slice() : [];
                 if (reviewed.indexOf(id) < 0) reviewed.push(id);
-                return patchPage(plugin, 'S8', { reviewed: reviewed });
+                return patchPage(plugin, 'S8', { reviewed, reviewedAt: { ...prev.reviewedAt, [id]: Date.now() } });
             }
         },
 
@@ -338,10 +417,15 @@
                 if (!env.plugin) return kit.blank('absent', this.title, '宿主没有给插件实例：读不到这个聊天里的事项（不是「没有数据」）。');
                 var B = benchOf();
                 if (!B) return absent(kit, this.title, 'recall-gold-bench.js');
-                var cases = kit.asList(stateOf(env, 'goldCases'));
-                if (!cases.length) return kit.blank('empty', this.title, '还没有登记金标集：没有金标就没有「准不准」这个读数。');
-                var r = B.run(cases, { kernel: recallKernelOf() });
-                if (r.face !== 'ok') return kit.blank(r.face === 'empty' ? 'empty' : 'absent', this.title, r.face === 'empty' ? '金标集为空。' : '召回内核不在装载面：金标跑不起来。');
+                const e = env.plugin.engine || {};
+                const state = readPage(env.plugin, 'S9') || {};
+                const inputs = e.recallGoldRegister ? [goldInput] : [];
+                var cases = kit.asList(stateOf(env, 'goldCases') ?? e._recallGoldCases);
+                if (!cases.length) return { ...kit.blank('empty', this.title, '还没有登记金标集：没有金标就没有「准不准」这个读数。'), actions: inputs };
+                var r = e.recallGoldRun ? e.recallGoldRun() : B.run(cases, { kernel: recallKernelOf() });
+                if (r.face !== 'ok') return { ...kit.blank(['absent', 'empty'].includes(r.face) ? r.face : 'err', this.title, r.why || r.cases?.[0]?.reason || '评测没有完成'), actions: inputs };
+                if (e.recallGoldAttribute) inputs.push({ act: 'select', kind: 'text', label: '选择诊断案件', placeholder: '案件 ID' });
+                if (e.recallGoldCompare) inputs.push({ act: 'compare', kind: 'json', label: '比较并保存参数', placeholder: '{"a":{"k":1},"b":{"k":5}}' });
                 return kit.page({
                     title: this.title,
                     kpis: [
@@ -355,10 +439,12 @@
                         columns: [{ key: 'id', label: '案子' }, { key: 'recall', label: 'R' }, { key: 'mrr', label: 'MRR' }],
                         rows: r.cases.map(function (c) { return { id: c.caseId, recall: c.face === 'ok' ? c.metrics.prf.recall : c.face, mrr: c.face === 'ok' ? c.metrics.mrr : '-' }; }),
                         emptyText: '（无案子）'
-                    }],
+                    }, ...diagnosis(e, r, state, B)],
+                    actions: inputs,
                     notes: ['指标为 null 表示这条案子没有金标可对，不是 0 分。']
                 });
-            }
+            },
+            run: runGold
         },
 
         /* ---------- S10 注入缓存账 ---------- */

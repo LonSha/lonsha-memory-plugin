@@ -2326,7 +2326,7 @@
                         _trace.blockSources.aligned = (_allSrc.length === _allB.length);
                     }
                 } catch (e) { errLog(e, 'buildInjection.来源面对齐留痕'); }
-                try { this._lastInjectionDraft = this._injectionBlocksOf(_allB, full); } catch (e) { errLog(e, 'buildInjection.逐块读数'); }
+                try { this._lastInjectionDraft = typeof this._injectionBlocksOf === 'function' ? this._injectionBlocksOf(_allB, full) : _ops._injectionBlocksOf.call(this, _allB, full); } catch (e) { errLog(e, 'buildInjection.逐块读数'); }
                 /* [v3.274.0] O4：**块级聚合数改为从逐块读数导出**，不再拿最终文本 
                  *   `full.includes(块)` 反推。
                  *   为什么必须换（同一事实两个真源）：逐块读数自 v3.251.0 起按下标 / span 判定，
@@ -2665,6 +2665,8 @@
                 kept: Number.isFinite(e.kept) ? e.kept : blocks.filter(b => b && b.kept).length,
                 gen: Number.isFinite(e.gen) ? e.gen : (Number(this._genSeq) || 0),
             };
+            this._playerInjectionChat = null;
+            try { this._playerInjectionChat = this.getCurrentChatId?.() || null; } catch { /* 身份未知时不向玩家页复用 */ }
             this._lastInjection = rec;   // ← 全源码**唯一**赋值点（结构判据 v3216 T2 守着）
             return rec;
         }
@@ -2741,11 +2743,12 @@
                 } else { kept = at >= 0; via = 'includes'; }
                 const head = text.split('\n')[0].trim();
                 out.push({
-                    ref: this._injectionRefOf(i),
+                    ref: typeof this._injectionRefOf === 'function' ? this._injectionRefOf(i) : _ops._injectionRefOf.call(this, i),
                     id: i,
                     label: head.length > 40 ? head.slice(0, 40) + '…' : head,
                     kept,
                     chars: text.length,
+                    estimatedTokens: estimateTextTokens(text),
                     reason: partial ? 'truncated-partial' : (kept ? 'kept' : 'dropped-budget'),
                     at: (kept && at >= 0) ? at : null,
                     via: via,

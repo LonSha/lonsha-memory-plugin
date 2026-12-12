@@ -1174,3 +1174,18 @@
     border-radius: 8px;
     padding: 8px 10px;
 }
+
+/* 玩家页：窄屏仍保留原表头供读屏使用，只改变各行排布。 */
+.lsu-page-list[role=tablist] { max-height: 32vh; overflow-y: auto; }
+button.lsu-page-pick { width: 100%; color: inherit; text-align: start; font: inherit; }
+.lsu-page-pick:focus-visible { outline: 2px solid var(--ls-accent); outline-offset: -2px; }
+.lsu-page-host[data-table-mode] .lsu-page-kpis { display: grid; grid-template-columns: repeat(var(--ls-page-cols), minmax(0, 1fr)); }
+.lsu-page-host[data-table-mode=cards] .lsu-page-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lsu-page-host[data-table-mode=cards] .lsu-page-table,
+.lsu-page-host[data-table-mode=cards] .lsu-page-table :is(tbody,tr,td) { display: block; width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.lsu-page-host[data-table-mode=cards] .lsu-page-table tr { padding: 6px; margin: 6px 0; background: var(--ls-bg-2); border-radius: 8px; }
+.lsu-page-host[data-table-mode=cards] td[data-column]::before { content: attr(data-column) ' : '; font-weight: 600; }
+.lsu-page-host[data-table-mode=cards] :is(.lsu-page-btn,.lsu-page-input), .lsu-page-list[data-table-mode=cards] button { min-height: 44px; }
+.lsu-page-host textarea { min-width: 0; width: 100%; overflow-wrap: anywhere; }
+
+.lsu-page-host :is(.lsu-page-input,.lsu-page-btn), button.lsu-page-pick { min-height: var(--ls-page-tap, 32px); }

@@ -649,6 +649,14 @@
             }
             /* [L27-X 线] 玩家面状态恢复（upgrade-on-read：脏形状归一成空表，不把整份存档读废）。
              *   与 collectExport 逐键对称；恢复不上就**如实记进 failed**，不静默假装玩家没写过。 */
+            if (!dry) {
+                this._playerFacesState = null;
+                // 扩展兜底包也不能把上一份聊天的状态重新写进新档。
+                if (this._archiveExtensions) {
+                    if (!_ext?.lonshaPlayerFacesState) delete this._archiveExtensions.lonshaPlayerFacesState;
+                    if (!_ext?.lonshaRecallGoldCases) delete this._archiveExtensions.lonshaRecallGoldCases;
+                }
+            }
             if (!dry && _ext && _ext.lonshaPlayerFacesState) {
                 try {
                     const _PFS = _moduleLib(() => (typeof window !== 'undefined' ? window.LonShaPlayerFacesStore : null), 'player-faces-store.js');
@@ -677,7 +685,8 @@
             /* [v3.490.0 · L28-A1/A14] 金标集与性能基线恢复（与 collectExport 逐键对称）。
              *   恢复不上就如实记进 failed，不静默假装玩家没登记过。
              *   脏形状一律归一：金标集非数组 -> []，基线非对象 -> {}（upgrade-on-read，不读废整份存档）。 */
-            if (!dry && _ext && _ext.lonshaRecallGoldCases) {
+            if (!dry) { this._recallGoldResult = null; this._recallGoldCases = null; }
+            if (!dry && _ext && _ext.lonshaRecallGoldCases != null) {
                 try {
                     const _rawG = _ext.lonshaRecallGoldCases;
                     this._recallGoldCases = Array.isArray(_rawG) ? _rawG : [];

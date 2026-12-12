@@ -87,6 +87,7 @@
         var packs = isObj(o.packs) ? o.packs : null;
         var lang = asText(o.lang);
         var fallback = asText(o.fallback) || 'zh';
+        var requested = new Set();
         var ledger = { unresolved: [], lookups: 0, fallbacks: 0, missing: 0 };
         if (!packs || !lang || !isObj(packs[lang])) {
             return {
@@ -108,6 +109,7 @@
                 var f = get(fb, key);
                 if (typeof f === 'string' && f !== '') { ledger.fallbacks += 1; return interpolate(f, vars, ledger); }
             }
+            requested.add(asText(key));
             ledger.missing += 1;
             return mark(lang, key);
         }
@@ -127,9 +129,13 @@
                 if (!inC && !inF) return;
                 if (inC && !inF) onlyFb.push(k);
                 else if (!inC && inF) onlyCur.push(k);
-                else if (get(cur, k) === '' || get(fb, k) === '') both.push(k);
+                else if (get(cur, k) === '' && get(fb, k) === '') both.push(k);
+                else if (get(cur, k) === '') onlyCur.push(k);
+                else if (get(fb, k) === '') onlyFb.push(k);
             });
-            return { face: 'ok', current: onlyCur, fallback: onlyFb, both: both };
+            requested.forEach(function (key) { if (!has(key) && !both.includes(key)) both.push(key); });
+            return { face: 'ok', current: onlyCur.filter(function (k) { return !requested.has(k); }),
+                fallback: onlyFb.filter(function (k) { return !requested.has(k); }), both: both.sort() };
         }
 
         function has(key) {

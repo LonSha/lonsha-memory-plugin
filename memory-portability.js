@@ -79,11 +79,11 @@
             if (!text) return;
             var keys = Array.isArray(e.key) ? e.key : (Array.isArray(e.keys) ? e.keys : []);
             items.push({
-                id: asText(e.id || e.uid || ('wb-' + i)),
+                id: asText(e.id ?? e.uid ?? ('wb-' + i)),
                 subject: asText(e.subject || keys[0] || o.defaultSubject || '世界书'),
                 type: asText(e.type || 'lore'),
                 text: text,
-                source: 'worldbook',
+                source: 'worldbook', time: asText(e.time ?? e.at ?? e.timestamp),
                 tags: keys.map(asText).filter(Boolean)
             });
         });
@@ -110,12 +110,12 @@
             var text = firstText([e.text, e.content, e.memory, e.summary, e.value]);
             if (!text) return;
             items.push({
-                id: asText(e.id || e.uuid || ('ext-' + i)),
+                id: asText(e.id ?? e.uuid ?? ('ext-' + i)),
                 subject: asText(e.subject || e.character || e.name || '外部包'),
                 type: asText(e.type || 'memory'),
                 text: text,
                 source: 'foreign' + (shape ? ':' + shape : ''),
-                time: asText(e.time || e.at || e.timestamp),
+                time: asText(e.time ?? e.at ?? e.timestamp),
                 tags: asList(e.tags).map(asText).filter(Boolean)
             });
         });
@@ -142,8 +142,8 @@
     function reconcile(existing, incoming) {
         var cur = asList(existing).filter(isObj);
         var inc = asList(incoming).filter(isObj);
-        var byId = {};
-        var byFp = {};
+        var byId = Object.create(null);
+        var byFp = Object.create(null);
         cur.forEach(function (x) {
             byId[asText(x.id)] = x;
             var fp = textFingerprintOf(x);
@@ -165,6 +165,7 @@
             var tfp = textFingerprintOf(x);
             if (tfp && byFp[tfp]) { out['near-dup'].push({ id: id, sameAs: byFp[tfp], incoming: x }); return; }
             out.insert.push(x);
+            if (tfp) byFp[tfp] = id;
         });
         report.counts = {
             insert: out.insert.length, merge: out.merge.length, duplicate: out.duplicate.length,
@@ -232,6 +233,34 @@
 
     function verify(payload, checksum) { return checksumOf(payload) === asText(checksum); }
 
+    // 只接收明示的字段。原生包先验版本和校验和，绝不把验签失败当成外部包重试。
+    function parseImport(value, worldbook) {
+        let input;
+        const reject = reason => ({ face: 'malformed', reason, items: [] });
+        try { input = typeof value === 'string' ? JSON.parse(value) : value; }
+        catch { return reject('invalid-json'); }
+        const native = isObj(input) && ('payload' in input || 'checksum' in input);
+        if (native) {
+            if (worldbook || input.payload?.version !== 1 || !Array.isArray(input.payload.items)) return reject('invalid-pack');
+            if (!verify(input.payload, input.checksum)) return reject('checksum-mismatch');
+            input = input.payload;
+            if (!input.items.length) return { face: 'empty', reason: 'empty-pack', items: [] };
+        }
+        if (worldbook && !Array.isArray(input) && !(isObj(input) && (isObj(input.entries) || Array.isArray(input.entries) || 'content' in input || 'key' in input))) return reject('invalid-worldbook');
+        const result = worldbook ? fromWorldbook(input) : fromForeignPack(input);
+        if (result.face !== 'ok') return result;
+        const ids = new Set();
+        for (const item of result.items) {
+            if (!item.id.trim() || ids.has(item.id)) return reject('duplicate-or-empty-id');
+            ids.add(item.id);
+        }
+        if (native) {
+            if (result.items.length !== input.items.length) return reject('invalid-pack-item');
+            result.items.forEach((item, i) => { item.source = asText(input.items[i].source || 'portable'); });
+        }
+        return result;
+    }
+
     function portabilitySelfCheck() {
         var bad = [];
         var wb = fromWorldbook({ entries: [{ uid: 1, key: ['阿明'], content: '阿明是店长' }, { uid: 2, key: ['店'], content: '店在海边' }] });
@@ -273,7 +302,7 @@
         VERSION: VERSION,
         fnv1a: fnv1a, canonicalize: canonicalize, checksumOf: checksumOf, verify: verify,
         fingerprintOf: fingerprintOf,
-        fromWorldbook: fromWorldbook, fromForeignPack: fromForeignPack,
+        parseImport, fromWorldbook: fromWorldbook, fromForeignPack: fromForeignPack,
         reconcile: reconcile, previewMerge: previewMerge, exportPack: exportPack,
         portabilitySelfCheck: portabilitySelfCheck
     };

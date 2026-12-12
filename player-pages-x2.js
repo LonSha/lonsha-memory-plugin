@@ -19,6 +19,7 @@
 
     const storeOf = () => (root && root.LonShaPlayerFacesStore) ? root.LonShaPlayerFacesStore : null;
     function stateOf(env, key) {
+        if (env?.project) return env.project(key);
         const p = env && env.plugin ? env.plugin : null;
         if (!p) return null;
         if (p.engine && p.engine[key] !== undefined) return p.engine[key];
@@ -58,7 +59,8 @@
                 if (!nodes.length) return kit.blank('empty', this.title, '内核在（x-engines.js），但这个聊天还没有条目可折旧（是「还没有」，不是「坏了」）。');
                 const persisted = readPage(env.plugin, 'X1');
                 const halfLife = kit.pick(persisted && persisted.halfLife, 50);
-                const nowTurn = kit.pick(stateOf(env, 'nowTurn'), 100);
+                const nowTurn = stateOf(env, 'nowTurn');
+                if (nowTurn == null) return kit.blank('absent', this.title, '当前楼层不可用。');
                 const ranked = m.rank(nodes, { nowTurn: nowTurn, halfLife: halfLife });
                 return kit.page({
                     title: this.title,
@@ -146,7 +148,8 @@
                 if (!m) return kit.blank('absent', this.title, 'x-engines.js 没进装载面：债务清单没有可算的真源。');
                 const nodes = nodesOf(env);
                 if (!nodes.length) return kit.blank('empty', this.title, '内核在（x-engines.js），但这个聊天还没有条目（是「还没有」，不是「坏了」）。');
-                const nowTurn = kit.pick(stateOf(env, 'nowTurn'), 100);
+                const nowTurn = stateOf(env, 'nowTurn');
+                if (nowTurn == null) return kit.blank('absent', this.title, '当前楼层不可用。');
                 const saved = readPage(env.plugin, 'X3');
                 const settled = (saved && saved.settled && typeof saved.settled === 'object') ? saved.settled : {};
                 const merged = nodes.map((r) => (r && settled[r.id]) ? Object.assign({}, r, { paid: true, settledNote: settled[r.id] }) : r);
@@ -192,7 +195,8 @@
                 if (!m) return kit.blank('absent', this.title, 'x-engines.js 没进装载面：时间胶囊没有可算的真源。');
                 const nodes = nodesOf(env);
                 if (!nodes.length) return kit.blank('empty', this.title, '内核在（x-engines.js），但这个聊天还没有条目（是「还没有」，不是「坏了」）。');
-                const nowTurn = kit.pick(stateOf(env, 'nowTurn'), 100);
+                const nowTurn = stateOf(env, 'nowTurn');
+                if (nowTurn == null) return kit.blank('absent', this.title, '当前楼层不可用。');
                 const saved = readPage(env.plugin, 'X4');
                 const unsealed = (saved && saved.unsealed && typeof saved.unsealed === 'object') ? saved.unsealed : {};
                 const merged = nodes.map((r) => (r && unsealed[r.id]) ? Object.assign({}, r, { sealTurn: null }) : r);
@@ -321,32 +325,38 @@
                 const kit = env.kit, txt = kit.asText, pick = kit.pick;
                 const m = engOf(env, this);
                 if (!m) return kit.blank('absent', this.title, 'x-engines.js 没进装载面：注入透明窗没有可算的真源。');
-                const rounds = kit.asList(pick(stateOf(env, 'rounds'), []));
+                const rounds = kit.asList(pick(stateOf(env, 'injectionRounds'), []));
                 if (!rounds.length) return kit.blank('empty', this.title, '内核在（x-engines.js），但这个聊天还没有注入记录（是「还没有」，不是「坏了」）。');
-                const recent = m.lastN(rounds, 50);
+                const limit = readPage(env.plugin, 'X7')?.limit || 50;
+                const recent = m.lastN(rounds, limit);
+                const current = recent[recent.length - 1];
                 const last = recent.length ? m.view(recent[recent.length - 1]) : null;
                 return kit.page({
                     title: this.title,
                     kpis: [
                         { label: '保留轮次', value: String(recent.length) },
                         { label: '本轮注入', value: last ? String(last.injected.length) : '0' },
-                        { label: '本轮token', value: last ? String(last.tokens) : '0' },
+                        { label: '本轮token', value: last ? String(current.totalTokens ?? last.tokens) : '0' },
                         { label: '被砍', value: last ? String(last.cut.length) : '0' }
                     ],
                     sections: [
-                        { kind: 'table', title: '本轮注入（token 合计 = 引擎实际计数；被砍条目单列）',
+                        { kind: 'table', title: '本轮注入与逐条 token',
                           columns: [{ key: 'n', label: '#' }, { key: 'id', label: 'id' }, { key: 'tokens', label: 'token' }],
-                          rows: (last ? last.injected : []).map((it, i) => ({ n: i + 1, id: it.id, tokens: String(it.tokens) })),
+                          rows: (last ? last.injected : []).map((it, i) => ({ n: i + 1, id: it.id, tokens: current.injected[i]?.tokens == null ? '未测' : String(it.tokens) })),
                           emptyText: '本轮没有注入条目。' },
                         { kind: 'list', title: '被预算砍掉（不在上下文里）',
                           items: (last ? last.cut : []).map((id) => ({ text: id + '（已砍）' })),
                           emptyText: '没有条目被砍。' }
                     ],
-                    notes: ['注入记录按轮保留最近 50 轮。'],
-                    actions: []
+                    notes: ['显示最近 ' + limit + ' 轮中有记录的部分。', current.estimated ? '引擎提供本轮合计，逐块 token 为估算。' : '逐块读数来自注入记录。'],
+                    actions: [{ act: 'limit', input: 'number', label: '设置显示轮数（1 到 50）' }]
                 });
             },
-            run() { return Promise.resolve({ ok: false, persisted: false, reason: 'action-absent' }); }
+            run(plugin, act, value) {
+                const limit = Number(value);
+                if (act !== 'limit' || !Number.isInteger(limit) || limit < 1 || limit > 50) return { ok: false, persisted: false, reason: 'invalid-limit' };
+                return patchPage(plugin, 'X7', { limit });
+            }
         },
 
         /* ---------- X9 双时点对比视图 ---------- */

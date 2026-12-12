@@ -436,6 +436,7 @@
             const el = document.getElementById(id);
             if (!el) return;
             try { if (el._lsKeyHandler) document.removeEventListener('keydown', el._lsKeyHandler); } catch (e) { /* 非致命 */ }
+            el._lsPageResize?.disconnect();
             try { if (el._lsButtonGuard && el._lsButtonGuard.disconnect) el._lsButtonGuard.disconnect(); } catch (e) { /* 非致命 */ }
             try { if (typeof el._lsRestoreFocus === 'function') el._lsRestoreFocus(); } catch (e) { /* 非致命 */ }
             el.remove();
@@ -873,82 +874,133 @@
          * 首次打开直接把第一项渲出来，免得玩家看到一个空壳页不知先点哪。
          */
         plugin.showPlayerPages = function() {
-            const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const reg = (typeof window !== 'undefined') ? window.LonShaPlayerPageRegistry : null;
-            const pages = (reg && typeof reg.list === 'function') ? reg.list() : null;
+            const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&#34;');
+            const reg = window.LonShaPlayerPageRegistry;
+            const kit = window.LonShaPlayerPageKit;
+            const access = window.LonShaPlayerUiA11y;
+            const pages = reg?.list?.();
             const rows = Array.isArray(pages) ? pages : [];
+            const channel = typeof plugin.engine?.openPlayerPage === 'function' ? plugin.engine : plugin;
+            const engine = plugin.engine || plugin;
+            const chat = () => engine.getCurrentChatId?.();
+            const initialChat = chat();
+            const current = () => engine === (plugin.engine || plugin) && initialChat === chat();
+            let language = reg?.playerLanguage?.(plugin);
+            const tr = (key, fallback) => language?.runtime ? language.runtime.t(key) : fallback;
+            const titleOf = row => language?.runtime?.has('titles.' + row.id) ? tr('titles.' + row.id) : row.title;
+            const heading = () => tr('pages', '玩家页') + ' (' + rows.length + ')';
             let body;
             if (!reg) {
-                body = '<div class="lsu-page-note is-absent">player-page-registry.js 没进装载面：玩家页这块能力不在（不是「一页都没有」）。</div>';
+                body = '<div class="lsu-page-note is-absent">player-page-registry.js 未加载，玩家页不可用。</div>';
             } else if (!rows.length) {
-                body = '<div class="lsu-page-note is-empty">登记表目前是空的：一页都还没交付（是「还没有」，不是「坏了」）。</div>';
+                body = '<div class="lsu-page-note is-empty">登记表目前是空的。</div>';
             } else {
                 body = '<div class="lsu-page-list">'
-                    + rows.map(r => '<div class="lsu-page-item lsu-page-pick" data-player-page="' + esc(r.id) + '">'
-                        + '<b>' + esc(r.title) + '</b>'
-                        + '<span class="lsu-page-ih">' + esc(r.id + (r.plan ? ' · ' + r.plan : '')) + '</span></div>').join('')
+                    + rows.map(r => '<button type="button" class="lsu-page-item lsu-page-pick" data-player-page="' + esc(r.id) + '">'
+                        + '<b>' + esc(titleOf(r)) + '</b>'
+                        + '<span class="lsu-page-ih">' + esc(r.id + (r.plan ? ' · ' + r.plan : '')) + '</span></button>').join('')
                     + '</div><div class="lsu-page-host"></div>';
             }
-            const ov = makeSheet('lonsha-player-pages-overlay', '玩家页（' + (reg ? rows.length : 0) + '）', body);
+            const ov = makeSheet('lonsha-player-pages-overlay', esc(heading()), body);
             const host = ov.querySelector('.lsu-page-host');
-            const kit = (typeof window !== 'undefined') ? window.LonShaPlayerPageKit : null;
-            /**
-             * [L27-X] **能做的才画**：页面模型自带 `actions` 就照着画，没有就一格不画 ——
-             *   画一个点了不生效的按钮，比没有按钮更坏（本仓治过的「假按钮」形态）。
-             *   页面 id 与动作名全部来自模型/注册表，入口里**不写任何 id 字面量**
-             *   （写了就等于第二份真源，O18-P9 那条判据盯的就是这个）。
-             *   写失败走 `persisted`：没落盘就明说没落盘，不写成「已保存」。
-             */
-            const paintActions = function(target, id, m) {
-                if (!target || !id) return;
-                const acts = (m && Array.isArray(m.actions)) ? m.actions : [];
-                if (!acts.length) return;
+            if (!host) return;
+            const list = ov.querySelector('.lsu-page-list');
+            const buttons = Array.from(list.querySelectorAll('[data-player-page]'));
+            let tabs, selected, width, busy = false;
+            function relabel() {
+                ov.querySelector('.lonsha-sheet-header span').textContent = heading();
+                ov.querySelector('.lonsha-sheet').setAttribute('aria-label', heading());
+                list.setAttribute('aria-label', tr('pages', '玩家页'));
+                buttons.forEach((b, i) => { b.querySelector('b').textContent = titleOf(rows[i]); });
+            }
+            function layout() {
+                width = host.clientWidth || window.innerWidth || null;
+                const lay = access?.layoutFor(width);
+                if (lay?.face === 'ok') {
+                    host.style.setProperty('--ls-page-cols', lay.kpiPerRow);
+                    host.dataset.tableMode = list.dataset.tableMode = lay.tableMode;
+                    ov.style.setProperty('--ls-page-tap', lay.minTapPx + 'px');
+                }
+                return width;
+            }
+            function paintActions(id, m) {
+                if (!Array.isArray(m.actions) || !m.actions.length) return;
                 const bar = document.createElement('div');
                 bar.className = 'lsu-page-actions';
-                acts.forEach(function(a) {
-                    const fields = [];
-                    if (a.kind === 'text') {
-                        const inp = document.createElement('input');
-                        inp.type = 'text';
-                        inp.className = 'lsu-page-input';
-                        inp.placeholder = String(a.placeholder || '');
-                        fields.push(inp);
+                m.actions.forEach(a => {
+                    const label = String(a.label || tr('run', '执行'));
+                    let field;
+                    if (a.input || a.kind === 'text' || a.kind === 'json') {
+                        field = document.createElement(a.kind === 'json' ? 'textarea' : 'input');
+                        if (field.tagName === 'INPUT') field.type = a.input === 'number' ? 'number' : 'text';
+                        field.className = 'lsu-page-input';
+                        field.placeholder = String(a.placeholder || label);
+                        field.setAttribute('aria-label', label);
+                        bar.appendChild(field);
                     }
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'lsu-page-btn';
-                    btn.textContent = String(a.label || '执行');
-                    btn.addEventListener('click', () => {
-                        /* 按钮类动作的值由页面对当前读数自己决定（模型里给 value），
-                         *   文本框类才读输入框 —— 入口不猜语义。 */
-                        const value = fields.length ? fields[0].value : a.value;
-                        reg.runAction(id, a.act, plugin, value).then(function(r) {
-                            if (r && r.persisted === true) { toast('已写进这条聊天：' + String(a.label || ''), 'success'); refresh(id); }
-                            else toast('没有落盘：' + String((r && r.reason) || '未知'), 'error');
-                        }, function(e) { toast('写不进去：' + String((e && e.message) || e), 'error'); });
+                    btn.textContent = label;
+                    btn.disabled = busy;
+                    btn.addEventListener('click', async () => {
+                        if (busy || !bar.isConnected) return;
+                        if (!current()) { toast('聊天已切换，请重新打开玩家页', 'err'); return; }
+                        busy = true;
+                        bar.querySelectorAll('button').forEach(b => { b.disabled = true; });
+                        try {
+                            const value = field ? field.value : a.value;
+                            const r = await reg.runAction(id, a.act || a.id, plugin, value);
+                            if (!ov.isConnected || !current()) return;
+                            if (r?.reloadLanguage) { language = reg.playerLanguage(plugin); relabel(); }
+                            if (r && r.persisted === true) toast(tr('saved', '已写进这条聊天') + ' ' + label, 'success');
+                            else if (r?.ok && (r.preview || r.output != null)) toast(r.message || label, 'success');
+                            else { toast(tr('unsaved', '没有落盘') + ' ' + String(r?.reason || '未知'), 'err'); return; }
+                            if (selected !== id || !bar.isConnected) return;
+                            if (r.output != null) {
+                                let out = bar.querySelector('textarea[readonly]');
+                                if (!out) {
+                                    out = document.createElement('textarea');
+                                    out.readOnly = true;
+                                    out.className = 'lsu-page-input';
+                                    bar.appendChild(out);
+                                }
+                                out.setAttribute('aria-label', label);
+                                out.value = String(r.output);
+                                out.focus(); out.select();
+                            } else { refresh(id); host.focus(); }
+                        } catch (e) { toast(tr('unsaved', '没有落盘') + ' ' + String(e?.message || e), 'err'); }
+                        finally {
+                            busy = false;
+                            host.querySelectorAll('.lsu-page-btn').forEach(b => { b.disabled = false; });
+                        }
                     });
-                    fields.forEach(function(f) { bar.appendChild(f); });
                     bar.appendChild(btn);
                 });
-                target.appendChild(bar);
-            };
-            const refresh = function(id) {
-                const m = (typeof plugin.openPlayerPage === 'function') ? plugin.openPlayerPage(id) : null;
-                if (!m) { toast('玩家页取值口不在（openPlayerPage）', 'error'); return null; }
-                if (host && kit && typeof kit.renderInto === 'function') {
-                    kit.renderInto(document, host, m);
-                    paintActions(host, id, m);
-                } else toast('骨架不在，页面无法成形（player-page-kit.js）', 'error');
-                return m;
-            };
-            ov.querySelectorAll('[data-player-page]').forEach(el => el.addEventListener('click', () => {
-                const id = String(el.dataset.playerPage || '');
-                if (!refresh(id)) return;
-                ov.querySelectorAll('[data-player-page]').forEach(x => x.classList.toggle('active', x === el));
-            }));
-            if (host) {
-                const first = ov.querySelector('[data-player-page]');
-                if (first) first.click();
+                host.appendChild(bar);
+            }
+            function refresh(id) {
+                if (!current()) { host.textContent = '聊天已切换，请重新打开玩家页'; return; }
+                selected = id;
+                const opts = { plugin, language, viewportWidth: layout(), uiSpec: tabs?.snapshot() };
+                const m = typeof channel.openPlayerPage === 'function' ? channel.openPlayerPage(id, opts) : reg.model(id, opts);
+                if (!m || !kit?.renderInto) { toast('玩家页取值或渲染入口不可用', 'err'); return; }
+                kit.renderInto(document, host, { ...m, title: titleOf({ id, title: m.title }) }, language?.runtime);
+                paintActions(id, m);
+            }
+            if (access?.wireTabs) {
+                tabs = access.wireTabs(list, host, refresh, tr('pages', '玩家页'));
+                tabs.select(0);
+            } else {
+                buttons.forEach(b => b.addEventListener('click', () => refresh(b.dataset.playerPage)));
+                buttons[0].click();
+            }
+            if (window.ResizeObserver) {
+                ov._lsPageResize = new window.ResizeObserver(() => {
+                    const previous = width;
+                    if (ov.isConnected && layout() !== previous && !host.querySelector('.lsu-page-actions')) refresh(selected);
+                });
+                ov._lsPageResize.observe(host);
             }
         };
         plugin.showFabMenu = function() {

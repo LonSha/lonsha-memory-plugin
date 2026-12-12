@@ -129,7 +129,12 @@
                 mrr: mrr(ranked, expect),
                 ndcg: ndcg(ranked, expect, k),
                 leaked: leaked.length,
-                expectCount: expect.length
+                expectCount: expect.length,
+                /* 金标与禁项 id 一并带回：attribute(target) 是单参调用，
+                   少这两个字段时归因不知道该对谁归因，只能报「表现不佳」——
+                   正是本模块要消灭的空话。 */
+                expectIds: expect,
+                forbidIds: forbid
             },
             routes: isObj(out && out.routes) ? out.routes : null,
             results: results
@@ -182,8 +187,7 @@
     function attribute(caseResult, goldIds) {
         var r = isObj(caseResult) ? caseResult : {};
         if (r.face !== 'ok') return { face: r.face || 'absent', reasons: [{ kind: 'no-run', detail: asText(r.reason) }], byRoute: [] };
-        var expect = asList(goldIds).map(idOf);
-        if (!expect.length && isObj(r.metrics)) expect = [];
+        var expect = asList(goldIds === undefined && r.metrics ? r.metrics.expectIds : goldIds).map(idOf);
         var reasons = [];
         var byRoute = [];
         /* route-absent 只作旁注，不算「这次没答对」的原因：
@@ -251,11 +255,31 @@
         var B = isObj(b) ? b : {};
         var list = asList(cases);
         if (!list.length) return { face: 'empty', metrics: [], verdict: 'no-cases' };
-        var sameCorpus = list.every(function (c) { return isObj(c) && asList(c.docs).length === asList(c.docs).length; });
+        // 两侧只能调参数。拒绝传入替代语料，不能悄悄忽略后报出胜负。
+        var seen = new Set();
+        var sameCorpus = [A, B].every(function (opts) {
+            return !['cases', 'docs', 'id', 'query', 'expect', 'forbid'].some(function (key) {
+                return Object.prototype.hasOwnProperty.call(opts, key);
+            });
+        }) && list.every(function (c) {
+            if (!isObj(c)) return false;
+            var id = asText(c.id);
+            if (!id) return true;
+            if (seen.has(id)) return false;
+            seen.add(id);
+            return true;
+        });
         if (!sameCorpus) return { face: 'error', metrics: [], verdict: 'incomparable' };
         var ra = run(list.map(function (c) { return withOpts(c, A); }), deps);
         var rb = run(list.map(function (c) { return withOpts(c, B); }), deps);
-        if (ra.face !== 'ok' || rb.face !== 'ok') return { face: 'absent', metrics: [], verdict: 'run-failed' };
+        if (ra.face !== 'ok' || rb.face !== 'ok') {
+            var faces = [ra.face, rb.face];
+            var face = faces.includes('error') ? 'error' : (faces.includes('absent') ? 'absent' : 'empty');
+            return { face: face, metrics: [], verdict: 'run-failed' };
+        }
+        if (ra.cases.some(function (row, i) { return row.face !== 'ok' || rb.cases[i].face !== 'ok'; })) {
+            return { face: 'error', metrics: [], verdict: 'incomparable' };
+        }
         var names = ['precision', 'recall', 'f1', 'mrr', 'ndcg', 'leakRate'];
         var metrics = names.map(function (n) {
             var va = ra.summary[n], vb = rb.summary[n];

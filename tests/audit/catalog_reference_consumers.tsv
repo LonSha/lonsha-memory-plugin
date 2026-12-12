@@ -752,4 +752,7 @@ v4223_l30_fa14_aging_curve.test.mjs		v3.490.0 当版新增：L30-FA14 记忆老�
 v4224_l30_fa15_prompt_budget_plan.test.mjs		v3.490.0 当版新增：L30-FA15 提示词预算编排判据面（校验面登记）
 v4225_l30_fa16_redaction_presets.test.mjs		v3.490.0 当版新增：L30-FA16 分享脱敏预设判据面（校验面登记）
 v4226_l30_fa17_long_term_digest.test.mjs		v3.490.0 当版新增：L30-FA17 长期摘要判据面（校验面登记）
+v4227_l30_fa18_first_run_tour.test.mjs		v3.490.0 当版新增：L30-FA18 首次上手引导判据面（校验面登记）
+v4228_l30_a2_a15_a16_recall_diagnosis.test.mjs		v3.490.0 当版新增：召回归因、路径解释与参数比较判据面（校验面登记）
+v4229_l28_player_runtime.test.mjs		v3.490.0 当版新增：玩家页引擎接线与存档往返（校验面登记）
 viewer_observation_grants.test.mjs

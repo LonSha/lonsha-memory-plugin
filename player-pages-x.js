@@ -38,6 +38,7 @@
     });
 
     function stateOf(env, key) {
+        if (env?.project) return env.project(key);
         const p = env && env.plugin ? env.plugin : null;
         if (!p) return null;
         if (p.engine && p.engine[key] !== undefined) return p.engine[key];
