@@ -132,6 +132,47 @@ test('【A4】就绪 → ok，且五态 reason 两两不同形', () => {
     assert.equal(reasons.size, 5, '五态枚举本身不得有重名');
 });
 
+/* ※ v3.491.0（跨仓对齐 · 与 RubyPhone 同一口径）：
+ *   `hasSnapshot` 修前写的是 `!!(b.snapshot !== undefined && b.snapshot !== null)` ——
+ *   而 WorldAxis 的 `b.snapshot` 是**函数**，故该式**恒为 true**：
+ *     · 「有可外供快照」在诊断页永远显示「有」（world-clock-page 的标注直接用它）；
+ *     · `no-snapshot` 这一态**不可达**，五态里有一态永远不出现（恰好是本仓反复治理的
+ *       「态存在但不可达」形态）。
+ *   同一个桥在 RubyPhone 侧读的是 `stat().published`（其 readPublished()），两个宿主对
+ *   同一个桥给不同读数。下列三条即把这件事变成跑不掉的门槛。 */
+test('【A5b】※ hasSnapshot 必须是「已发布过快照」而不是「有 snapshot 这个口」（修前恒为 true）', () => {
+    // 拉取型 + 从未发布：修前这里会得到 true（因为 snapshot 是函数）
+    const never = { settings: () => ({ enabled: true }), stat: () => ({ published: false, invalidated: false }), snapshot: () => null };
+    const s1 = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: never });
+    assert.equal(s1.hasSnapshot, false, '※ 从未发布过 => hasSnapshot 必须是 false（修前恒 true）');
+    assert.equal(s1.reason, 'no-snapshot', '※ 且必须归因到 no-snapshot —— 修前这一态不可达');
+    // 拉取型 + 已发布：有
+    const pub = { settings: () => ({ enabled: true }), stat: () => ({ published: true, invalidated: false }), snapshot: () => null };
+    const s2 = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: pub });
+    assert.equal(s2.hasSnapshot, true, '已发布 => 有');
+    assert.equal(s2.reason, 'ready');
+    // 拉取型 + 已发布但已作废：算没有（作废后的下一次读必然重建，「有快照」会过期）
+    const inv = { settings: () => ({ enabled: true }), stat: () => ({ published: true, invalidated: true }), snapshot: () => null };
+    const s3 = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: inv });
+    assert.equal(s3.hasSnapshot, false, '※ 已作废 => 不算「有可外供快照」');
+    // stat 缺失（旧版/精简版宿主）：不硬报「有」，按暂无处理（少报胜过多报）
+    const bare = { settings: () => ({ enabled: true }), snapshot: () => null };
+    const s4 = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: bare });
+    assert.equal(s4.hasSnapshot, false, 'stat 缺失 => 不硬报有');
+    // 推送型（snapshot 是对象）：有
+    const push = { settings: () => ({ enabled: true }), stat: () => ({}), snapshot: { worldClock: { iso: '2026-09-13' } } };
+    const s5 = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: push });
+    assert.equal(s5.hasSnapshot, true, '推送型快照对象 => 有');
+});
+test('【A5c】※ no-snapshot 必须真能被走到（五态里不许有一态不可达）', () => {
+    const never = { settings: () => ({ enabled: true }), stat: () => ({ published: false }), snapshot: () => null };
+    const r = R.readWorldAxisSnapshot({ win: { worldaxis_bridge_v1: never } });
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, 'pull-failed', '拉取拿不到 => pull-failed（与「从未发布」不同形）');
+    const s = R.bridgeSource('worldaxis_bridge_v1', { worldaxis_bridge_v1: never });
+    assert.equal(s.reason, 'no-snapshot');
+    assert.ok(/尚无快照/.test(R.describeRead({ ok: false, reason: 'no-snapshot' })), 'no-snapshot 有人话文案');
+});
 test('【A5】bridgeSource 只读探针：不拉快照也能归因（且不写桥）', () => {
     let written = false;
     const spy = new Proxy(BRIDGE.dormant(), { set() { written = true; return true; } });

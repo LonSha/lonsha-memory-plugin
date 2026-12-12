@@ -103,8 +103,29 @@ function bridgeSourceInner(id, win) {
     } catch (_e) { enabled = null; }
     let stat = null;
     try { stat = (typeof b.stat === 'function') ? (b.stat() || null) : null; } catch (_e) { stat = null; }
+    /* ※ hasSnapshot 必须是「有没有可外供的快照」，不是「有没有 snapshot 这个口」。
+     *   修前实测：`b.snapshot` 在 WorldAxis 侧是一个**函数**（engines/bridge.js 导出
+     *   `snapshot(opts)`），故 `!!(b.snapshot !== undefined && b.snapshot !== null)` 恒为 true ——
+     *   「有可外供快照」永远显示「有」，`no-snapshot` 这一态**不可达**（诊断页从不报它）。
+     *   而同一个桥在 RubyPhone 侧读的是 `stat().published`（见其 `readPublished()`），
+     *   两个宿主对同一个桥给出不同读数，正是「同一口径两处实现」的老形态。
+     *   故按推送型/拉取型两种桥形分别判，与上游 stat() 的三个字段对齐：
+     *     · 推送型：`b.snapshot` 本身就是快照对象 => 有（上游 reserve 了这条路，此处不假设）
+     *     · 拉取型：只认 `stat().published === true`，且 `invalidated === true` 时算没有
+     *       （作废的下一次读必然重建，此时「有快照」是一句会过期的话）
+     *     · stat 缺失或两项都不报 => 不硬报有/无，按「暂无」处理（少报胜过多报，与上游同取舍）
+     */
     let hasSnapshot = false;
-    try { hasSnapshot = !!(b.snapshot !== undefined && b.snapshot !== null); } catch (_e) { hasSnapshot = false; }
+    try {
+        const raw = b.snapshot;
+        if (raw && typeof raw === 'object') hasSnapshot = true;
+        else if (typeof raw === 'function') {
+            const st = (typeof b.stat === 'function') ? (b.stat() || null) : null;
+            if (st && typeof st === 'object') {
+                hasSnapshot = !(st.invalidated === true) && st.published === true;
+            }
+        }
+    } catch (_e) { hasSnapshot = false; }
     const refused = !!(stat && stat.lastRefusal);
     const refuses = (stat && Number(stat.refused)) || 0;
     let reason = 'ready';

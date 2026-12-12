@@ -2,10 +2,10 @@
   "schema": "glyph-baseline@1",
   "note": "字符图标/emoji 棘轮基线。门（tools/glyph-check.mjs --ci）只在读数**上升**或**出现带码点的新文件**时退出码 1；下降只打印提示，跑 --update-baseline 下调。files 是全仓 raw 读数（判据面），shipped_code 是出货面剥注释读数（人读）。改判据面前请先读 tools/glyph-check.mjs 文件头的「口径重建」一段。",
   "updated_at": "2026-12-12",
-  "files_scanned": 1736,
+  "files_scanned": 1742,
   "totals": {
     "emoji": 1538,
-    "glyph": 26126
+    "glyph": 26006
   },
   "shipped_code": {
     "emoji": 278,
@@ -2862,11 +2862,11 @@
     },
     "tests/v3281_o7_module_copy_ledger.test.mjs": {
       "emoji": 0,
-      "glyph": 118
+      "glyph": 39
     },
     "tests/v3282_o7_alias_copy_ledger.test.mjs": {
       "emoji": 0,
-      "glyph": 70
+      "glyph": 29
     },
     "tests/v3283_o7_const_table_copy_ledger.test.mjs": {
       "emoji": 0,

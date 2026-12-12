@@ -3,12 +3,12 @@
   "generator": "tools/gen_write_only_disposal.mjs（由它写，手改无效：判据 --check 会红）",
   "note": "L23-O6「写了不读」处置清单。口径 = 键级（engine./state. 前缀，全仓比对读取点，含字符串键与解构读）。每条只写可复验事实：write 站点数 / 产品侧非写入提及数 / 测试提及数；判据 l23_o6 的 C1/C2 会重新读盘复验，改过的理由会当场烂掉。无理由登记无效；已修掉的字段必须删条（豁免也双向）。",
   "scope_snapshot": {
-    "filesScanned": 613,
-    "bytesScanned": 13157773,
+    "filesScanned": 615,
+    "bytesScanned": 13264474,
     "writeSites": 542,
     "distinctFields": 318,
-    "readSites": 3388,
-    "fieldsWithRead": 971,
+    "readSites": 3404,
+    "fieldsWithRead": 978,
     "crossFileReads": 69,
     "sameFileReads": 177,
     "writeOnlyFields": 72,
@@ -70,15 +70,15 @@
     {
       "field": "_canonAdoption",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1138",
-      "read": "engine-persistence-ops.js:306（this-receiver） / engine-persistence-ops.js:1455（same-name-local） / index.js:8914（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1147",
+      "read": "engine-persistence-ops.js:306（this-receiver） / engine-persistence-ops.js:1464（same-name-local） / index.js:8914（same-name-local）",
       "reason": "产品侧有 11 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 11,
         "product_mention_sites": [
           "engine-persistence-ops.js:306",
-          "engine-persistence-ops.js:1455",
+          "engine-persistence-ops.js:1464",
           "index.js:8914"
         ],
         "test_mentions": 10
@@ -128,15 +128,15 @@
     {
       "field": "_diaryInjectFloor",
       "class": "mention-this-receiver",
-      "write": "2 处：engine-persistence-ops.js:1194, index.js:12697",
-      "read": "engine-persistence-ops.js:312（this-receiver） / engine-persistence-ops.js:1438（same-name-local） / index.js:1832（this-receiver）",
+      "write": "2 处：engine-persistence-ops.js:1203, index.js:12697",
+      "read": "engine-persistence-ops.js:312（this-receiver） / engine-persistence-ops.js:1447（same-name-local） / index.js:1832（this-receiver）",
       "reason": "产品侧有 13 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 13,
         "product_mention_sites": [
           "engine-persistence-ops.js:312",
-          "engine-persistence-ops.js:1438",
+          "engine-persistence-ops.js:1447",
           "index.js:1832"
         ],
         "test_mentions": 12
@@ -176,14 +176,14 @@
     {
       "field": "_epilogueRetrospective",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1214",
-      "read": "engine-persistence-ops.js:1462（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1223",
+      "read": "engine-persistence-ops.js:1471（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1462"
+          "engine-persistence-ops.js:1471"
         ],
         "test_mentions": 0
       }
@@ -191,14 +191,14 @@
     {
       "field": "_epochalHeritage",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1228",
-      "read": "engine-persistence-ops.js:1465（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1237",
+      "read": "engine-persistence-ops.js:1474（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1465"
+          "engine-persistence-ops.js:1474"
         ],
         "test_mentions": 0
       }
@@ -252,13 +252,13 @@
       "field": "_generationActive",
       "class": "mention-same-name-local",
       "write": "2 处：index.js:12888, index.js:12915",
-      "read": "engine-injection-pipeline.js:2910（same-name-local） / index.js:1899（this-receiver） / index.js:3257（this-receiver）",
+      "read": "engine-injection-pipeline.js:2913（same-name-local） / index.js:1899（this-receiver） / index.js:3257（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 6,
         "product_mention_sites": [
-          "engine-injection-pipeline.js:2910",
+          "engine-injection-pipeline.js:2913",
           "index.js:1899",
           "index.js:3257"
         ],
@@ -296,14 +296,14 @@
     {
       "field": "_intergenerationalTotem",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1215",
-      "read": "engine-persistence-ops.js:1463（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1224",
+      "read": "engine-persistence-ops.js:1472（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1463"
+          "engine-persistence-ops.js:1472"
         ],
         "test_mentions": 0
       }
@@ -340,7 +340,7 @@
     {
       "field": "_lastItemOpsClaim",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1186",
+      "write": "1 处：engine-persistence-ops.js:1195",
       "read": "engine-self-check.js:1371（this-receiver） / index.js:1911（this-receiver） / settings-page-memory.js:1851（same-name-local）",
       "reason": "产品侧有 3 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
@@ -569,14 +569,14 @@
     {
       "field": "_memoryAnnealingCurve",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1212",
-      "read": "engine-persistence-ops.js:1460（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1221",
+      "read": "engine-persistence-ops.js:1469（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1460"
+          "engine-persistence-ops.js:1469"
         ],
         "test_mentions": 0
       }
@@ -584,31 +584,31 @@
     {
       "field": "_migrateImportRecovery",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1224",
-      "read": "engine-persistence-ops.js:332（this-receiver） / engine-persistence-ops.js:1470（same-name-local） / index.js:3082（this-receiver）",
+      "write": "1 处：engine-persistence-ops.js:1233",
+      "read": "engine-persistence-ops.js:332（this-receiver） / engine-persistence-ops.js:1479（same-name-local） / index.js:3082（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 6,
         "product_mention_sites": [
           "engine-persistence-ops.js:332",
-          "engine-persistence-ops.js:1470",
+          "engine-persistence-ops.js:1479",
           "index.js:3082"
         ],
-        "test_mentions": 5
+        "test_mentions": 6
       }
     },
     {
       "field": "_multiResolutionArchive",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1227",
-      "read": "engine-persistence-ops.js:1464（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1236",
+      "read": "engine-persistence-ops.js:1473（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1464"
+          "engine-persistence-ops.js:1473"
         ],
         "test_mentions": 0
       }
@@ -616,7 +616,7 @@
     {
       "field": "_narrativeEntropy",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1191",
+      "write": "1 处：engine-persistence-ops.js:1200",
       "read": "engine-execution-pipeline.js:1202（this-receiver） / engine-execution-pipeline.js:1204（this-receiver） / engine-execution-pipeline.js:1211（this-receiver）",
       "reason": "产品侧有 10 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
@@ -674,14 +674,14 @@
     {
       "field": "_phaseTransitionSafeguard",
       "class": "mention-same-name-local",
-      "write": "1 处：engine-persistence-ops.js:1213",
-      "read": "engine-persistence-ops.js:1461（same-name-local）",
+      "write": "1 处：engine-persistence-ops.js:1222",
+      "read": "engine-persistence-ops.js:1470（same-name-local）",
       "reason": "产品侧有 1 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 1,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1461"
+          "engine-persistence-ops.js:1470"
         ],
         "test_mentions": 0
       }
@@ -706,15 +706,15 @@
     {
       "field": "_recallSourceStats",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1209",
-      "read": "engine-persistence-ops.js:321（this-receiver） / engine-persistence-ops.js:1443（same-name-local） / index.js:1790（this-receiver）",
+      "write": "1 处：engine-persistence-ops.js:1218",
+      "read": "engine-persistence-ops.js:321（this-receiver） / engine-persistence-ops.js:1452（same-name-local） / index.js:1790（this-receiver）",
       "reason": "产品侧有 15 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 15,
         "product_mention_sites": [
           "engine-persistence-ops.js:321",
-          "engine-persistence-ops.js:1443",
+          "engine-persistence-ops.js:1452",
           "index.js:1790"
         ],
         "test_mentions": 23
@@ -756,15 +756,15 @@
       "field": "_restoredKeyHistory",
       "class": "mention-this-receiver",
       "write": "1 处：index.js:12695",
-      "read": "engine-persistence-ops.js:1262（this-receiver） / engine-persistence-ops.js:1263（this-receiver） / engine-persistence-ops.js:1264（this-receiver）",
+      "read": "engine-persistence-ops.js:1271（this-receiver） / engine-persistence-ops.js:1272（this-receiver） / engine-persistence-ops.js:1273（this-receiver）",
       "reason": "产品侧有 5 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 5,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1262",
-          "engine-persistence-ops.js:1263",
-          "engine-persistence-ops.js:1264"
+          "engine-persistence-ops.js:1271",
+          "engine-persistence-ops.js:1272",
+          "engine-persistence-ops.js:1273"
         ],
         "test_mentions": 0
       }
@@ -842,15 +842,15 @@
       "field": "_snapshotAnchorChatId",
       "class": "mention-same-name-local",
       "write": "1 处：index.js:12692",
-      "read": "engine-persistence-ops.js:1260（same-name-local） / engine-persistence-ops.js:1541（this-receiver） / engine-persistence-ops.js:1542（this-receiver）",
+      "read": "engine-persistence-ops.js:1269（same-name-local） / engine-persistence-ops.js:1550（this-receiver） / engine-persistence-ops.js:1551（this-receiver）",
       "reason": "产品侧有 7 处非写入提及（same-name-local），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 7,
         "product_mention_sites": [
-          "engine-persistence-ops.js:1260",
-          "engine-persistence-ops.js:1541",
-          "engine-persistence-ops.js:1542"
+          "engine-persistence-ops.js:1269",
+          "engine-persistence-ops.js:1550",
+          "engine-persistence-ops.js:1551"
         ],
         "test_mentions": 3
       }
@@ -859,15 +859,15 @@
       "field": "_snapshotAnchorFloor",
       "class": "mention-this-receiver",
       "write": "1 处：index.js:12692",
-      "read": "engine-execution-pipeline.js:1502（this-receiver） / engine-persistence-ops.js:1541（this-receiver） / engine-persistence-ops.js:1544（this-receiver）",
+      "read": "engine-execution-pipeline.js:1502（this-receiver） / engine-persistence-ops.js:1550（this-receiver） / engine-persistence-ops.js:1553（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 6,
         "product_mention_sites": [
           "engine-execution-pipeline.js:1502",
-          "engine-persistence-ops.js:1541",
-          "engine-persistence-ops.js:1544"
+          "engine-persistence-ops.js:1550",
+          "engine-persistence-ops.js:1553"
         ],
         "test_mentions": 6
       }
@@ -875,15 +875,15 @@
     {
       "field": "_stmLtmState",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1192",
-      "read": "engine-persistence-ops.js:309（this-receiver） / engine-persistence-ops.js:1436（same-name-local） / engine-self-check.js:258（this-receiver）",
+      "write": "1 处：engine-persistence-ops.js:1201",
+      "read": "engine-persistence-ops.js:309（this-receiver） / engine-persistence-ops.js:1445（same-name-local） / engine-self-check.js:258（this-receiver）",
       "reason": "产品侧有 23 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 23,
         "product_mention_sites": [
           "engine-persistence-ops.js:309",
-          "engine-persistence-ops.js:1436",
+          "engine-persistence-ops.js:1445",
           "engine-self-check.js:258"
         ],
         "test_mentions": 24
@@ -933,15 +933,15 @@
     {
       "field": "_timeWentBack",
       "class": "mention-this-receiver",
-      "write": "1 处：engine-persistence-ops.js:1234",
-      "read": "engine-persistence-ops.js:329（this-receiver） / engine-persistence-ops.js:1447（same-name-local） / index.js:4283（this-receiver）",
+      "write": "1 处：engine-persistence-ops.js:1243",
+      "read": "engine-persistence-ops.js:329（this-receiver） / engine-persistence-ops.js:1456（same-name-local） / index.js:4283（this-receiver）",
       "reason": "产品侧有 8 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 1,
         "product_mentions": 8,
         "product_mention_sites": [
           "engine-persistence-ops.js:329",
-          "engine-persistence-ops.js:1447",
+          "engine-persistence-ops.js:1456",
           "index.js:4283"
         ],
         "test_mentions": 3
@@ -950,15 +950,15 @@
     {
       "field": "_timelineCursorChatId",
       "class": "mention-this-receiver",
-      "write": "2 处：engine-persistence-ops.js:1196, index.js:12697",
-      "read": "engine-persistence-ops.js:327（this-receiver） / engine-persistence-ops.js:1440（same-name-local） / index.js:1834（this-receiver）",
+      "write": "2 处：engine-persistence-ops.js:1205, index.js:12697",
+      "read": "engine-persistence-ops.js:327（this-receiver） / engine-persistence-ops.js:1449（same-name-local） / index.js:1834（this-receiver）",
       "reason": "产品侧有 6 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 6,
         "product_mention_sites": [
           "engine-persistence-ops.js:327",
-          "engine-persistence-ops.js:1440",
+          "engine-persistence-ops.js:1449",
           "index.js:1834"
         ],
         "test_mentions": 3
@@ -967,15 +967,15 @@
     {
       "field": "_timelineCursorFingerprint",
       "class": "mention-this-receiver",
-      "write": "2 处：engine-persistence-ops.js:1197, index.js:12697",
-      "read": "engine-persistence-ops.js:328（this-receiver） / engine-persistence-ops.js:1441（same-name-local） / index.js:1835（this-receiver）",
+      "write": "2 处：engine-persistence-ops.js:1206, index.js:12697",
+      "read": "engine-persistence-ops.js:328（this-receiver） / engine-persistence-ops.js:1450（same-name-local） / index.js:1835（this-receiver）",
       "reason": "产品侧有 7 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 7,
         "product_mention_sites": [
           "engine-persistence-ops.js:328",
-          "engine-persistence-ops.js:1441",
+          "engine-persistence-ops.js:1450",
           "index.js:1835"
         ],
         "test_mentions": 1
@@ -984,15 +984,15 @@
     {
       "field": "_timelineInjectFloor",
       "class": "mention-this-receiver",
-      "write": "2 处：engine-persistence-ops.js:1195, index.js:12697",
-      "read": "engine-persistence-ops.js:313（this-receiver） / engine-persistence-ops.js:1439（same-name-local） / index.js:1833（this-receiver）",
+      "write": "2 处：engine-persistence-ops.js:1204, index.js:12697",
+      "read": "engine-persistence-ops.js:313（this-receiver） / engine-persistence-ops.js:1448（same-name-local） / index.js:1833（this-receiver）",
       "reason": "产品侧有 13 处非写入提及（this-receiver），扫描器的 engine./state. 前缀视野看不见它们 ⇒ 不是死写，但读点不在统一前缀上；逐条站点已记录，判据会复验该站点仍存在且不是写入点。",
       "evidence": {
         "write_sites": 2,
         "product_mentions": 13,
         "product_mention_sites": [
           "engine-persistence-ops.js:313",
-          "engine-persistence-ops.js:1439",
+          "engine-persistence-ops.js:1448",
           "index.js:1833"
         ],
         "test_mentions": 10
