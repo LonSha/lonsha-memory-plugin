@@ -263,7 +263,7 @@ test('15. 接线自证：manifest ×1 + registry ×1 + index + 诊断行登记',
    *   + config/quick-actions-face.js 之外的装载面新增（见 manifest 尾部逐项）。
    *   这一行是「装载面指纹」：每加一件模块都要同版改写——红的时候先数 manifest 再改这里，
    *   不要把它改成 includes 了事（那就失去「少装一件」的告警）。 */
-  assert.equal(man.extra_js.length, 543, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）+ 质量三内核的宿主接线模块');
+  assert.equal(man.extra_js.length, 590, '465 个原模块、两个玩家模块、钱财门禁、共读推荐 + v3.490.0 档案层四内核 + NDE-V5 四内核 + 三项能力（memory-mode/chapter-arc/season-export）+ 质量三内核的宿主接线模块');
   const core = man.extra_js.indexOf('player-continuity.js');
   assert.ok(core >= 0 && core < man.extra_js.indexOf('player-continuity-ui.js'));
   assert.equal(new Set(man.extra_js).size, man.extra_js.length);
