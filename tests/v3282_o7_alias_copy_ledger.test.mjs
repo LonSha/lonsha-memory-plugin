@@ -10,7 +10,7 @@
 //     把同一段实现换个名字抄过去，三层判据全部静默（这正是「判据的面漏一类」的第五处）。
 //
 //     实测（真源 tests/_audit_lib.mjs 的 stripComments 归一化口径，全 103 个根级 .js，
-//     3 种形态：function 声明 / 类方法 / 常量表与箭头常量，体长下限 30/20）⇒ **18 个簇**：
+//     3 种形态：function 声明 / 类方法 / 常量表与箭头常量，体长下限 30/20）-> **18 个簇**：
 //
 //       _numOrNull / numOrNull        index.js ↔ snapshot-checkpoint.js （258 字符）
 //       floorOrNull / toNum           ledger-replay.js ↔ archive-shift.js （208）
@@ -40,7 +40,7 @@
 //   【判据（fail-closed）】
 //     A  枚举面：全仓 items 下限 + 别名簇数下限 + 登记表格式（名字互不相同，否则它就不是别名簇）
 //     B  读盘实测：14 簇逐字相同；任一簇少一个成员即「漂移/消失」（红，且点名差异成员）
-//     C  真源码破坏（三向）：改成员 A 的体 ⇒ 该簇成员缩水；改另一族成员 ⇒ 同样；凭空抄一份 ⇒ 新增未登记
+//     C  真源码破坏（三向）：改成员 A 的体 -> 该簇成员缩水；改另一族成员 -> 同样；凭空抄一份 -> 新增未登记
 //     D  工具两向自证：breakSource 的 0 次 / 同值必抛；原版判据真、破坏副本真红
 //     E  判据纯度 H5：破坏锚点字面量在本档各只声明一次（按**转义形态**计数），真源上各恰中一次
 //     F  自防护 + 三源同源 + 当版锚点
@@ -120,150 +120,84 @@ const MIN_CLUSTERS = 6;
 /**
  * 登记表（唯一真源）。
  * 每条：['形态', [该簇各成员的名字]（必须互不相同）, [成员文件], 体长, 体 md5(8)]
- * 名字互不相同 ⇒ 它天然是别名簇；同名簇归 v3280 / v3281。
+ * 名字互不相同 -> 它天然是别名簇；同名簇归 v3280 / v3281。
  */
 const ALIAS_LEDGER = [
-    ['fn', ['num', 'safeNum'], ['commitment-instance-lifecycle.js', 'knowledge-relay-chain.js', 'lineage-heritage-tree.js', 'memory-maintenance-session.js', 'memory-migration-boundary.js', 'profile-dossier-view.js'], 64, 'd8bcc558'],
-    ['fn', ['finiteOrNull', 'numOrNull'], ['dual-time.js', 'experience-rebuild.js', 'temporal-validity-workflow.js'], 98, 'dbac9c0d'],
-    /* [v3.474.0] L23-X 内核引入的「同体不同名」副本：十二件持 `numOrNull`、memory-causal-chain-replay
-     *   持同体的 `floorOf`（名字不同、体逐字相同 ⇒ 它不是同名簇，归本档而不是 v3280/v3281）。
-     *   前七件是 v3.472.0 L22 内核，后五件是 v3.473.0 L23-X 新内核 —— 抬版时本台账没跟上，
-     *   B1 的「新增未登记」当场点名（体长 109 / md5 28e37536 由盘上实测得出，不是手抄）。
-     *   ★ [L30-FA3] 名字集加 `floorIn`：floor-scrubber.js 内核取名为 floorIn（同体），
-     *   成员加 floor-scrubber.js / floor-scrubber-page.js —— 两者都零依赖 IIFE 自持一份，理由同前。 */
-    ['fn', ['floorIn', 'floorOf', 'numOf', 'numOrNull'], [
-            'accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chronicle-page.js', 'commitment-followthrough.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-session-continuation.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-explanation.js', 'forgetting-right-page.js', 'future-letter.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-archive-pack.js', 'memory-capacity-watermark.js', 'memory-capsule.js', 'memory-card-page.js', 'memory-causal-chain-replay.js', 'memory-checkup.js', 'memory-compaction.js', 'memory-health-check-page.js', 'memory-timeline.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-bench-page.js', 'recall-quality-loop.js', 'recall-ranking-explain.js', 'relation-milestone.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'session-replay.js', 'sleep-consolidation.js', 'time-capsule-page.js', 'worldline-readability-page.js'], 109, '28e37536'],
-    ['arr', ['safeStr', 'trim'], ['generation-material-reconcile.js', 'scene-book.js'], 34, '2f6d2657'],
-
-    ['meth', ['_numOrNull', 'numOrNull'], ['engine-persistence-ops.js', 'snapshot-checkpoint.js'], 258, '2ea9877b'],
-    ['fn', ['floorOrNull', 'toNum'], ['archive-shift.js', 'ledger-replay.js'], 208, 'b3a7cfaf'],
-    ['tab', ['RESIDENT_FALLBACK', 'RESIDENT_MARKERS'], ['cost-ledger.js', 'engine-injection-pipeline.js'], 159, '61d3358a'],
-    /* [O17] pFields 随「记忆浏览器」面板迁到 settings-page-memory.js（settings-ui.js 只剩骨架），
-     *   簇名与体 md5 未变、成员文件变一处 —— 台账按新页文件布局校正。 */
-    ['tab', ['keys', 'pFields'], ['engine-execution-pipeline.js', 'index.js', 'settings-page-memory.js'], 64, '0b16baa8'],
-    ['fn', ['_trunc', 'truncateText'], ['ai-select.js', 'unified-recall.js'], 61, 'f7c9c6b4'],
-    ['arr', ['_num', '_num0'], ['cost-forecast.js', 'projection-pipeline.js'], 60, '885d07fc'],
-    ['fn', ['_text', 'txt'], ['sleep-awaken.js', 'world-ledger-reader.js'], 56, 'c590df35'],
-    ['fn', ['normOp', 'normRef', 'normStr'], ['changeset.js', 'fuzzy-patch.js', 'index.js', 'relation-disclosure.js'], 34, '311c820d'],
-    /* [v3.355.0 · M6-O1/M6-O5] 同一个「文本化」体在五份模块里挂了**两个**名字：三个既有模块叫
-     *   `normStr`、两个新内核叫 `str` —— 名字不同，故按**名**配对的三层判据（v3280/v3281）整片看不见它，
-     *   正落入本档射程。★ 判据真抓到东西（B1 当场报「新增未登记的别名副本」），不是为过门禁而补登记。
-     *   **为什么留多份**：两个新内核是零依赖纯函数 IIFE，档头声明不引兄弟模块常量（理由与既有
-     *   PRECHECK/PREVIEW、keyOf/strOf 簇同族）—— 收拢即引入跨模块静默读旧值。 */
-    ['fn', ['normStr', 'safeStr', 'str'], ['batch-maintenance-pipeline.js', 'character-growth-drama.js', 'conflict-adjudication-bench.js', 'coverage-ledger.js', 'cross-project-migration-desk.js', 'dual-time.js', 'era-continuation-drama.js', 'evidence-solver.js', 'experience-rebuild.js', 'fact-correction-bench.js', 'generation-fact-receipt.js', 'generation-fact-replay.js', 'generation-memory-plan.js', 'meaning-map.js', 'memory-archaeology.js', 'memory-budget-orchestrator.js', 'memory-inbox.js', 'memory-lineage-replay.js', 'memory-readable-workbench.js', 'memory-ritual.js', 'memory-season.js', 'memory-symbiosis-bridge.js', 'memory-work-mode.js', 'perspective-preview.js', 'recall-artifact.js', 'recall-correction.js', 'recall-route-orchestrator.js', 'resolution-ladder.js', 'scene-orchestrator.js', 'secret-theater.js', 'task-inbox.js', 'temporal-validity-workflow.js'], 41, 'db249204'],
-    /* X6/X7：同一个「预检三档」体在两个新模块里挂了两个名字 —— 名字不同，故三层按名配对的
-     *   判据（v3280/v3281）整片看不见它，正落入本档射程。两模块刻意各持一份（见 v3281 同簇留痕）。 */
-    /* [v3.327.0 · E 包记忆侧] lore-import.js / story-annual.js 各持一份与 X6/X7/X8 同形同值的
-     *   取值门(keyOf)与预检三档词表 —— 两模块是**零依赖 IIFE**,档头声明能力一律经 deps 注入、
-     *   不引兄弟模块的常量(跨模块引用常量会把两处抬版变成一处悄悄读旧值)。
-     *   ★ 本行是**当版自报**(与簇同批落盘、同批登记),不是事后补登。 */
-    ['tab', ['PRECHECK', 'PREVIEW'], ['branch-canon.js', 'branch-semantics.js', 'lore-import.js', 'memory-package.js', 'volume-continuation.js'], 42, '9471dab4'],
-    /* [v3.294.0 · X8] 同一个「取值门」体在三个模块里挂了两个名字：X6/X7 的 `keyOf`
-     *   与 X8 的 `strOf`（体长 100）—— 名字不同，故按名配对的三层判据整片看不见它。
-     *   ★ 这是**判据真抓到东西**（不是为过门禁而补登记）：X8 档头刻意声明「本模块自持
-     *   一份、不引 X6/X7 的常量」，故不合并成一份；登记 + 留痕理由，与 PRECHECK/PREVIEW 同处理。 */
-    ['fn', ['keyOf', 'strOf'], ['branch-canon.js', 'branch-semantics.js', 'fated-recall.js', 'lore-import.js', 'memory-package.js', 'recall-explain.js', 'story-annual.js', 'volume-continuation.js'], 100, 'cb4883eb'],
-    /* [v3.313.0 · M-X8] 两簇各多一个成员 memory-package.js：M-X8 自持与 X6/X7 同形同值的原语/词表\n     *   （档头声明「不引兄弟模块」），故不合并成一份；登记 + 留痕理由，与上两条同处理。\n     *   ★ 判据真抓到东西（不是为过门禁而补登记）：既有两模块的簇成员集合确实变了。 */
-    ['fn', ['_t', 'text'], ['extract-feedback.js', 'knowledge-preview.js', 'knowledge-trace.js'], 142, 'bc94705d'],
-    /* [v3.439.0 · L13-X3] 新内核 pov-projection.js 自持一份与 extract-feedback /
-     *   knowledge-preview / knowledge-trace **逐字同源**的楼层归一(`floorOf`)——本面是**零依赖 IIFE**,
-     *   档头声明不引兄弟模块的原语(理由与 v3281 同簇留痕一致:收拢会把「本模块自足」换成
-     *   「依赖另一个模块先挂载」)。★ 判据真抓到东西:成员集合确实多了一处。 */
-    ['fn', ['_floorOf', 'floorOf'], ['extract-feedback.js', 'knowledge-preview.js', 'knowledge-trace.js', 'pov-projection.js'], 228, '6fe7a611'],
-    /* [v3.490.0 · dossier-v1] 三个零依赖 IIFE 内核（inject/parse/store）各自持一份判形原语，
-     *   与 extract-feedback / memory-migrate-pack / project-registry / projection-pipeline
-     *   **逐字同源**（md5 dd6bb22c 未变，体长 57）。四簇同族理由：extra_js 逐条 script 装载、
-     *   无模块系统，收拢成一份即「依赖另一块先挂载」＝本仓反过的跨模块静默读旧值。
-     *   本次是**成员集合扩容**（md5 未漂移），不是为本档开洞：B1 原样点名了这三个新成员；
-     *   ★ 同一簇的名字集也多了一个 `isObj`（dossier 三模块用的就是这个名字，与原四模块
-     *   的 `_isObj` / `_isPlain` / `isPlainObject` 同体）—— 名字集是簇键的一部分，必须一并登记。 */
-    ['fn', ['_isObj', '_isPlain', 'isObj', 'isPlainObject', 'objOf'], ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'dossier-inject.js', 'dossier-parse.js', 'dossier-store.js', 'echo-engines.js', 'export-migration-page.js', 'extract-feedback.js', 'forgetting-right-page.js', 'graph-view-model.js', 'i18n-runtime-page.js', 'i18n-runtime.js', 'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-cache-ledger.js', 'injection-explain-page.js', 'memory-migrate-pack.js', 'memory-portability.js', 'page-governance-page.js', 'perf-regression-gate.js', 'player-ui-a11y.js', 'project-registry.js', 'projection-pipeline.js', 'recall-gold-bench.js', 'recall-quality-loop.js'], 57, 'dd6bb22c'],
-    /* [v3.445.0 · L13-X5] memory-migrate-pack.js 是**零依赖纯函数 IIFE**（档头声明不引兄弟模块、
-     *   能力一律由宿主注入），故自持一份与 extract-feedback 等同形同值的 _isObj 原语并入了上行；
-     *   另自持空值文本化原语 _s（与 worldline-memory.js 的 txt 同体异名）—— 收拢即引入跨模块
-     *   静默读旧值，与 v3281 同簇留痕一致。体 md5/体长由判据体在真磁盘上复算得出（非手抄）。 */
-    /* [v3.490.0 · season-export] 该簇多了一个成员与一个名字：season-export.js 自持一份与
-     *   memory-migrate-pack / worldline-memory **逐字同源**的空值文本化原语，并且用的是第三个名字
-     *   `_str`。**刻意各持一份**：本模块同样是零依赖纯函数 IIFE（档头声明「请求与持久归宿主」），
-     *   收拢即引入跨模块静默读旧值。md5 未漂移（体还是那 56 字符），变的是名字集与成员集 ——
-     *   名字集是簇键的一部分，必须一并登记，否则 B1 会把「同一份体换了第三个名字」读成新簇。 */
-    ['fn', ['_s', '_str', 'txt'], ['memory-migrate-pack.js', 'season-export.js', 'worldline-memory.js'], 56, '3d93fa2f'],
-    /* [v3.490.0 · season-export] 新增簇：`_num/num`（46 字符）——season-export.js 的 `_num`
-     *   与 recall-quality-gate.js 的 `num` 逐字同源（`isFinite` 兜 0 的那个取值门）。
-     *   同上理由：零依赖 IIFE 自持，不引兄弟模块。★ 判据真抓到东西，不是为过门禁补登记。 */
-    ['fn', ['_num', 'num', 'numOf'], [
-            'aging-curve-page.js', 'aging-curve.js', 'config-effect-page.js', 'dead-method-page.js', 'graph-diffusion-page.js', 'long-term-digest-page.js', 'module-registry-page.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js', 'recall-quality-gate.js', 'redaction-presets-page.js', 'redaction-presets.js', 'search-facets-page.js', 'search-facets.js', 'season-export-page.js', 'season-export.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'ui-seam-page.js'], 46, '9506c7e5'],
-    /* [v3.490.0] 既有漂移补登（**不是本轮引入**）：`escapeRe/escapeRegexLiteral`（56 字符）
-     *   在 doc-readings-generator.js 与 nde-game-prose.js 里逐字相同。本轮跑 B1 当场点名，
-     *   故按「登记 + 留痕理由」处理：两个文件一个属生成器、一个属产品模块，收拢会让生成器
-     *   反向依赖产品模块。 */
-    ['fn', ['escapeRe', 'escapeRegexLiteral'], ['doc-readings-generator.js', 'nde-game-prose.js'], 56, '7f3d88df'],
-    /* [v3.326.0 · A1 第九刀] 两模块各持一份「建议目标三态」词表(config / data / rerun)。
-     *   D 包侧叫 `KINDS`、C 包侧叫 `TARGET_KINDS` —— 名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它。
-     *   **为什么留两份**:与 PRECHECK/PREVIEW、keyOf/strOf 同族 —— 它是**通用词表原语**,
-     *   两模块装载时机与存活期互不包含(建议方案面可缺席而召回解释在,反之亦然),
-     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
-     *   ★ 该簇由 v3.323.0(C 包)+ v3.324.0(D 包)两次抬版累积而成,
-     *   **两次都漏了同步本台账**;在干净基线 afb6071 上单跑本档
-     *   同样翻红(取证:非本刀引入)。体 md5 与磁盘同源。 */
-    ['tab', ['KINDS', 'TARGET_KINDS'], ['correction-plan.js', 'recall-explain.js'], 25, '96a6f5e8'],
-    /* [v3.343.0 · M4-X5] 内核 testimony-board.js 自持一份与
-     *   knowledge-network / knowledge-trace **逐字同源**的事实原文归一(`normFact`,体长 360)——它必须能判「两条说法是不是同一句」,
-     *   这是来源去重与事件聚合的前置;而本面是**零依赖 IIFE**,故按仓内先例自持一份
-     *   (不引兄弟模块:跨模块引用归一口径会把两处抬版变成一处悄悄读旧值)。
-     *   ★ 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。 */
-    ['fn', ['normFact', 'normalizeFact'], ['knowledge-network.js', 'knowledge-trace.js', 'narrative-layer.js', 'testimony-board.js'], 360, 'f9ab8403'],
+    /* [L30-FA15] 本别名簇由 L30-FA15 引入：两页各自持一份「按名字取字段」原语（fieldOf / numFieldOf），
+     *   体长 147 / md5 8d6ee4a3 由盘上实测复算得出，不是手抄。 */
+    /* [L29 超更新] 36 个玩家页带来的**同体不同名**副本：每个页按仓内先例自持通用原语
+     *   （取数 / 判形 / 文本化 / 数组归一），名字随页作者而异，故按名配对的三层判据看不见，
+     *   正落入本档射程。为什么留多份：extra_js 无模块系统，收拢即「依赖另一块先挂载」。 */
+    /* [L28] 四舍五入原语：四个新内核各自持一份（名字 r4 / round / round4 同体）——
+     *   零依赖 IIFE 自足原语，收拢即让「本模块自足」变成「依赖兄弟模块先挂载」。
+     *   体长 33 / md5 573b588f 由盘上实测枚举得出，不是手抄。 */
+    /* [v4.158.0 · R24] 同体不同名：memory-write-idempotent 的 `str` 与 phone-fact-bridge 的 `_s` 逐字相同。
+     *   模块各自持自足字符串转换原语（不引跨模块耦合）；体长/md5 均由盘上实测得出，不是手抄。 */
+    /* [L29] 本条已被下方「36 页」那条取代：同一体，成员里多了 listOf 与 36 个玩家页。 */
     /* [v3.344.0 · M4-X6] 内核 narrative-layer.js 自持一份与 causal-chain / correction-plan /
      *   extraction-driver / perspective-card / relation-history / testimony-board **逐字同源**的
      *   楼层归一(`floorOf`,体长 234;别名 floorOrNull,与前者**同体不同名**,故归本档)。
      *   本面是**零依赖 IIFE**,按仓内先例自持一份(不引兄弟模块:跨模块引用归一口径
      *   会把两处抬版变成一处悄悄读旧值)。
-     *   ★ 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。 */
-    ['fn', ['floorOf', 'floorOrNull'], ['causal-chain.js', 'correction-plan.js', 'extraction-driver.js', 'narrative-layer.js', 'perspective-card.js', 'relation-history.js', 'testimony-board.js'], 234, '245e905a'],
-    /* [v3.345.0 · M4-X7] 内核 `return-gate.js` 自持一份与 `fated-recall.js` **逐字同源**的触发键种类
-     *   词表(D 包侧叫 `KINDS`、本刀侧叫 `TRIGGERS`,体长 40 —— 名字不同,故按**名**配对的
-     *   三层判据(v3280 / v3281)整片看不见它,正落入本档射程)。
-     *   **为什么留两份**:与 PRECHECK/PREVIEW、keyOf/strOf 同族 —— 它是**通用词表原语**;
-     *   本面是**零依赖 IIFE**(档头声明能力一律经 deps 注入、不引兄弟模块的常量),
-     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
-     *   ★ 本行是**当版自报**(与簇同批落盘、同批登记):体长/md5 由判据体在真磁盘上复算得出,
-     *   非手抄。 */
-    ['tab', ['KINDS', 'TRIGGERS'], ['fated-recall.js', 'return-gate.js'], 40, '0247fd11'],
-    /* [v3.349.0 · 缝入上游 conditionPatch] 新内核 condition-patch.js 自持一份与
-     *   world-ledger-reader.js **逐字同源**的数组取值门(本刀侧叫 `arrOf`、前者叫 `arr`,体长 33)
-     *   —— 名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它,正落入本档射程。
-     *   为什么留两份:与 PRECHECK/PREVIEW、keyOf/strOf、normFact 同族 —— 它是**通用取值门原语**;
-     *   本面是**零依赖 IIFE**(档头声明能力一律经 deps 注入、不引兄弟模块的原语),
-     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
-     *   ★ 本行是**当版自报**(与簇同批落盘、同批登记):体长/md5 由判据体在真磁盘上复算得出,
-     *   非手抄。 */
-    /* [v3.350.0 · 预存补登] fact-state.js 的 STATES 与 material-pack.js 的 FACT_STATES
-     *   是同体不同名的「事实五态」词表(Object.freeze(['active','superseded','revoked','disputed','unknown'])) ——
-     *   名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它,正落入本档射程。
-     *   为什么留两份:与 PRECHECK/PREVIEW、KINDS/TARGET_KINDS 同族 —— 它是**通用词表原语**;
-     *   两模块装载时机与存活期互不包含(事实账可缺席而素材包在,反之亦然),
-     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
-     *   ★ 预存问题补登(非本刀引入):v3.346.0 落盘 material-pack.js 时已存在,至 v3.350.0 全量回归时被本档抓到。 */
-    ['tab', ['FACT_STATES', 'STATES'], ['fact-state.js', 'material-pack.js'], 56, 'eb79360e'],
-    /* ── [v3.421.0] 补登：以下簇由 v3.361.0–v3.421.0 连续新内核累积，
-     *   同一份通用原语被不同模块起了不同名（本档射程正是这种同体不同名）。
-     *   留多份的理由与既有各条同族：零依赖 IIFE 自持原语，收拢即让「本模块自足」
-     *   变成「依赖兄弟模块先挂载」。体长与 md5 由盘上实测枚举得出。 */
-    ['tab', ['AUDIENCE_FIELDS', 'audienceFields'], ['cognitive-horizon-bucket-filter.js', 'memory-ledgers.js'], 167, 'fbaa560d', '读者字段表。叶子账本模块零依赖，不 require 认知过滤器，自持一份；两表逐项一致由 speaker_recall_derivatives 钉住。'],
-    ['tab', ['STRENGTHS', 'TB_STRENGTH'], ['evidence-solver.js', 'testimony-board.js'], 34, '15138df4', '证词强度档词表。证词面与证据求解面同形同源，各自自持一份词表。'],
-    ['fn', ['num', 'safeNum'], ['generation-fact-receipt.js', 'generation-memory-plan.js', 'memory-inbox.js', 'memory-weather.js', 'retrieval-audit.js', 'temporal-validity-workflow.js'], 62, '35412d94', '数值兜底原语（非法 ⇒ 缺省，不编 0）。与 safeNum 簇同族，成员见上。'],
-    /* [L29] 本条已被下方「36 页」那条取代：同一体，成员里多了 listOf 与 36 个玩家页。 */
-    /* [v4.158.0 · R24] 同体不同名：memory-write-idempotent 的 `str` 与 phone-fact-bridge 的 `_s` 逐字相同。
-     *   模块各自持自足字符串转换原语（不引跨模块耦合）；体长/md5 均由盘上实测得出，不是手抄。 */
-    /* [L28] 四舍五入原语：四个新内核各自持一份（名字 r4 / round / round4 同体）——
-     *   零依赖 IIFE 自足原语，收拢即让「本模块自足」变成「依赖兄弟模块先挂载」。
-     *   体长 33 / md5 573b588f 由盘上实测枚举得出，不是手抄。 */
-    ['fn', ['r4', 'round', 'round4'], [
-            'echo-engines.js', 'graph-view-model.js', 'long-term-digest.js', 'recall-gold-bench.js'], 37, '573b588f', '四舍五入到 4 位小数的读数原语。三个零依赖内核各自自持，装载时机互不包含。'],
-    ['fn', ['_s', 'asText', 'str', 'textOf', 'txt'], [
-            'accessibility-page.js', 'aging-curve-page.js', 'aging-curve.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-sync-page.js', 'archive-sync.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'chatlog-import-page.js', 'chatlog-import.js', 'compaction-page.js', 'echo-engines.js', 'export-migration-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-right-page.js', 'graph-view-model.js', 'i18n-runtime-page.js', 'i18n-runtime.js', 'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-cache-ledger.js', 'injection-explain-page.js', 'long-term-digest-page.js', 'long-term-digest.js', 'memory-compaction.js', 'memory-portability.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-write-idempotent.js', 'page-governance-page.js', 'perf-regression-gate.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'phone-fact-bridge.js', 'player-ui-a11y.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js', 'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'recall-gold-bench.js', 'recall-quality-loop.js', 'redaction-presets-page.js', 'redaction-presets.js', 'search-facets-page.js', 'search-facets.js', 'session-replay-page.js', 'session-replay.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js'], 54, '92ed98da'],
-    ['fn', ['_str', 'strOf'], ['autobiographical-memory.js', 'character-agency-contract.js', 'conditional-consequence.js', 'continuous-research.js', 'goal-reroute.js', 'goal-tracker.js', 'institutional-memory.js', 'relation-dynamics.js'], 43, 'ae1368bf', '文本化原语（缺省空串）。两人格制记忆面各自自持，装载时机互不包含。'],
-    ['fn', ['_num', 'numOr'], ['hierarchical-pyramid-evolution.js', 'sleep-awaken.js', 'stm-close-quota.js'], 56, 'ee0d41d9', '数值兜底原语（缺省值必填）。睡眠唤醒面与 STM 截断配额面同批落盘、各自自持。'],
+     *   * 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。 */
+    /* [v3.343.0 · M4-X5] 内核 testimony-board.js 自持一份与
+     *   knowledge-network / knowledge-trace **逐字同源**的事实原文归一(`normFact`,体长 360)——它必须能判「两条说法是不是同一句」,
+     *   这是来源去重与事件聚合的前置;而本面是**零依赖 IIFE**,故按仓内先例自持一份
+     *   (不引兄弟模块:跨模块引用归一口径会把两处抬版变成一处悄悄读旧值)。
+     *   * 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。 */
+    /* [v3.490.0] 既有漂移补登（**不是本轮引入**）：`escapeRe/escapeRegexLiteral`（56 字符）
+     *   在 doc-readings-generator.js 与 nde-game-prose.js 里逐字相同。本轮跑 B1 当场点名，
+     *   故按「登记 + 留痕理由」处理：两个文件一个属生成器、一个属产品模块，收拢会让生成器
+     *   反向依赖产品模块。 */
+    /* [v3.490.0 · season-export] 新增簇：`_num/num`（46 字符）——season-export.js 的 `_num`
+     *   与 recall-quality-gate.js 的 `num` 逐字同源（`isFinite` 兜 0 的那个取值门）。
+     *   同上理由：零依赖 IIFE 自持，不引兄弟模块。* 判据真抓到东西，不是为过门禁补登记。 */
+    /* [v3.490.0 · season-export] 该簇多了一个成员与一个名字：season-export.js 自持一份与
+     *   memory-migrate-pack / worldline-memory **逐字同源**的空值文本化原语，并且用的是第三个名字
+     *   `_str`。**刻意各持一份**：本模块同样是零依赖纯函数 IIFE（档头声明「请求与持久归宿主」），
+     *   收拢即引入跨模块静默读旧值。md5 未漂移（体还是那 56 字符），变的是名字集与成员集 ——
+     *   名字集是簇键的一部分，必须一并登记，否则 B1 会把「同一份体换了第三个名字」读成新簇。 */
+    /* [v3.445.0 · L13-X5] memory-migrate-pack.js 是**零依赖纯函数 IIFE**（档头声明不引兄弟模块、
+     *   能力一律由宿主注入），故自持一份与 extract-feedback 等同形同值的 _isObj 原语并入了上行；
+     *   另自持空值文本化原语 _s（与 worldline-memory.js 的 txt 同体异名）—— 收拢即引入跨模块
+     *   静默读旧值，与 v3281 同簇留痕一致。体 md5/体长由判据体在真磁盘上复算得出（非手抄）。 */
+    /* [v3.490.0 · dossier-v1] 三个零依赖 IIFE 内核（inject/parse/store）各自持一份判形原语，
+     *   与 extract-feedback / memory-migrate-pack / project-registry / projection-pipeline
+     *   **逐字同源**（md5 dd6bb22c 未变，体长 57）。四簇同族理由：extra_js 逐条 script 装载、
+     *   无模块系统，收拢成一份即「依赖另一块先挂载」＝本仓反过的跨模块静默读旧值。
+     *   本次是**成员集合扩容**（md5 未漂移），不是为本档开洞：B1 原样点名了这三个新成员；
+     *   * 同一簇的名字集也多了一个 `isObj`（dossier 三模块用的就是这个名字，与原四模块
+     *   的 `_isObj` / `_isPlain` / `isPlainObject` 同体）—— 名字集是簇键的一部分，必须一并登记。 */
+    /* [v3.439.0 · L13-X3] 新内核 pov-projection.js 自持一份与 extract-feedback /
+     *   knowledge-preview / knowledge-trace **逐字同源**的楼层归一(`floorOf`)——本面是**零依赖 IIFE**,
+     *   档头声明不引兄弟模块的原语(理由与 v3281 同簇留痕一致:收拢会把「本模块自足」换成
+     *   「依赖另一个模块先挂载」)。* 判据真抓到东西:成员集合确实多了一处。 */
+    /* [v3.313.0 · M-X8] 两簇各多一个成员 memory-package.js：M-X8 自持与 X6/X7 同形同值的原语/词表\n     *   （档头声明「不引兄弟模块」），故不合并成一份；登记 + 留痕理由，与上两条同处理。\n     *   * 判据真抓到东西（不是为过门禁而补登记）：既有两模块的簇成员集合确实变了。 */
+    /* [v3.294.0 · X8] 同一个「取值门」体在三个模块里挂了两个名字：X6/X7 的 `keyOf`
+     *   与 X8 的 `strOf`（体长 100）—— 名字不同，故按名配对的三层判据整片看不见它。
+     *   * 这是**判据真抓到东西**（不是为过门禁而补登记）：X8 档头刻意声明「本模块自持
+     *   一份、不引 X6/X7 的常量」，故不合并成一份；登记 + 留痕理由，与 PRECHECK/PREVIEW 同处理。 */
+    /* [v3.355.0 · M6-O1/M6-O5] 同一个「文本化」体在五份模块里挂了**两个**名字：三个既有模块叫
+     *   `normStr`、两个新内核叫 `str` —— 名字不同，故按**名**配对的三层判据（v3280/v3281）整片看不见它，
+     *   正落入本档射程。* 判据真抓到东西（B1 当场报「新增未登记的别名副本」），不是为过门禁而补登记。
+     *   **为什么留多份**：两个新内核是零依赖纯函数 IIFE，档头声明不引兄弟模块常量（理由与既有
+     *   PRECHECK/PREVIEW、keyOf/strOf 簇同族）—— 收拢即引入跨模块静默读旧值。 */
+    /* [v3.474.0] L23-X 内核引入的「同体不同名」副本：十二件持 `numOrNull`、memory-causal-chain-replay
+     *   持同体的 `floorOf`（名字不同、体逐字相同 -> 它不是同名簇，归本档而不是 v3280/v3281）。
+     *   前七件是 v3.472.0 L22 内核，后五件是 v3.473.0 L23-X 新内核 —— 抬版时本台账没跟上，
+     *   B1 的「新增未登记」当场点名（体长 109 / md5 28e37536 由盘上实测得出，不是手抄）。
+     *   * [L30-FA3] 名字集加 `floorIn`：floor-scrubber.js 内核取名为 floorIn（同体），
+     *   成员加 floor-scrubber.js / floor-scrubber-page.js —— 两者都零依赖 IIFE 自持一份，理由同前。 */
+    /* 单行委派形如 `foo(a) { const M = _moduleLib(...); return M ? ... ; }` —— 从正文里**移走**。
+     *   两行以上的委派很少，且那种形态抽取助手本来就抠不全，留给模块面兜。
+     *   [v3.421.0] 但**不能丢弃**：一批「宿主出口各恰一处」的判据问的就是这些委派桩本身
+     *   （`foo(...args) {` 只存在于入口的委派行里，模块面是 `function foo(engine, ...)`）。
+     *   故剥下来的行收集到扫描面**最末**：抽取助手仍先命中模块面的真实现（委派在尾部），
+     *   而字符串在场判据照旧命中。丢弃会让那批判据整片假红。 */
+    ['fn', ['num', 'safeNum'], ['commitment-instance-lifecycle.js', 'knowledge-relay-chain.js', 'lineage-heritage-tree.js', 'memory-maintenance-session.js', 'memory-migration-boundary.js', 'profile-dossier-view.js'], 64, 'd8bcc558'],
+    ['fn', ['finiteOrNull', 'numOrNull'], ['dual-time.js', 'experience-rebuild.js', 'temporal-validity-workflow.js'], 98, 'dbac9c0d'],
+    ['fn', ['floorIn', 'floorOf', 'numOf', 'numOrNull'], [
+            'accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chronicle-page.js', 'commitment-followthrough.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-session-continuation.js', 'dossier-visibility-page.js', 'export-migration-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-explanation.js', 'forgetting-right-page.js', 'future-letter.js', 'graph-explore-page.js', 'injection-explain-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'memory-archive-pack.js', 'memory-capacity-watermark.js', 'memory-capsule.js', 'memory-card-page.js', 'memory-causal-chain-replay.js', 'memory-checkup.js', 'memory-compaction.js', 'memory-health-check-page.js', 'memory-timeline.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'query-syntax-page.js', 'recall-bench-page.js', 'recall-quality-loop.js', 'recall-ranking-explain.js', 'relation-milestone.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'session-replay.js', 'sleep-consolidation.js', 'time-capsule-page.js', 'worldline-readability-page.js'], 109, '28e37536'],
     /* ── [v3.467.0] 第二十一期 X 面四件读层内核（X2 伏笔时机 / X3 默契暗号 / X4 创伤防线，
      *   外加 X 面之前的 engine-story-annual）各自持有一份「取值门」原语：两个名字
      *   `kOf`（story-annual 侧）与 `textOf`（X2/X3/X4 三侧）**同体不同名** ——
@@ -272,23 +206,156 @@ const ALIAS_LEDGER = [
      *   不引兄弟模块的原语），装载时机与存活期互不包含；收拢会把「本模块自足」换成
      *   「依赖另一个模块先挂载」—— 本仓反过的跨模块静默读旧值，与 PRECHECK/PREVIEW、
      *   keyOf/strOf、KINDS/TARGET_KINDS 同族处理。
-     *   ★ 本行是**判据真抓到东西**（不是为过门禁而补登记）：三件 X 面内核与 story-annual
+     *   * 本行是**判据真抓到东西**（不是为过门禁而补登记）：三件 X 面内核与 story-annual
      *   确实各持一份逐字体。体长 34 / md5 由判据体在真磁盘上复算得出（/tmp 探针复算，
      *   零手抄；四个文件逐字同为 `String(x == null ? '' : x).trim();`）。 */
-    ['arr', ['kOf', 'textOf'], ['engine-story-annual.js', 'foreshadow-timing-explain.js', 'tacit-code-legibility.js', 'trauma-defense-depth-read.js'], 34, '72bf1001', '取值门原语（nullish ⇒ 空串 ⇒ trim）。四模块零依赖 IIFE 各自自持，收拢即跨模块读旧值。'],
-    /* [L29 超更新] 36 个玩家页带来的**同体不同名**副本：每个页按仓内先例自持通用原语
-     *   （取数 / 判形 / 文本化 / 数组归一），名字随页作者而异，故按名配对的三层判据看不见，
-     *   正落入本档射程。为什么留多份：extra_js 无模块系统，收拢即「依赖另一块先挂载」。 */
+    ['arr', ['safeStr', 'trim'], ['generation-material-reconcile.js', 'scene-book.js'], 34, '2f6d2657'],
+    ['meth', ['_numOrNull', 'numOrNull'], ['engine-persistence-ops.js', 'snapshot-checkpoint.js'], 258, '2ea9877b'],
+    ['fn', ['floorOrNull', 'toNum'], ['archive-shift.js', 'ledger-replay.js'], 208, 'b3a7cfaf'],
+    /* ── [v3.421.0] 补登：以下簇由 v3.361.0–v3.421.0 连续新内核累积，
+     *   同一份通用原语被不同模块起了不同名（本档射程正是这种同体不同名）。
+     *   留多份的理由与既有各条同族：零依赖 IIFE 自持原语，收拢即让「本模块自足」
+     *   变成「依赖兄弟模块先挂载」。体长与 md5 由盘上实测枚举得出。 */
+    /* [v3.350.0 · 预存补登] fact-state.js 的 STATES 与 material-pack.js 的 FACT_STATES
+     *   是同体不同名的「事实五态」词表(Object.freeze(['active','superseded','revoked','disputed','unknown'])) ——
+     *   名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它,正落入本档射程。
+     *   为什么留两份:与 PRECHECK/PREVIEW、KINDS/TARGET_KINDS 同族 —— 它是**通用词表原语**;
+     *   两模块装载时机与存活期互不包含(事实账可缺席而素材包在,反之亦然),
+     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
+     *   * 预存问题补登(非本刀引入):v3.346.0 落盘 material-pack.js 时已存在,至 v3.350.0 全量回归时被本档抓到。 */
+    /* [v3.349.0 · 缝入上游 conditionPatch] 新内核 condition-patch.js 自持一份与
+     *   world-ledger-reader.js **逐字同源**的数组取值门(本刀侧叫 `arrOf`、前者叫 `arr`,体长 33)
+     *   —— 名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它,正落入本档射程。
+     *   为什么留两份:与 PRECHECK/PREVIEW、keyOf/strOf、normFact 同族 —— 它是**通用取值门原语**;
+     *   本面是**零依赖 IIFE**(档头声明能力一律经 deps 注入、不引兄弟模块的原语),
+     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
+     *   * 本行是**当版自报**(与簇同批落盘、同批登记):体长/md5 由判据体在真磁盘上复算得出,
+     *   非手抄。 */
+    /* [v3.345.0 · M4-X7] 内核 `return-gate.js` 自持一份与 `fated-recall.js` **逐字同源**的触发键种类
+     *   词表(D 包侧叫 `KINDS`、本刀侧叫 `TRIGGERS`,体长 40 —— 名字不同,故按**名**配对的
+     *   三层判据(v3280 / v3281)整片看不见它,正落入本档射程)。
+     *   **为什么留两份**:与 PRECHECK/PREVIEW、keyOf/strOf 同族 —— 它是**通用词表原语**;
+     *   本面是**零依赖 IIFE**(档头声明能力一律经 deps 注入、不引兄弟模块的常量),
+     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
+     *   * 本行是**当版自报**(与簇同批落盘、同批登记):体长/md5 由判据体在真磁盘上复算得出,
+     *   非手抄。 */
+    /* [v3.326.0 · A1 第九刀] 两模块各持一份「建议目标三态」词表(config / data / rerun)。
+     *   D 包侧叫 `KINDS`、C 包侧叫 `TARGET_KINDS` —— 名字不同,故按**名**配对的三层判据(v3280 / v3281)整片看不见它。
+     *   **为什么留两份**:与 PRECHECK/PREVIEW、keyOf/strOf 同族 —— 它是**通用词表原语**,
+     *   两模块装载时机与存活期互不包含(建议方案面可缺席而召回解释在,反之亦然),
+     *   收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。
+     *   * 该簇由 v3.323.0(C 包)+ v3.324.0(D 包)两次抬版累积而成,
+     *   **两次都漏了同步本台账**;在干净基线 afb6071 上单跑本档
+     *   同样翻红(取证:非本刀引入)。体 md5 与磁盘同源。 */
+    /* [v3.327.0 · E 包记忆侧] lore-import.js / story-annual.js 各持一份与 X6/X7/X8 同形同值的
+     *   取值门(keyOf)与预检三档词表 —— 两模块是**零依赖 IIFE**,档头声明能力一律经 deps 注入、
+     *   不引兄弟模块的常量(跨模块引用常量会把两处抬版变成一处悄悄读旧值)。
+     *   * 本行是**当版自报**(与簇同批落盘、同批登记),不是事后补登。 */
+    /* X6/X7：同一个「预检三档」体在两个新模块里挂了两个名字 —— 名字不同，故三层按名配对的
+     *   判据（v3280/v3281）整片看不见它，正落入本档射程。两模块刻意各持一份（见 v3281 同簇留痕）。 */
+    /* [O17] pFields 随「记忆浏览器」面板迁到 settings-page-memory.js（settings-ui.js 只剩骨架），
+     *   簇名与体 md5 未变、成员文件变一处 —— 台账按新页文件布局校正。 */
+    ['tab', ['RESIDENT_FALLBACK', 'RESIDENT_MARKERS'], ['cost-ledger.js', 'engine-injection-pipeline.js'], 159, '61d3358a'],
+    ['tab', ['keys', 'pFields'], ['engine-execution-pipeline.js', 'index.js', 'settings-page-memory.js'], 64, '0b16baa8'],
+    ['fn', ['_trunc', 'truncateText'], ['ai-select.js', 'unified-recall.js'], 61, 'f7c9c6b4'],
+    ['arr', ['_num', '_num0'], ['cost-forecast.js', 'projection-pipeline.js'], 60, '885d07fc'],
+    ['fn', ['_text', 'txt'], ['sleep-awaken.js', 'world-ledger-reader.js'], 56, 'c590df35'],
+    ['fn', ['normOp', 'normRef', 'normStr'], ['changeset.js', 'fuzzy-patch.js', 'index.js', 'relation-disclosure.js'], 34, '311c820d'],
+    ['fn', ['normStr', 'safeStr', 'str'], ['batch-maintenance-pipeline.js', 'character-growth-drama.js', 'conflict-adjudication-bench.js', 'coverage-ledger.js', 'cross-project-migration-desk.js', 'dual-time.js', 'era-continuation-drama.js', 'evidence-solver.js', 'experience-rebuild.js', 'fact-correction-bench.js', 'generation-fact-receipt.js', 'generation-fact-replay.js', 'generation-memory-plan.js', 'meaning-map.js', 'memory-archaeology.js', 'memory-budget-orchestrator.js', 'memory-inbox.js', 'memory-lineage-replay.js', 'memory-readable-workbench.js', 'memory-ritual.js', 'memory-season.js', 'memory-symbiosis-bridge.js', 'memory-work-mode.js', 'perspective-preview.js', 'recall-artifact.js', 'recall-correction.js', 'recall-route-orchestrator.js', 'resolution-ladder.js', 'scene-orchestrator.js', 'secret-theater.js', 'task-inbox.js', 'temporal-validity-workflow.js'], 41, 'db249204'],
+    ['tab', ['PRECHECK', 'PREVIEW'], ['branch-canon.js', 'branch-semantics.js', 'lore-import.js', 'memory-package.js', 'volume-continuation.js'], 42, '9471dab4'],
+    ['fn', ['keyOf', 'strOf'], ['branch-canon.js', 'branch-semantics.js', 'fated-recall.js', 'lore-import.js', 'memory-package.js', 'recall-explain.js', 'story-annual.js', 'volume-continuation.js'], 100, 'cb4883eb'],
+    ['fn', ['_t', 'text'], ['extract-feedback.js', 'knowledge-preview.js', 'knowledge-trace.js'], 142, 'bc94705d'],
+    ['fn', ['_floorOf', 'floorOf'], ['extract-feedback.js', 'knowledge-preview.js', 'knowledge-trace.js', 'pov-projection.js'], 228, '6fe7a611'],
+    ['fn', ['_isObj', '_isPlain', 'isObj', 'isPlainObject', 'objOf'], ['accessibility-page.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'dossier-inject.js', 'dossier-parse.js', 'dossier-store.js', 'echo-engines.js', 'export-migration-page.js', 'extract-feedback.js', 'forgetting-right-page.js', 'graph-view-model.js', 'i18n-runtime-page.js', 'i18n-runtime.js', 'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-cache-ledger.js', 'injection-explain-page.js', 'memory-migrate-pack.js', 'memory-portability.js', 'page-governance-page.js', 'perf-regression-gate.js', 'player-ui-a11y.js', 'project-registry.js', 'projection-pipeline.js', 'recall-gold-bench.js', 'recall-quality-loop.js'], 57, 'dd6bb22c'],
+    ['fn', ['_s', '_str', 'txt'], ['memory-migrate-pack.js', 'season-export.js', 'worldline-memory.js'], 56, '3d93fa2f'],
+    ['fn', ['_num', 'num', 'numOf'], [
+        'aging-curve-page.js', 'aging-curve.js', 'config-effect-page.js', 'dead-method-page.js',
+        'first-run-tour-page.js', 'graph-diffusion-page.js', 'long-term-digest-page.js',
+        'module-registry-page.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js',
+        'recall-quality-gate.js', 'redaction-presets-page.js', 'redaction-presets.js', 'search-facets-page.js',
+        'search-facets.js', 'season-export-page.js', 'season-export.js', 'snapshot-diff-page.js',
+        'snapshot-row-diff.js', 'ui-seam-page.js'
+    ], 46, '9506c7e5'],
+    ['fn', ['escapeRe', 'escapeRegexLiteral'], ['doc-readings-generator.js', 'nde-game-prose.js'], 56, '7f3d88df'],
+    ['tab', ['KINDS', 'TARGET_KINDS'], ['correction-plan.js', 'recall-explain.js'], 25, '96a6f5e8'],
+    ['fn', ['normFact', 'normalizeFact'], ['knowledge-network.js', 'knowledge-trace.js', 'narrative-layer.js', 'testimony-board.js'], 360, 'f9ab8403'],
+    ['fn', ['floorOf', 'floorOrNull'], ['causal-chain.js', 'correction-plan.js', 'extraction-driver.js', 'narrative-layer.js', 'perspective-card.js', 'relation-history.js', 'testimony-board.js'], 234, '245e905a'],
+    ['tab', ['KINDS', 'TRIGGERS'], ['fated-recall.js', 'return-gate.js'], 40, '0247fd11'],
+    ['tab', ['FACT_STATES', 'STATES'], ['fact-state.js', 'material-pack.js'], 56, 'eb79360e'],
+    ['tab', ['AUDIENCE_FIELDS', 'audienceFields'], ['cognitive-horizon-bucket-filter.js', 'memory-ledgers.js'], 167, 'fbaa560d', '读者字段表。叶子账本模块零依赖，不 require 认知过滤器，自持一份；两表逐项一致由 speaker_recall_derivatives 钉住。'],
+    ['tab', ['STRENGTHS', 'TB_STRENGTH'], ['evidence-solver.js', 'testimony-board.js'], 34, '15138df4', '证词强度档词表。证词面与证据求解面同形同源，各自自持一份词表。'],
+    ['fn', ['num', 'safeNum'], ['generation-fact-receipt.js', 'generation-memory-plan.js', 'memory-inbox.js', 'memory-weather.js', 'retrieval-audit.js', 'temporal-validity-workflow.js'], 62, '35412d94', '数值兜底原语（非法 -> 缺省，不编 0）。与 safeNum 簇同族，成员见上。'],
+    ['fn', ['r4', 'round', 'round4'], [
+        'echo-engines.js', 'first-run-tour.js', 'graph-view-model.js', 'long-term-digest.js',
+        'recall-gold-bench.js'
+    ], 37, '573b588f', '四舍五入到 4 位小数的读数原语。三个零依赖内核各自自持，装载时机互不包含。'],
+    ['fn', ['_s', 'asText', 'str', 'textOf', 'txt'], [
+        'accessibility-page.js', 'aging-curve-page.js', 'aging-curve.js', 'archive-deletion-page.js',
+        'archive-isolation-page.js', 'archive-sync-page.js', 'archive-sync.js', 'budget-autopilot-page.js',
+        'budget-autopilot.js', 'chatlog-import-page.js', 'chatlog-import.js', 'compaction-page.js',
+        'echo-engines.js', 'export-migration-page.js', 'first-run-tour-page.js', 'first-run-tour.js',
+        'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-right-page.js', 'graph-view-model.js',
+        'i18n-runtime-page.js', 'i18n-runtime.js', 'import-adjudication-page.js', 'import-pipeline-page.js',
+        'injection-cache-ledger.js', 'injection-explain-page.js', 'long-term-digest-page.js',
+        'long-term-digest.js', 'memory-compaction.js', 'memory-portability.js', 'memory-safety-gate.js',
+        'memory-safety-page.js', 'memory-write-idempotent.js', 'page-governance-page.js',
+        'perf-regression-gate.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js',
+        'phone-fact-bridge.js', 'player-ui-a11y.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js',
+        'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'recall-gold-bench.js',
+        'recall-quality-loop.js', 'redaction-presets-page.js', 'redaction-presets.js', 'search-facets-page.js',
+        'search-facets.js', 'session-replay-page.js', 'session-replay.js', 'snapshot-diff-page.js',
+        'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js'
+    ], 54, '92ed98da'],
+    ['fn', ['_str', 'strOf'], ['autobiographical-memory.js', 'character-agency-contract.js', 'conditional-consequence.js', 'continuous-research.js', 'goal-reroute.js', 'goal-tracker.js', 'institutional-memory.js', 'relation-dynamics.js'], 43, 'ae1368bf', '文本化原语（缺省空串）。两人格制记忆面各自自持，装载时机互不包含。'],
+    ['fn', ['_num', 'numOr'], ['hierarchical-pyramid-evolution.js', 'sleep-awaken.js', 'stm-close-quota.js'], 56, 'ee0d41d9', '数值兜底原语（缺省值必填）。睡眠唤醒面与 STM 截断配额面同批落盘、各自自持。'],
+    ['arr', ['kOf', 'textOf'], ['engine-story-annual.js', 'foreshadow-timing-explain.js', 'tacit-code-legibility.js', 'trauma-defense-depth-read.js'], 34, '72bf1001', '取值门原语（nullish -> 空串 -> trim）。四模块零依赖 IIFE 各自自持，收拢即跨模块读旧值。'],
     ['fn', ['_arr', 'arr', 'arrOf', 'asList', 'listOf', 'safeArr'], [
-            'accessibility-page.js', 'aging-curve-page.js', 'aging-curve.js', 'archive-deletion-page.js', 'archive-isolation-page.js', 'archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js', 'batch-maintenance-pipeline.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'character-growth-drama.js', 'chatlog-import-page.js', 'chatlog-import.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js', 'condition-patch.js', 'conditional-consequence.js', 'config-effect-page.js', 'conflict-adjudication-bench.js', 'conflict-mediation-page.js', 'continuous-research.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'cross-project-migration-desk.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'echo-engines.js', 'era-continuation-drama.js', 'era-handoff-draft.js', 'export-migration-page.js', 'fact-correction-transaction.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-right-page.js', 'gameplay-preset-page.js', 'generation-fact-replay.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'graph-view-model.js', 'host-compatibility-matrix.js', 'i18n-runtime-page.js', 'import-adjudication-page.js', 'import-pipeline-page.js', 'injection-cache-ledger.js', 'injection-explain-page.js', 'injection-panel.js', 'injection-transparency-page.js', 'institutional-memory.js', 'legacy-entry-closeout-page.js', 'long-term-digest-page.js', 'long-term-digest.js', 'meaning-map.js', 'memory-archaeology.js', 'memory-budget-orchestrator.js', 'memory-card-page.js', 'memory-checkup-page.js', 'memory-compaction.js', 'memory-correction-loop.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-portability.js', 'memory-readable-workbench.js', 'memory-ritual.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-season.js', 'memory-share-page.js', 'memory-time-machine.js', 'memory-views.js', 'memory-work-mode.js', 'migration-wizard-page.js', 'module-registry-page.js', 'multimodal-memory.js', 'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'perf-regression-gate.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'perspective-memory.js', 'player-continuity-page.js', 'player-ui-a11y.js', 'privacy-forgetting-proof.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js', 'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'recall-gold-bench.js', 'recall-quality-gate.js', 'recall-quality-loop.js', 'recall-route-orchestrator.js', 'redaction-presets-page.js', 'redaction-presets.js', 'relation-temperature-page.js', 'relationship-repair-response.js', 'replay-bookmarks-page.js', 'replay-page.js', 'search-facets-page.js', 'search-facets.js', 'season-export-page.js', 'secret-theater.js', 'session-replay-page.js', 'session-replay.js', 'shared-event-memory.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js', 'temporal-validity-workflow.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-ledger-page.js', 'world-ledger-reader.js', 'worldline-readability-page.js'], 33, '6b39ffca'],
+        'accessibility-page.js', 'aging-curve-page.js', 'aging-curve.js', 'archive-deletion-page.js',
+        'archive-isolation-page.js', 'archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js',
+        'batch-maintenance-pipeline.js', 'budget-autopilot-page.js', 'budget-autopilot.js',
+        'budget-slider-page.js', 'chapter-arc-page.js', 'character-growth-drama.js', 'chatlog-import-page.js',
+        'chatlog-import.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js',
+        'condition-patch.js', 'conditional-consequence.js', 'config-effect-page.js',
+        'conflict-adjudication-bench.js', 'conflict-mediation-page.js', 'continuous-research.js',
+        'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js',
+        'cross-project-migration-desk.js', 'dead-method-page.js', 'dossier-visibility-page.js',
+        'echo-engines.js', 'era-continuation-drama.js', 'era-handoff-draft.js', 'export-migration-page.js',
+        'fact-correction-transaction.js', 'first-run-tour-page.js', 'first-run-tour.js',
+        'floor-scrubber-page.js', 'floor-scrubber.js', 'forgetting-right-page.js', 'gameplay-preset-page.js',
+        'generation-fact-replay.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'graph-view-model.js',
+        'host-compatibility-matrix.js', 'i18n-runtime-page.js', 'import-adjudication-page.js',
+        'import-pipeline-page.js', 'injection-cache-ledger.js', 'injection-explain-page.js',
+        'injection-panel.js', 'injection-transparency-page.js', 'institutional-memory.js',
+        'legacy-entry-closeout-page.js', 'long-term-digest-page.js', 'long-term-digest.js', 'meaning-map.js',
+        'memory-archaeology.js', 'memory-budget-orchestrator.js', 'memory-card-page.js',
+        'memory-checkup-page.js', 'memory-compaction.js', 'memory-correction-loop.js',
+        'memory-health-check-page.js', 'memory-mode-page.js', 'memory-portability.js',
+        'memory-readable-workbench.js', 'memory-ritual.js', 'memory-safety-gate.js', 'memory-safety-page.js',
+        'memory-season.js', 'memory-share-page.js', 'memory-time-machine.js', 'memory-views.js',
+        'memory-work-mode.js', 'migration-wizard-page.js', 'module-registry-page.js', 'multimodal-memory.js',
+        'page-governance-page.js', 'param-calibration-page.js', 'perf-baseline-page.js',
+        'perf-regression-gate.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js',
+        'perspective-memory.js', 'player-continuity-page.js', 'player-ui-a11y.js',
+        'privacy-forgetting-proof.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js',
+        'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js',
+        'recall-citation.js', 'recall-gold-bench.js', 'recall-quality-gate.js', 'recall-quality-loop.js',
+        'recall-route-orchestrator.js', 'redaction-presets-page.js', 'redaction-presets.js',
+        'relation-temperature-page.js', 'relationship-repair-response.js', 'replay-bookmarks-page.js',
+        'replay-page.js', 'search-facets-page.js', 'search-facets.js', 'season-export-page.js',
+        'secret-theater.js', 'session-replay-page.js', 'session-replay.js', 'shared-event-memory.js',
+        'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js',
+        'story-consistency-page.js', 'temporal-validity-workflow.js', 'time-capsule-page.js',
+        'ui-seam-page.js', 'world-ledger-page.js', 'world-ledger-reader.js', 'worldline-readability-page.js'
+    ], 33, '6b39ffca'],
     ['fn', ['i18nOf', 'runtimeOf'], ['i18n-runtime-page.js', 'player-pages-quality.js'], 216, '78ba9711'],
     ['fn', ['uni', 'union'], ['graph-view-model.js', 'worldline-readability-page.js'], 63, 'b744c1ba'],
     ['fn', ['same', 'sameJson'], ['correction-entry-page.js', 'param-calibration-page.js'], 47, 'd720633a'],
-    ['fn', ['strOf', 'textOf'], ['archive-overview-page.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'lore-crosscheck.js', 'material-pack.js', 'memory-card-page.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'return-gate.js', 'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 34, 'f62cdc24'],    /* [L30-FA9] 本别名簇由 L30-FA9 引入；LEN 由盘上真源量得。 */
-    /* [L30-FA15] 本别名簇由 L30-FA15 引入：两页各自持一份「按名字取字段」原语（fieldOf / numFieldOf），
-     *   体长 147 / md5 8d6ee4a3 由盘上实测复算得出，不是手抄。 */
+    ['fn', ['strOf', 'textOf'], ['archive-overview-page.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'lore-crosscheck.js', 'material-pack.js', 'memory-card-page.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'player-continuity-page.js', 'query-syntax-page.js', 'query-workbench-page.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'return-gate.js', 'season-export-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js'], 34, 'f62cdc24'],
     ['fn', ['fieldOf', 'numFieldOf'], [
-            'aging-curve-page.js', 'long-term-digest-page.js', 'prompt-budget-plan-page.js', 'redaction-presets-page.js'], 147, '8d6ee4a3'],    ];
+        'aging-curve-page.js', 'first-run-tour-page.js', 'long-term-digest-page.js',
+        'prompt-budget-plan-page.js', 'redaction-presets-page.js'
+    ], 147, '8d6ee4a3']
+];
 
 /* ---- 破坏锚点（逐字取自真源，禁改；本档须逐字持有） ---- */
 /* 取两条短而唯一的**声明行**做破坏坐标：体级多行锚点在真源里的缩进形态易漂（本轮已踩两次）。 */
@@ -506,7 +573,7 @@ function readAll() {
 const SELF_REL = path.join('tests', 'v3282_o7_alias_copy_ledger.test.mjs');
 
 /* ══════════════ A. 结构面 ══════════════ */
-test('v3282 A1. ★★ 枚举面与登记表都在场（枚举失效时「0 别名簇」是空对空）', () => {
+test('v3282 A1. ★* 枚举面与登记表都在场（枚举失效时「0 别名簇」是空对空）', () => {
     assert.ok(FILES.length >= 60, '根级 .js 面须 >= 60 个（实 ' + FILES.length + '）');
     const items = FILES.reduce((a, f) => a + itemsOf(read(f)).length, 0);
     assert.ok(items >= MIN_ITEMS, '全仓实现体枚举须非空（实 ' + items + '，下限 ' + MIN_ITEMS + '）');
@@ -528,13 +595,13 @@ test('v3282 A1. ★★ 枚举面与登记表都在场（枚举失效时「0 别�
 });
 
 /* ══════════════ B. 读盘实测 ══════════════ */
-test('v3282 B1. ★★★ 登记别名簇逐字副本与登记表双向一致（少一个成员即漂移）', () => {
+test('v3282 B1. ★★* 登记别名簇逐字副本与登记表双向一致（少一个成员即漂移）', () => {
     const problems = judge(readAll(), ALIAS_LEDGER);
     assert.deepEqual(problems, [], '盘上真源必须卫生：' + problems.join(' | '));
     ok('簇级双向一致；无新增未登记别名簇，无成员漂移');
 });
 
-test('v3282 B2. ★★ 漂移可归因（成员缩水会点名，不是「有一簇不一样」）', () => {
+test('v3282 B2. ★* 漂移可归因（成员缩水会点名，不是「有一簇不一样」）', () => {
     const mods = readAll();
     /* 把 settings-page-memory.js 的 pFields 改掉一个字符 —— 该文件必须从 keys/pFields 那一簇掉出去 */
     mods['settings-page-memory.js'] = breakSource(mods['settings-page-memory.js'], A_PF,
@@ -542,11 +609,11 @@ test('v3282 B2. ★★ 漂移可归因（成员缩水会点名，不是「有一
     const problems = judge(mods, ALIAS_LEDGER);
     assert.ok(problems.some((p) => p.includes('pFields')), '必须点名 pFields：' + problems.join(' | '));
     assert.ok(problems.some((p) => p.includes('settings-page-memory.js')), '归因必须点名掉出去的成员：' + problems.join(' | '));
-    ok('改 settings-page-memory.js 的 pFields 一处字面量 ⇒ judge 点名该簇成员集合变化');
+    ok('改 settings-page-memory.js 的 pFields 一处字面量 -> judge 点名该簇成员集合变化');
 });
 
 /* ══════════════ C. 真源码破坏（三向） ══════════════ */
-test('v3282 C1. ★★ 改「取值门」簇成员（snapshot-checkpoint.js 的 numOrNull）⇒ 同一条 judge 翻红', () => {
+test('v3282 C1. ★* 改「取值门」簇成员（snapshot-checkpoint.js 的 numOrNull）-> 同一条 judge 翻红', () => {
     /* 替换文本刻意**不包含** A_NUM 作为前缀：A_NUM 无右边界，若写成 `A_NUM + 后缀`，
      *   `!includes(A_NUM)` 恒假（原串仍在新串里），可观察性断言会自相矛盾。 */
     const broken = breakSource(read('snapshot-checkpoint.js'), A_NUM,
@@ -557,10 +624,10 @@ test('v3282 C1. ★★ 改「取值门」簇成员（snapshot-checkpoint.js 的 
     mods['snapshot-checkpoint.js'] = broken;
     const problems = judge(mods, ALIAS_LEDGER);
     assert.ok(problems.some((p) => p.includes('numOrNull')), '必须点名 numOrNull：' + problems.join(' | '));
-    ok('改 snapshot-checkpoint.js 的 numOrNull ⇒ judge 翻红（该簇成员缩水）');
+    ok('改 snapshot-checkpoint.js 的 numOrNull -> judge 翻红（该簇成员缩水）');
 });
 
-test('v3282 C2. ★★ 改另一族成员（engine-persistence-ops.js 的 _numOrNull / archive-shift.js 的 toNum）⇒ 同一条 judge 翻红', () => {
+test('v3282 C2. ★* 改另一族成员（engine-persistence-ops.js 的 _numOrNull / archive-shift.js 的 toNum）-> 同一条 judge 翻红', () => {
     const mods = readAll();
     mods['engine-persistence-ops.js'] = breakSource(mods['engine-persistence-ops.js'], A_NUM2, '        _numOrNullX(v) ', 'v3282_c2');
     let problems = judge(mods, ALIAS_LEDGER);
@@ -570,10 +637,10 @@ test('v3282 C2. ★★ 改另一族成员（engine-persistence-ops.js 的 _numOr
     mods2['archive-shift.js'] = breakSource(mods2['archive-shift.js'], A_TO, '    function toNumX(v) ', 'v3282_c2b');
     problems = judge(mods2, ALIAS_LEDGER);
     assert.ok(problems.some((p) => p.includes('toNum')), '必须点名 toNum：' + problems.join(' | '));
-    ok('改 engine-persistence-ops.js 的 _numOrNull / archive-shift.js 的 toNum ⇒ judge 均翻红');
+    ok('改 engine-persistence-ops.js 的 _numOrNull / archive-shift.js 的 toNum -> judge 均翻红');
 });
 
-test('v3282 C3. ★★ 凭空把同一段体抄到两个新名字下 ⇒ judge 点名「新增未登记别名簇」', () => {
+test('v3282 C3. ★* 凭空把同一段体抄到两个新名字下 -> judge 点名「新增未登记别名簇」', () => {
     const mods = readAll();
     const B = "function probeAliasFn(v) {\n  const n = Number(v);\n  if (!Number.isFinite(n)) return null;\n  return n > 1000 ? 1000 : n;\n}\n";
     mods['age-anchor.js'] = mods['age-anchor.js'] + '\n' + B;
@@ -581,11 +648,11 @@ test('v3282 C3. ★★ 凭空把同一段体抄到两个新名字下 ⇒ judge �
     const problems = judge(mods, ALIAS_LEDGER);
     assert.ok(problems.some((p) => p.includes('B1') && p.includes('新增未登记')), '必须报新增未登记：' + problems.join(' | '));
     assert.ok(problems.some((p) => p.includes('probeAliasFn') || p.includes('probeAliasTw')), '归因须点名新簇：' + problems.join(' | '));
-    ok('凭空抄一份到 age-anchor.js + crosslink.js ⇒ judge 点名新增未登记别名簇');
+    ok('凭空抄一份到 age-anchor.js + crosslink.js -> judge 点名新增未登记别名簇');
 });
 
 /* ══════════════ D. 工具两向自证 ══════════════ */
-test('v3282 D1. ★★★ 工具两向自证：锚点 0 次/不唯一/同值替换必抛；原版判据真、破坏副本真红', () => {
+test('v3282 D1. ★★* 工具两向自证：锚点 0 次/不唯一/同值替换必抛；原版判据真、破坏副本真红', () => {
     const src = read('snapshot-checkpoint.js');
     assert.throws(() => assertSingleHit(src, 'function 绝不存在的锚点', 'v3282_n0'), /锚点/, '锚点不存在必须抛');
     assert.throws(() => assertSingleHit(src, 'function ', 'v3282_nmany'), /锚点/, '锚点不唯一必须抛');
@@ -600,7 +667,7 @@ test('v3282 D1. ★★★ 工具两向自证：锚点 0 次/不唯一/同值替�
 });
 
 /* ══════════════ E. 判据纯度（H5） ══════════════ */
-test('v3282 E1. ★★ 判据纯度：破坏锚点字面量在本档各只声明一次，且真源上各恰中一次', () => {
+test('v3282 E1. ★* 判据纯度：破坏锚点字面量在本档各只声明一次，且真源上各恰中一次', () => {
     const self = read(SELF_REL);
     /* 计数用**转义形态**（`\n` 两字符）只是保险：本档刻意只用**单行**声明行做锚点
      *   （多行体级锚点的缩进形态易漂，本轮已踩两次）。若将来改成多行锚点，
@@ -620,7 +687,7 @@ test('v3282 E1. ★★ 判据纯度：破坏锚点字面量在本档各只声明
 });
 
 /* ══════════════ F. 自防护 + 三源 + 当版锚点 ══════════════ */
-test('v3282 F1. ★ 自防护：登记表与判据自身不得被摘掉；O7 既有真源特征仍在场', () => {
+test('v3282 F1. * 自防护：登记表与判据自身不得被摘掉；O7 既有真源特征仍在场', () => {
     assert.ok(__hostSurface().includes('const VERSION = '), 'index.js 版本常量在场');
     assert.ok(__hostSurface().includes('rebindModuleDeps'), 'O7 第一批真源特征仍在场');
     assert.ok(read('snapshot-checkpoint.js').includes('numOrNull'), '本档第一簇的真源成员仍在场');
@@ -632,7 +699,7 @@ test('v3282 F1. ★ 自防护：登记表与判据自身不得被摘掉；O7 既
     ok('真源特征 / 登记表 / 本档自身均在位（' + selfLen + ' 字符）');
 });
 
-test('v3282 F2. ★ 三源同源，且本档恰锚当版（供版本守卫 V4 计数）', () => {
+test('v3282 F2. * 三源同源，且本档恰锚当版（供版本守卫 V4 计数）', () => {
     const pkg = JSON.parse(read('package.json')).version;
     const man = JSON.parse(read('manifest.json')).version;
     const SQ = String.fromCharCode(39);

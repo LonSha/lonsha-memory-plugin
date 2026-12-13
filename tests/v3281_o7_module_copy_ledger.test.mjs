@@ -36,7 +36,7 @@
 //   【判据（fail-closed，簇级双向）】
 //     A  枚举面：模块面确实被横向比较（模块数下限 + 簇数下限），登记表与枚举簇**双向一致**
 //     B  读盘实测：登记的各簇逐字相同；任一簇的成员集合变了即「漂移/消失」（红，且点名差异成员）
-//     C  真源码破坏（三向）：改成员 A 的体 ⇒ 该簇成员缩水；改另一族的成员 ⇒ 同样；凭空抄一份 ⇒ 新增未登记簇
+//     C  真源码破坏（三向）：改成员 A 的体 -> 该簇成员缩水；改另一族的成员 -> 同样；凭空抄一份 -> 新增未登记簇
 //     D  工具两向自证：breakSource 的 0 次 / 不唯一 / 同值必抛；原版判据真、破坏副本真红
 //     E  判据纯度 H5：三个破坏锚点字面量在本档各只声明一次，且真源上各恰中一次
 //     F  自防护 + 三源同源 + 当版锚点
@@ -141,6 +141,10 @@ const LEDGER = [
         '六账成功形状 Object.assign({ok:true, state:normalize(state)}, extra)；同上，契约未收'],
     ['record', ['commitment-ledger.js', 'parallel-ledger.js', 'secret-ledger.js', 'seed-ledger.js'], 'b3290291',
         '一行转发 LE.recordEvent(item, event, {maxHistory: MAX_HISTORY, stampFloor: true})；四账的 maxHistory/stampFloor 恰好同值'],
+    /* [v3.421.2 · L30-FA3] 第四种「状态克隆」形态：物业级深拷贝原语。
+     *   floor-scrubber.js 与 memory-compaction.js 都是零依赖 IIFE（extra_js 逐条装载，模块间只能走 window 全局），
+     *   收拢会把「本模块自足」换成「依赖另一块先挂载」——即本仓反复整治的跨模块静默读旧值形态。
+     *   * 判据真抓到东西：本簇由 L30-FA3 的 floor-scrubber.js 引入，抬版时台账未同步，B1 当场报「新增未登记的模块·模块逐字副本」。 */
     ['clone', ['parallel-ledger.js', 'secret-ledger.js', 'seed-ledger.js'], 'd5d00b8d',
         '三账状态克隆 {version:1, seq:finite(...)||0, items:...map(copyItem)}；已走契约的 finite/copyItem，但形状各账自带'],
     ['reject', ['event-completeness.js', 'fact-version.js', 'repair-loop.js'], '42ee6084',
@@ -149,6 +153,16 @@ const LEDGER = [
         '三账成功形状 Object.assign({ok:true, changed:false, state:normalize(state)}, extra||{})'],
     ['hash32', ['branch-guard.js', 'evidence-source-locator.js', 'floor-ledger.js', 'summary-provenance.js'], '6b78dbb6',
         'FNV-1a 32 位双 hash；模块注释自称「与 index.js hash32 逐字同构……两端口径必须一致」，是**刻意声明**的副本'],
+    /* ── [v3.488.0] 补登一簇：本版新模块 `frozen-archive-blocks.js` 与 `cache-safe-injection-segments.js` 逐字同源。
+     *   * 判据**真抓到东西**（不是为过门禁而补登记）：落盘当版 B1 立刻报
+     *   「新增未登记的模块·模块逐字副本：fnv1a#f112a31e（成员 cache-safe-injection-segments.js,frozen-archive-blocks.js）」。
+     *   为什么留两份：与既有 fnv1a#3b85b86c 同族 —— 同一族 B「哈希原语」。两模块都是零依赖 IIFE
+     *   （前缀缓存分段要算 orderHash、冻结分块要算 blockId，各自要一份定序指纹），
+     *   收拢会把「本模块自足」换成「依赖兄弟模块先挂载」，即本仓反过的跨模块静默读旧值形态。 */
+    /* ── [v3.421.0] 补登：以下 15 簇是 v3.361.0–v3.421.0 连续十余批新内核累积出来的，
+     *   台账长期没跟上（B1 一直在报）。体 md5 与成员集合全部由盘上实测枚举得出。
+     *   共同理由与既有各条同族：零依赖 IIFE 自持通用原语，收拢即让「本模块自足」
+     *   变成「依赖兄弟模块先挂载」—— 那正是本仓反过的跨模块静默读旧值形态。 */
     ['fnv1a', ['model-response.js', 'stale-guard.js', 'turn-reconciler.js'], '3b85b86c',
         'FNV-1a（另一套：Math.imul 演进式常数），三个 SSE/陈旧守卫模块各一份'],
     ['textOf', ['branch-guard.js', 'floor-ledger.js', 'summary-provenance.js'], 'ca3a5c55',
@@ -170,35 +184,63 @@ const LEDGER = [
         '取整有限数（未给给 null，不拿 0 冒充「就是 0」）。X6/X7 各自持一份是**声明过的**：\n'
         + 'volume-continuation.js 档头逐字写明「本模块自持一份，不引 X6 的常量 —— 跨模块引用\n'
         + '常量会把两处的抬版变成一处悄悄读旧值的静默错（v3.292 三份副本漂移那一族的同形风险）」'],
+    /* ── [v3.487.0] 补登五簇：v3.478~v3.482 呈现层（ui-kit-core / ui-summary-tree / ui-floor-panel /
+     *   ui-table / ui-json-tree / ui-form-controls / ui-data-panels / ui-settings-panel / ui-mem-workbench /
+     *   ui-panel-seam）与 R24 的 window-plan / maintenance-schedule 留下的**取口原语**副本。
+     *   这五簇由对应版本落盘时引入，当版**漏了同步本台账** —— B1 从 v3.478.0 起一直报「新增未登记的
+     *   模块·模块逐字副本」，判据按设计生效，不是误报。体 md5 与成员集合全部由 B1 从盘上实测枚举得出，
+     *   非手抄（本行 md5 就是 B1 报出来的五个）。
+     *   为什么留多份：这五个都是**取口原语**（不是业务逻辑），每份 UI 模块都是零依赖 IIFE ——
+     *   要能被单独 require、也要能在 CDN 装载面独立工作。把取口收拢成「引兄弟模块的一个函数」，
+     *   等于给呈现件加了一条「对方先挂载」的隐式前置 —— 正是本仓反过的跨模块静默读旧值形态。
+     *   与既有 `numOf` / `text` / `strOf` 簇是同一族理由，故按同族登记而不是收拢。 */
     ['keyOf', ['branch-canon.js', 'branch-semantics.js', 'fated-recall.js', 'lore-import.js', 'memory-package.js', 'story-annual.js', 'volume-continuation.js'], 'cb4883eb',
         '名字/键归一（去首尾空白；非串给空串）。同上：刻意各持一份，收拢会引入跨模块静默读旧值。\n'
-        + '★ **第三次补登（v3.313.0 轮）**：成员加 memory-package.js —— M-X8 自持一份（档头声明\n'
+        + '* **第三次补登（v3.313.0 轮）**：成员加 memory-package.js —— M-X8 自持一份（档头声明\n'
         + '与 X6/X7 同形同值），与「依赖模块先挂载」的静默读旧值形态同族，故不合并；体 md5 未变。'],
+    /* [v3.472.0 · L22/R22 批] **第三个** numOrNull 簇：第二十二期十八件纯函数内核里，有七件各自持一份
+     *   「数值归一」原语（future-letter / memory-archive-pack / memory-capsule / memory-checkup /
+     *   memory-timeline / relation-milestone / sleep-consolidation），体 md5 28e37536 与上面两簇**都不同源**
+     *   （那两簇的形态各自带不同的取值分支），故是**独立簇**而不是既有一簇加成员。
+     *   七件都是零依赖 IIFE：档头声明不引兄弟模块的常量 —— 收拢会把「本模块自足」换成「依赖另一块
+     *   先挂载」，即本仓反过的跨模块静默读旧值形态（与 v3.292 三份副本漂移同族风险）。
+     *   体 md5 由 v3281 B1 从盘上实测枚举得出，不是手抄。
+     *   * [v3.474.0] 七 -> 十二：v3.473.0 的 L23-X 五件内核（commitment-followthrough /
+     *   cross-session-continuation / forgetting-explanation / memory-capacity-watermark /
+     *   recall-ranking-explain）各自持**同一形态**的数值归一，体 md5 仍是 28e37536（与本簇同源，
+     *   与另两簇不同源）—— 故按其自足纪律并入本簇，而不是给它们单开一条。
+     *   这次是 B2 的「成员集合变了」当场点名的（登记七、实测十二），不是人去看盘。 */
+    /* [v3.355.0 · M6-O1/M6-O5] 新增两个内核模块各持一份「数值归一」与「字符串列表归一」原语。
+     *   两模块都是**零依赖纯函数 IIFE**（档头声明不引兄弟模块的常量，理由与 PRECHECK/PREVIEW、
+     *   keyOf/strOf、numOrNull 既有簇同族）—— 跨模块引用常量会把两处的抬版变成一处悄悄读旧值的
+     *   静默错（v3.292 三份副本漂移那一族的同形风险），故各持一份、不合并。
+     *   * 判据真抓到东西（不是为过门禁而补登记）：这两簇由 v3.355.0 的两个新模块引入，
+     *   抬版当时未同步本台账，B1 当场报「新增未登记的模块·模块逐字副本」。 */
     ['numOrNull', ['evidence-query.js', 'evidence-solver.js', 'fact-lifecycle.js', 'memory-center.js', 'memory-package.js', 'memory-tools-api.js', 'qa-thread.js', 'repair-settle.js', 'resolution-ladder.js', 'scene-orchestrator.js'], 'fe297bb9',
-        '数值归一（没给 ⇒ null；布尔/对象/函数 ⇒ null，不拿 0 冒充「就是 0」）。\n'
+        '数值归一（没给 -> null；布尔/对象/函数 -> null，不拿 0 冒充「就是 0」）。\n'
         + '**为什么留两份**：与 text 簇同族 —— 它是**通用数值原语**，不是账本条目结构的取值代码。\n'
         + '两模块的装载时机与存活期互不包含（统一信封层可缺席而内核查询在，反之亦然），\n'
         + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」，即本仓反过的「跨模块静默读旧值」形态。\n'
-        + '★ 本行是补登：该簇由 v3.305.0 的 memory-tools-api.js 引入，当时未同步本台账，\n'
+        + '* 本行是补登：该簇由 v3.305.0 的 memory-tools-api.js 引入，当时未同步本台账，\n'
         + 'v3.307.0 跑 v3281 时当场抓到（B1 新增未登记副本）——判据按设计生效，不是误报。\n'
-        + '★ **第二次补登（v3.312.0 轮）**：成员由两份涨到五份 —— v3.310.0 的 memory-center.js、\n'
+        + '* **第二次补登（v3.312.0 轮）**：成员由两份涨到五份 —— v3.310.0 的 memory-center.js、\n'
         + 'v3.311.0 的 repair-settle.js、v3.312.0 的 fact-lifecycle.js 各持一份同形原语，\n'
         + '而 v3.310.0 / v3.311.0 两次抬版**漏了同步本台账**（本档自那时起恒红，\n'
         + '与「抬版牵连面必须逐项核」那条教训同族，见 CHANGELOG v3.311.0 三条连带）。\n'
         + '三份新的**为什么留**：三者与既有两模块的装载时机互不包含（统一信封层 / 落定面 /\n'
         + '生命周期面各自可缺席），且都是**通用数值 / 文本原语**而非账本条目结构取值代码 ——\n'
-        + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」。（体 md5 未变 ⇒ 逐字同源仍在。）\n'
-        + '★ **第三次补登（v3.313.0 轮）**：成员加 memory-package.js —— M-X8 的数值原语自持一份，\n'
+        + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」。（体 md5 未变 -> 逐字同源仍在。）\n'
+        + '* **第三次补登（v3.313.0 轮）**：成员加 memory-package.js —— M-X8 的数值原语自持一份，\n'
         + '理由同前（通用数值原语、装载时机互不包含）。'],
     /* [v3.355.0 · M6-O1/M6-O5] 新增两个内核模块各持一份「数值归一」与「字符串列表归一」原语。
      *   两模块都是**零依赖纯函数 IIFE**（档头声明不引兄弟模块的常量，理由与 PRECHECK/PREVIEW、
      *   keyOf/strOf、numOrNull 既有簇同族）—— 跨模块引用常量会把两处的抬版变成一处悄悄读旧值的
      *   静默错（v3.292 三份副本漂移那一族的同形风险），故各持一份、不合并。
-     *   ★ 判据真抓到东西（不是为过门禁而补登记）：这两簇由 v3.355.0 的两个新模块引入，
+     *   * 判据真抓到东西（不是为过门禁而补登记）：这两簇由 v3.355.0 的两个新模块引入，
      *   抬版当时未同步本台账，B1 当场报「新增未登记的模块↔模块逐字副本」。 */
     ['numOrNull', ['dual-time.js', 'experience-rebuild.js'], 'dbac9c0d',
-     '数值归一（没给 ⇒ null；布尔/对象/函数 ⇒ null，不拿 0 冒充「就是 0」）。\n'
-     + '★ **第四次补登（v3.355.0 轮）**：成员加 dual-time.js 与 experience-rebuild.js —— M6-O5 双时间与\n'
+     '数值归一（没给 -> null；布尔/对象/函数 -> null，不拿 0 冒充「就是 0」）。\n'
+     + '* **第四次补登（v3.355.0 轮）**：成员加 dual-time.js 与 experience-rebuild.js —— M6-O5 双时间与\n'
      + 'M6-O1 连续经历两模块各自持一份（两模块零依赖 IIFE，装载时机与存活期互不包含）。\n'
      + '**为什么留多份**：与既有 numOrNull 簇同族 —— 它是**通用数值原语**，不是账本条目结构的取值代码；\n'
      + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」，即本仓反过的「跨模块静默读旧值」形态。'],
@@ -209,7 +251,7 @@ const LEDGER = [
      *   七件都是零依赖 IIFE：档头声明不引兄弟模块的常量 —— 收拢会把「本模块自足」换成「依赖另一块
      *   先挂载」，即本仓反过的跨模块静默读旧值形态（与 v3.292 三份副本漂移同族风险）。
      *   体 md5 由 v3281 B1 从盘上实测枚举得出，不是手抄。
-     *   ★ [v3.474.0] 七 → 十二：v3.473.0 的 L23-X 五件内核（commitment-followthrough /
+     *   * [v3.474.0] 七 → 十二：v3.473.0 的 L23-X 五件内核（commitment-followthrough /
      *   cross-session-continuation / forgetting-explanation / memory-capacity-watermark /
      *   recall-ranking-explain）各自持**同一形态**的数值归一，体 md5 仍是 28e37536（与本簇同源，
      *   与另两簇不同源）—— 故按其自足纪律并入本簇，而不是给它们单开一条。
@@ -219,32 +261,32 @@ const LEDGER = [
             'memory-capacity-watermark.js', 'memory-capsule.js', 'memory-checkup.js',
             'memory-compaction.js', 'memory-timeline.js', 'recall-bench-page.js',
             'recall-ranking-explain.js', 'relation-milestone.js', 'sleep-consolidation.js'], '28e37536',
-        '数值归一（没给 ⇒ null；布尔/对象/函数 ⇒ null，不拿 0 冒充「就是 0」）。\n'
+        '数值归一（没给 -> null；布尔/对象/函数 -> null，不拿 0 冒充「就是 0」）。\n'
         + '**为什么留十二份**：与上面两个 numOrNull 簇同族 —— 它是**通用数值原语**，不是账本条目结构的取值代码；\n'
         + '十二件内核的装载时机与存活期互不包含（任一件 callback 可缺席而其余在），\n'
         + '收拢会把「本模块自足」换成「依赖另一块先挂载」。\n'
-        + '★ **当版自报（v3.474.0 轮）**：L23-X 五件与本簇同源并入；抬版时未同步本台账则 B2 当场点名。'],
+        + '* **当版自报（v3.474.0 轮）**：L23-X 五件与本簇同源并入；抬版时未同步本台账则 B2 当场点名。'],
     /* [v3.439.0 · L13 期内] **第二个** strList 簇：evidence-solver.js 与 scene-orchestrator.js
      *   各持一份「字符串列表归一」，体与上面 dual-time/experience-rebuild 那一簇**不同源**
      *   （那一簇带 `cap` 上限截断，这一簇不吃 cap），故是**独立簇**而不是既有一簇加成员。
      *   两者同为**零依赖 IIFE**，档头声明不引兄弟模块的原语 —— 收拢会把「本模块自足」换成
      *   「依赖另一块先挂载」，即本仓反过的跨模块静默读旧值形态。
-     *   ★ 判据真抓到东西：本簇由既有两模块（非本期新增代码）构成，此前未登记，B1 当场点名。 */
+     *   * 判据真抓到东西：本簇由既有两模块（非本期新增代码）构成，此前未登记，B1 当场点名。 */
     ['strList', ['evidence-solver.js', 'scene-orchestrator.js'], 'aaeaf29c',
-     '字符串列表归一（逐项文本化 + 去重；非数组 ⇒ 空列表）。\n'
+     '字符串列表归一（逐项文本化 + 去重；非数组 -> 空列表）。\n'
      + '**为什么留两份**：与 numOrNull / strOf 同族 —— 通用取值原语，两模块装载时机互不包含\n'
      + '（命题裁决面可缺席而场景编排在，反之亦然），收拢即引入跨模块静默读旧值。\n'
-     + '★ 与上面 dual-time/experience-rebuild 的 strList **不是同一体**（那一版带上限截断），已实测分开登记。'],
+     + '* 与上面 dual-time/experience-rebuild 的 strList **不是同一体**（那一版带上限截断），已实测分开登记。'],
     ['strList', ['dual-time.js', 'experience-rebuild.js'], 'f811248b',
-     '字符串列表归一（逐项文本化 + 去重 + 上限截断；非数组 ⇒ 空列表）。\n'
-     + '★ **当版新登（v3.355.0 轮）**：由 M6-O1/M6-O5 两个新内核引入，此前全仓无同体副本，\n'
+     '字符串列表归一（逐项文本化 + 去重 + 上限截断；非数组 -> 空列表）。\n'
+     + '* **当版新登（v3.355.0 轮）**：由 M6-O1/M6-O5 两个新内核引入，此前全仓无同体副本，\n'
      + '故是**新簇**（不是既有簇加成员）。两模块各持一份的理由同上：零依赖 IIFE 不引兄弟模块常量，\n'
      + '收拢即引入跨模块静默读旧值。判据真抓到东西（B1 当场报「新增未登记」）。'],
     ['strOf', ['branch-canon.js', 'fated-recall.js', 'lore-import.js', 'memory-package.js', 'story-annual.js', 'volume-continuation.js'], 'c43bf88e',
         '文本化（缺省空串）。\n'
         + '**为什么留两份**：与 keyOf/numOrNull 同族 —— 通用文本原语，两模块装载时机互不包含\n'
         + '（X8 包面可缺席而 X7 卷接续在，反之亦然），收拢会引入跨模块静默读旧值。\n'
-        + '★ 本行是**当版自报**：v3.313.0 · M-X8 与簇同批落盘、同批登记。（注：volume-continuation 的 strOf\n'
+        + '* 本行是**当版自报**：v3.313.0 · M-X8 与簇同批落盘、同批登记。（注：volume-continuation 的 strOf\n'
         + '与 recall-explain 的不同体，故与 keyOf/strOf 别名簇是两簇。）'],
     ['text', ['evidence-query.js', 'evidence-workbench.js', 'memory-center.js', 'repair-settle.js'], 'fb00e488',
         '空白归一 + 可选截断的文本原语（v3.296.0 X1 的结构化查询与 v3.214.0 工作台各持一份）。\n'
@@ -253,18 +295,18 @@ const LEDGER = [
         + '工作台的 LEDGERS 表），而 text() 只吃一个值、不认识任何账本字段。两模块的装载时机与\n'
         + '存活期互不包含（工作台可缺席而查询在），把查询面改成从工作台取这个原语，会把\n'
         + '「本模块自足」换成「依赖另一个模块先挂载」——那正是本仓反过的「跨模块静默读旧值」形态。\n'
-        + '★ **补登（v3.312.0 轮）**：成员加 memory-center.js（v3.310.0）与 repair-settle.js\n'
+        + '* **补登（v3.312.0 轮）**：成员加 memory-center.js（v3.310.0）与 repair-settle.js\n'
         + '（v3.311.0）—— 两次抬版漏同步本台账；两份新的同属「通用文本原语、装载时机互不包含」，\n'
-        + '留多份的理由与上句同。体 md5 未变 ⇒ 逐字同源仍在。'],
+        + '留多份的理由与上句同。体 md5 未变 -> 逐字同源仍在。'],
     ['maskSecretBody', ['branch-semantics.js', 'volume-continuation.js'], '2fc2b5d4',
-        '剥掉一个值顶层的秘密正文键（`secret` / `secretText` / `secretBody` ⇒ 站位串\n'
+        '剥掉一个值顶层的秘密正文键（`secret` / `secretText` / `secretBody` -> 站位串\n'
         + '`SECRET_MASK`），只读不改调用方的对象（含正文时才浅拷贝）。\n'
         + '**为什么留两份**：与 `numOf` / `keyOf` 簇**同族**（同样是 X6 / X7 两模块各持一份）——\n'
         + '它是**通用对象原语**（按键名机械剥），不是「账本条目结构长什么样」那类取值代码；\n'
         + '而两模块的装载时机与存活期互不包含（X6 缺席而 X7 在，反之亦然），把 X5 改成从 X6 取\n'
         + '这个原语，会把「本模块自足」换成「依赖另一个模块先挂载」——那正是本仓反过的\n'
         + '「跨模块静默读旧值」形态（volume-continuation.js 档头对 `numOf` 逐字声明过同一理由）。\n'
-        + '★ 本行是**当版自报**（不是事后补登）：v3.308.0 · M-O8 第三刀同时给两模块加的这一份，\n'
+        + '* 本行是**当版自报**（不是事后补登）：v3.308.0 · M-O8 第三刀同时给两模块加的这一份，\n'
         + '与簇同批落盘、同批登记。**两份的站位串必须是同一句**（`SECRET_MASK` 走公共面），\n'
         + '由 v3308 H1 把守（下游不必认两句）。'],
     ['_t', ['extract-feedback.js', 'knowledge-preview.js'], 'bc94705d',
@@ -272,82 +314,99 @@ const LEDGER = [
         + '**为什么留两份**：与 text / numOrNull 族同形 —— 它是**通用文本原语**，只吃一个值、\n'
         + '不认识任何账本字段；两模块装载时机互不包含（预览面可缺席而反馈面在，反之亦然），\n'
         + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」（本仓反过的跨模块静默读旧值）。\n'
-        + '★ **补登（v3.317.0 轮）**：该簇由 v3.316.0 · M-X7 引入（extract-feedback.js 自持一份），\n'
+        + '* **补登（v3.317.0 轮）**：该簇由 v3.316.0 · M-X7 引入（extract-feedback.js 自持一份），\n'
         + '当次抬版**漏了同步本台账** —— 在干净基线 3d54b62 上单跑本档同样翻红（取证：非本刀引入），\n'
         + '与 numOrNull / text 两次补登是同一族教训（抬版牵连面必须逐项核）。体 md5 与磁盘同源。'],
     ['_floorOf', ['extract-feedback.js', 'knowledge-preview.js'], '6fe7a611',
-        '数值归一（number 或非空整数字串 ⇒ trunc；其余如实 null，**不编 0**）。\n'
+        '数值归一（number 或非空整数字串 -> trunc；其余如实 null，**不编 0**）。\n'
         + '**为什么留两份**：与 numOf / numOrNull 族同形 —— 通用数值原语；两模块装载时机互不包含。\n'
-        + '★ **补登（v3.317.0 轮）**：与 _t 同批同源（v3.316.0 · M-X7 抬版漏同步，基线即红）。'],
+        + '* **补登（v3.317.0 轮）**：与 _t 同批同源（v3.316.0 · M-X7 抬版漏同步，基线即红）。'],
     ['surfaceDigest', ['extract-feedback.js', 'knowledge-preview.js', 'project-registry.js'], '445c2513',
-        '导出面指纹（导出名排序 + 值级形态 ⇒ FNV-1a 32 位摘要，返回 {names, count, digest}）。\n'
+        '导出面指纹（导出名排序 + 值级形态 -> FNV-1a 32 位摘要，返回 {names, count, digest}）。\n'
         + '**为什么留三份**：导出面指纹是**模块自证**用的原语（每模块对自己的 api 算一遍），\n'
         + '天然随模块走 —— 收拢成一份等于让「每个模块自证」变成「所有模块共用一个自证器」，\n'
         + '那会把「指纹反映本模块导出面」这件事抹掉。三模块装载时机互不包含，同族理由同上。\n'
-        + '★ **补登（v3.317.0 轮）**：本刀 M-X3 给 project-registry.js 加第三份（同形同值），\n'
+        + '* **补登（v3.317.0 轮）**：本刀 M-X3 给 project-registry.js 加第三份（同形同值），\n'
         + '与簇同批落盘、同批登记（前两份为 v3.315.0 / v3.316.0 遗留，基线即红）。'],
+    /* [v3.347.0 · M4-X9] 内核 `lore-crosscheck.js`(资料与剧情分区的联合查证)自持的
+     *   **逐字符版**单行化原语 `oneLine`(体 md5 与 `material-pack.js` 逐字同源;
+     *   与既有正则版 `e41493e8` 簇**体不同,不并入那簇**)。
+     *   **为什么留两份**:本面与 X8 同为**零依赖 IIFE**,按仓内先例自持通用原语
+     *   (不引兄弟模块 —— 跨模块引用会把两处抬版变成一处悄悄读旧值);
+     *   两模块装载时机与存活期互不包含(材料包面可缺席而资料对照面在,反之亦然)。
+     *   * 本簇是**当版自报**(与簇同批落盘、同批登记),体 md5 由 v3281 B1 从盘上实测枚举得出。 */
     ['oneLine', ['causal-chain.js', 'correction-plan.js', 'extraction-driver.js', 'narrative-layer.js', 'perspective-card.js', 'relation-history.js', 'relation-mutual.js', 'testimony-board.js'], 'e41493e8',
         '单行化文本原语(空白折叠 + trim)。' +
         '**为什么留六份**:与 text / numOrNull / _t 簇**同族** —— 它是**通用文本原语**,只吃一个值、' +
         '不认识任何账本字段;六模块的装载时机与存活期互不包含(关系史 / 因果链 / 视角卡 / 校正方案 /' +
         '抽取驱动 / 双向对账各自可缺席),收拢会把「本模块自足」换成「依赖另一个模块先挂载」' +
         '(本仓反过的跨模块静默读旧值)。' +
-        '★ **补登(v3.326.0 轮)**:该簇由 v3.323.0(C 包三模块)+ v3.324.0(D 包两模块)+ 更早的' +
+        '* **补登(v3.326.0 轮)**:该簇由 v3.323.0(C 包三模块)+ v3.324.0(D 包两模块)+ 更早的' +
         'relation-mutual.js 共同累积而成,**前两次抬版都漏了同步本台账**(与 numOrNull / text /' +
         '_t 三次补登同族)。本行在干净基线 afb6071 上单跑本档同样翻红(取证:非本刀引入)。体 md5 与磁盘同源。'],
     ['floorOrNull', ['causal-chain.js', 'correction-plan.js', 'extraction-driver.js', 'perspective-card.js', 'relation-history.js', 'testimony-board.js'], '245e905a',
-        '楼层归一原语(数字 / 非空数字串 ⇒ 截断;布尔 / 对象 / 空串 / 负数 ⇒ null,不拿 0 冒充「就是 0」' +
+        '楼层归一原语(数字 / 非空数字串 -> 截断;布尔 / 对象 / 空串 / 负数 -> null,不拿 0 冒充「就是 0」' +
         '—— 0 在本插件是合法楼层,与本仓 floorOrNull 既有口径逐字同源)。' +
         '**为什么留五份**:与 numOrNull / numOf / _floorOf 簇同族 —— 通用数值原语,五模块装载时机互不包含。' +
-        '★ **补登(v3.326.0 轮)**:与 oneLine 同批同源(前两次抬版漏同步,基线即红)。'],
+        '* **补登(v3.326.0 轮)**:与 oneLine 同批同源(前两次抬版漏同步,基线即红)。'],
     ['clip', ['causal-chain.js', 'material-pack.js', 'narrative-layer.js', 'perspective-card.js', 'return-gate.js', 'testimony-board.js'], '3a8dfbfa',
         '截断包装(先 oneLine 再按 n 截;n 假值即不截)。' +
         '**为什么留两份**:它**依赖同模块自持的 oneLine**,收拢成一份等于让两模块同时失去自足性。' +
         '两模块装载时机互不包含(因果链可缺席而视角卡在)。' +
-        '★ **补登(v3.326.0 轮)**:与 oneLine 同批同源(v3.324.0 落盘时漏同步本台账)。'],
+        '* **补登(v3.326.0 轮)**:与 oneLine 同批同源(v3.324.0 落盘时漏同步本台账)。'],
     ['labelOf', ['relation-history.js', 'relation-mutual.js'], 'be116037',
         '关系边标签取值(oneLine(label | relation | type) 为空则回退「相关」)。' +
         '**为什么留两份**:与 oneLine 同族 —— 通用取值原语 + 依赖本模块自持的 oneLine;' +
         '两模块装载时机互不包含(关系变化史可缺席而双向对账在,反之亦然)。' +
-        '★ **补登(v3.326.0 轮)**:该簇由 v3.323.0 与 v3.219.0 两模块累积而成,前两次抬版漏同步本台账。'],
+        '* **补登(v3.326.0 轮)**:该簇由 v3.323.0 与 v3.219.0 两模块累积而成,前两次抬版漏同步本台账。'],
     ['clip', ['branch-canon.js', 'fated-recall.js', 'lore-import.js'], '7deb1a40',
         '按上限截断并接省略号。三模块装载时机互不包含;两副本的体逐字相同(7deb1a40)。'
-        + '★ 本行是当版自报:v3.328.0 · F 包两模块与 lore-import 同形同源,同批登记。'],
+        + '* 本行是当版自报:v3.328.0 · F 包两模块与 lore-import 同形同源,同批登记。'],
     ['maskSecretBody', ['branch-canon.js', 'fated-recall.js'], 'bb59e1c2',
         '剥掉一个值顶层的秘密正文键(只读、不改调用方对象)。与 branch-semantics / volume-continuation'
         + '那一份**同族**(通用对象原语 + 按模块自持),但体不同(本两份是多取 keys 参数的变体)。'
-        + '★ 本行是当版自报:v3.328.0 · F 包两模块同批引入并同批登记。'],
+        + '* 本行是当版自报:v3.328.0 · F 包两模块同批引入并同批登记。'],
     ['hash32', ['branch-canon.js', 'fated-recall.js', 'lore-import.js', 'story-annual.js'], '7a914ed7',
         'FNV-1a 32 位(体长 173;与既有三份的 187 体不同,不并入那簇)。两模块零依赖自持一份,理由见上方注释。'],
     ['arrOf', ['branch-canon.js', 'fated-recall.js', 'lore-import.js', 'memory-package.js', 'story-annual.js'], '0c294a84',
-        '数组归一(非数组 ⇒ 空数组)。通用容器原语;三模块装载时机互不包含(memory-package 早于本两模块存在)。'
-        + '★ 本行是当版自报:v3.327.0 · E 包两模块与 memory-package 同形同值,第三次成员由本刀引入并同批登记。'],
+        '数组归一(非数组 -> 空数组)。通用容器原语;三模块装载时机互不包含(memory-package 早于本两模块存在)。'
+        + '* 本行是当版自报:v3.327.0 · E 包两模块与 memory-package 同形同值,第三次成员由本刀引入并同批登记。'],
 
     ['normOf', ['narrative-layer.js', 'testimony-board.js'], '6b485d94',
         '事实取值归一的「取数口」(缺省回落自持口径,不引兄弟模块)。'
         + '**为什么留两份**:与 oneLine / clip / numOrNull 同族 —— 通用取值原语;'
         + '两模块装载时机与存活期互不包含(叙事层判定面可缺席而证词面在,反之亦然),'
         + '收拢会把「本模块自足」换成「依赖另一个模块先挂载」(本仓反过的跨模块静默读旧值)。'
-        + '★ 本行是**当版自报**(与簇同批落盘、同批登记):v3.344.0 · M4-X6 的'
+        + '* 本行是**当版自报**(与簇同批落盘、同批登记):v3.344.0 · M4-X6 的'
         + 'narrative-layer.js 按仓内先例自持一份同形同值原语,体 md5 与磁盘同源。'],
     ['hasPercentKey', ['lore-crosscheck.js', 'material-pack.js', 'narrative-layer.js', 'return-gate.js', 'testimony-board.js'], '680c21ac',
         '自证用的「不许出现百分比键」递归探针(纯只读,不改调用方对象)。'
         + '**为什么留两份**:它是**自检原语** —— 每个模块对**自己的**导出面各算一遍'
         + '「有没有百分比读数」,收拢成一份等于让两个模块的自证变成一次共用判断;'
         + '两模块装载时机互不包含。'
-        + '★ 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。'],
+        + '* 本行是**当版自报**(与簇同批落盘、同批登记),体 md5 与磁盘同源。'],
     /* [v3.346.0 · M4-X8] 内核 `material-pack.js`(按下一幕任务组织的材料包面)自持的**通用原语族**,
      *   与 `return-gate.js` 逐字同源(体 md5 由 v3281 B1 从盘上实测枚举得出)。
      *   **为什么留两份**:本面与 X7 同为**零依赖 IIFE**,按仓内先例自持通用原语
      *   (不引兄弟模块 —— 跨模块引用会把两处抬版变成一处悄悄读旧值);
      *   两模块装载时机与存活期互不包含(控频闸面可缺席而材料包面在,反之亦然)。
-     *   ★ 本批五簇是**当版自报**(与簇同批落盘、同批登记)。 */
+     *   * 本批五簇是**当版自报**(与簇同批落盘、同批登记)。 */
     ['numOr', ['lore-crosscheck.js', 'material-pack.js', 'return-gate.js'], '2c5e5673',
-        '数值归一(没给 / 布尔 / 对象 / 函数 ⇒ 缺省值,**不拿 0 冒充「就是 0」**)。同族理由见上。'],
+        '数值归一(没给 / 布尔 / 对象 / 函数 -> 缺省值,**不拿 0 冒充「就是 0」**)。同族理由见上。'],
     ['hash32', ['lore-crosscheck.js', 'material-pack.js', 'return-gate.js'], 'f809e7a3',
         'FNV-1a 32 位(与既有 hash32 三簇**体不同**,不并入那几簇)。同族理由见上。'],
+    /* ── [v3.439.0] 补登一簇：本版新内核 `pov-projection.js` 与 `knowledge-trace.js` 逐字同源。
+     *   * 判据**真抓到东西**（不是为过门禁而补登记）：v3439 落盘当版 B1 立刻报
+     *   「新增未登记的模块·模块逐字副本：floorOf#6fe7a611（成员 knowledge-trace.js,pov-projection.js）」，
+     *   同时 D1「原版上同判据必须真成立」也跟着红 —— 两条判据从两侧同时点名，属按设计生效。
+     *   为什么留两份：pov-projection 是**零依赖 IIFE**（要能被单独 require、也要能在 CDN 加载面同形），
+     *   它的时点过滤要在「楼层读不到 -> return null」上与 knowledge-trace 走同一口径
+     *   （本仓 §取数门：`Number.isFinite` / 数字串才认，其余如实 null，**绝不编 0** ——
+     *   0 是「第 0 楼」这个真实读数）。收拢成跨模块引用会让「投影面自足」变成
+     *   「依赖知识轨迹先挂载」，正是本仓反过的跨模块静默读旧值形态。
+     *   体 md5 由 v3281 B1 从盘上实测枚举得出，非手抄。 */
     ['floorOf', ['lore-crosscheck.js', 'material-pack.js', 'return-gate.js'], '4ae433b8',
-        '楼层归一(数字 / 非空整数串 ⇒ 截断;其余如实 null,**不编 0** —— 0 是合法楼层)。同族理由见上。'],
+        '楼层归一(数字 / 非空整数串 -> 截断;其余如实 null,**不编 0** —— 0 是合法楼层)。同族理由见上。'],
     ['sameValue', ['lore-crosscheck.js', 'material-pack.js', 'return-gate.js'], '353f1dc1',
         '同值判定(原始值直接比;对象按稳定序列化比)。同族理由见上。'],
     ['safe', ['lore-crosscheck.js', 'material-pack.js', 'return-gate.js'], 'ba830733',
@@ -359,20 +418,20 @@ const LEDGER = [
      *   **为什么留两份**:本面与 X8 同为**零依赖 IIFE**,按仓内先例自持通用原语
      *   (不引兄弟模块 —— 跨模块引用会把两处抬版变成一处悄悄读旧值);
      *   两模块装载时机与存活期互不包含(材料包面可缺席而资料对照面在,反之亦然)。
-     *   ★ 本簇是**当版自报**(与簇同批落盘、同批登记),体 md5 由 v3281 B1 从盘上实测枚举得出。 */
+     *   * 本簇是**当版自报**(与簇同批落盘、同批登记),体 md5 由 v3281 B1 从盘上实测枚举得出。 */
     ['oneLine', ['lore-crosscheck.js', 'material-pack.js'], '7bceeae5',
         '单行化文本原语(**逐字符版**,非正则:零反斜杠构造)。同族理由见上。'],
     ['text', ['hypothesis-workspace.js', 'impact-preview.js', 'research-collection.js'], '6eaf8246',
         '空白归一 + 可选截断的文本原语(**逐字符版**,与 text#fb00e488 正则版不同源)。\\n'
         + '**为什么留三份**：与 text / oneLine / numOrNull 族同形 —— 通用文本原语,\\n'
         + '三模块装载时机互不包含(假设工作集可缺席而影响预览在,反之亦然)。\\n'
-        + '★ **当版自报(v3.353.0 轮)**:三新模块同批落盘、同批登记,体 md5 由 v3281 B1 从盘上实测枚举得出。'],
+        + '* **当版自报(v3.353.0 轮)**:三新模块同批落盘、同批登记,体 md5 由 v3281 B1 从盘上实测枚举得出。'],
     /* ── [v3.421.0] 补登：以下 15 簇是 v3.361.0–v3.421.0 连续十余批新内核累积出来的，
      *   台账长期没跟上（B1 一直在报）。体 md5 与成员集合全部由盘上实测枚举得出。
      *   共同理由与既有各条同族：零依赖 IIFE 自持通用原语，收拢即让「本模块自足」
      *   变成「依赖兄弟模块先挂载」—— 那正是本仓反过的跨模块静默读旧值形态。 */
     /* ── [v3.488.0] 补登一簇：本版新模块 `frozen-archive-blocks.js` 与 `cache-safe-injection-segments.js` 逐字同源。
-     *   ★ 判据**真抓到东西**（不是为过门禁而补登记）：落盘当版 B1 立刻报
+     *   * 判据**真抓到东西**（不是为过门禁而补登记）：落盘当版 B1 立刻报
      *   「新增未登记的模块↔模块逐字副本：fnv1a#f112a31e（成员 cache-safe-injection-segments.js,frozen-archive-blocks.js）」。
      *   为什么留两份：与既有 fnv1a#3b85b86c 同族 —— 同一族 B「哈希原语」。两模块都是零依赖 IIFE
      *   （前缀缓存分段要算 orderHash、冻结分块要算 blockId，各自要一份定序指纹），
@@ -380,11 +439,11 @@ const LEDGER = [
     ['fnv1a', ['cache-safe-injection-segments.js', 'frozen-archive-blocks.js', 'memory-portability.js'], 'f112a31e',
         'FNV-1a 32 位定序指纹原语：前缀缓存分段的 orderHash 与冻结分块的 blockId 各自要一份。\n'
         + '**为什么留两份**：零依赖 IIFE 自持通用哈希原语，装载时机互不包含（注入分段层可缺席而冻结档在，反之亦然）。\n'
-        + '★ 本行是补登：该簇由 v3.488.0 的 frozen-archive-blocks.js 引入，落盘当版 v3281 B1 当场报出。'],
+        + '* 本行是补登：该簇由 v3.488.0 的 frozen-archive-blocks.js 引入，落盘当版 v3281 B1 当场报出。'],
     ['_clone', ['conditional-consequence.js', 'continuous-research.js', 'institutional-memory.js'], '66b1b557', '深拷贝原语（JSON 往返 + 类型兜底）。三人格剧场面各自零依赖自持一份。'],
     ['_evidenceQueryLib', ['engine-qa-tools.js', 'engine-repair-ops.js'], '808771e0', '取库口（证据查询面）。与 engine-repair-ops 同批外提，各自自持一份取库口。'],
-    ['_moduleLib', ['engine-qa-tools.js', 'engine-repair-ops.js'], '7d15b80f', '**外提批次的基础设施桩**：同批被拆出的 engine-*.js 各自要一份 `_moduleLib` 才能取库，而模块面拿不到宿主闭包 ⇒ 按先例自持。收拢会让每个 engine 模块都依赖某个兄弟模块先挂载。'],
-    ['_moduleLib', ['engine-execution-pipeline.js', 'engine-persistence-ops.js'], '827094c0', '**外提批次的基础设施桩**：同批被拆出的 engine-*.js 各自要一份 `_moduleLib` 才能取库，而模块面拿不到宿主闭包 ⇒ 按先例自持。收拢会让每个 engine 模块都依赖某个兄弟模块先挂载。'],
+    ['_moduleLib', ['engine-qa-tools.js', 'engine-repair-ops.js'], '7d15b80f', '**外提批次的基础设施桩**：同批被拆出的 engine-*.js 各自要一份 `_moduleLib` 才能取库，而模块面拿不到宿主闭包 -> 按先例自持。收拢会让每个 engine 模块都依赖某个兄弟模块先挂载。'],
+    ['_moduleLib', ['engine-execution-pipeline.js', 'engine-persistence-ops.js'], '827094c0', '**外提批次的基础设施桩**：同批被拆出的 engine-*.js 各自要一份 `_moduleLib` 才能取库，而模块面拿不到宿主闭包 -> 按先例自持。收拢会让每个 engine 模块都依赖某个兄弟模块先挂载。'],
     ['_s', ['recall-reinterpretation.js', 'symbolic-evolution.js'], 'f1010b60', '文本化原语（缺省空串）。召回重释面与符号演化面各自自持。'],
     ['bindDeps', ['engine-execution-pipeline.js', 'engine-persistence-ops.js'], '83cac060', '同上的依赖绑定桩（`_moduleLib` 的成对件，绑 errLog/log/PLUGIN_NAME）。同族理由见上。'],
     ['bindDeps', ['engine-qa-tools.js', 'engine-repair-ops.js', 'engine-story-annual.js'], 'ae725efd', '同上的依赖绑定桩（`_moduleLib` 的成对件，绑 errLog/log/PLUGIN_NAME）。同族理由见上。'],
@@ -392,15 +451,15 @@ const LEDGER = [
     ['cloneDeep', ['curated-exhibition-bench.js', 'memory-inspiration-desk.js', 'playable-archive-engine.js'], '42973229', '深拷贝原语（递归 + 环检测）。三人格剧场面装载时机互不包含，收拢即跨模块读旧值。'],
     ['governanceOf', ['strength-policy.js', 'strength-proposal.js'], '73c714bf', '治理态取值口（按档位与读数给出治理结论）。与 clampStrength 同批同族。'],
     ['normalizeCharName', ['engine-recall.js', 'memory-core.js'], '352d4488', '角色名归一（召回面要对角色名做与状态层同一套归一）。模块侧自足，不引兄弟模块。'],
-    ['safeNum', ['generation-fact-receipt.js', 'generation-memory-plan.js', 'memory-inbox.js', 'memory-weather.js', 'temporal-validity-workflow.js'], '35412d94', '数值兜底原语（非法 ⇒ 缺省，不拿 0 冒充「就是 0」；0 是合法楼层）。同族理由见上。'],
-    ['safeNum', ['lineage-heritage-tree.js', 'memory-maintenance-session.js', 'memory-migration-boundary.js', 'profile-dossier-view.js'], 'd8bcc558', '数值兜底原语（非法 ⇒ 缺省，不拿 0 冒充「就是 0」；0 是合法楼层）。同族理由见上。'],
-    ['safeStr', ['bounded-interview.js', 'collective-memory-deliberation.js', 'curated-exhibition-bench.js', 'lineage-heritage-tree.js', 'memory-inspiration-desk.js', 'oral-history-archive.js', 'playable-archive-engine.js', 'relationship-repair-theater.js', 'unfinished-pledge-theater.js'], '4a8e210d', '文本兜底原语（非串 ⇒ 空串）。第九批三人格剧场族九模块同批落盘、各自自持。'],
+    ['safeNum', ['generation-fact-receipt.js', 'generation-memory-plan.js', 'memory-inbox.js', 'memory-weather.js', 'temporal-validity-workflow.js'], '35412d94', '数值兜底原语（非法 -> 缺省，不拿 0 冒充「就是 0」；0 是合法楼层）。同族理由见上。'],
+    ['safeNum', ['lineage-heritage-tree.js', 'memory-maintenance-session.js', 'memory-migration-boundary.js', 'profile-dossier-view.js'], 'd8bcc558', '数值兜底原语（非法 -> 缺省，不拿 0 冒充「就是 0」；0 是合法楼层）。同族理由见上。'],
+    ['safeStr', ['bounded-interview.js', 'collective-memory-deliberation.js', 'curated-exhibition-bench.js', 'lineage-heritage-tree.js', 'memory-inspiration-desk.js', 'oral-history-archive.js', 'playable-archive-engine.js', 'relationship-repair-theater.js', 'unfinished-pledge-theater.js'], '4a8e210d', '文本兜底原语（非串 -> 空串）。第九批三人格剧场族九模块同批落盘、各自自持。'],
     /* ── [v3.439.0] 补登一簇：本版新内核 `pov-projection.js` 与 `knowledge-trace.js` 逐字同源。
-     *   ★ 判据**真抓到东西**（不是为过门禁而补登记）：v3439 落盘当版 B1 立刻报
+     *   * 判据**真抓到东西**（不是为过门禁而补登记）：v3439 落盘当版 B1 立刻报
      *   「新增未登记的模块↔模块逐字副本：floorOf#6fe7a611（成员 knowledge-trace.js,pov-projection.js）」，
      *   同时 D1「原版上同判据必须真成立」也跟着红 —— 两条判据从两侧同时点名，属按设计生效。
      *   为什么留两份：pov-projection 是**零依赖 IIFE**（要能被单独 require、也要能在 CDN 加载面同形），
-     *   它的时点过滤要在「楼层读不到 ⇒ return null」上与 knowledge-trace 走同一口径
+     *   它的时点过滤要在「楼层读不到 -> return null」上与 knowledge-trace 走同一口径
      *   （本仓 §取数门：`Number.isFinite` / 数字串才认，其余如实 null，**绝不编 0** ——
      *   0 是「第 0 楼」这个真实读数）。收拢成跨模块引用会让「投影面自足」变成
      *   「依赖知识轨迹先挂载」，正是本仓反过的跨模块静默读旧值形态。
@@ -424,7 +483,7 @@ const LEDGER = [
      *   与既有 `numOf` / `text` / `strOf` 簇是同一族理由，故按同族登记而不是收拢。 */
     ['keyOf', ['maintenance-schedule.js', 'window-plan.js'], 'eb63faff',
         '消息 key 合成：有真 key 用真 key，否则用 `#序号:角色` 兜底（对账要稳定且不与真 key 撞）。\n'
-        + '★ 与 `keyOf#cb4883eb`（名字/键归一去首尾空白、非串给空串）**同名不同体** —— 按本档纪律\n'
+        + '* 与 `keyOf#cb4883eb`（名字/键归一去首尾空白、非串给空串）**同名不同体** —— 按本档纪律\n'
         + '「同名不同体必须分开成簇」分列，合并会把「合成一个稳定键」与「归一一个已有键」两种语义抹平。\n'
         + '两模块都是零依赖 IIFE（R24 的窗口维护计划与排期各持一份），装载时机互不包含。'],
     ['kit', ['ui-form-controls.js', 'ui-json-tree.js', 'ui-table.js'], '7c8cb348',
@@ -434,7 +493,7 @@ const LEDGER = [
     ['engine', ['ui-data-panels.js', 'ui-floor-panel.js'], 'e37196c6',
         '取宿主引擎实例的取口（`p && p.engine`，缺则如实 null）。\n'
         + '两份数据呈现件各持一份，理由同 `kit`：呈现件零依赖、可单独装载，\n'
-        + '取口收拢会把「没引擎 ⇒ 报 absent」这条降级路径绑到另一个模块的装载顺序上。'],
+        + '取口收拢会把「没引擎 -> 报 absent」这条降级路径绑到另一个模块的装载顺序上。'],
     ['formLib', ['ui-data-panels.js', 'ui-settings-panel.js'], '54bb834b',
         '取表单控件库（ui-form-controls.js）的取口。\n'
         + '数据页与设置页各持一份：两页都要能独立出现（设置页可缺席而数据页在，反之亦然），\n'
@@ -450,16 +509,17 @@ const LEDGER = [
      *   （`plugin.engine[key]` 与 `extensionSettings[key]` 的两级回落，缺失如实 null）。
      *   收拢成「引 player-page-kit 的一份」等于给玩家面加一条「对方先挂载」的隐式前置 ——
      *   正是本仓反过的跨模块静默读旧值形态，故按同族登记而不是合并。 */
-    ['stateOf', ['player-pages-a.js', 'player-pages-c.js', 'player-pages-x.js', 'player-pages-x2.js'], '78882dca',
-        '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null（两级回落）。\n'
-        + '**为什么留四份**：玩家面四页各自零依赖 IIFE，装载时机互不包含（关一页不影响其他页），\n'
+    ['stateOf', [
+        'player-pages-a.js', 'player-pages-c.js', 'player-pages-quality.js', 'player-pages-super.js',
+        'player-pages-x.js', 'player-pages-x2.js'
+    ], 'ed3abb5c',
+        '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null（两级回落），'
+        + '并在最前认 env.project(key) 的投影口（MemoryGraph 的 nodes/edges 是 Map，'
+        + '玩家页 kit.asList() 只认数组 -> 不认投影口就永远报 empty）。\n'
+        + '**为什么留六份**：玩家面是逐页零依赖 IIFE，装载时机互不包含（关一页不影响其他页），\n'
         + '且「读不到 => 如实 null」这条降级路径不能依赖兄弟页在场。\n'
-        + '* 本簇由 O17 拆分当版 B1 当场点名（此前未登记）。'],
-    /* [L28] 两册新玩家页（super / quality）各自零依赖 IIFE，与既有玩家页同族：
-     *   宿主状态取值口、缺席页构造、存档取口、单页读取四个原语各持一份。
-     *   簇体长与 md5 由盘上实测枚举得出（DUMP 探针），不是手抄。 */
-    ['stateOf', ['player-pages-quality.js', 'player-pages-super.js'], '10875aae',
-        '宿主状态取值口：plugin.engine[key] -> plugin.extensionSettings[key] -> null；两册页面各持一份，页面逐页独立挂载，读不到即如实 null 的降级路径不能依赖兄弟册在场。'],
+        + '* v3.490.0 合并口径：此前 x/x2 认投影口、a/c/quality 三页不认 —— 同一份读数六页两套读法，\n'
+        + '  本批把六页统一成同一个体（B1 因此从两簇合成一簇，不是为过门禁新登记副本）。'],
     ['absent', ['player-pages-quality.js', 'player-pages-super.js'], '22c049c3',
         '「内核缺席」页构造：点名缺哪个文件，绝不冒充 empty；两册各持一份，理由同上：absent 与 empty 必须不同形，且这层判定不能被兄弟册的装载顺序绑架。'],
     /* [L29] 成员从两册扩到十三件：BA/EA 的玩家页也要取存档口（没有它就只能报 absent），
@@ -471,7 +531,14 @@ const LEDGER = [
             'recall-quality-loop.js'], 'ce743fe6',
         '存档写入口取口（LonShaPlayerFacesStore）。十三件各持一份，装载时机互不包含。'],
     ['storeOf', [
-        'aging-curve-page.js', 'archive-sync-page.js', 'budget-autopilot-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'compaction-page.js', 'config-effect-page.js', 'dead-method-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'long-term-digest-page.js', 'memory-mode-page.js', 'memory-safety-page.js', 'module-registry-page.js', 'persona-knowledge-page.js', 'prompt-budget-plan-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'redaction-presets-page.js', 'search-facets-page.js', 'season-export-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js',
+        'aging-curve-page.js', 'archive-sync-page.js', 'budget-autopilot-page.js', 'chapter-arc-page.js',
+        'chatlog-import-page.js', 'compaction-page.js', 'config-effect-page.js', 'dead-method-page.js',
+        'first-run-tour-page.js', 'floor-scrubber-page.js', 'gameplay-preset-page.js',
+        'graph-diffusion-page.js', 'long-term-digest-page.js', 'memory-mode-page.js', 'memory-safety-page.js',
+        'module-registry-page.js', 'persona-knowledge-page.js', 'prompt-budget-plan-page.js',
+        'recall-bench-page.js', 'recall-citation-page.js', 'redaction-presets-page.js',
+        'search-facets-page.js', 'season-export-page.js', 'session-replay-page.js', 'snapshot-diff-page.js',
+        'story-consistency-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js'
     ], 'ef66d316',
         '存档写入口取口（try 包一层、globalThis 优先）。九页各持一份，装载时机互不包含；与 window 优先版是两种语义。'],
     /* [L30-CA5/CA6] cfgOf：宿主配置口取值（read/write 两个函数都在才可用）。两页各持一份。 */
@@ -492,7 +559,27 @@ const LEDGER = [
      *   「依赖另一块先挂载」，那正是本仓反过的跨模块静默读旧值形态；而每个页要能单独缺席。
      *   登记面本身由 B1 从盘上实测枚举得出（簇名/成员/体 md5 三者同源），不是手抄清单。 */
     ['objOf', [
-        'aging-curve-page.js', 'aging-curve.js', 'archive-overview-page.js', 'archive-sync-page.js', 'archive-sync.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'budget-slider-page.js', 'chapter-arc-page.js', 'chatlog-import-page.js', 'chatlog-import.js', 'chronicle-page.js', 'cognitive-dual-time-page.js', 'compaction-page.js', 'config-effect-page.js', 'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js', 'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js', 'floor-scrubber-page.js', 'floor-scrubber.js', 'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js', 'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'long-term-digest-page.js', 'long-term-digest.js', 'memory-card-page.js', 'memory-compaction.js', 'memory-health-check-page.js', 'memory-mode-page.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-share-page.js', 'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js', 'perf-baseline-page.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js', 'player-continuity-page.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js', 'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js', 'recall-citation.js', 'redaction-presets-page.js', 'redaction-presets.js', 'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'search-facets-page.js', 'search-facets.js', 'season-export-page.js', 'session-replay-page.js', 'session-replay.js', 'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js', 'story-consistency-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js', 'world-ledger-page.js', 'worldline-readability-page.js',
+        'aging-curve-page.js', 'aging-curve.js', 'archive-overview-page.js', 'archive-sync-page.js',
+        'archive-sync.js', 'budget-autopilot-page.js', 'budget-autopilot.js', 'budget-slider-page.js',
+        'chapter-arc-page.js', 'chatlog-import-page.js', 'chatlog-import.js', 'chronicle-page.js',
+        'cognitive-dual-time-page.js', 'compaction-page.js', 'config-effect-page.js',
+        'conflict-mediation-page.js', 'correction-entry-page.js', 'credibility-page.js',
+        'cross-archive-copy-page.js', 'dead-method-page.js', 'dossier-visibility-page.js',
+        'first-run-tour-page.js', 'first-run-tour.js', 'floor-scrubber-page.js', 'floor-scrubber.js',
+        'gameplay-preset-page.js', 'graph-diffusion-page.js', 'graph-explore-page.js',
+        'injection-transparency-page.js', 'legacy-entry-closeout-page.js', 'long-term-digest-page.js',
+        'long-term-digest.js', 'memory-card-page.js', 'memory-compaction.js', 'memory-health-check-page.js',
+        'memory-mode-page.js', 'memory-safety-gate.js', 'memory-safety-page.js', 'memory-share-page.js',
+        'migration-wizard-page.js', 'module-registry-page.js', 'param-calibration-page.js',
+        'perf-baseline-page.js', 'persona-knowledge-ledger.js', 'persona-knowledge-page.js',
+        'player-continuity-page.js', 'prompt-budget-plan-page.js', 'prompt-budget-plan.js',
+        'query-syntax-page.js', 'query-workbench-page.js', 'recall-bench-page.js', 'recall-citation-page.js',
+        'recall-citation.js', 'redaction-presets-page.js', 'redaction-presets.js',
+        'relation-temperature-page.js', 'replay-bookmarks-page.js', 'replay-page.js', 'search-facets-page.js',
+        'search-facets.js', 'season-export-page.js', 'session-replay-page.js', 'session-replay.js',
+        'snapshot-diff-page.js', 'snapshot-row-diff.js', 'story-consistency-audit.js',
+        'story-consistency-page.js', 'time-capsule-page.js', 'ui-seam-page.js', 'world-clock-page.js',
+        'world-ledger-page.js', 'worldline-readability-page.js'
     ], 'c4925fcd',
         '[L29] 36 个玩家页（BA/EA 各一页）自持同一套取值/判形小工具：extra_js 逐条装载、模块间只能走 window 全局，收拢成一份等于「依赖另一块先挂载」（本仓反复整治的跨模块静默读旧值）。'+ ' 本簇由超更新 B1 从盘上实测点名登记（md5 与成员集合同源，非手抄）。'],
     ['numOf', [
@@ -536,7 +623,7 @@ const LEDGER = [
     /* [v3.421.2 · L30-FA3] 第四种「状态克隆」形态：物业级深拷贝原语。
      *   floor-scrubber.js 与 memory-compaction.js 都是零依赖 IIFE（extra_js 逐条装载，模块间只能走 window 全局），
      *   收拢会把「本模块自足」换成「依赖另一块先挂载」——即本仓反复整治的跨模块静默读旧值形态。
-     *   ★ 判据真抓到东西：本簇由 L30-FA3 的 floor-scrubber.js 引入，抬版时台账未同步，B1 当场报「新增未登记的模块↔模块逐字副本」。 */
+     *   * 判据真抓到东西：本簇由 L30-FA3 的 floor-scrubber.js 引入，抬版时台账未同步，B1 当场报「新增未登记的模块↔模块逐字副本」。 */
     ['clone', ['archive-sync.js', 'floor-scrubber.js', 'memory-compaction.js'], '25518e26',
         '深拷贝原语（只认本面真会出现的形状：null/非对象原样、数组 map、对象自有键递归）；两内核各持一份，装载时机与存活期互不包含。'],
     /* [L30-FA4] 两个玩家页各自持一份极小的 store 读入口：页面是零依赖 IIFE（extra_js 逐条装载，
@@ -545,6 +632,8 @@ const LEDGER = [
      *   B1 当场点名（不是为过门禁而补登）。 */
     ['pagePayload', ['archive-sync-page.js', 'floor-scrubber-page.js', 'memory-safety-page.js'], '22294510',
         '页面负载读取（store.read(plugin, PAGE_ID) 包一层 try）：两个页面各自持一份，store 可缺席。'],
+    /* [L30-FA8] 回执读取的第二版（注入优先 + 落盘回退的形状不同）：story-consistency-page 与
+     *   persona-knowledge-page 逐字同形，与上面 lastReceiptOf#91b550aa 不是同一份体。本簇由 L30-FA8 引入，B1 当场点名。 */
     ['lastReceiptOf', ['archive-sync-page.js', 'floor-scrubber-page.js', 'memory-safety-page.js'], '91b550aa',
         '回执读取（显式注入优先，其次落盘负载）：注入面与落盘面同形，两页各持一份避免跨页耦合。'],
     /* [L30-FA6] 两个玩家页各自持一份 persistResult（store.write 可能是 Promise，必须 Promise.resolve）：
@@ -562,7 +651,10 @@ const LEDGER = [
     /* [L30-FA8] 回执读取的第二版（注入优先 + 落盘回退的形状不同）：story-consistency-page 与
      *   persona-knowledge-page 逐字同形，与上面 lastReceiptOf#91b550aa 不是同一份体。本簇由 L30-FA8 引入，B1 当场点名。 */
     ['lastReceiptOf', [
-        'aging-curve-page.js', 'budget-autopilot-page.js', 'chatlog-import-page.js', 'long-term-digest-page.js', 'persona-knowledge-page.js', 'prompt-budget-plan-page.js', 'redaction-presets-page.js', 'search-facets-page.js', 'session-replay-page.js', 'snapshot-diff-page.js', 'story-consistency-page.js',
+        'aging-curve-page.js', 'budget-autopilot-page.js', 'chatlog-import-page.js', 'first-run-tour-page.js',
+        'long-term-digest-page.js', 'persona-knowledge-page.js', 'prompt-budget-plan-page.js',
+        'redaction-presets-page.js', 'search-facets-page.js', 'session-replay-page.js',
+        'snapshot-diff-page.js', 'story-consistency-page.js'
     ], '98b85f84',
         '回执读取（注入优先、其次落盘负载）：与 91b550aa 版体不同，两页各持一份。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['reportText', [
@@ -570,7 +662,9 @@ const LEDGER = [
     ], '745a5530',
         '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['clip', [
-        'aging-curve-page.js', 'long-term-digest-page.js', 'prompt-budget-plan-page.js', 'redaction-presets-page.js', 'search-facets-page.js', 'snapshot-diff-page.js',
+        'aging-curve-page.js', 'first-run-tour-page.js', 'long-term-digest-page.js',
+        'prompt-budget-plan-page.js', 'redaction-presets-page.js', 'search-facets-page.js',
+        'snapshot-diff-page.js'
     ], '0a624b4d',
         '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['actExport', [
@@ -582,7 +676,8 @@ const LEDGER = [
     ], '264e2ffc',
         '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['fieldOf', [
-        'long-term-digest-page.js', 'prompt-budget-plan-page.js', 'redaction-presets-page.js',
+        'first-run-tour-page.js', 'long-term-digest-page.js', 'prompt-budget-plan-page.js',
+        'redaction-presets-page.js'
     ], '8d6ee4a3',
         '逐字同构（L30-FA9 新增两页带出的同形原语）：各自自持，收拢即引入装载顺序依赖。'],    /* [L30-FA9] 本簇由 L30-FA9 引入，B1 当场点名（不是为过门禁而补登）。 */
     ['exportSection', [
@@ -768,7 +863,7 @@ function readAllModules() {
 const SELF_REL = path.join('tests', 'v3281_o7_module_copy_ledger.test.mjs');
 
 /* ══════════════ A. 结构面 ══════════════ */
-test('v3281 A1. ★★ 枚举面与登记表都在场（枚举失效时「0 漂移」是空对空）', () => {
+test('v3281 A1. ★* 枚举面与登记表都在场（枚举失效时「0 漂移」是空对空）', () => {
     assert.ok(MODULES.length >= MIN_MODULES, '模块面须 >= ' + MIN_MODULES + ' 个文件（实 ' + MODULES.length + '）');
     const total = MODULES.reduce((a, f) => a + funcs(read(f)).size, 0);
     assert.ok(total >= 400, '模块面 function 枚举须非空（全体实 ' + total + '，下限 400）');
@@ -787,13 +882,13 @@ test('v3281 A1. ★★ 枚举面与登记表都在场（枚举失效时「0 漂�
 });
 
 /* ══════════════ B. 读盘实测 ══════════════ */
-test('v3281 B1. ★★★ 登记簇逐字副本与登记表双向一致（少一个成员即漂移）', () => {
+test('v3281 B1. ★★* 登记簇逐字副本与登记表双向一致（少一个成员即漂移）', () => {
     const problems = judge(readAllModules(), LEDGER);
     assert.deepEqual(problems, [], '盘上真源必须卫生：' + problems.join(' | '));
     ok('簇级双向一致；无新增未登记簇，无成员漂移');
 });
 
-test('v3281 B2. ★★ 漂移可归因（成员缩水会点名，不是「有一簇不一样」）', () => {
+test('v3281 B2. ★* 漂移可归因（成员缩水会点名，不是「有一簇不一样」）', () => {
     const mods = readAllModules();
     const broken = Object.assign({}, mods);
     /* 在 task-inbox.js 的 normTime 里改一个字符 —— 该模块必须从这一簇的成员里掉出去 */
@@ -802,11 +897,11 @@ test('v3281 B2. ★★ 漂移可归因（成员缩水会点名，不是「有一
     const problems = judge(broken, LEDGER);
     assert.ok(problems.some((p) => p.includes('normTime')), '必须点名 normTime：' + problems.join(' | '));
     assert.ok(problems.some((p) => p.includes('task-inbox.js')), '归因必须点名掉出去的成员：' + problems.join(' | '));
-    ok('改 task-inbox.js 的 normTime 一个字符 ⇒ judge 点名该簇成员集合变化');
+    ok('改 task-inbox.js 的 normTime 一个字符 -> judge 点名该簇成员集合变化');
 });
 
 /* ══════════════ C. 真源码破坏（三向） ══════════════ */
-test('v3281 C1. ★★ 改族 A 成员（parallel-ledger.js 的 openCount）⇒ 同一条 judge 翻红', () => {
+test('v3281 C1. ★* 改族 A 成员（parallel-ledger.js 的 openCount）-> 同一条 judge 翻红', () => {
     /* 替换文本刻意**不包含** A_C1 作为前缀：A_C1 无右边界，若写成 `A_C1 + 后缀`，
      *   `!includes(A_C1)` 恒假（原串仍在新串里），可观察性断言会自相矛盾。 */
     const broken = breakSource(read('parallel-ledger.js'), A_C1,
@@ -817,10 +912,10 @@ test('v3281 C1. ★★ 改族 A 成员（parallel-ledger.js 的 openCount）⇒ 
     mods['parallel-ledger.js'] = broken;
     const problems = judge(mods, LEDGER);
     assert.ok(problems.some((p) => p.includes('openCount')), '必须点名 openCount：' + problems.join(' | '));
-    ok('改 parallel-ledger.js 的 openCount ⇒ judge 翻红（该簇成员缩水）');
+    ok('改 parallel-ledger.js 的 openCount -> judge 翻红（该簇成员缩水）');
 });
 
-test('v3281 C2. ★★ 改族 B 成员（floor-ledger.js 的 hash32）⇒ 同一条 judge 翻红', () => {
+test('v3281 C2. ★* 改族 B 成员（floor-ledger.js 的 hash32）-> 同一条 judge 翻红', () => {
     const broken = breakSource(read('floor-ledger.js'), A_C2,
         "    let h = 0x811c9dc5;\n    const s = String(str || 'x');", 'v3281_c2');
     assert.ok(broken.includes("String(str || 'x')"), '破坏必须可观察（替换文本进场）');
@@ -829,10 +924,10 @@ test('v3281 C2. ★★ 改族 B 成员（floor-ledger.js 的 hash32）⇒ 同一
     mods['floor-ledger.js'] = broken;
     const problems = judge(mods, LEDGER);
     assert.ok(problems.some((p) => p.includes('hash32')), '必须点名 hash32：' + problems.join(' | '));
-    ok('改 floor-ledger.js 的 hash32 ⇒ judge 翻红（该簇成员缩水）');
+    ok('改 floor-ledger.js 的 hash32 -> judge 翻红（该簇成员缩水）');
 });
 
-test('v3281 C3. ★★ 凭空抄一份到本无该函数的模块 ⇒ judge 点名「新增未登记」', () => {
+test('v3281 C3. ★* 凭空抄一份到本无该函数的模块 -> judge 点名「新增未登记」', () => {
     const mods = readAllModules();
     const broken = Object.assign({}, mods);
     /* 要触发 **B1「新增未登记」**（而不是 B2「成员集合变了」），注入的 (名字, 体) 组合
@@ -850,11 +945,11 @@ test('v3281 C3. ★★ 凭空抄一份到本无该函数的模块 ⇒ judge 点�
     assert.ok(problems.some((p) => p.includes('probeTwinFn')), '必须点名新增的函数名：' + problems.join(' | '));
     assert.ok(problems.some((p) => p.includes('age-anchor.js') && p.includes('crosslink.js')),
         '必须点名两个注入的模块：' + problems.join(' | '));
-    ok('凭空抄一份 probeTwinFn 进 age-anchor.js + crosslink.js ⇒ judge 点名「新增未登记」');
+    ok('凭空抄一份 probeTwinFn 进 age-anchor.js + crosslink.js -> judge 点名「新增未登记」');
 });
 
 /* ══════════════ D. 工具两向自证 ══════════════ */
-test('v3281 D1. ★★★ 工具两向自证：锚点 0 次/不唯一/同值替换必抛；原版判据真、破坏副本真红', () => {
+test('v3281 D1. ★★* 工具两向自证：锚点 0 次/不唯一/同值替换必抛；原版判据真、破坏副本真红', () => {
     const src = read('parallel-ledger.js');
     assert.throws(() => assertSingleHit(src, 'const 绝不存在的锚点 = 1;', 'v3281_n0'), /锚点/, '锚点不存在必须抛');
     assert.throws(() => assertSingleHit(src, 'function ', 'v3281_nmany'), /锚点/, '锚点不唯一必须抛');
@@ -870,7 +965,7 @@ test('v3281 D1. ★★★ 工具两向自证：锚点 0 次/不唯一/同值替�
 });
 
 /* ══════════════ E. 判据纯度（H5） ══════════════ */
-test('v3281 E1. ★★ 判据纯度：破坏锚点字面量在本档各只声明一次，且真源上各恰中一次', () => {
+test('v3281 E1. ★* 判据纯度：破坏锚点字面量在本档各只声明一次，且真源上各恰中一次', () => {
     const self = read(SELF_REL);
     /* 计数必须用**转义形态**：多行锚点在本档源码里是 `\n` 两字符（不是真换行），
      *   直接用真换行去 split 会得 0 —— 那样「各只声明一次」就变成**空转**（恒 0 恒绿）。
@@ -893,7 +988,7 @@ test('v3281 E1. ★★ 判据纯度：破坏锚点字面量在本档各只声明
 });
 
 /* ══════════════ F. 自防护 + 三源 + 当版锚点 ══════════════ */
-test('v3281 F1. ★ 自防护：登记表与判据自身不得被摘掉；O7 既有真源特征仍在场', () => {
+test('v3281 F1. * 自防护：登记表与判据自身不得被摘掉；O7 既有真源特征仍在场', () => {
     assert.ok(__hostSurface().includes('const VERSION = '), 'index.js 版本常量在场');
     assert.ok(__hostSurface().includes('rebindModuleDeps'), 'O7 第一批真源特征仍在场');
     assert.ok(read('ledger-entity.js').includes('账本实体契约'), '族 A 的现成载体（契约模块）仍在场');
@@ -906,7 +1001,7 @@ test('v3281 F1. ★ 自防护：登记表与判据自身不得被摘掉；O7 既
     ok('真源特征 / 契约模块 / 登记表 / 本档自身均在位（' + selfLen + ' 字符）');
 });
 
-test('v3281 F2. ★ 三源同源，且本档恰锚当版（供版本守卫 V4 计数）', () => {
+test('v3281 F2. * 三源同源，且本档恰锚当版（供版本守卫 V4 计数）', () => {
     const pkg = JSON.parse(read('package.json')).version;
     const man = JSON.parse(read('manifest.json')).version;
     const SQ = String.fromCharCode(39);
