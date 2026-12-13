@@ -13,6 +13,10 @@
         if (!p) return null;
         const hits = ['stmLtm', 'dualTime', 'goals'];
         if (hits.indexOf(key) >= 0) return null;
+        /* [v3.490.0 · L28-A5] 与 a/c/x/x2/super/quality 同口径：MemoryGraph 的 nodes/edges 是 Map，
+         *   本页 kit.asList() 只认数组 -> 不走这一层就永远报 empty（页面永远空）。
+         *   刻意放在 hits 短路之后：那三个键在这一册里就是「读不到」，投影也不该替它编数据。 */
+        if (env?.project) return env.project(key);
         const eng = p.engine || null;
         if (eng && eng[key] !== undefined) return eng[key];
         const ext = p.extensionSettings || null;

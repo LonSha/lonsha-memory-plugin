@@ -22,6 +22,9 @@
 
     /** 取引擎状态：宿主把各引擎状态挂在 plugin.engine[key] 或 extensionSettings[key] 上。 */
     function stateOf(env, key) {
+        /* [v3.490.0 · L28-A5] 与 x/x2/super 同口径：MemoryGraph 的 nodes/edges 是 Map，
+         *   本页 kit.asList() 只认数组 -> 不加这一行就永远报 empty（页面永远空）。 */
+        if (env?.project) return env.project(key);
         const p = env && env.plugin ? env.plugin : null;
         if (!p) return null;
         if (p.engine && p.engine[key] !== undefined) return p.engine[key];

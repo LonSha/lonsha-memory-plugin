@@ -70,7 +70,7 @@
 
     function stateOf(env, key) {
         if (env?.project) return env.project(key);
-        var p = env && env.plugin ? env.plugin : null;
+        const p = env && env.plugin ? env.plugin : null;
         if (!p) return null;
         if (p.engine && p.engine[key] !== undefined) return p.engine[key];
         if (p.extensionSettings && p.extensionSettings[key] !== undefined) return p.extensionSettings[key];
