@@ -3857,22 +3857,22 @@
       }
     },
     "v3.490.0": {
-      "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13545 行，合并面 39164 行，成员 1463；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
+      "reason": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（+0），合并面 39176 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。",
       "readings": {
         "total_lines": 13545,
-        "surface_lines": 39164,
+        "surface_lines": 39176,
         "member_count": 1463,
         "duplicate_member_names": 230,
         "top5_lines": 9612,
         "top5_pct": 24.5,
-        "top40_lines": 20494,
+        "top40_lines": 20503,
         "top40_pct": 52.3,
-        "prefix_rule_coverage_lines": 5434,
+        "prefix_rule_coverage_lines": 5437,
         "prefix_rule_coverage_pct": 13.9,
-        "unclassified_lines": 32538,
+        "unclassified_lines": 32547,
         "seam_distinct_modules": 243,
-        "seam_reference_sites": 611,
-        "seam_call_shape_sites": 837,
+        "seam_reference_sites": 614,
+        "seam_call_shape_sites": 840,
         "members_over_80_lines": 54,
         "low_coupling_members": 17,
         "high_coupling_members": 20,
@@ -3882,13 +3882,13 @@
         "仍用 host_beast_probe 的同一套成员与行数统计口径。"
       ],
       "not_done": "本次仅重测结构；本探针不验证宿主行为或性能。",
-      "delta_from": "v3.489.0",
+      "delta_from": "v3.490.0",
       "delta": {
-        "total_lines": 5,
-        "surface_lines": 546,
-        "member_count": 24,
-        "top40_lines": 281,
-        "top5_pct": -0.1,
+        "total_lines": 0,
+        "surface_lines": 12,
+        "member_count": 0,
+        "top40_lines": 9,
+        "top5_pct": 0,
         "top40_pct": 0
       },
       "previous_measurements": [
@@ -4075,6 +4075,29 @@
             "high_coupling_members": 20,
             "entry_lines": 13545
           }
+        },
+        {
+          "reason": "[v3.490.0] 玩家连续性改动后重测：入口 13545 行，合并面 39164 行，成员 1463；扫描计划已移出入口。上界 13898 行 / 1490 成员。",
+          "readings": {
+            "total_lines": 13545,
+            "surface_lines": 39164,
+            "member_count": 1463,
+            "duplicate_member_names": 230,
+            "top5_lines": 9612,
+            "top5_pct": 24.5,
+            "top40_lines": 20494,
+            "top40_pct": 52.3,
+            "prefix_rule_coverage_lines": 5434,
+            "prefix_rule_coverage_pct": 13.9,
+            "unclassified_lines": 32538,
+            "seam_distinct_modules": 243,
+            "seam_reference_sites": 611,
+            "seam_call_shape_sites": 837,
+            "members_over_80_lines": 54,
+            "low_coupling_members": 17,
+            "high_coupling_members": 20,
+            "entry_lines": 13545
+          }
         }
       ]
     }
@@ -4091,19 +4114,19 @@
   ],
   "readings": {
     "total_lines": 13545,
-    "surface_lines": 39164,
+    "surface_lines": 39176,
     "member_count": 1463,
     "duplicate_member_names": 230,
     "top5_lines": 9612,
     "top5_pct": 24.5,
-    "top40_lines": 20494,
+    "top40_lines": 20503,
     "top40_pct": 52.3,
-    "prefix_rule_coverage_lines": 5434,
+    "prefix_rule_coverage_lines": 5437,
     "prefix_rule_coverage_pct": 13.9,
-    "unclassified_lines": 32538,
+    "unclassified_lines": 32547,
     "seam_distinct_modules": 243,
-    "seam_reference_sites": 611,
-    "seam_call_shape_sites": 837,
+    "seam_reference_sites": 614,
+    "seam_call_shape_sites": 840,
     "members_over_80_lines": 54,
     "low_coupling_members": 17,
     "high_coupling_members": 20,
@@ -4113,29 +4136,29 @@
     {
       "domain": "（未归类）",
       "members": 1363,
-      "lines": 32538,
+      "lines": 32547,
       "lines_pct": 83.1,
-      "outside_refs": 37053,
-      "internal_refs": 11487,
-      "outside_ref_share_pct": 76.3
+      "outside_refs": 38904,
+      "internal_refs": 11420,
+      "outside_ref_share_pct": 77.3
     },
     {
       "domain": "诊断与导出",
       "members": 22,
       "lines": 2088,
       "lines_pct": 5.3,
-      "outside_refs": 5622,
+      "outside_refs": 6580,
       "internal_refs": 6,
       "outside_ref_share_pct": 99.9
     },
     {
       "domain": "召回与注入",
       "members": 41,
-      "lines": 1978,
+      "lines": 1981,
       "lines_pct": 5.1,
-      "outside_refs": 227,
+      "outside_refs": 231,
       "internal_refs": 111,
-      "outside_ref_share_pct": 67.2
+      "outside_ref_share_pct": 67.5
     },
     {
       "domain": "宿主事件接线",
@@ -4169,9 +4192,9 @@
       "members": 9,
       "lines": 55,
       "lines_pct": 0.1,
-      "outside_refs": 1002,
+      "outside_refs": 1586,
       "internal_refs": 9,
-      "outside_ref_share_pct": 99.1
+      "outside_ref_share_pct": 99.4
     },
     {
       "domain": "事件链/完整性",
@@ -4239,7 +4262,7 @@
       "name": "selfCheck",
       "file": "index-helpers.js",
       "lines": 1597,
-      "outside_refs": 398
+      "outside_refs": 404
     },
     {
       "name": "applyExtractedPayload",
@@ -4256,7 +4279,7 @@
     {
       "name": "restoreFromPayload",
       "file": "engine-repair-ops.js",
-      "lines": 748,
+      "lines": 757,
       "outside_refs": 51
     },
     {
@@ -4268,7 +4291,7 @@
     {
       "name": "sanitizeJson",
       "lines": 638,
-      "outside_refs": 28
+      "outside_refs": 29
     },
     {
       "name": "onBeforeGeneration",
@@ -4298,7 +4321,7 @@
       "name": "collectExport",
       "file": "engine-repair-ops.js",
       "lines": 330,
-      "outside_refs": 63
+      "outside_refs": 64
     },
     {
       "name": "onMessageReceived",
@@ -4310,13 +4333,13 @@
       "name": "refresh",
       "file": "index.js",
       "lines": 237,
-      "outside_refs": 38
+      "outside_refs": 40
     },
     {
       "name": "rollbackFloor",
       "file": "index.js",
       "lines": 207,
-      "outside_refs": 17
+      "outside_refs": 29
     },
     {
       "name": "buildBridgeSnapshot",
@@ -4572,7 +4595,7 @@
         "name": "selfCheck",
         "file": "index-helpers.js",
         "lines": 1597,
-        "outside_refs": 398,
+        "outside_refs": 404,
         "is_host_lifecycle": false
       },
       {
@@ -4585,14 +4608,14 @@
       {
         "name": "restoreFromPayload",
         "file": "engine-repair-ops.js",
-        "lines": 748,
+        "lines": 757,
         "outside_refs": 51,
         "is_host_lifecycle": false
       },
       {
         "name": "sanitizeJson",
         "lines": 638,
-        "outside_refs": 28,
+        "outside_refs": 29,
         "is_host_lifecycle": false
       },
       {
@@ -4606,21 +4629,21 @@
         "name": "collectExport",
         "file": "engine-repair-ops.js",
         "lines": 330,
-        "outside_refs": 63,
+        "outside_refs": 64,
         "is_host_lifecycle": false
       },
       {
         "name": "refresh",
         "file": "index.js",
         "lines": 237,
-        "outside_refs": 38,
+        "outside_refs": 40,
         "is_host_lifecycle": false
       },
       {
         "name": "rollbackFloor",
         "file": "index.js",
         "lines": 207,
-        "outside_refs": 17,
+        "outside_refs": 29,
         "is_host_lifecycle": false
       }
     ]
@@ -4670,7 +4693,7 @@
     "_rule": "ceiling 必须能被最后一条 history 解释；抬升只走本脚本（三条读数自动同步），不许手改。",
     "ceiling": 13898,
     "maxSlack": 400,
-    "note": "[v3.490.0] L29 超更新重测（BA18 退路器官缺席判据先于方法面 + BA/EA 36 包玩家页与引擎接线）：入口 13545 行，合并面 39164 行，成员 1463。上界不抬，仍为 13898（余量 353）。",
+    "note": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（+0），合并面 39176 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。",
     "history": [
       {
         "ceiling": 15000,
@@ -5308,6 +5331,12 @@
         "member_ceiling": 1490,
         "milestone_version": "v3.490.0",
         "reason": "[v3.490.0] L29 超更新重测（BA18 退路器官缺席判据先于方法面 + BA/EA 36 包玩家页与引擎接线）：入口 13545 行，合并面 39164 行，成员 1463。上界不抬，仍为 13898（余量 353）。"
+      },
+      {
+        "ceiling": 13898,
+        "member_ceiling": 1490,
+        "milestone_version": "v3.490.0",
+        "reason": "[v3.490.0] L28 第二批 A 线宿主接线后重测：入口 13545 行（+0），合并面 39176 行，成员 1463。上界不抬，仍为 13898 行 / 1490 成员。"
       }
     ],
     "member_ceiling": 1490,
@@ -5319,7 +5348,7 @@
   "index_total_lines": 13082,
   "index_line_ceiling": 12096,
   "entry_lines": 13545,
-  "surface_lines": 39164,
+  "surface_lines": 39176,
   "members_by_file": {
     "index.js": 931,
     "engine-diagnostic-lines.js": 1,
@@ -5393,7 +5422,7 @@
       "name": "selfCheck",
       "file": "index-helpers.js",
       "lines": 1597,
-      "outside_refs": 398
+      "outside_refs": 404
     },
     {
       "name": "applyExtractedPayload",
@@ -5410,7 +5439,7 @@
     {
       "name": "restoreFromPayload",
       "file": "engine-repair-ops.js",
-      "lines": 748,
+      "lines": 757,
       "outside_refs": 51
     },
     {
@@ -5422,7 +5451,7 @@
     {
       "name": "sanitizeJson",
       "lines": 638,
-      "outside_refs": 28
+      "outside_refs": 29
     },
     {
       "name": "onBeforeGeneration",
@@ -5452,7 +5481,7 @@
       "name": "collectExport",
       "file": "engine-repair-ops.js",
       "lines": 330,
-      "outside_refs": 63
+      "outside_refs": 64
     },
     {
       "name": "onMessageReceived",
@@ -5464,13 +5493,13 @@
       "name": "refresh",
       "file": "index.js",
       "lines": 237,
-      "outside_refs": 38
+      "outside_refs": 40
     },
     {
       "name": "rollbackFloor",
       "file": "index.js",
       "lines": 207,
-      "outside_refs": 17
+      "outside_refs": 29
     },
     {
       "name": "buildBridgeSnapshot",

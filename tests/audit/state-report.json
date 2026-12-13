@@ -608,7 +608,7 @@
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 758,
+    "test_files": 759,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1158,6 +1158,7 @@
       "v3489_ledger_gate_pipeline_e2e.test.mjs",
       "v3490_condition_patch.test.mjs",
       "v3491_dossier_board.test.mjs",
+      "v3491_l28_a5_player_state_project_parity.test.mjs",
       "v3491_memory_mode.test.mjs",
       "v3492_chapter_arc.test.mjs",
       "v3492_p2_workbench.test.mjs",
@@ -1433,8 +1434,8 @@
       "index.js": "3ebee2a86d5d",
       "update-log.json": null,
       "README.md": "e1b733920739",
-      "PLAN.md": "df19398123b2",
-      "CHANGELOG.md": "6fc812b36af5",
+      "PLAN.md": "28202f2d6bf1",
+      "CHANGELOG.md": "196bd39a5aa5",
       "TODO.md": "01e67ac8a0e3",
       "tests/audit/doc_readings.json": "2e4984d363c7"
     }
