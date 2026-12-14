@@ -1189,3 +1189,7 @@ button.lsu-page-pick { width: 100%; color: inherit; text-align: start; font: inh
 .lsu-page-host textarea { min-width: 0; width: 100%; overflow-wrap: anywhere; }
 
 .lsu-page-host :is(.lsu-page-input,.lsu-page-btn), button.lsu-page-pick { min-height: var(--ls-page-tap, 32px); }
+
+/* 提示语气工具类：把散在模板里的 style="color:var(--ls-*)" 收成类（设计债门禁：内联样式只降不升） */
+.lsu-tone-warn { color: var(--ls-warn); }
+.lsu-tone-danger { color: var(--ls-danger); }

@@ -1164,7 +1164,7 @@
                                     <b>v${v.versionNumber}</b> [${stBadge}] 第${v.floor}楼 (${esc(v.perspective || 'view')})：${esc(v.interpretationText)}${ev}
                                 </div>`;
                             }).join('');
-                            return `<div class="ls-item" style="margin-bottom:6px;background:rgba(255,255,255,0.02);padding:6px;border-radius:4px;">
+                            return `<div class="ls-item" style="margin-bottom:6px;background:var(--ls-bg-2);padding:6px;border-radius:4px;">
                                 <div class="ls-item-meta"><b>${esc(l.characterId)}</b> 对 <b>${esc(l.targetEntityId)}</b> · 事实: <i>${esc(l.factSummary || '未记录事实')}</i></div>
                                 <div class="ls-item-text" style="margin:4px 0;">当前认识: <b>${esc(l.activeText || '—')}</b></div>
                                 <details style="cursor:pointer;font-size:11px;color:var(--ls-text-3);">
@@ -1963,8 +1963,8 @@
                     body = faceHTML('摘要折叠时 LLM 会同步产出增量事实（established=有明确证据，uncertain=存疑待佐证，后续剧情会自动确证）。');
                 } else {
                     const stBadge = (st) => st === 'established'
-                        ? '<span style="font-size:10px;font-weight:700;color:var(--ls-success);background:var(--ls-success-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="check-circle" data-tone="success" aria-hidden="true"></i>已确证</span>'
-                        : '<span style="font-size:10px;font-weight:700;color:var(--ls-warn);background:var(--ls-warn-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="hourglass" data-tone="pending" aria-hidden="true"></i>待定</span>';
+                        ? '<span style="font-size:11px;font-weight:700;color:var(--ls-success);background:var(--ls-success-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="check-circle" data-tone="success" aria-hidden="true"></i>已确证</span>'
+                        : '<span style="font-size:11px;font-weight:700;color:var(--ls-warn);background:var(--ls-warn-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="hourglass" data-tone="pending" aria-hidden="true"></i>待定</span>';
                     body = list.slice().reverse().map(d => `
                         <div class="ls-item" style="display:flex;align-items:flex-start;gap:8px;">
                             <div style="flex:1;">
@@ -1986,9 +1986,9 @@
                      const diag = s.pulse.diagnose(6);
                      // 节奏状态横幅
                      const statusMap = {
-                         breath: { c: '#d29922', bg: 'rgba(210,153,34,0.12)', t: '持续高压，建议呼吸拍' },
-                         surge:  { c: '#58a6ff', bg: 'rgba(56,139,253,0.12)', t: '偏平淡，建议掀波澜' },
-                         flow:   { c: '#3fb950', bg: 'rgba(63,185,80,0.12)', t: '节奏平稳' }
+                         breath: { c: 'var(--ls-warn)', bg: 'var(--ls-warn-soft)', t: '持续高压，建议呼吸拍' },
+                         surge:  { c: 'var(--ls-info)', bg: 'var(--ls-info-soft)', t: '偏平淡，建议掀波澜' },
+                         flow:   { c: 'var(--ls-success)', bg: 'var(--ls-success-soft)', t: '节奏平稳' }
                      };
                      const sm = statusMap[diag.status] || statusMap.flow;
                      const banner = `<div class="ls-item" style="border-left:3px solid ${sm.c};background:${sm.bg};">
@@ -2013,8 +2013,8 @@
                      // 角色弧光阶段
                      const arcKeys = Object.keys(arcs).filter(k => arcs[k].polarityTrail?.length >= 3);
                      const phaseBadge = p => {
-                         const cmap = { '启程':'#58a6ff', '历练':'#d29922', '低谷':'#f85149', '蜕变':'#bc8cff', '归真':'#3fb950' };
-                         const col = cmap[p] || '#8b949e';
+                         const cmap = { '启程':'var(--ls-info)', '历练':'var(--ls-warn)', '低谷':'var(--ls-danger)', '蜕变':'var(--ls-accent)', '归真':'var(--ls-success)' };
+                         const col = cmap[p] || 'var(--ls-text-3)';
                          return `<span style="font-size:11px;font-weight:700;color:${col};background:${col}22;border-radius:4px;padding:1px 7px;">${p}</span>`;
                      };
                      const arcHtml = arcKeys.length ? `<div class="ls-item">
@@ -2037,9 +2037,9 @@
                     conflictHtml = '<div class="ls-hint">暂无未决矛盾。LLM 检测到同一事实两个版本对不上时自动登记（矛盾是剧情资产，AI 不会擅自裁决）。</div>';
                 } else {
                     const sevBadge = (sev) => {
-                        if (sev === 'high') return '<span style="font-size:10px;font-weight:700;color:var(--ls-danger);background:var(--ls-danger-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="error" aria-hidden="true"></i>高</span>';
-                        if (sev === 'low') return '<span style="font-size:10px;font-weight:700;color:var(--ls-info);background:var(--ls-info-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="info" aria-hidden="true"></i>低</span>';
-                        return '<span style="font-size:10px;font-weight:700;color:var(--ls-warn);background:var(--ls-warn-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="warn" aria-hidden="true"></i>中</span>';
+                        if (sev === 'high') return '<span style="font-size:11px;font-weight:700;color:var(--ls-danger);background:var(--ls-danger-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="error" aria-hidden="true"></i>高</span>';
+                        if (sev === 'low') return '<span style="font-size:11px;font-weight:700;color:var(--ls-info);background:var(--ls-info-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="info" aria-hidden="true"></i>低</span>';
+                        return '<span style="font-size:11px;font-weight:700;color:var(--ls-warn);background:var(--ls-warn-soft);border-radius:4px;padding:1px 6px;"><i class="ls-ico" data-i="dot" data-tone="warn" aria-hidden="true"></i>中</span>';
                     };
                     conflictHtml = list.slice().reverse().map(c => `
                         <div class="ls-item">
@@ -2689,7 +2689,7 @@
                             <div style="font-size:11px;color:var(--ls-muted);">第 ${step.step} 步 · [${esc(step.kind)}] · ${step.at ? new Date(step.at).toLocaleTimeString() : '初始'} · 由 ${esc(step.by)} 触发</div>
                             <div style="font-size:12px;margin:2px 0;">${esc(step.why)}</div>
                             <div style="font-size:11px;color:var(--ls-muted);">${esc(step.diff?.summary || '')}</div>
-                            ${step.available === false ? `<div style="font-size:10px;color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>原始数据缺失（缺层: ${esc(step.missingLayer || '未知')}）</div>` : ''}
+                            ${step.available === false ? `<div style="font-size:11px;color:var(--ls-warn);"><i class="ls-ico" data-i="warning" data-tone="warn" aria-hidden="true"></i>原始数据缺失（缺层: ${esc(step.missingLayer || '未知')}）</div>` : ''}
                         </div>
                     `).join('');
                 }

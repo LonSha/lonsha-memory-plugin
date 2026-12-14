@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-04T05:38:46.416Z",
+  "updatedAt": "2026-12-14T03:45:29.735Z",
   "total": {
-    "colors": 459,
+    "colors": 441,
     "important": 124,
-    "inline": 628,
-    "tinyFont": 36,
+    "inline": 621,
+    "tinyFont": 31,
     "blur": 30,
-    "files": 37
+    "files": 41
   }
 }
