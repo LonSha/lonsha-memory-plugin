@@ -274,7 +274,7 @@ test('EA1-16 导出可读、带表头、不漏内部通路', () => {
 test('EA1-17 导出正文夹带内部通路必须被拒', () => {
     const { page } = load();
     const res = fakeRes({
-        text: '〔角色记忆回放｜Alice截至第120层〕\n见 ' + ABS_HOME + '/lonsha-memory-plugin-fresh/character-memory-replay.js',
+        text: '〔角色记忆回放｜Alice截至第120层〕\n见 ' + ABS_HOME + '/lonsha-memory-plugin/character-memory-replay.js',
         counts: { input: 1, included: 1, excluded: 0, truncated: 0 }
     });
     const K = { buildReplay: () => res };
