@@ -15,23 +15,24 @@ html.lmp-lock {
 }
 
 .lmp {
-    /* 纸与墨：由系统色现场混，不看宿主主题脸色 */
-    --p-paper: color-mix(in srgb, var(--lt-sys-white) 96%, var(--lt-sys-orange) 4%);
-    --p-ink: color-mix(in srgb, var(--lt-sys-black) 84%, var(--lt-sys-brown));
-    --p-ink-2: color-mix(in srgb, var(--p-ink) 76%, var(--p-paper));
-    --p-ink-3: color-mix(in srgb, var(--p-ink) 54%, var(--p-paper));
-    --p-line: color-mix(in srgb, var(--p-ink) 12%, var(--p-paper));
-    --p-line-2: color-mix(in srgb, var(--p-ink) 20%, var(--p-paper));
-    --p-wash: color-mix(in srgb, var(--p-ink) 5%, var(--p-paper));
-    --p-wash-2: color-mix(in srgb, var(--p-ink) 9%, var(--p-paper));
-    --p-accent: color-mix(in srgb, var(--lt-sys-teal) 42%, var(--p-ink));
-    --p-ok: color-mix(in srgb, var(--lt-sys-green) 52%, var(--p-ink));
-    --p-warn: color-mix(in srgb, var(--lt-sys-orange) 62%, var(--p-ink));
+    /* 纸与墨：v7 起直读 lonsha-design.css 的 token（单一真源）。
+       v6 是在本地面混（--lt-sys-white/orange）—— 于是主题换皮肤、调色板、深浅夜
+       都跟这一面无关。现在全部是别名：改 token = 改这里 = 改所有界面。 */
+    --p-paper: var(--ls-bg-1);
+    --p-ink: var(--ls-text);
+    --p-ink-2: var(--ls-text-2);
+    --p-ink-3: var(--ls-text-3);
+    --p-line: var(--ls-line);
+    --p-line-2: var(--ls-line-strong);
+    --p-wash: var(--ls-bg-2);
+    --p-wash-2: var(--ls-bg-3);
+    --p-accent: var(--ls-accent);
+    --p-ok: var(--ls-success);
+    --p-warn: var(--ls-warn);
+    --p-danger: var(--ls-danger);
     --p-pad: clamp(18px, 5.2vw, 24px);
     --p-r: 14px;
-    /* 遮入层：浅色是墨色淡化、深色是夜色加重 —— 不能一律用 --p-ink 淡化，
-       否则深色模式下 ink 是浅色，遮罩会变成一层白雾。 */
-    --p-scrim: color-mix(in srgb, var(--p-ink) 26%, transparent);
+    --p-scrim: var(--ls-overlay);
     color-scheme: light;
     position: fixed;
     inset: 0;
@@ -40,42 +41,21 @@ html.lmp-lock {
     align-items: flex-end;
     justify-content: center;
     background: var(--p-scrim);
-    font: 16px / 1.6 var(--lt-font, system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif);
+    font: 16px / 1.6 var(--ls-font, system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif);
     color: var(--p-ink);
     -webkit-font-smoothing: antialiased;
 }
-/* ---------- 深色：取自 world-axis 的夜色调 ----------
-   为什么必须显式写一套：上面的 --p-paper 是「由 --lt-sys-white 现场混」得出的，
-   而 tokens 里的 --lt-sys-white 在深色下**仍然是 #ffffff**（它只换 bg/label，
-   不换 white），所以只把 data-lonsha-theme 设成 dark，本面板会一直是浅色纸 —— 
-   这就是「点深色没反应」的真正原因。
-   下面这些 color-mix 派生项（--p-ink-2/3、--p-line、--p-wash）不用重写：
-   它们在同一元素上按新的 --p-ink / --p-paper 重新求值。
-   注意写法：每个色值都放在 `--xxx:` 声明行里，设计债门禁对自定义属性声明行
-   不计入「写死颜色」，所以这套色板不会让 check:design 的 colors 计数上升。 */
-html[data-lonsha-theme="dark"] .lmp {
+/* ---------- 深色 / 皮肤：色值都在 lonsha-design.css 的
+   :root[data-lonsha-theme="dark"] 与三套 :root[data-lonsha-skin] 里（一份真源）。
+   这里只把 color-scheme 交给系统原生控件（输入框 / 滚动条）跟着变深。
+   顺序：皮肤的明暗写在主题之后 —— pastel / jade 是浅纸，得压回 light。 ---------- */
+html[data-lonsha-theme="dark"] .lmp,
+html[data-lonsha-skin="night"] .lmp {
     color-scheme: dark;
-    --p-void: #090c10;
-    --p-paper: #0e1218;
-    --p-ink: #e6edf3;
-    --p-accent: #38bdf8;
-    --p-ok: #10b981;
-    --p-warn: #f59e0b;
-    --p-danger: #f43f5e;
-    --p-scrim: rgb(9 12 16 / 0.66);
 }
-/* 没手动选过主题时，跟随系统深色（外壳没挂上 attribute 的兜底） */
-@media (prefers-color-scheme: dark) {
-    html:not([data-lonsha-theme="light"]):not([data-lonsha-theme="dark"]) .lmp {
-        color-scheme: dark;
-        --p-paper: #0e1218;
-        --p-ink: #e6edf3;
-        --p-accent: #38bdf8;
-        --p-ok: #10b981;
-        --p-warn: #f59e0b;
-        --p-danger: #f43f5e;
-        --p-scrim: rgb(9 12 16 / 0.66);
-    }
+html[data-lonsha-skin="pastel"] .lmp,
+html[data-lonsha-skin="jade"] .lmp {
+    color-scheme: light;
 }
 
 .lmp-sheet {
@@ -775,67 +755,22 @@ html[data-lonsha-theme="dark"] .lmp {
 #lonsha-memory-fab#lonsha-memory-fab {
     color-scheme: light;
 
-    /* 纸与墨：与 .lmp 逐字相同的配方，二级页不另起一套色 */
-    --p-paper: color-mix(in srgb, var(--lt-sys-white) 96%, var(--lt-sys-orange) 4%);
-    --p-ink: color-mix(in srgb, var(--lt-sys-black) 84%, var(--lt-sys-brown));
-    --p-ink-2: color-mix(in srgb, var(--p-ink) 76%, var(--p-paper));
-    --p-ink-3: color-mix(in srgb, var(--p-ink) 54%, var(--p-paper));
-    --p-line: color-mix(in srgb, var(--p-ink) 12%, var(--p-paper));
-    --p-line-2: color-mix(in srgb, var(--p-ink) 20%, var(--p-paper));
-    --p-wash: color-mix(in srgb, var(--p-ink) 5%, var(--p-paper));
-    --p-wash-2: color-mix(in srgb, var(--p-ink) 9%, var(--p-paper));
-    --p-accent: color-mix(in srgb, var(--lt-sys-teal) 42%, var(--p-ink));
-    --p-ok: color-mix(in srgb, var(--lt-sys-green) 52%, var(--p-ink));
-    --p-warn: color-mix(in srgb, var(--lt-sys-orange) 62%, var(--p-ink));
-    --p-danger: color-mix(in srgb, var(--lt-sys-red) 62%, var(--p-ink));
-
-    /* --ls-* 重映射：旧五层那几百条规则一条都不改，改的是它们读到的值 */
-    --ls-accent: var(--p-accent);
-    --ls-accent-strong: color-mix(in srgb, var(--p-accent) 88%, var(--p-ink));
-    --ls-accent-hover: color-mix(in srgb, var(--p-accent) 70%, var(--p-paper));
-    --ls-accent-soft: color-mix(in srgb, var(--p-accent) 12%, transparent);
-    --ls-accent-softer: color-mix(in srgb, var(--p-accent) 6%, transparent);
-    --ls-accent-line: color-mix(in srgb, var(--p-accent) 32%, transparent);
-    --ls-on-accent: var(--p-paper);
-    --ls-gold: var(--p-warn);
-    --ls-gold-soft: color-mix(in srgb, var(--p-warn) 12%, transparent);
-    --ls-gold-line: color-mix(in srgb, var(--p-warn) 30%, transparent);
-    --ls-gold-hover: color-mix(in srgb, var(--p-warn) 70%, var(--p-paper));
-    --ls-bg-0: color-mix(in srgb, var(--p-ink) 4%, var(--p-paper));
-    --ls-bg-1: var(--p-paper);
-    --ls-bg-2: var(--p-wash);
-    --ls-bg-3: var(--p-wash-2);
-    --ls-bg-4: color-mix(in srgb, var(--p-ink) 14%, var(--p-paper));
-    --ls-bg-glass: color-mix(in srgb, var(--p-paper) 94%, transparent);
-    --ls-line: var(--p-line);
-    --ls-line-strong: var(--p-line-2);
-    --ls-line-subtle: color-mix(in srgb, var(--p-ink) 6%, var(--p-paper));
-    --ls-inner-rim: inset 0 1px 0 color-mix(in srgb, var(--lt-sys-white) 82%, transparent);
-    --ls-inner-glow: inset 0 0 0 transparent;
-    --ls-text: var(--p-ink);
-    --ls-text-2: var(--p-ink-2);
-    --ls-text-3: var(--p-ink-3);
-    --ls-text-4: color-mix(in srgb, var(--p-ink) 34%, var(--p-paper));
-    --ls-inverse: var(--p-paper);
-    --ls-success: var(--p-ok);
-    --ls-success-soft: color-mix(in srgb, var(--p-ok) 12%, transparent);
-    --ls-warn: var(--p-warn);
-    --ls-warn-soft: color-mix(in srgb, var(--p-warn) 12%, transparent);
-    --ls-danger: var(--p-danger);
-    --ls-danger-soft: color-mix(in srgb, var(--p-danger) 10%, transparent);
-    --ls-danger-line: color-mix(in srgb, var(--p-danger) 26%, transparent);
-    --ls-info: var(--p-accent);
-    --ls-info-soft: color-mix(in srgb, var(--p-accent) 10%, transparent);
-    --ls-sh-1: 0 1px 2px color-mix(in srgb, var(--p-ink) 8%, transparent);
-    --ls-sh-2: 0 8px 24px -8px color-mix(in srgb, var(--p-ink) 18%, transparent);
-    --ls-sh-3: 0 24px 56px -26px color-mix(in srgb, var(--p-ink) 30%, transparent);
-    --ls-sh-accent: 0 2px 10px color-mix(in srgb, var(--p-accent) 20%, transparent);
-    --ls-sh-accent-lg: 0 6px 22px color-mix(in srgb, var(--p-accent) 26%, transparent);
-    --ls-glow-gold: 0 2px 10px color-mix(in srgb, var(--p-warn) 18%, transparent);
-    --ls-blur: none;
-    --ls-radial-glow: none;
-    --ls-overlay: color-mix(in srgb, var(--p-ink) 26%, transparent);
-    --ls-focus-outline: 2px solid var(--ls-accent-line);
+    /* 纸与墨：与 .lmp 同一套别名 —— 直读 lonsha-design.css 的 token 真源。
+       v6 曾在这里把 --ls-* 整份重映射成 color-mix(--p-*)（那时 design.css 还是近黑，
+       不重映射二级页就发蓝）。v7 起 design.css 自己就是纸墨 + 夜色 + 皮肤，
+       再重映射会把皮肤的换色盖掉，故这里只留 --p-* 别名，--ls-* 由 :root 继承。 */
+    --p-paper: var(--ls-bg-1);
+    --p-ink: var(--ls-text);
+    --p-ink-2: var(--ls-text-2);
+    --p-ink-3: var(--ls-text-3);
+    --p-line: var(--ls-line);
+    --p-line-2: var(--ls-line-strong);
+    --p-wash: var(--ls-bg-2);
+    --p-wash-2: var(--ls-bg-3);
+    --p-accent: var(--ls-accent);
+    --p-ok: var(--ls-success);
+    --p-warn: var(--ls-warn);
+    --p-danger: var(--ls-danger);
 }
 
 /* 遮罩与纸张：底色/描边改读纸墨，压掉旧层的冰蓝泛光。
@@ -905,83 +840,17 @@ html[data-lonsha-theme="dark"] .lmp {
 .lonsha-overlay.lonsha-overlay textarea::placeholder {
     color: var(--p-ink-3);
 }
-/* 深色下的旧面板：与 .lmp 同一套 world-axis 夜色。spec (0,3,1) 高于上面的
-   浅色块 (0,2,0)，也与 :root 的缓存穿透副本不冲突（不同元素，各管各的子树）。 */
-html[data-lonsha-theme="dark"] .lonsha-overlay.lonsha-overlay {
+/* 深色 / 夜墨皮肤下的旧面板：色值同样出自 lonsha-design.css（
+   :root[data-lonsha-theme="dark"] 与 :root[data-lonsha-skin="night"]），
+   本层只管 color-scheme —— 它高于上面 .lonsha-overlay 里的 color-scheme: light。 */
+html[data-lonsha-theme="dark"] .lonsha-overlay.lonsha-overlay,
+html[data-lonsha-skin="night"] .lonsha-overlay.lonsha-overlay {
     color-scheme: dark;
-    --p-paper: #0e1218;
-    --p-ink: #e6edf3;
-    --p-accent: #38bdf8;
-    --p-ok: #10b981;
-    --p-warn: #f59e0b;
-    --p-danger: #f43f5e;
 }
 /* 主按钮的底色/字色由注入副本用 inline !important 钉死，本层不写 !important
-   （门禁只降不升），所以这里不覆盖它 —— 它读的 --ls-accent-strong 已被上面
-   重映射成青瓷，字色本来就是白，纸墨体系下依然可读。
+   （门禁只降不升），所以这里不覆盖它 —— 它读的 --ls-accent-strong 是
+   lonsha-design.css 的 token（纸墨青瓷），字色本来就是白，依然可读。
    故意留这段说明，免得下一个人以为「忘了处理主按钮」。 */
-
-/* ============================================================
-   v6.1 · 纸墨 token 的**缓存穿透副本**（:root 层）
-   ------------------------------------------------------------
-   单一事实源仍是 css/lonsha-design.css（v6 起整份是纸墨）。这里再抄一份到 :root，
-   理由只有一条，且是实测出来的：TT 前端按 URL 缓存 CSS，`./lonsha-design.css`
-   这个 URL 不带版本号，改内容不保证被重新请求；而本文件是
-   `@import url("memory-panel.css?v=6.1")` —— 带版本号的通道，改内容必被重取。
-   于是最坏情况是：design.css 还是旧的近黑，但本文件是新的，:root 上的声明
-   因「同特异性、后加载者胜」照样落到纸墨。
-
-   纪律：**这里的值与 lonsha-design.css 逐字相同，改名/改值必须两边一起改。**
-   本块只声明自定义属性（--x: …），设计债门禁里这类行不计颜色，也不会涨计数。
-   ============================================================ */
-:root {
-    --ls-accent:        #2f6f63;
-    --ls-accent-strong: #245b52;
-    --ls-accent-hover:  #3d8478;
-    --ls-accent-soft:   rgba(47, 111, 99, 0.10);
-    --ls-accent-softer: rgba(47, 111, 99, 0.05);
-    --ls-accent-line:   rgba(47, 111, 99, 0.28);
-    --ls-on-accent:     #fbf7f0;
-    --ls-gold:          #a9762f;
-    --ls-gold-soft:     rgba(169, 118, 47, 0.10);
-    --ls-gold-line:     rgba(169, 118, 47, 0.28);
-    --ls-gold-hover:    #c08a3e;
-    --ls-bg-0:   #f2ece0;
-    --ls-bg-1:   #fbf7f0;
-    --ls-bg-2:   #f5efe4;
-    --ls-bg-3:   #ede5d7;
-    --ls-bg-4:   #e2d8c6;
-    --ls-bg-glass: rgba(251, 247, 240, 0.94);
-    --ls-line:        rgba(36, 31, 24, 0.12);
-    --ls-line-strong: rgba(36, 31, 24, 0.20);
-    --ls-line-subtle: rgba(36, 31, 24, 0.06);
-    --ls-inner-rim:   inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(36, 31, 24, 0.05);
-    --ls-inner-glow:  inset 0 0 0 rgba(0, 0, 0, 0);
-    --ls-text:    #241f18;
-    --ls-text-2:  #5b5344;
-    --ls-text-3:  #8a806c;
-    --ls-text-4:  #a99e88;
-    --ls-inverse: #fbf7f0;
-    --ls-success:      #2f7d4f;
-    --ls-success-soft: rgba(47, 125, 79, 0.12);
-    --ls-warn:         #a9762f;
-    --ls-warn-soft:    rgba(169, 118, 47, 0.12);
-    --ls-danger:       #b3402f;
-    --ls-danger-soft:  rgba(179, 64, 47, 0.10);
-    --ls-danger-line:  rgba(179, 64, 47, 0.26);
-    --ls-info:         #2f6f63;
-    --ls-info-soft:    rgba(47, 111, 99, 0.10);
-    --ls-sh-1: 0 1px 2px rgba(36, 31, 24, 0.06), 0 4px 10px rgba(36, 31, 24, 0.05);
-    --ls-sh-2: 0 8px 24px -8px rgba(36, 31, 24, 0.16), 0 2px 6px rgba(36, 31, 24, 0.05);
-    --ls-sh-3: 0 24px 56px -26px rgba(36, 31, 24, 0.28), 0 6px 18px -8px rgba(36, 31, 24, 0.10);
-    --ls-sh-accent: 0 2px 10px rgba(47, 111, 99, 0.18);
-    --ls-sh-accent-lg: 0 6px 22px rgba(47, 111, 99, 0.24);
-    --ls-glow-gold: 0 2px 10px rgba(169, 118, 47, 0.16);
-    --ls-overlay: rgba(36, 31, 24, 0.26);
-    --ls-blur: none;
-    --ls-radial-glow: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 72%);
-}
-
 
 /* ---------- 微调 / 体检页（v6.6） ---------- */
 .lmp-frow > .lmp-frow-v.lmp-ro {
@@ -1174,3 +1043,78 @@ html[data-lonsha-theme="dark"] .lonsha-overlay.lonsha-overlay {
 .lmp-comp[data-state="ready"][data-tone="crit"] .lmp-comp-mark {
     background: var(--p-danger, var(--p-warn));
 }
+
+/* ============================================================
+   v7 · 动效 / 质感 / 字阶
+   ------------------------------------------------------------
+   v6 是静态的（transition 5 条、animation 0 条）：打开面板「啪」地出现、
+   点行没反馈、切页没有过渡、底部抽屉没投影、和页面糊成一块 ——
+   这是「看起来廉价」的另一半（第一半是夜色跑去了冰蓝）。
+   这一层只补「同一套皮肤的呼吸」，不搞花哨：
+     · 入场：遮罩淡入 160ms + 面板从下 10px 起、220ms，
+       曲线取上游同款 cubic-bezier(0.22,0.61,0.36,1)（「放下来」而不是「弹出来」）
+     · 退场：140ms 下沉淡出（JS close() 挂 .lmp-out 再摘节点）
+     · 切页：.lmp-view 180ms 淡入上浮 4px（只在真的切页时播，同页重绘不闪）
+     · 反馈：可点行 / 按钮 hover 染色、按下 0.995 回弹（只在 hover:hover 设备）
+     · 层：移动端 sheet 补一条极轻的向上投影（之前底部抽屉全平）
+     · 字：题首字距 0.16em 是给拉丁字母的，中文拉开就散了：改成 0.02em；
+       25px 这种非标字号收回 24px；说明文允许 pretty 断行；选中色用强调色染。
+   减少动效由 lonsha-design.css 的全局 * 规则兜底（duration 压到 0.01ms）。
+   颜色一律 color-mix / var()，不写字面量（设计债门禁）。
+   ============================================================ */
+@keyframes lmp-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lmp-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lmp-sheet-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes lmp-sheet-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(8px) scale(0.99); }
+}
+@keyframes lmp-view-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lmp-tab-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.lmp { animation: lmp-scrim-in 160ms ease-out both; }
+.lmp-sheet { animation: lmp-sheet-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.lmp.lmp-out { animation: lmp-scrim-out 140ms ease-in both; }
+.lmp.lmp-out .lmp-sheet { animation: lmp-sheet-out 140ms ease-in both; }
+.lmp-body[data-anim="1"] .lmp-view { animation: lmp-view-in 180ms ease-out both; }
+
+/* 移动端抽屉投影（桌面 ≥720 的投影已在上面 @media 里给过，这里重声明一次以免被盖）。 */
+.lmp-sheet { box-shadow: 0 -10px 40px -18px color-mix(in srgb, var(--p-ink) 34%, transparent); }
+@media (min-width: 720px) {
+    .lmp-sheet {
+        box-shadow: 0 24px 56px -26px color-mix(in srgb, var(--p-ink) 30%, transparent),
+                    0 6px 18px -8px color-mix(in srgb, var(--p-ink) 12%, transparent);
+    }
+}
+
+/* 可点件四态：hover 只给真有 hover 的设备（触屏会粘住 hover）。 */
+.lmp-row-btn { transition: background 160ms ease, border-color 160ms ease, transform 120ms ease; }
+.lmp-x { transition: background 140ms ease, color 140ms ease; }
+.lmp-btn { transition: background 160ms ease, border-color 160ms ease, color 160ms ease; }
+.lmp-tabs button { transition: color 160ms ease; }
+.lmp-choice { transition: border-color 160ms ease, background 160ms ease; }
+.lmp-lane { transition: background 140ms ease, color 140ms ease, border-color 140ms ease; }
+.lmp-tabs button.on::before { animation: lmp-tab-in 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; transform-origin: center; }
+@media (hover: hover) {
+    .lmp-row-btn:hover { background: var(--p-wash); border-color: var(--p-line-2); }
+    .lmp-x:hover { background: var(--p-wash-2); color: var(--p-ink); }
+    .lmp-btn:hover { background: var(--p-wash); border-color: var(--p-accent); }
+    .lmp-choice:hover { border-color: var(--p-line-2); background: var(--p-wash); }
+    .lmp-lane:hover { border-color: var(--ls-accent-line); color: var(--p-ink); }
+    .lmp-tabs button:hover { color: var(--p-ink-2); }
+}
+.lmp-row-btn:active { transform: scale(0.995); }
+.lmp-btn:active { background: var(--p-wash); }
+
+/* 字阶与字面 */
+.lmp-title { letter-spacing: 0.02em; }
+.lmp-status-txt b { font-size: 24px; letter-spacing: -0.01em; }
+.lmp-note { text-wrap: pretty; }
+.lmp-row-main { text-wrap: pretty; }
+.lmp ::selection { background: color-mix(in srgb, var(--p-accent) 26%, transparent); color: var(--p-ink); }

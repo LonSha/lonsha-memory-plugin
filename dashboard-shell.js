@@ -29,6 +29,7 @@
     const LS_KEYS = {
         enabled: 'lonsha.ui.dashboard',   // 'off' 关闭外壳
         theme: 'lonsha.ui.theme',         // 'auto' | 'light' | 'dark'
+        skin: 'lonsha.ui.skin',           // ''（纸墨）| 'night' | 'pastel' | 'jade'
         themeSource: 'lonsha.ui.themeSource', // 'brand' | 'st'
         dev: 'lonsha.ui.devMode',         // '1' 开启开发者模式
         fab: 'lonsha.ui.fabTarget',       // 'dashboard'（默认）| 'home'
@@ -84,13 +85,29 @@
         const html = document.documentElement;
         html.setAttribute('data-lonsha-theme', resolved);
         html.setAttribute('data-lonsha-theme-pref', pref);
+        /* 皮肤（v7）：整张纸换一套（纸墨/夜墨/粉彩/青玉）。
+           与明暗是正交的两件事 —— skin 是全量 token 覆盖，CSS 里写在明暗块之后，
+           同权后者胜，所以挂了 skin 时明暗开关让位。空串 = 纸墨（跟随明暗）。 */
+        const sk = store.get(LS_KEYS.skin, '');
+        if (SKINS.indexOf(sk) >= 0) html.setAttribute('data-lonsha-skin', sk);
+        else rmAttr(html, 'data-lonsha-skin');
         if (store.get(LS_KEYS.themeSource, 'brand') === 'st') html.setAttribute('data-lonsha-theme-source', 'st');
         else rmAttr(html, 'data-lonsha-theme-source');
         return resolved;
     }
+    const SKINS = ['night', 'pastel', 'jade'];
     function setTheme(pref) {
         store.set(LS_KEYS.theme, ['light', 'dark', 'auto'].includes(pref) ? pref : 'auto');
         return applyTheme();
+    }
+    /* 皮肤：不合法的值一律当 '纸墨'（空串）—— 不把脏值写进 DOM 属性。 */
+    function setSkin(name) {
+        store.set(LS_KEYS.skin, SKINS.includes(name) ? name : '');
+        return applyTheme();
+    }
+    function getSkin() {
+        const sk = store.get(LS_KEYS.skin, '');
+        return SKINS.includes(sk) ? sk : '';
     }
 
     // ------------------------------------------------------------------
@@ -731,6 +748,8 @@
         scrubGlyphs: scrubChromeGlyphs,
         setTheme,
         getTheme: () => store.get(LS_KEYS.theme, 'auto'),
+        setSkin,
+        getSkin,
         applyTheme,
         setDevMode: (on) => store.set(LS_KEYS.dev, on ? '1' : '0'),
         isDevMode: () => store.get(LS_KEYS.dev, '0') === '1',   // 默认开，见上
@@ -784,6 +803,7 @@
     const SHELL = () => safe(() => window.LonShaDashboardShell, null) || null;
     const LS_KEYS = {
         theme: 'lonsha.ui.theme',
+        skin: 'lonsha.ui.skin',
         themeSource: 'lonsha.ui.themeSource',
         dev: 'lonsha.ui.devMode',
     };
@@ -808,6 +828,7 @@
     /* 主题走外壳那一套（含 <html data-lonsha-theme> 与酒馆配色同步），本面板不自建。 */
     const setTheme = (v) => safe(() => { const S = SHELL(); if (S && S.setTheme) return S.setTheme(v); return null; }, null);
     const applyTheme = () => safe(() => { const S = SHELL(); if (S && S.applyTheme) return S.applyTheme(); return null; }, null);
+    const setSkin = (v) => safe(() => { const S = SHELL(); if (S && S.setSkin) return S.setSkin(v); return null; }, null);
 
     /* ---------- 用户手势门：没有手势就不许开 ---------- */
     let lastGestureAt = 0;
@@ -864,15 +885,15 @@
     function metricsHTML(st) {
         const one = (v, k) => `<div class="lmp-metric"><b>${v == null ? '—' : v}</b><span>${k}</span></div>`;
         return `<div class="lmp-metrics">
-            ${one(st.count, '段剧情已记住')}${one(st.chars, '位登场人物')}${one(st.suspense, '条未完约定')}
+            ${one(st.count, '记得的剧情')}${one(st.chars, '登场人物')}${one(st.suspense, '未完的约定')}
         </div>`;
     }
 
     function overviewHTML(st) {
         const rows = st.recent == null
-            ? '<p class="lmp-note">读不到记忆数据，重开面板试试。</p>'
+            ? '<p class="lmp-note">暂时读不到记忆数据。关掉面板再打开试试。</p>'
             : (st.recent.length === 0
-                ? '<p class="lmp-note">还没有记录。继续聊天，这里会自动写下发生过的事。</p>'
+                ? '<p class="lmp-note">这里还空着。接着聊，它会自己把发生过的事记下来。</p>'
                 : st.recent.map((m) => {
                     const t = String(m.text || m.summary || '');
                     return `<li class="lmp-row"><span class="lmp-row-main">${esc(t.slice(0, 70))}${t.length > 70 ? '…' : ''}</span><span class="lmp-row-meta">第 ${esc(m.floor ?? '?')} 楼</span></li>`;
@@ -909,7 +930,7 @@
                 <span class="lmp-chev" aria-hidden="true">›</span>
             </button>`;
         }).join('');
-        return `<div class="lmp-view" data-view="memory"><div class="lmp-stack">${rows || '<p class="lmp-note">这个版本没有可用的浏览入口。</p>'}</div></div>`;
+        return `<div class="lmp-view" data-view="memory"><div class="lmp-stack">${rows || '<p class="lmp-note">这个版本还没装这些浏览入口。</p>'}</div></div>`;
     }
 
     function switchRow(key, title, sub, on) {
@@ -1582,10 +1603,16 @@
             body() {
                 const pref = store.get(LS_KEYS.theme, 'auto');
                 const src = store.get(LS_KEYS.themeSource, 'brand');
+                const skin = store.get(LS_KEYS.skin, '');
                 const seg = `<div class="lmp-lanes" role="radiogroup" aria-label="主题">
                     ${[['auto', '跟随酒馆'], ['light', '浅色'], ['dark', '深色']].map(([v, l]) => `<button type="button" class="lmp-lane" role="radio" data-dash-theme="${v}" aria-selected="${pref === v}">${l}</button>`).join('')}
                 </div>`;
-                return seg + frow('配色跟随酒馆', '面板底色与文字色取自当前 SillyTavern 主题',
+                /* 色调（v7）：明暗是「同一张纸的明暗」，色调是「换一张纸」。
+                   它自带明暗，所以选中后明暗那三档让位（CSS 里皮肤块写在明暗块之后）。 */
+                const skins = `<div class="lmp-lanes lmp-skins" role="radiogroup" aria-label="色调">
+                    ${[['', '纸墨'], ['night', '夜墨'], ['pastel', '粉彩'], ['jade', '青玉']].map(([v, l]) => `<button type="button" class="lmp-lane" role="radio" data-dash-skin="${v}" aria-selected="${skin === v}">${l}</button>`).join('')}
+                </div>`;
+                return seg + skins + frow('配色跟随酒馆', '面板底色与文字色取自当前 SillyTavern 主题',
                     `<label class="lmp-switch lmp-switch-inrow"><input type="checkbox" data-dash-themesrc${src === 'st' ? ' checked' : ''}><span class="lmp-track" aria-hidden="true"></span></label>`);
             },
         },
@@ -1628,6 +1655,7 @@
     /* ---------- 壳 ---------- */
     let root = null;
     let view = 'overview';
+    let renderedView = null;   /* 上一次真正画出来的视图；render() 用它判断「这次是不是切页」 */
 
     /* ---------- 控件上色：唯一稳赢的一招是行内 !important ----------
        真机事实：宿主给 `input[type="text"]`、`input[type="number"]`、`select`
@@ -1670,7 +1698,13 @@
         if (!root) return;
         const st = readState();
         const body = root.querySelector('.lmp-body');
+        /* 切页才播入场动效：同页重绘（拨一下开关、填完一格）不该整页再闪一次。
+           body 是常驻节点，data-anim 由 0 切到 1驱动 CSS 里的 .lmp-view 动画；
+           而 innerHTML 已重建，所以同值连续不会重播。 */
+        const swapped = renderedView !== view;
+        renderedView = view;
         body.innerHTML = view === 'overview' ? overviewHTML(st) : (view === 'memory' ? memoryHTML(st) : settingsHTML(st));
+        body.dataset.anim = swapped ? '1' : '0';
         if (view === 'overview') window.LonShaPlayerContinuityUI?.mountResume(body);
         root.querySelectorAll('.lmp-tabs button').forEach((b) => {
             const on = b.dataset.view === view;
@@ -1699,6 +1733,7 @@
            不复位的话上次停在「更多」，这次进来还停在「更多」——
            用户点的是「设置」，看到的却不是接口页。 */
         lane = 'conn';
+        renderedView = null;   /* 新开的面板：首帧算「切页」，入场动效要播 */
         root = document.createElement('div');
         root.className = CLS;
         root.setAttribute('role', 'dialog');
@@ -1707,7 +1742,7 @@
         root.innerHTML = `
             <div class="lmp-sheet">
                 <header class="lmp-head">
-                    <span class="lmp-title">记忆引擎<i class="lmp-ver">v6</i></span>
+                    <span class="lmp-title">记忆引擎<i class="lmp-ver">v7</i></span>
                     <button type="button" class="lmp-x" aria-label="关闭">✕</button>
                 </header>
                 <div class="lmp-body" tabindex="0"></div>
@@ -1731,6 +1766,9 @@
             /* 界面页的主题分段：写 store 后整体重画（本页无输入框，重画不会丢焦点） */
             const thm = e.target.closest('[data-dash-theme]');
             if (thm) { setTheme(thm.dataset.dashTheme); render(); return; }
+            /* 色调（皮肤）：同样写 store 后重画 —— 整张纸换一套色，选中的样张立刻可见 */
+            const sk = e.target.closest('[data-dash-skin]');
+            if (sk) { setSkin(sk.dataset.dashSkin); render(); return; }
             /* .lmp-seg 的点击分支已移除（v6.4）：档位改用 select，页内已无分段控件。
                CSS 里的 .lmp-seg 规则保留 —— 它是通用件，别处可能需要。 */
             /* 选项组（记忆档位这类）：就地换选中态，不重画 —— 重画会把滚动位置
@@ -2015,10 +2053,20 @@
 
     function close() {
         if (!root) return;
-        try { document.removeEventListener('keydown', root._onKey); } catch (_e) { /* 忽略 */ }
-        root.remove();
+        const r = root;
         root = null;
+        try { document.removeEventListener('keydown', r._onKey); } catch (_e) { /* 忽略 */ }
         document.documentElement.classList.remove('lmp-lock');
+        /* 退场（v7）：挂 .lmp-out 让遮罩淡出、面板下沉 140ms，再摘节点 —— 与入场对称。
+           减少动效、或假 DOM（没有 classList.add）时立刻摘，不拖时间（同步语义不变：root 已置空）。 */
+        let reduced = false;
+        try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_e) { /* 忽略 */ }
+        if (reduced || !r.classList || typeof r.classList.add !== 'function') {
+            try { if (typeof r.remove === 'function') r.remove(); } catch (_e) { /* 忽略 */ }
+            return;
+        }
+        r.classList.add('lmp-out');
+        setTimeout(() => { try { if (typeof r.remove === 'function') r.remove(); } catch (_e) { /* 忽略 */ } }, 140);
     }
 
     /* ---------- 接线：把所有入口都指向新面板 ---------- */

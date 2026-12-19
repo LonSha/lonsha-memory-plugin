@@ -608,7 +608,7 @@
     "missing_in_manifest": []
   },
   "gates": {
-    "test_files": 759,
+    "test_files": 760,
     "test_files_list": [
       "chaos_resilience.test.mjs",
       "character_memory_replay.test.mjs",
@@ -1182,6 +1182,7 @@
       "v350_backfill.test.mjs",
       "v3510_m5_o4.test.mjs",
       "v3510_p2_bind.test.mjs",
+      "v3510_theme_skin_v7.test.mjs",
       "v3511_p2_struct.test.mjs",
       "v351_compress.test.mjs",
       "v3520_m5_x_batch.test.mjs",
